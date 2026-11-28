@@ -1204,9 +1204,6 @@
   </div>
 </footer>
 
-<a href="https://wa.me/6285727533000" class="wa-float" aria-label="Chat WhatsApp" data-ask>
-  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
-</a>
 
 <!-- ALUR PENDAFTARAN: satu alur untuk semua pintu masuk (Cek Program dan Daftar) -->
 <div class="flow-backdrop" id="cek" aria-hidden="true">
@@ -2150,151 +2147,75 @@
 <script>
 (function () {
   var WA = '6285727533000';
-  var SB_REST = 'https://bvltmjurkgnzmwtgdaic.supabase.co';
-  var SB_ANON = 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g';
-  var WA_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
-  var KELAS = {
-    silver: { n: 'Silver', menit: 10, d: 'Langkah awal yang ringan', asli: 350000, list: 199000, paket: 175000 },
-    gold: { n: 'Gold', menit: 20, d: 'Waktu ideal untuk progres stabil', asli: 580000, list: 349000, paket: 307000 },
-    platinum: { n: 'Platinum', menit: 30, d: 'Untuk target yang lebih besar', asli: 875000, list: 499000, paket: 439000 }
-  };
-  var PROG = {
-    tahsin: { lbl: 'Tahsin', kelas: ['silver', 'gold', 'platinum'], dur: [1, 3], t: 'Saya ingin menanyakan kelas Tahsin' },
-    pratahsin: { lbl: 'Pra Tahsin', kelas: ['gold', 'platinum'], dur: [1, 3], t: 'Saya ingin menanyakan kelas Pra Tahsin' },
-    ziyadah: { lbl: 'Ziyadah', kelas: ['silver', 'gold', 'platinum'], dur: [1, 3], t: 'Saya ingin menanyakan kelas Ziyadah' },
-    murojaah: { lbl: "Muroja'ah", kelas: ['silver', 'gold', 'platinum'], dur: [1, 3], t: "Saya ingin menanyakan kelas Muroja'ah" }
-  };
-  var modal = document.getElementById('askModal'), body = document.getElementById('askBody');
-  var title = document.getElementById('askTitle'), back = document.getElementById('askBack');
-  var hist = [];
-  var pic = null, lead = null;
-  function esc(v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
-  function rb(n) { return 'Rp' + Math.round(n / 1000) + 'rb'; }
-  function pct(a, b) { return Math.round((a - b) / a * 100); }
-  function monthly(k, m) { return m >= 3 ? KELAS[k].paket : KELAS[k].list; }
-  // Tombol WhatsApp mengarah ke PIC yang ditugaskan kepada peserta ini (cadangan: nomor admin umum).
-  function waLink(msg) { return 'https://wa.me/' + ((pic && pic.wa) || WA) + '?text=' + encodeURIComponent(msg); }
-  function priceHtml(k, m) {
-    var c = KELAS[k], mo = monthly(k, m);
-    return '<span class="ask-price"><s>' + rb(c.asli) + '</s> <strong>' + rb(mo) + '</strong> <small>per bulan</small></span>' +
-      '<span class="ask-pct">' + pct(c.asli, mo) + '%</span>';
-  }
-  function draw(s) {
-    back.hidden = hist.length < 2;
-    if (s.k === 'list') {
-      title.textContent = 'Apa yang ingin Anda tanyakan?';
-      var progs = Object.keys(PROG).map(function (p) {
-        return '<button type="button" class="ask-opt" data-prog="' + p + '"><span>' + esc(PROG[p].t) + '</span></button>';
-      });
-      body.innerHTML = progs.join('');
-    } else if (s.k === 'kelas') {
-      var pg = PROG[s.p], m0 = pg.dur[0];
-      title.textContent = 'Pilih kelas ' + pg.lbl;
-      body.innerHTML = pg.kelas.map(function (k) {
-        var c = KELAS[k];
-        return '<button type="button" class="ask-opt ask-opt-col" data-kelas="' + k + '">' +
-          '<span class="ask-name">' + c.n + ' · ' + c.menit + ' menit<small>' + c.d + '</small></span>' +
-          '<span class="ask-right">' + priceHtml(k, m0) + '<small class="ask-m">mulai ' + m0 + ' bulan</small></span></button>';
-      }).join('');
-    } else if (s.k === 'durasi') {
-      var pg2 = PROG[s.p];
-      title.textContent = 'Berapa lama?';
-      body.innerHTML = pg2.dur.map(function (m) {
-        return '<button type="button" class="ask-opt ask-opt-col" data-dur="' + m + '">' +
-          '<span class="ask-name">' + m + ' bulan</span>' +
-          '<span class="ask-right">' + priceHtml(s.k2, m) + '</span></button>';
-      }).join('');
-    } else if (s.k === 'ringkas') {
-      var c2 = KELAS[s.k2], mo = monthly(s.k2, s.m);
-      title.textContent = 'Ringkasan pilihan Anda';
-      var ringkasTeks = 'saya ingin menanyakan program ' + PROG[s.p].lbl + ', durasi ' + s.m + ' bulan, kelas ' + c2.n + ' (' + c2.menit + ' menit per sesi).';
-      body.innerHTML = '<p class="ask-sum">' + esc(ringkasTeks.charAt(0).toUpperCase() + ringkasTeks.slice(1)) + '</p>' +
-        '<div class="ask-harga"><div class="ask-harga-utama"><strong>' + rb(mo) + '</strong><span>/ bulan</span></div>' +
-        '<div class="ask-harga-sub"><s>' + rb(c2.asli) + '</s><span class="ask-hemat">Hemat ' + pct(c2.asli, mo) + '%</span></div></div>' +
-        '<form class="ask-form" id="askKontak" novalidate>' +
-        '<p class="ask-kecil">Isi nama dan nomor WhatsApp agar admin bisa membalas pertanyaan Anda. Ini hanya untuk bertanya. Jika ingin langsung mendaftar, tutup panel ini lalu pilih Daftar.</p>' +
-        '<label>Nama<input name="nama" autocomplete="name" maxlength="100" placeholder="Nama lengkap"></label>' +
-        '<label>Nomor WhatsApp<input name="wa" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08xxxxxxxxxx"></label>' +
+  var modal = document.getElementById('askModal');
+  var body = document.getElementById('askBody');
+  var title = document.getElementById('askTitle');
+  var closeButton = document.getElementById('askClose');
+  var lastFocus = null;
+  if (!modal || !body || !title) return;
+
+  function renderForm() {
+    title.textContent = 'Tanya Admin via WhatsApp';
+    body.innerHTML =
+      '<form class="ask-form" id="askKontak" novalidate>' +
+        '<p class="ask-kecil">Isi data singkat ini. WhatsApp akan terbuka dengan pesan yang sudah disiapkan untuk admin.</p>' +
+        '<label>Nama<input name="nama" autocomplete="name" maxlength="100" placeholder="Nama Anda" required></label>' +
+        '<label>Nomor HP / WhatsApp<input name="wa" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08xxxxxxxxxx" required></label>' +
+        '<label>Program yang ingin ditanyakan<select name="program"><option value="">Pilih program (opsional)</option><option>Tahsin</option><option>Pra Tahsin</option><option>Ziyadah</option><option>Muroja\'ah</option><option>Belum yakin</option></select></label>' +
+        '<label>Pertanyaan<textarea name="pertanyaan" rows="4" maxlength="800" placeholder="Tuliskan pertanyaan Anda" required></textarea></label>' +
         '<p class="ask-err" id="askErr" role="alert"></p>' +
-        '<button type="submit" class="ask-btn ask-btn-wa">' + WA_ICON + 'Tanya admin dulu (belum mendaftar)</button>' +
-        '<p class="ask-kecil">Data Anda hanya dipakai admin untuk menghubungi Anda terkait program ini.</p></form>';
-    }
+        '<button type="submit" class="ask-btn ask-btn-wa">Lanjut ke WhatsApp</button>' +
+        '<p class="ask-kecil">Data yang Anda isi akan dimasukkan ke pesan WhatsApp untuk admin.</p>' +
+      '</form>';
   }
-  function go(s) { hist.push(s); draw(s); }
-  var lastAskFocus = null;
   function open() {
-    lastAskFocus = document.activeElement;
-    hist = []; pic = null; lead = null; go({ k: 'list' });
+    lastFocus = document.activeElement;
+    renderForm();
     modal.hidden = false;
     document.body.classList.add('ask-open');
-    var closeButton = document.getElementById('askClose');
     if (closeButton) closeButton.focus({ preventScroll: true });
   }
   function close() {
     modal.hidden = true;
     document.body.classList.remove('ask-open');
-    if (lastAskFocus && typeof lastAskFocus.focus === 'function') lastAskFocus.focus({ preventScroll: true });
-    lastAskFocus = null;
+    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus({ preventScroll: true });
+    lastFocus = null;
   }
-  // Tautan "Chat WhatsApp" dari halaman lain membuka panel ini: index.html?ask=1
   document.addEventListener('DOMContentLoaded', function () {
     try { if (new URLSearchParams(location.search).get('ask') === '1') open(); } catch (e) {}
   });
-  body.addEventListener('click', function (e) {
-    var t = e.target.closest('button'); if (!t) return;
-    var cur = hist[hist.length - 1];
-    if (t.dataset.prog) go({ k: 'kelas', p: t.dataset.prog });
-    else if (t.dataset.kelas) go({ k: 'durasi', p: cur.p, k2: t.dataset.kelas });
-    else if (t.dataset.dur) go({ k: 'ringkas', p: cur.p, k2: cur.k2, m: +t.dataset.dur });
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('[data-ask]');
+    if (link) { e.preventDefault(); open(); }
+    if (e.target === modal) close();
   });
   body.addEventListener('submit', function (e) {
-    var f = e.target;
-    if (!f || f.id !== 'askKontak') return;
+    var form = e.target;
+    if (!form || form.id !== 'askKontak') return;
     e.preventDefault();
-    var cur = hist[hist.length - 1];
-    var err = document.getElementById('askErr'), btn = f.querySelector('button');
-    var nama = f.nama.value.trim(), wa = f.wa.value.replace(/\D/g, '');
-    if (nama.length < 2) { err.textContent = 'Mohon isi nama Anda.'; return; }
-    if (wa.length < 9 || wa.length > 15) { err.textContent = 'Mohon isi nomor WhatsApp yang aktif.'; return; }
-    err.textContent = '';
-    // Jendela dibuka saat klik supaya tidak diblokir browser; alamatnya diisi setelah data tersimpan.
-    var jendela = window.open('', '_blank');
-    btn.disabled = true; btn.textContent = 'Menyimpan…';
-    fetch(SB_REST + '/rest/v1/rpc/daftar_kontak', {
-      method: 'POST',
-      headers: { 'apikey': SB_ANON, 'Authorization': 'Bearer ' + SB_ANON, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_nama: nama, p_wa: wa, p_program: PROG[cur.p].lbl, p_kelas: KELAS[cur.k2].n, p_durasi: cur.m })
-    }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; });
-    }).then(function (x) {
-      if (!x.ok) throw new Error((x.j && x.j.message) || 'gagal');
-      pic = { wa: String(x.j.wa_admin || WA), nama: x.j.pic_nama || '' };
-      lead = { nama: nama, program: cur.p };
-      var q = 'nama saya ' + nama + ', saya ingin menanyakan program ' + PROG[cur.p].lbl + ', durasi ' + cur.m + ' bulan, kelas ' + KELAS[cur.k2].n + ' (' + KELAS[cur.k2].menit + ' menit per sesi).';
-      var url = waLink("Assalamu'alaikum, " + q + ' Mohon info lebih lanjut.');
-      if (window.mtoTrack) window.mtoTrack('Lead', { content_name: PROG[cur.p].lbl + ' ' + KELAS[cur.k2].n + ' ' + cur.m + ' bulan' }, { phone: wa });
-      if (window.mtoTrack) window.mtoTrack('Contact', { content_name: 'WhatsApp dari panel tanya' }, { phone: wa });
-      if (jendela) jendela.location.href = url; else window.location.href = url;
-      btn.textContent = 'Pertanyaan sudah terkirim'; btn.disabled = true;
-      err.innerHTML = '';
-      var ulang = document.createElement('a'); ulang.href = url; ulang.target = '_blank'; ulang.rel = 'noopener';
-      ulang.className = 'ask-btn ask-btn-wa'; ulang.textContent = 'Buka WhatsApp lagi';
-      err.appendChild(ulang);
-    }).catch(function (x) {
-      if (jendela) jendela.close();
-      btn.disabled = false; btn.textContent = 'Tanya admin dulu (belum mendaftar)';
-      var pesanGalat = x && x.message;
-      err.textContent = (pesanGalat && pesanGalat !== 'gagal' && pesanGalat.indexOf('Failed') === -1 && pesanGalat.indexOf('fetch') === -1) ? pesanGalat : 'Data belum tersimpan, jadi WhatsApp belum dibuka. Periksa koneksi, lalu coba lagi.';
-    });
+    var err = document.getElementById('askErr');
+    var nama = form.elements.nama.value.trim();
+    var rawWa = form.elements.wa.value.replace(/\D/g, '');
+    var pertanyaan = form.elements.pertanyaan.value.trim();
+    var program = form.elements.program.value || 'Belum dipilih';
+    var wa;
+    if (rawWa.charAt(0) === '0') wa = '62' + rawWa.slice(1);
+    else if (rawWa.charAt(0) === '8') wa = '62' + rawWa;
+    else wa = rawWa;
+    if (nama.length < 2) { err.textContent = 'Mohon isi nama Anda.'; form.elements.nama.focus(); return; }
+    if (wa.length < 9 || wa.length > 15) { err.textContent = 'Mohon isi nomor HP atau WhatsApp yang aktif.'; form.elements.wa.focus(); return; }
+    if (pertanyaan.length < 3) { err.textContent = 'Mohon tuliskan pertanyaan Anda.'; form.elements.pertanyaan.focus(); return; }
+    var message = "Assalamu'alaikum Admin Mahkota Tahfizh.\nNama: " + nama +
+      "\nNomor HP/WhatsApp: " + form.elements.wa.value.trim() +
+      "\nProgram: " + program + "\nPertanyaan: " + pertanyaan;
+    var url = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(message);
+    if (window.mtoTrack) window.mtoTrack('Contact', { content_name: 'Tanya Admin via WhatsApp' }, { phone: wa });
+    window.location.href = url;
   });
-  document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-ask]');
-    if (t) { e.preventDefault(); open(); }
+  if (closeButton) closeButton.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) close();
   });
-  document.getElementById('askClose').addEventListener('click', close);
-  back.addEventListener('click', function () { if (hist.length > 1) { hist.pop(); draw(hist[hist.length - 1]); } });
-  modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
 })();
 </script>
 <script>
