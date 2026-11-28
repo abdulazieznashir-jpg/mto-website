@@ -1983,7 +1983,8 @@
       tier: qs.get('tier') || null
     });
   } catch (err) { /* abaikan */ }
-  document.getElementById('cekOpen').addEventListener('click', function () { openFlow({ mode: 'cek' }); });
+  var cekOpen = document.getElementById('cekOpen');
+  if (cekOpen) cekOpen.addEventListener('click', function () { openFlow({ mode: 'cek' }); });
   document.getElementById('cekClose').addEventListener('click', close);
   backBtn.addEventListener('click', back);
   document.getElementById('jamNext').addEventListener('click', function () {
