@@ -2203,9 +2203,11 @@
   } catch (err) { /* abaikan */ }
   document.getElementById('cekClose').addEventListener('click', close);
   backBtn.addEventListener('click', back);
-  document.getElementById('jamNext').addEventListener('click', function () {
+  // Tahap jam lama sudah digabung ke jadwal; pasang handler hanya bila tombol lama masih ada.
+  var jamNextLegacy = document.getElementById('jamNext');
+  if (jamNextLegacy) jamNextLegacy.addEventListener('click', function () {
     var sel = document.getElementById('jamSel');
-    if (!sel.value) { sel.focus(); return; }
+    if (!sel || !sel.value) { if (sel) sel.focus(); return; }
     S.jam = sel.value;
     done('jam');
   });
