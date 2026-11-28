@@ -1244,7 +1244,7 @@
     <!-- Tahap 1 (pintu Daftar): program -->
     <div class="flow-step" data-step="program">
       <h3>Program apa yang ingin Anda ikuti?</h3>
-      <p>Pilih program yang ingin dipelajari. Pada langkah berikutnya, kami bantu arahkan fokus belajar yang paling sesuai.</p>
+      <p>Pilih program dan fokus kelas di bawahnya. Setelah keduanya dipilih, tombol lanjut akan aktif.</p>
       <div class="flow-options">
         <button type="button" class="flow-option" data-pick="program" data-value="tahsin"><span class="flow-option-icon" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 10c7-2 13 0 19 4v25c-6-4-12-6-19-4zM43 10c-7-2-13 0-19 4v25c6-4 12-6 19-4z"/></svg></span><span class="flow-option-body"><span class="flow-option-title">Tahsin</span><span class="flow-option-desc">Memperbaiki bacaan: makhraj, sifat huruf, dan tajwid.</span></span></button>
         <button type="button" class="flow-option" data-pick="program" data-value="tahfidz"><span class="flow-option-icon" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 12c6-2 12 0 17 4v25c-5-4-11-6-17-4zM41 12c-6-2-12 0-17 4v25c5-4 11-6 17-4zM13 8h22"/></svg></span><span class="flow-option-body"><span class="flow-option-title">Tahfidz</span><span class="flow-option-desc">Setoran hafalan harian, baru maupun muroja'ah.</span></span></button>
@@ -1806,6 +1806,7 @@
       return;
     }
     if (key === 'jenisTahsin' || key === 'jenisTahfidz') {
+      S.program = key === 'jenisTahsin' ? 'tahsin' : 'tahfidz';
       S.jenis = v;
       if (P.tier && S.kelas && kelasList().indexOf(S.kelas) < 0) { P.tier = null; S.kelas = null; }
       markPicked(key, v);
@@ -1924,7 +1925,8 @@
   function renderProgramStage() {
     cek.querySelectorAll('[data-pick="program"]').forEach(function(b){var on=b.dataset.value===S.program;b.classList.toggle('is-selected',on);b.setAttribute('aria-pressed',String(on));});
     cek.querySelectorAll('[data-pick="jenisTahsin"],[data-pick="jenisTahfidz"]').forEach(function(b){var on=b.dataset.value===S.jenis;b.classList.toggle('is-selected',on);b.setAttribute('aria-pressed',String(on));});
-    cek.querySelectorAll('.combined-subchoices').forEach(function(g,i){g.hidden=(i===0?S.program!=='tahsin':S.program!=='tahfidz');});
+    // Fokus kelas harus tetap tampak; jika tersembunyi pendaftar tidak dapat melengkapi pilihan.
+    cek.querySelectorAll('.combined-subchoices').forEach(function(g){g.hidden=false;});
     var n=document.getElementById('programNext');if(n)n.disabled=!(S.program&&S.jenis);
   }
   function renderScheduleStage(){renderHari();renderKelas();if(S.kelas)renderDurasi();var n=document.getElementById('scheduleNext');if(n)n.disabled=!(S.hari&&S.kelas&&S.durasi&&S.jam);}
