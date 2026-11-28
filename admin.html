@@ -197,6 +197,14 @@
   .dmv-catat { font-size: 14px; font-weight: 600; color: #0A6CFF; text-decoration: none; white-space: nowrap; }
   .dmv-hapus { border: 0; background: transparent; font: 600 14px Inter, system-ui, sans-serif; color: #E5484D; cursor: pointer; padding: 0; white-space: nowrap; }
   .dmv-hapus:disabled { opacity: .5; cursor: default; }
+  .dmv-detail-btn { min-height: 36px; padding: 0 12px; border: 1px solid #D8C69C; border-radius: 999px; background: #FBF7EF; color: #76591D; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; }
+  .dmv-detail-btn:hover, .dmv-detail-btn:focus-visible { background: #F3E9D2; }
+  .dmv-detail-panel { flex: 1 0 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; padding: 14px; border: 1px solid #ECE7DE; border-radius: 12px; background: #FBFAF7; }
+  .dmv-detail-panel[hidden] { display: none !important; }
+  .dmv-detail-item { min-width: 0; display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
+  .dmv-detail-item span { color: #6E6E73; font-size: 12px; }
+  .dmv-detail-item b { color: #1D1D1F; font-size: 14px; font-weight: 600; }
+  @media (max-width: 600px) { .dmv-detail-panel { grid-template-columns: 1fr; } }
   .dmv-alur-langkah { position: relative; list-style: none; margin: 16px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .dmv-alur-langkah::before { content: ''; position: absolute; top: 10px; left: 12.5%; right: 12.5%; height: 3px; border-radius: 999px; background: #E5E5EA; }
   .dmv-alur-langkah li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; min-width: 0; }
@@ -4892,6 +4900,48 @@
     teks.appendChild(sel('span', [l.kelas, l.harga ? 'Rp ' + Number(l.harga).toLocaleString('id-ID') : ''].filter(Boolean).join(' · ')));
     baris.appendChild(teks);
     baris.appendChild(pkEl('span', 'dm-tahap ' + badgeKelas(l.badge), badgeTeks(l)));
+    if (l.status === 'diterima') {
+      var detailBtn = pkEl('button', 'dmv-detail-btn', 'Lihat detail');
+      detailBtn.type = 'button';
+      detailBtn.setAttribute('aria-expanded', 'false');
+      var panelDetail = document.createElement('div');
+      panelDetail.className = 'dmv-detail-panel';
+      panelDetail.hidden = true;
+      panelDetail.setAttribute('aria-label', 'Detail lead ' + (l.nama || ''));
+      var labelDetail = {
+        nama: 'Nama peserta', wa: 'Nomor WhatsApp', nomor_hp: 'Nomor HP',
+        kelas: 'Paket', program: 'Program', fokus: 'Fokus belajar',
+        durasi: 'Durasi', hari: 'Hari belajar', jam: 'Jam sesi', jam_mulai: 'Jam mulai',
+        harga: 'Harga', total: 'Total pembayaran', status: 'Status',
+        sumber: 'Sumber lead', dealmaker_email: 'Deal Maker',
+        created_at: 'Tanggal masuk', dibuat_at: 'Tanggal masuk',
+        bukti_at: 'Tanggal bukti transfer', jenis_kelamin: 'Jenis kelamin',
+        gender: 'Jenis kelamin', email: 'Email', catatan: 'Catatan'
+      };
+      Object.keys(l).forEach(function (k) {
+        var v = l[k];
+        if (v === null || v === undefined || v === '' || k === 'badge') return;
+        var teksNilai;
+        if (Array.isArray(v)) teksNilai = v.join(', ');
+        else if (typeof v === 'object') teksNilai = JSON.stringify(v);
+        else if ((k === 'harga' || k === 'total') && Number.isFinite(Number(v))) teksNilai = 'Rp ' + Number(v).toLocaleString('id-ID');
+        else if (/(created_at|dibuat_at|bukti_at|tanggal)/i.test(k)) teksNilai = waktuWib(v) || String(v);
+        else teksNilai = String(v);
+        var item = document.createElement('div');
+        item.className = 'dmv-detail-item';
+        item.appendChild(sel('span', labelDetail[k] || k.replace(/_/g, ' ').replace(/\b\w/g, function (huruf) { return huruf.toUpperCase(); })));
+        item.appendChild(sel('b', teksNilai));
+        panelDetail.appendChild(item);
+      });
+      detailBtn.addEventListener('click', function () {
+        var buka = panelDetail.hidden;
+        panelDetail.hidden = !buka;
+        detailBtn.setAttribute('aria-expanded', String(buka));
+        detailBtn.textContent = buka ? 'Tutup detail' : 'Lihat detail';
+      });
+      baris.appendChild(detailBtn);
+      baris.appendChild(panelDetail);
+    }
     if (l.status !== 'diterima') {
       var catat = pkEl('a', 'dmv-catat', 'Catat follow up');
       catat.href = '#followup';
