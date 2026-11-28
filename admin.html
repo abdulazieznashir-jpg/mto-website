@@ -1225,6 +1225,7 @@
               <button type="button" role="tab" class="dmv-tab-pil" data-dm-antre="closing" aria-selected="false">Closing <span id="dmAntreClosing">0</span></button>
             </div>
             <div id="dmAntreanDaftar" class="dmv-antre-daftar"></div>
+            <button type="button" class="pk-tombol-kedua" id="dmAntreanBerikutnya" hidden>Muat 20 antrean lagi</button>
             <p class="bd-kosong" id="dmAntreanKosong" hidden>Tidak ada item di antrean ini.</p>
           </section>
           <section class="dmv-kartu dmv-alur" aria-labelledby="dmJudulAlur">
@@ -1261,6 +1262,7 @@
           <input type="search" id="fuCari" class="dm-cari" placeholder="Cari nama atau nomor" aria-label="Cari nama atau nomor">
         </div>
         <div class="dm-daftar" id="fuDaftar"></div>
+        <button type="button" class="pk-tombol-kedua" id="fuTampilkanLainnya" hidden>Muat 20 lead lagi</button>
         <p class="bd-kosong" id="fuKosong" hidden><b>Tidak ada lead di tahap ini</b><br>Coba pilih tahap follow up lainnya.</p>
         <p class="bd-kosong" id="fuGalat" hidden>Data follow up belum bisa dimuat. Muat ulang halaman.</p>
       </div>
@@ -1301,6 +1303,7 @@
             </label>
           </div>
           <div id="pkKartu"></div>
+          <button type="button" class="pk-tombol-kedua" id="pkTampilkanLainnya" hidden>Muat 20 peserta lagi</button>
           <p class="pk-kosong" id="pkKosong" hidden>Belum ada peserta yang menunggu pengajar.</p>
           <div class="pk-panel" id="pkPanel" hidden>
             <div class="pk-panel-kartu" role="dialog" aria-modal="true" aria-labelledby="pkPanelNama">
@@ -1834,7 +1837,7 @@
       pengaturan: muatPengaturanJadwal, transkrip: muatUsulanTranskrip
     };
     var PRIORITAS = {
-      dashboard: ['dashboard', 'pesertaBaru', 'menunggu', 'notif'],
+      dashboard: ['dashboard', 'pesertaBaru', 'menunggu'],
       murid: ['murid', 'pembayaran'],
       pengajar: ['pengajar', 'murid', 'guru'],
       jadwal: ['jadwal'], pertemuan: ['pertemuan'], periode: ['periode'], permintaan: ['permintaan'],
@@ -1844,20 +1847,16 @@
     if (rute === 'pengajar' && window.MTO_PASTIKAN_HALAQOH) window.MTO_PASTIKAN_HALAQOH();
     var awal = PRIORITAS[rute] || PRIORITAS.dashboard;
     var sudah = {};
-    function jalankan(kunci) {
-      if (sudah[kunci] || !SEMUA[kunci]) return;
+    function jalankan(kunci, paksa) {
+      if ((!paksa && sudah[kunci]) || !SEMUA[kunci]) return;
       sudah[kunci] = true;
       try { SEMUA[kunci](); } catch (e) { /* satu pemuat gagal tidak boleh menghentikan yang lain */ }
     }
+    window.MTO_MUAT_RUTE = function (nilai) {
+      var kunci = String(nilai || window.location.hash || '').replace(/^#/, '');
+      (PRIORITAS[kunci] || []).forEach(function (nama) { jalankan(nama, true); });
+    };
     awal.forEach(jalankan);
-    var sisa = Object.keys(SEMUA).filter(function (k) { return !sudah[k]; });
-    var urut = ['dashboard', 'notif', 'murid', 'pembayaran', 'pengajar', 'guru', 'belumGuru', 'pesertaBaru', 'menunggu'];
-    sisa.sort(function (x, y) { var i = urut.indexOf(x), j = urut.indexOf(y); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
-    (function berikut() {
-      var bagian = sisa.splice(0, 3);
-      bagian.forEach(jalankan);
-      if (sisa.length) setTimeout(berikut, 250);
-    })();
   }).catch(kembali);
 
   /* Murid: isi tabel desktop dari admin_daftar_murid. Teks dimasukkan lewat textContent (aman dari HTML). */
@@ -1867,6 +1866,7 @@
     return el;
   }
   var MURID = [];
+  var JUMLAH_MURID = null;
   var BELUM = {};
   var LUNAS = {};
   var HALAMAN_UKURAN = 20;
@@ -2099,6 +2099,7 @@
     sb.rpc('admin_daftar_murid_baru').then(function (r) {
       if (r.error || !Array.isArray(r.data)) { MURID = []; tampilMurid(); pesanMurid('Daftar murid belum bisa dimuat.'); return; }
       MURID = r.data;
+      JUMLAH_MURID = MURID.length;
       setAngka('murid_diterima', MURID.length);
       isiBeranda();
       if (!RINGKASAN_OK) isiNotifikasiLokal(true);
@@ -2114,6 +2115,7 @@
   var PK_KELAS = 'semua';
   var PK_JK = 'semua';
   var PK_CARI = '';
+  var PK_TAMPIL_BATAS = 20;
   var PK_URUT = 'lama';
   var PK_AKTIF = null;
   var PK_PENGAJAR = '';
@@ -2145,28 +2147,32 @@
     return el;
   }
   var SARAN = {};
+  var SARAN_MEMUAT = {};
   function muatPesertaBaru() {
     SARAN = {};
+    SARAN_MEMUAT = {};
     sb.rpc('admin_daftar_peserta_grup').then(function (r) {
       PESERTA_BARU = (!r.error && Array.isArray(r.data)) ? r.data : null;
       tampilPesertaBaru();
-      muatSemuaSaran();
     }).catch(function () { PESERTA_BARU = null; tampilPesertaBaru(); });
   }
-  function muatSemuaSaran() {
-    if (!Array.isArray(PESERTA_BARU)) return;
-    var janji = PESERTA_BARU.map(function (p) {
-      return Promise.all([
-        sb.rpc('ustadz_cocok', { p_pendaftaran: p.id }),
-        sb.rpc('ustadz_terdekat', { p_pendaftaran: p.id })
-      ]).then(function (h) {
-        SARAN[p.id] = {
-          cocok: (!h[0].error && Array.isArray(h[0].data)) ? h[0].data : [],
-          terdekat: (!h[1].error && Array.isArray(h[1].data)) ? h[1].data : []
-        };
-      }).catch(function () { SARAN[p.id] = { cocok: [], terdekat: [], gagal: true }; });
+  function muatSaranPeserta(p) {
+    if (!p || SARAN[p.id] || SARAN_MEMUAT[p.id]) return;
+    SARAN_MEMUAT[p.id] = true;
+    SARAN[p.id] = { loading: true, cocok: [], terdekat: [] };
+    Promise.all([
+      sb.rpc('ustadz_cocok', { p_pendaftaran: p.id }),
+      sb.rpc('ustadz_terdekat', { p_pendaftaran: p.id })
+    ]).then(function (h) {
+      SARAN[p.id] = {
+        cocok: (!h[0].error && Array.isArray(h[0].data)) ? h[0].data : [],
+        terdekat: (!h[1].error && Array.isArray(h[1].data)) ? h[1].data : []
+      };
+      if (PK_AKTIF && PK_AKTIF.id === p.id) pkTahap('detail');
+    }).catch(function () {
+      SARAN[p.id] = { cocok: [], terdekat: [], gagal: true };
+      if (PK_AKTIF && PK_AKTIF.id === p.id) pkTahap('detail');
     });
-    Promise.all(janji).then(function () { tampilPesertaBaru(); });
   }
   function isiSaran(wadah, p) {
     wadah.innerHTML = '';
@@ -2174,6 +2180,8 @@
     var judul = '';
     var detail = '';
     if (!s) {
+      judul = 'Buka detail untuk melihat saran pengajar';
+    } else if (s.loading) {
       judul = 'Mencari saran…';
     } else if (s.gagal) {
       judul = 'Saran belum bisa dimuat';
@@ -2191,7 +2199,8 @@
     wadah.appendChild(pkEl('b', '', judul));
     if (detail) wadah.appendChild(pkEl('small', '', detail));
   }
-  function tampilPesertaBaru() {
+  function tampilPesertaBaru(tambah) {
+    if (!tambah) PK_TAMPIL_BATAS = 20;
     renderBeranda();
     var wadah = document.getElementById('pkKartu');
     if (!wadah) return;
@@ -2204,6 +2213,8 @@
     wadah.innerHTML = '';
     if (PESERTA_BARU === null) {
       if (jumlah) jumlah.textContent = '—';
+      var tombolLagiGagal = document.getElementById('pkTampilkanLainnya');
+      if (tombolLagiGagal) tombolLagiGagal.hidden = true;
       wadah.appendChild(pkEl('p', 'pk-kosong', 'Daftar peserta belum bisa dimuat.'));
       return;
     }
@@ -2247,7 +2258,14 @@
       kosong.hidden = tampil.length > 0;
       kosong.textContent = base.length === 0 ? 'Belum ada peserta yang menunggu pengajar.' : 'Tidak ada peserta yang cocok.';
     }
-    tampil.forEach(function (p) { wadah.appendChild(kartuPeserta(p)); });
+    var jumlahTampil = Math.min(PK_TAMPIL_BATAS, tampil.length);
+    tampil.slice(0, PK_TAMPIL_BATAS).forEach(function (p) { wadah.appendChild(kartuPeserta(p)); });
+    var tombolLagi = document.getElementById('pkTampilkanLainnya');
+    if (tombolLagi) {
+      var sisaPeserta = tampil.length - jumlahTampil;
+      tombolLagi.hidden = sisaPeserta <= 0;
+      if (sisaPeserta > 0) tombolLagi.textContent = 'Tampilkan ' + Math.min(20, sisaPeserta) + ' peserta lagi (' + sisaPeserta + ' tersisa)';
+    }
   }
   function kartuPeserta(p) {
     var item = pkEl('article', 'pk-kartu');
@@ -2279,6 +2297,7 @@
     pkTahap('detail');
     var panel = document.getElementById('pkPanel');
     if (panel) panel.hidden = false;
+    muatSaranPeserta(p);
   }
   function tutupPanelPeserta() {
     var panel = document.getElementById('pkPanel');
@@ -2455,6 +2474,8 @@
     });
     var cari = document.getElementById('pkCari');
     if (cari) cari.addEventListener('input', function () { PK_CARI = cari.value.trim().toLowerCase(); tampilPesertaBaru(); });
+    var lainnya = document.getElementById('pkTampilkanLainnya');
+    if (lainnya) lainnya.addEventListener('click', function () { PK_TAMPIL_BATAS += 20; tampilPesertaBaru(true); });
     var urut = document.getElementById('pkUrut');
     if (urut) urut.addEventListener('change', function () { PK_URUT = urut.value; tampilPesertaBaru(); });
     var tutup = document.getElementById('pkTutup');
@@ -2748,7 +2769,7 @@
   function renderBeranda() {
     var daftar = document.getElementById('bdDaftar');
     if (!daftar) return;
-    var total = Array.isArray(MURID) && MURID.length ? MURID.length : null;
+    var total = typeof JUMLAH_MURID === 'number' ? JUMLAH_MURID : (Array.isArray(MURID) && MURID.length ? MURID.length : null);
     var set = function (id, teks) { var el = document.getElementById(id); if (el) el.textContent = teks; };
     set('bdTotal', total === null ? '—' : String(total));
     set('bdBelumPengajar', Array.isArray(PESERTA_BARU) ? String(PESERTA_BARU.length) : '—');
@@ -4221,7 +4242,9 @@
         return;
       }
       var data = r.data;
+      if (data.murid_diterima !== undefined) JUMLAH_MURID = Number(data.murid_diterima) || 0;
       RINGKASAN_OK = true;
+      renderBeranda();
       isiNotifikasi(data);
       var jumlahMenunggu = Number(data.permintaan_keluar || 0) + Number(data.permintaan_ganti || 0) + Number(data.usulan_jadwal || 0);
       document.querySelectorAll('[data-lencana="permintaan"]').forEach(function (el) {
@@ -4312,7 +4335,7 @@
   var ntSemuaTombol = document.getElementById('ntSemua');
   if (ntSemuaTombol) ntSemuaTombol.addEventListener('click', tandaiSemuaNotif);
   window.addEventListener('hashchange', function () { if (location.hash === '#notifikasi') muatNotifikasiAdmin(); });
-  setInterval(function () { if (window.MTO_ADMIN) muatNotifikasiAdmin(); }, 60000);
+  setInterval(function () { if (window.MTO_ADMIN && location.hash === '#notifikasi') muatNotifikasiAdmin(); }, 60000);
 
   /* Tab Transkrip: data dari fungsi dm_transkrip (database). Owner melihat ringkasan semua Deal Maker; Deal Maker melihat miliknya sendiri. */
   var TR_DM_EMAIL = ['dzikrymaoelana@gmail.com', 'mahkota.to15@gmail.com', 'nurushofwilcans@gmail.com', 'nafaaliffauziah@gmail.com'];
@@ -4506,6 +4529,8 @@
     if (kerangka) kerangka.hidden = true;
     if (h === 'dealmaker') muatDealMaker();
     if (h === 'followup') muatFollowUp();
+    if (aktif === 'dealmaker' && h === 'transkrip') muatUsulanTranskrip();
+    if (aktif === 'dealmaker' && h === 'notifikasi') muatNotifikasiAdmin();
   }
   /* Switch Account: khusus Owner. Hanya mengubah tampilan di browser; pembatasan data tetap di database. */
   /* Switch Account: khusus Owner. Hanya mengubah tampilan di browser; pembatasan data tetap di database. */
@@ -4755,6 +4780,7 @@
     return isNaN(d.getTime()) ? '' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
   }
   var DM_ANTRE = 'verifikasi';
+  var DM_TAMPIL_BATAS = 20;
   var DM_HITUNG = null;
   var DM_V2_SIAP = false;
   function dmIsi(id, teks) {
@@ -4794,15 +4820,22 @@
     var kosong = document.getElementById('dmAntreanKosong');
     if (!wadah || !DM_HITUNG) return;
     var list = DM_ANTRE === 'verifikasi' ? DM_HITUNG.verif : (DM_ANTRE === 'followup' ? DM_HITUNG.fu : DM_HITUNG.closing);
-    var tampil = list.slice(0, 50);
+    var tampil = list.slice(0, DM_TAMPIL_BATAS);
     wadah.textContent = '';
-    if (kosong) kosong.hidden = tampil.length > 0;
+    if (kosong) kosong.hidden = list.length > 0;
     tampil.forEach(function (l) {
       wadah.appendChild(DM_ANTRE === 'verifikasi' ? buatKartuVerifikasi(l) : buatBarisLeadDm(l));
     });
+    var lainnya = document.getElementById('dmAntreanBerikutnya');
+    if (lainnya) {
+      var sisa = list.length - tampil.length;
+      lainnya.hidden = sisa <= 0;
+      if (sisa > 0) lainnya.textContent = 'Tampilkan ' + Math.min(20, sisa) + ' antrean lagi (' + sisa + ' tersisa)';
+    }
   }
   function dmPilihAntre(nama) {
     DM_ANTRE = nama;
+    DM_TAMPIL_BATAS = 20;
     document.querySelectorAll('[data-dm-antre]').forEach(function (x) {
       var aktif = x.getAttribute('data-dm-antre') === nama;
       x.classList.toggle('dmv-tab-aktif', aktif);
@@ -4821,6 +4854,11 @@
         var judul = document.getElementById('dmJudulAntrean');
         if (judul && judul.scrollIntoView) judul.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
+    });
+    var lainnya = document.getElementById('dmAntreanBerikutnya');
+    if (lainnya) lainnya.addEventListener('click', function () {
+      DM_TAMPIL_BATAS += 20;
+      gambarAntreanDm();
     });
   }
   /* Hapus pendaftaran secara manual (hanya pendaftaran; lead dari sheet tidak bisa dihapus di sini) */
@@ -4994,6 +5032,7 @@
     sb.rpc('dm_daftar_lead', { p_filter: 'semua', p_email: fuPicAktif() }).then(function (r) {
       if (r.error || !r.data) return;
       DM_SEMUA = r.data.daftar || [];
+      DM_TAMPIL_BATAS = 20;
       gambarDaftarDm();
     });
   }
@@ -5055,8 +5094,14 @@
     return baris;
   }
   var FU_DATA = [];
+  var FU_BATAS = 20;
+  var FU_CARI_TIMER = null;
   document.addEventListener('input', function (e) {
-    if (e.target && e.target.id === 'fuCari') gambarFuDaftar();
+    if (e.target && e.target.id === 'fuCari') {
+      FU_BATAS = 20;
+      if (FU_CARI_TIMER) clearTimeout(FU_CARI_TIMER);
+      FU_CARI_TIMER = setTimeout(gambarFuDaftar, 120);
+    }
   });
   /* Menampilkan daftar follow up sesuai kolom cari (nama, atau sebagian nomor WA) */
   function gambarFuDaftar() {
@@ -5074,8 +5119,14 @@
       return !!angka && String(l.wa || '').replace(/\D/g, '').indexOf(angka) > -1;
     });
     wadah.innerHTML = '';
-    hasil.forEach(function (l) { wadah.appendChild(buatBarisFU(l)); });
+    hasil.slice(0, FU_BATAS).forEach(function (l) { wadah.appendChild(buatBarisFU(l)); });
     if (kosong) kosong.hidden = hasil.length > 0;
+    var lainnya = document.getElementById('fuTampilkanLainnya');
+    if (lainnya) {
+      var sisa = hasil.length - Math.min(FU_BATAS, hasil.length);
+      lainnya.hidden = sisa <= 0;
+      if (sisa > 0) lainnya.textContent = 'Tampilkan ' + Math.min(20, sisa) + ' lead lagi (' + sisa + ' tersisa)';
+    }
   }
   function muatFollowUp() {
     var sb = window.MTO_ADMIN && window.MTO_ADMIN.sb;
@@ -5094,26 +5145,32 @@
       wadah.innerHTML = '';
       var daftar = r.data.daftar || [];
       FU_DATA = daftar;
+      FU_BATAS = 20;
       gambarFuDaftar();
     }).catch(function () { var g = document.getElementById('fuGalat'); if (g) g.hidden = false; });
   }
   function pasangFollowUp() {
-    var kolomCari = document.getElementById('fuCari');
-    if (kolomCari) kolomCari.addEventListener('input', gambarFuDaftar);
     var tombol = document.querySelectorAll('[data-fu]');
     for (var i = 0; i < tombol.length; i++) {
       tombol[i].addEventListener('click', function (e) {
         var pilih = e.currentTarget;
         FU_FILTER = pilih.getAttribute('data-fu');
+        FU_BATAS = 20;
         for (var j = 0; j < tombol.length; j++) tombol[j].setAttribute('aria-pressed', String(tombol[j] === pilih));
         muatFollowUp();
       });
     }
+    var lainnya = document.getElementById('fuTampilkanLainnya');
+    if (lainnya) lainnya.addEventListener('click', function () {
+      FU_BATAS += 20;
+      gambarFuDaftar();
+    });
   }
   window.addEventListener('hashchange', function () {
     if (!window.MTO_ADMIN) return;
     tampilRute();
     if (location.hash === '#pengajar' && window.MTO_PASTIKAN_HALAQOH) window.MTO_PASTIKAN_HALAQOH();
+    if (window.MTO_MUAT_RUTE) window.MTO_MUAT_RUTE(location.hash);
   });
   window.MTO_TAMPIL_RUTE = tampilRute;
 })();
