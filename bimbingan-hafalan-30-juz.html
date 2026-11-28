@@ -2131,7 +2131,30 @@
 </div>
 <script>
 (function () {
-  var WA = '6285727533000';
+  var SUPABASE_URL = 'https://bvltmjurkgnzmwtgdaic.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g';
+  var SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';
+  var sbClient = null;
+  var sbLoading = null;
+  function getSupabaseClient() {
+    if (sbClient) return Promise.resolve(sbClient);
+    if (window.supabase) {
+      sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      return Promise.resolve(sbClient);
+    }
+    if (!sbLoading) sbLoading = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = SUPABASE_JS;
+      script.onload = function () {
+        if (!window.supabase) { reject(new Error('Supabase tidak tersedia')); return; }
+        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        resolve(sbClient);
+      };
+      script.onerror = function () { reject(new Error('Supabase gagal dimuat')); };
+      document.head.appendChild(script);
+    });
+    return sbLoading;
+  }
   var modal = document.getElementById('askModal');
   var body = document.getElementById('askBody');
   var title = document.getElementById('askTitle');
@@ -2143,14 +2166,14 @@
     title.textContent = 'Tanya Admin via WhatsApp';
     body.innerHTML =
       '<form class="ask-form" id="askKontak" novalidate>' +
-        '<p class="ask-kecil">Isi data singkat ini. WhatsApp akan terbuka dengan pesan yang sudah disiapkan untuk admin.</p>' +
+        '<p class="ask-kecil">Isi data singkat ini. Data akan dicatat untuk admin yang mendapat giliran, lalu WhatsApp terbuka dengan pesan yang sudah disiapkan.</p>' +
         '<label>Nama<input name="nama" autocomplete="name" maxlength="100" placeholder="Nama Anda" required></label>' +
         '<label>Nomor HP / WhatsApp<input name="wa" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08xxxxxxxxxx" required></label>' +
         '<label>Program yang ingin ditanyakan<select name="program"><option value="">Pilih program (opsional)</option><option>Tahsin</option><option>Pra Tahsin</option><option>Ziyadah</option><option>Muroja\'ah</option><option>Belum yakin</option></select></label>' +
         '<label>Pertanyaan<textarea name="pertanyaan" rows="4" maxlength="800" placeholder="Tuliskan pertanyaan Anda" required></textarea></label>' +
         '<p class="ask-err" id="askErr" role="alert"></p>' +
         '<button type="submit" class="ask-btn ask-btn-wa">Lanjut ke WhatsApp</button>' +
-        '<p class="ask-kecil">Data yang Anda isi akan dimasukkan ke pesan WhatsApp untuk admin.</p>' +
+        '<p class="ask-kecil">Nama, nomor, dan program dicatat untuk admin yang mendapat giliran. Pertanyaan ikut dikirim dalam pesan WhatsApp.</p>' +
       '</form>';
   }
   function open() {
@@ -2179,6 +2202,7 @@
     if (!form || form.id !== 'askKontak') return;
     e.preventDefault();
     var err = document.getElementById('askErr');
+    var submitButton = form.querySelector('[type="submit"]');
     var nama = form.elements.nama.value.trim();
     var rawWa = form.elements.wa.value.replace(/\D/g, '');
     var pertanyaan = form.elements.pertanyaan.value.trim();
@@ -2190,12 +2214,38 @@
     if (nama.length < 2) { err.textContent = 'Mohon isi nama Anda.'; form.elements.nama.focus(); return; }
     if (wa.length < 9 || wa.length > 15) { err.textContent = 'Mohon isi nomor HP atau WhatsApp yang aktif.'; form.elements.wa.focus(); return; }
     if (pertanyaan.length < 3) { err.textContent = 'Mohon tuliskan pertanyaan Anda.'; form.elements.pertanyaan.focus(); return; }
-    var message = "Assalamu'alaikum Admin Mahkota Tahfizh.\nNama: " + nama +
-      "\nNomor HP/WhatsApp: " + form.elements.wa.value.trim() +
-      "\nProgram: " + program + "\nPertanyaan: " + pertanyaan;
-    var url = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(message);
-    if (window.mtoTrack) window.mtoTrack('Contact', { content_name: 'Tanya Admin via WhatsApp' }, { phone: wa });
-    window.location.href = url;
+
+    err.textContent = '';
+    submitButton.disabled = true;
+    submitButton.textContent = 'Menghubungkan ke admin...';
+    getSupabaseClient().then(function (sb) {
+      return sb.rpc('daftar_kontak', {
+        p_nama: nama,
+        p_wa: wa,
+        p_program: program,
+        p_kelas: null,
+        p_durasi: null
+      });
+    }).then(function (hasil) {
+      if (hasil.error) throw hasil.error;
+      var lead = hasil.data;
+      if (Array.isArray(lead)) lead = lead[0];
+      var nomorAdmin = String(lead && lead.wa_admin || '').replace(/\D/g, '');
+      if (nomorAdmin.length < 9 || nomorAdmin.length > 15) throw new Error('PIC belum memiliki nomor WhatsApp aktif.');
+
+      var picNama = String(lead.pic_nama || 'Admin Mahkota Tahfizh');
+      var message = "Assalamu'alaikum " + picNama + ". Saya menghubungi dari website Mahkota Tahfizh.\n" +
+        "Nama: " + nama +
+        "\nNomor HP/WhatsApp: " + form.elements.wa.value.trim() +
+        "\nProgram: " + program + "\nPertanyaan: " + pertanyaan;
+      var url = 'https://wa.me/' + nomorAdmin + '?text=' + encodeURIComponent(message);
+      if (window.mtoTrack) window.mtoTrack('Contact', { content_name: 'Tanya Admin via WhatsApp', content_category: picNama }, { phone: wa });
+      window.location.href = url;
+    }).catch(function () {
+      err.textContent = 'Data belum berhasil dikirim ke admin. Periksa koneksi internet lalu tekan tombol ini lagi.';
+      submitButton.disabled = false;
+      submitButton.textContent = 'Lanjut ke WhatsApp';
+    });
   });
   if (closeButton) closeButton.addEventListener('click', close);
   document.addEventListener('keydown', function (e) {
