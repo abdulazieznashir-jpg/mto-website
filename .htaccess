@@ -1,5 +1,9 @@
 RewriteEngine On
 
+# Alamat iklan lama tetap bekerja: teruskan ke landing page interaktif baru.
+RewriteRule ^interaktif/(index\.html)?$ /bimbingan-hafalan-30-juz [R=301,L,NC]
+RewriteRule ^interaktif$ /bimbingan-hafalan-30-juz [R=301,L,NC]
+
 # Alamat tanpa .html (kecuali index): /program-afiliasi -> program-afiliasi.html
 # Garis miring di akhir dialihkan ke alamat tanpa garis miring (hanya jika halamannya ada)
 RewriteCond %{DOCUMENT_ROOT}/$1.html -f
