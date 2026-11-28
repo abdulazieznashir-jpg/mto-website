@@ -302,6 +302,11 @@
   .flow-step .step-admin-link { display:flex; align-items:center; justify-content:center; gap:9px; box-sizing:border-box; width:100%; margin:12px auto 0; padding:15px 18px; border:1px solid #e8dfd1; border-radius:999px; background:#fff; color:#80602f; text-align:center; text-decoration:none; font-size:15px; font-weight:600; }
   .flow-step .step-admin-link svg { width:21px; height:21px; flex:0 0 21px; display:block; }
   .flow-step .step-admin-link:focus-visible { outline:2px solid #BE966A; outline-offset:3px; }
+  .combined-subchoices, .combined-schedule-block { margin-top:20px; padding-top:16px; border-top:1px solid #e5e5e7; }
+  .combined-subchoices h4 { margin:0 0 10px; font-size:17px; }
+  .combined-schedule-block > h3 { font-size:18px; margin:0 0 10px; }
+  .combined-schedule-block > p { margin:0 0 12px; color:var(--text-secondary); }
+  .combined-schedule-block #dayNext, .combined-schedule-block #packageNext { display:none !important; }
   .flow-step [data-step-next] { display:block; width:100%; margin-top:22px; padding:16px 22px; border:0; border-radius:999px; background:#b88b32; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
   .flow-step [data-pick].is-selected { border-color:#b88b32; background:#fff9ed; box-shadow:0 0 0 1px #b88b32; }
   [data-step="program"] .flow-option.is-selected { border-color:#b88b32; background:#fff9ed; box-shadow:0 0 0 1px #b88b32; }
@@ -1208,7 +1213,7 @@
     </div>
     <div class="journey-head">
       <ol class="journey-progress" id="journeyProgress" aria-label="Progres pendaftaran"></ol>
-      <span class="journey-count" id="journeyCount">1 dari 9</span>
+      <span class="journey-count" id="journeyCount">1 dari 4</span>
     </div>
 
     <div class="flow-step" data-step="nama">
@@ -1421,6 +1426,21 @@
 
   var steps = {};
   cek.querySelectorAll('.flow-step').forEach(function (el) { steps[el.dataset.step] = el; });
+  function mergeRegistrationStages() {
+    [['Fokus Tahsin','jenisTahsin'],['Fokus Tahfidz','jenisTahfidz']].forEach(function(pair) {
+      var src=steps[pair[1]], dst=steps.program; if(!src||!dst)return;
+      var box=document.createElement('section');box.className='combined-subchoices';var h=document.createElement('h4');h.textContent=pair[0];box.appendChild(h);
+      var opts=src.querySelector('.flow-options');if(opts)box.appendChild(opts);dst.insertBefore(box,dst.querySelector('#programNext'));src.remove();
+    });
+    ['kelas','durasi'].forEach(function(key){var src=steps[key];if(!src)return;var box=document.createElement('section');box.className='combined-schedule-block';while(src.firstChild)box.appendChild(src.firstChild);steps.hari.appendChild(box);src.remove();});
+    ['jam','nama','profil'].forEach(function(key){if(steps[key])steps[key].remove();});
+    var c=steps.kontak, old=c.querySelector('[data-profile-next]');if(old)old.remove();
+    var n=document.createElement('button');n.type='button';n.id='contactNext';n.dataset.profileNext='kontak';n.className='btn btn-primary btn-lg cek-full profile-next';n.textContent='Lanjut ke ringkasan';n.disabled=true;c.appendChild(n);
+    var sn=document.createElement('button');sn.type='button';sn.id='scheduleNext';sn.className='btn btn-primary btn-lg cek-full';sn.textContent='Lanjutkan';steps.hari.appendChild(sn);
+    ['dayNext','packageNext'].forEach(function(id){var b=document.getElementById(id);if(b)b.hidden=true;});
+    ['nama','profil','jenisTahsin','jenisTahfidz','kelas','durasi','jam'].forEach(function(k){delete steps[k];});
+  }
+  mergeRegistrationStages();
   var backBtn = document.getElementById('cekBack');
   var stageEl = document.getElementById('cekStage');
   var barEl = document.getElementById('cekBar');
@@ -1696,31 +1716,20 @@
     if (S.mode === 'cek') {
       r.push('untuk', 'kondisi', 'harapan', 'rekom');
       return r;
-    } else {
-      r.push('nama');
-      if (!P.program) r.push('program');
-      if (!P.jenis) r.push(S.program === 'tahfidz' ? 'jenisTahfidz' : 'jenisTahsin');
-      r.push('hari');
-      if (!P.tier) r.push('kelas');
-      r.push('durasi', 'profil', 'kontak', 'ringkasan');
-    }
+    } else { r.push('program', 'hari', 'kontak', 'ringkasan'); }
     return r;
   }
-  function namaValid() { return !!(S.sapaan && S.sapaan.trim().length >= 2 && S.nama && S.nama.trim().length >= 3); }
+  function namaValid() { return !!(S.nama && S.nama.trim().length >= 3); }
   function tglValid() {
     if (!S.tgl) return false;
     var d = new Date(S.tgl + 'T00:00:00');
     return !isNaN(d.getTime()) && d <= new Date();
   }
-  function profilValid() { return !!(S.jk && tglValid()); }
-  function kontakValid() { return !!(waCocok() && emailValid() && S.confirm); }
-  function registrationValid() {
-    return namaValid() && profilValid() && kontakValid() && !!(S.program && S.jenis && S.hari && S.kelas && S.durasi && S.jam);
-  }
+  function profilValid() { return true; }
+  function kontakValid() { return !!(namaValid() && waValid() && emailValid()); }
+  function registrationValid() { return kontakValid() && !!(S.program && S.jenis && S.hari && S.kelas && S.durasi && S.jam); }
   function profileStepMessage(step) {
-    if (step === 'nama') return namaValid() ? '' : (!S.sapaan || S.sapaan.trim().length < 2 ? 'Isi nama panggilan agar kami bisa menyapa Anda.' : 'Isi nama lengkap yang ingin dicantumkan pada sertifikat.');
-    if (step === 'profil') return !S.jk ? 'Pilih jenis kelamin.' : (!tglValid() ? 'Isi tanggal lahir yang benar dan tidak melebihi hari ini.' : '');
-    if (step === 'kontak') return !waValid() ? 'Isi nomor WhatsApp yang aktif.' : (!waCocok() ? (S.wa2 ? jelasBedaWa() : 'Ketik ulang nomor WhatsApp untuk memastikan tidak salah.') : (!emailValid() ? 'Isi alamat email dengan format yang benar.' : (!S.confirm ? 'Centang konfirmasi bahwa nomor WhatsApp sudah benar.' : '')));
+    if (step === 'kontak') return !namaValid() ? 'Isi nama lengkap peserta.' : (!waValid() ? 'Isi nomor WhatsApp aktif.' : (!emailValid() ? 'Isi email dengan format yang benar.' : ''));
     return '';
   }
   function updateProfileStage(step) {
@@ -1732,14 +1741,10 @@
     if (h) h.textContent = msg;
   }
   function renderRegistrationFields(step) {
-    var target = document.getElementById(step === 'nama' ? 'nameFields' : step === 'profil' ? 'profileFields' : 'contactFields');
+    var target = document.getElementById('contactFields');
     if (!target) return;
     if (step === 'nama') {
-      target.innerHTML =
-        '<label>Nama panggilan<input class="cek-input" type="text" name="sapaan" autocomplete="nickname" maxlength="60" placeholder="Contoh: Firdaus" value="' + esc(S.sapaan || '') + '"></label>' +
-        '<p class="interactive-field-help">Dipakai untuk sapaan yang muncul selama proses pendaftaran.</p>' +
-        '<label>Nama lengkap untuk sertifikat<input class="cek-input" type="text" name="nama" autocomplete="name" maxlength="120" placeholder="Tulis sesuai penulisan yang diinginkan" value="' + esc(S.nama || '') + '"></label>' +
-        '<p class="interactive-field-help">Periksa ejaan nama ini; nama tersebut akan dicetak pada sertifikat.</p>';
+      target.innerHTML = '<label>Nama lengkap peserta<input class="cek-input" type="text" name="nama" autocomplete="name" maxlength="120" placeholder="Nama lengkap" value="' + esc(S.nama || '') + '"></label>';
     } else if (step === 'profil') {
       var seg = function(v,t) { return '<label class="cek-jk-pilih"><input type="radio" name="cekJk" value="' + v + '"' + (S.jk === v ? ' checked' : '') + '><span>' + t + '</span></label>'; };
       target.innerHTML =
@@ -1750,10 +1755,9 @@
         return '<option value="' + o[0] + '"' + ((S.kodeNeg || 'ID') === o[0] ? ' selected' : '') + '>' + flagOf(o[0]) + ' ' + o[1] + ' (+' + o[2] + ')</option>';
       }).join('');
       target.innerHTML =
-        '<div class="cek-wa"><label for="interactiveWa">Nomor WhatsApp</label><div class="cek-wa-row"><select name="kodeNeg" class="cek-input cek-kode" aria-label="Kode negara">' + sel + '</select><input id="interactiveWa" type="tel" name="wa" class="cek-input" inputmode="numeric" autocomplete="tel" placeholder="812xxxxxxxx" value="' + esc(waTampil(S.wa)) + '"></div></div>' +
-        '<label>Ulangi nomor WhatsApp<input type="tel" name="wa2" class="cek-input" inputmode="numeric" autocomplete="off" placeholder="Ketik ulang nomor yang sama" value="' + esc(waTampil(S.wa2)) + '"></label>' +
-        '<label>Email<input type="email" name="email" class="cek-input" autocomplete="email" placeholder="nama@email.com" value="' + esc(S.email || '') + '"></label>' +
-        '<label class="cek-check"><input type="checkbox" name="cekConfirm"' + (S.confirm ? ' checked' : '') + '><span>Saya memastikan nomor WhatsApp di atas sudah benar dan aktif.</span></label>';
+        '<label>Nama lengkap peserta<input class="cek-input" type="text" name="nama" autocomplete="name" maxlength="120" placeholder="Nama lengkap" value="' + esc(S.nama || '') + '"></label>' +
+        '<div class="cek-wa"><label for="interactiveWa">Nomor WhatsApp aktif</label><div class="cek-wa-row"><select name="kodeNeg" class="cek-input cek-kode" aria-label="Kode negara">' + sel + '</select><input id="interactiveWa" type="tel" name="wa" class="cek-input" inputmode="numeric" autocomplete="tel" placeholder="812xxxxxxxx" value="' + esc(waTampil(S.wa)) + '"></div></div>' +
+        '<label>Email aktif<input type="email" name="email" class="cek-input" autocomplete="email" placeholder="nama@email.com" value="' + esc(S.email || '') + '"></label>';
     }
     updateProfileStage(step);
   }
@@ -1787,8 +1791,9 @@
   }
   function pick(key, v) {
     if (key === 'program') {
+      var programBerubah = S.program !== v;
       S.program = v;
-      S.jenis = P.jenis || null;
+      S.jenis = programBerubah ? null : (S.jenis || (P.program === v ? P.jenis : null));
       var programOptions = cek.querySelectorAll('[data-pick="program"]');
       programOptions.forEach(function (option) {
         var selected = option.dataset.value === v;
@@ -1796,22 +1801,24 @@
         option.setAttribute('aria-pressed', selected ? 'true' : 'false');
       });
       var programNext = document.getElementById('programNext');
-      if (programNext) programNext.disabled = !S.program;
+      if (programNext) programNext.disabled = !(S.program && S.jenis);
+      renderProgramStage();
       return;
     }
     if (key === 'jenisTahsin' || key === 'jenisTahfidz') {
       S.jenis = v;
       if (P.tier && S.kelas && kelasList().indexOf(S.kelas) < 0) { P.tier = null; S.kelas = null; }
       markPicked(key, v);
+      renderProgramStage();
       return;
     }
     if (key === 'untuk') { S.untuk = v; markPicked(key, v); return; }
     if (key === 'kondisi') { S.kondisi = v; S.jenis = REKOM[v]; markPicked(key, v); return; }
     if (key === 'harapan') { S.harapan = v; markPicked(key, v); return; }
-    if (key === 'kelas') { S.kelas = v; cleanup(); if (S.mode === 'daftar' && !S.editing) { renderKelas(); return; } return done('kelas'); }
+    if (key === 'kelas') { S.kelas = v; cleanup(); if (S.mode === 'daftar') { renderKelas(); renderDurasi(); renderScheduleStage(); return; } return done('kelas'); }
     if (key === 'hari') {
       S.hari = v;
-      if (S.mode === 'daftar' && !S.editing) { renderHari(); return; }
+      if (S.mode === 'daftar') { renderHari(); renderScheduleStage(); return; }
       return done('hari');
     }
     if (key === 'durasi') {
@@ -1850,13 +1857,8 @@
   // Jika pilihan jadwal ada yang kosong (mis. jam terhapus setelah ganti kelas lalu menekan kembali), arahkan ke langkah yang kurang.
   function langkahKurang() {
     if (S.mode === 'daftar') {
-      if (!namaValid()) return 'nama';
-      if (!S.program) return 'program';
-      if (!S.jenis) return S.program === 'tahfidz' ? 'jenisTahfidz' : 'jenisTahsin';
-      if (!S.hari) return 'hari';
-      if (!S.kelas) return 'kelas';
-      if (!S.durasi || !S.jam) return 'durasi';
-      if (!profilValid()) return 'profil';
+      if (!S.program || !S.jenis) return 'program';
+      if (!S.hari || !S.kelas || !S.durasi || !S.jam) return 'hari';
       if (!kontakValid()) return 'kontak';
       return null;
     }
@@ -1867,7 +1869,7 @@
       var kurang = langkahKurang();
       if (kurang) { S.editing = true; hist[hist.length - 1] = kurang; step = kurang; }
     }
-    if (S.mode === 'daftar' && step === 'nama' && !S.initiateTracked && window.mtoTrack) {
+    if (S.mode === 'daftar' && step === 'program' && !S.initiateTracked && window.mtoTrack) {
       window.mtoTrack('InitiateCheckout', { content_name: 'Pendaftaran interaktif' });
       S.initiateTracked = true;
     } else if (window.mtoTrack && step === 'data') {
@@ -1887,12 +1889,7 @@
       var routeSteps = route(), idx = routeSteps.indexOf(step);
       var progress = document.getElementById('journeyProgress');
       var count = document.getElementById('journeyCount');
-      var titles = {
-        nama: 'Kenalan dulu', program: 'Pilih program', jenisTahsin: 'Kelas Tahsin',
-        jenisTahfidz: 'Kelas Tahfidz', profil: 'Profil peserta', kontak: 'Kontak peserta',
-        hari: 'Jadwal belajar', kelas: 'Paket belajar', durasi: 'Durasi belajar',
-        ringkasan: 'Konfirmasi pendaftaran'
-      };
+      var titles = { program:'Pilih program', hari:'Jadwal & paket', kontak:'Data pendaftaran', ringkasan:'Konfirmasi pendaftaran' };
       if (progress) progress.innerHTML = routeSteps.map(function (_, i) {
         var cls = i < idx ? 'done' : (i === idx ? 'current' : '');
         return '<li class="' + cls + '"' + (i === idx ? ' aria-current="step"' : '') + '><i aria-hidden="true"></i></li>';
@@ -1900,18 +1897,12 @@
       if (count) count.textContent = (idx + 1) + ' dari ' + routeSteps.length;
       document.getElementById('journeyTitle').textContent = titles[step] || 'Pendaftaran';
       var greetings = {
-        nama: ['Assalamu’alaikum warahmatullahi wabarakatuh', 'Selamat datang di Mahkota Tahfizh Online. MasyaAllah, senang sekali bisa terhubung dengan Anda.'],
-        program: ['Baik, Kak ' + (S.sapaan || '') + '.', 'Tahsin berfokus pada perbaikan bacaan. Tahfidz mendampingi setoran hafalan dan muroja’ah.'],
-        jenisTahsin: ['Mari pilih fokus belajar, Kak ' + (S.sapaan || '') + '.', 'Kelas Pra Tahsin dimulai dari huruf dan makhraj; kelas Reguler berfokus memperbaiki bacaan dan tajwid.'],
-        jenisTahfidz: ['Mari tentukan target belajar, Kak ' + (S.sapaan || '') + '.', 'Ziyadah untuk menambah hafalan; Muroja’ah untuk menjaga dan menguatkan hafalan yang sudah dimiliki.'],
-        profil: ['Terima kasih, Kak ' + (S.sapaan || '') + '.', 'Kami menyiapkan pendampingan yang sesuai untuk peserta ikhwan maupun akhwat.'],
-        kontak: ['Sebentar lagi selesai, Kak ' + (S.sapaan || '') + '.', 'WhatsApp membantu admin mengonfirmasi pendaftaran dan jadwal. Email melengkapi informasi kontak Anda.'],
-        hari: ['Pilih waktu yang nyaman, Kak ' + (S.sapaan || '') + '.', 'Belajar berlangsung privat secara online melalui WhatsApp Call atau Google Meet.'],
-        kelas: ['Sekarang pilih waktu per sesi, Kak ' + (S.sapaan || '') + '.', 'Semua pilihan adalah bimbingan privat 1-on-1. Anda dapat menyesuaikan paket dengan kebutuhan belajar.'],
-        durasi: ['Atur rencana belajar, Kak ' + (S.sapaan || '') + '.', 'Pilih durasi 1 atau 3 bulan. Harga dan penghematan ditampilkan sebelum Anda memilih.'],
-        ringkasan: ['Hampir selesai, Kak ' + (S.sapaan || '') + '.', 'Periksa data, pilihan program, dan total pembayaran. Bagian yang perlu diperbaiki bisa diubah.']
+        program:['Pilih program yang ingin diikuti.','Tentukan program dan fokus belajar dalam satu langkah.'],
+        hari:['Atur jadwal dan paket belajar.','Pilih hari, paket, durasi, dan jam. Total biaya tampil sebelum konfirmasi.'],
+        kontak:['Tinggal selangkah lagi.','Masukkan nama lengkap, WhatsApp aktif, dan email.'],
+        ringkasan:['Periksa sebelum mendaftar.','Pastikan pilihan dan total pembayaran sudah sesuai.']
       };
-      var context = greetings[step] || greetings.nama;
+      var context = greetings[step] || greetings.program;
       var greeting = document.getElementById('journeyGreeting'), copy = document.getElementById('journeyContextCopy');
       if (greeting) greeting.textContent = context[0];
       if (copy) copy.textContent = context[1];
@@ -1920,11 +1911,9 @@
       barEl.style.width = (n / 3 * 100) + '%';
     }
     var R = {
-      nama: function(){ renderRegistrationFields('nama'); },
-      profil: function(){ renderRegistrationFields('profil'); },
-      kontak: function(){ renderRegistrationFields('kontak'); },
-      harapan: renderHarapan, rekom: renderRekom, hari: renderHari, kelas: renderKelas,
-      durasi: renderDurasi, jam: renderJam, ringkasan: renderRingkasan, data: renderData
+      program: renderProgramStage, kontak: function(){ renderRegistrationFields('kontak'); },
+      harapan: renderHarapan, rekom: renderRekom, hari: renderScheduleStage,
+      kelas: renderKelas, durasi: renderDurasi, jam: renderJam, ringkasan: renderRingkasan, data: renderData
     };
     if (R[step]) R[step]();
     var first = steps[step].querySelector('button, input, select');
@@ -1932,6 +1921,13 @@
   }
 
   /* ---------- render langkah ---------- */
+  function renderProgramStage() {
+    cek.querySelectorAll('[data-pick="program"]').forEach(function(b){var on=b.dataset.value===S.program;b.classList.toggle('is-selected',on);b.setAttribute('aria-pressed',String(on));});
+    cek.querySelectorAll('[data-pick="jenisTahsin"],[data-pick="jenisTahfidz"]').forEach(function(b){var on=b.dataset.value===S.jenis;b.classList.toggle('is-selected',on);b.setAttribute('aria-pressed',String(on));});
+    cek.querySelectorAll('.combined-subchoices').forEach(function(g,i){g.hidden=(i===0?S.program!=='tahsin':S.program!=='tahfidz');});
+    var n=document.getElementById('programNext');if(n)n.disabled=!(S.program&&S.jenis);
+  }
+  function renderScheduleStage(){renderHari();renderKelas();if(S.kelas)renderDurasi();var n=document.getElementById('scheduleNext');if(n)n.disabled=!(S.hari&&S.kelas&&S.durasi&&S.jam);}
   function renderHarapan() {
     var html = isAnak() ? '<p class="cek-alasan">Ananda dekat dengan Al-Qur\'an sejak dini.</p>' : '';
     (HARAPAN[S.jenis] || []).forEach(function (p) {
@@ -2004,14 +2000,14 @@
   function renderInteractiveDurationTime() {
     var box = document.getElementById('interactiveDurationTime');
     if (!box) return;
-    if (!S.durasi) { box.innerHTML = '<p class="interactive-time-note">Pilih durasi untuk melihat harga dan memilih jam mulai sesi.</p><button type="button" class="btn btn-primary btn-lg cek-full profile-next" id="durationNext" disabled>Lanjutkan</button>'; return; }
+    if (!S.durasi) { box.innerHTML = '<p class="interactive-time-note">Pilih durasi untuk melihat harga dan memilih jam mulai sesi.</p>'; var sn=document.getElementById('scheduleNext');if(sn)sn.disabled=true; return; }
     var options = '<option value="">Pilih jam mulai</option>' + slotList().map(function(v) {
       return '<option value="' + v + '"' + (S.jam === v ? ' selected' : '') + '>' + v.replace(':','.') + ' WIB</option>';
     }).join('');
     box.innerHTML = '<div class="interactive-time-picker"><label for="durasiJamSel">Jam mulai sesi</label>' +
       '<select id="durasiJamSel" class="cek-input" aria-describedby="durationTimeNote">' + options + '</select>' +
-      '<p class="interactive-time-note" id="durationTimeNote">Waktu menggunakan WIB. Jam pilihan ini dipakai untuk setiap pertemuan.</p></div>' +
-      '<button type="button" class="btn btn-primary btn-lg cek-full profile-next" id="durationNext"' + (S.jam ? '' : ' disabled') + '>Lanjutkan</button>';
+      '<p class="interactive-time-note" id="durationTimeNote">Waktu menggunakan WIB. Jam pilihan ini dipakai untuk setiap pertemuan.</p></div>';
+    var sn=document.getElementById('scheduleNext');if(sn)sn.disabled=!(S.hari&&S.kelas&&S.durasi&&S.jam);
   }
   function renderJam() {
     var k = KELAS[S.kelas];
@@ -2032,14 +2028,7 @@
       ['Peserta', S.peserta + ' orang']
     ];
     if (S.mode === 'daftar') {
-      rows.unshift(
-        ['Nama panggilan', esc(S.sapaan || '-')],
-        ['Nama pada sertifikat', esc(S.nama || '-')],
-        ['Jenis kelamin', S.jk === 'perempuan' ? 'Perempuan' : 'Laki-laki'],
-        ['Tanggal lahir', S.tgl ? tgl(new Date(S.tgl + 'T00:00:00')) : '-'],
-        ['WhatsApp', '+' + esc(waFull())],
-        ['Email', esc(S.email || '-')]
-      );
+      rows.unshift(['Nama peserta',esc(S.nama||'-')],['WhatsApp','+'+esc(waFull())],['Email',esc(S.email||'-')]);
     }
     var box = '<div class="cek-box">' + rows.map(function (r) {
       return '<div class="cek-row"><span>' + r[0] + '</span><span>' + r[1] + '</span></div>';
@@ -2047,11 +2036,8 @@
     var harga = receiptBlock(S.kelas, m);
     var edit = '<div class="cek-edit">' +
       (S.mode === 'daftar' ?
-        '<button type="button" data-edit="nama">Ubah nama</button><button type="button" data-edit="profil">Ubah profil</button><button type="button" data-edit="kontak">Ubah kontak</button>' : '') +
-      '<button type="button" data-edit="kelas">Ubah kelas</button>' +
-      '<button type="button" data-edit="durasi">Ubah durasi &amp; jam</button>' +
-      '<button type="button" data-edit="hari">Ubah hari</button>' +
-      (S.mode !== 'daftar' ? '<button type="button" data-edit="jam">Ubah jam</button>' : '') +
+        '<button type="button" data-edit="program">Ubah program</button><button type="button" data-edit="hari">Ubah jadwal &amp; paket</button><button type="button" data-edit="kontak">Ubah kontak</button>' : '') +
+      (S.mode !== 'daftar' ? '<button type="button" data-edit="kelas">Ubah kelas</button><button type="button" data-edit="durasi">Ubah durasi &amp; jam</button><button type="button" data-edit="hari">Ubah hari</button><button type="button" data-edit="jam">Ubah jam</button>' : '') +
       '</div>' +
       '<div class="cek-stepper" style="margin:8px 0 4px"><span>Jumlah peserta</span>' +
       '<button type="button" data-peserta="-1" aria-label="Kurangi peserta">−</button>' +
@@ -2226,6 +2212,7 @@
       S.jam = e.target.value;
       var next = document.getElementById('durationNext');
       if (next) next.disabled = !(S.durasi && S.jam);
+      var sn=document.getElementById('scheduleNext');if(sn)sn.disabled=!(S.hari&&S.kelas&&S.durasi&&S.jam);
     }
   });
 
@@ -2248,10 +2235,12 @@
       else advance(nextKey);
       return;
     }
-    if (t.closest('#programNext')) { if (S.program) advance('program'); return; }
+    if (t.closest('#programNext')) { if (S.program && S.jenis) advance('program'); return; }
+    if (t.closest('#scheduleNext')) { if (S.hari && S.kelas && S.durasi && S.jam) done('hari'); return; }
+    if (t.closest('#contactNext')) { if (!profileStepMessage('kontak')) done('kontak'); return; }
     if (t.closest('#dayNext')) { if (S.hari) done('hari'); return; }
     if (t.closest('#packageNext')) { if (S.kelas) done('kelas'); return; }
-    if (t.closest('#durationNext')) { if (S.durasi && S.jam) done('durasi'); return; }
+    if (t.closest('#durationNext')) { var sn=document.getElementById('scheduleNext');if(sn)sn.disabled=!(S.hari&&S.kelas&&S.durasi&&S.jam); return; }
     if (t.closest('[data-go-cek]')) {
       S = { peserta: 1, mode: 'cek', periode: null, editing: false };
       P = {};
@@ -2261,8 +2250,8 @@
     }
     if ((b = t.closest('[data-edit]'))) {
       S.editing = true;
-      if (b.dataset.edit === 'kelas') P.tier = null;
-      go(b.dataset.edit);
+      if (b.dataset.edit === 'kelas' || b.dataset.edit === 'durasi' || b.dataset.edit === 'hari') { P.tier = null; go('hari'); }
+      else go(b.dataset.edit);
       return;
     }
     if (t.closest('[data-kode-apply]')) { applyKode(); return; }
@@ -2309,7 +2298,7 @@
   cek.addEventListener('input', function (e) {
     var t = e.target;
     if (t.name === 'kode') { S.kodeIn = t.value; syncKodeUi(); }
-    if (t.name === 'nama') S.nama = t.value.trim();
+    if (t.name === 'nama') { S.nama = t.value.trim(); S.sapaan = S.nama.split(/\s+/)[0] || ''; }
     if (t.name === 'sapaan') {
       S.sapaan = t.value.trim();
       var greeting = document.getElementById('journeyGreeting');
@@ -2319,7 +2308,7 @@
     if (t.name === 'wa') { S.wa = waBersih(t.value, S.kodeNeg || 'ID'); if (t.value !== waTampil(S.wa)) t.value = waTampil(S.wa); }
     if (t.name === 'wa2') { S.wa2 = waBersih(t.value, S.kodeNeg || 'ID'); if (t.value !== waTampil(S.wa2)) t.value = waTampil(S.wa2); }
     if (t.name === 'email') S.email = t.value.trim();
-    if (t.name) { updateDataBtn(); updateVerify(); updateProfileStage('nama'); updateProfileStage('profil'); updateProfileStage('kontak'); }
+    if (t.name) { updateDataBtn(); updateProfileStage('kontak'); var cn=document.getElementById('contactNext');if(cn)cn.disabled=!!profileStepMessage('kontak'); var sn=document.getElementById('scheduleNext');if(sn)sn.disabled=!(S.hari&&S.kelas&&S.durasi&&S.jam); }
   });
   cek.addEventListener('change', function (e) {
     var t = e.target;
