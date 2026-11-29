@@ -382,6 +382,8 @@
   .hq-chip-pilih.hq-chip-selesai small { background: rgba(255,255,255,.22); color: #FFFFFF; }
   .hq-gelombang-baris { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; }
   .hq-gel-kartu { min-width: 0; border: 1px solid #EEE6D8; background: #FFFFFF; border-radius: 14px; padding: 10px 10px; display: flex; flex-direction: column; gap: 4px; color: #1D1D1F; }
+  .hq-gel-kartu[data-kode] { cursor: pointer; }
+  .hq-gel-kartu[aria-pressed="true"] { border-color: #8A6D3B; box-shadow: inset 0 0 0 1px #8A6D3B; background: #FBF7EE; }
   .hq-gel-kartu small { font-size: 11px; color: #6E6E73; text-transform: uppercase; letter-spacing: .04em; }
   .hq-gel-kartu b { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
   .hq-gel-segera { background: #FAF8F4; border-style: dashed; }
@@ -3724,7 +3726,7 @@
   }
   var KELAS_NAMA = { silver: 'Silver', gold: 'Gold', platinum: 'Platinum' };
   var HQV_CACHE = {};
-  var HQV = { tab: 'murid', paket: 'semua', cari: '' };
+  var HQV = { tab: 'murid', paket: 'semua', cari: '', gel: '' };
   function nomorPeriode(p) { return parseInt(String(p || '').replace(/\D/g, ''), 10) || 0; }
   function hqvMuatMurid(periode) {
     if (HQV_CACHE[periode]) return Promise.resolve(HQV_CACHE[periode]);
@@ -3781,12 +3783,13 @@
     var baris = HQV_CACHE[HQ_PILIH];
     if (!wadah || !info || !baris) return;
     var hasil = baris.filter(function (d) {
+      if (HQV.gel && d.gelombang !== HQV.gel) return false;
       if (HQV.paket !== 'semua' && d.kelas !== HQV.paket) return false;
       if (!HQV.cari) return true;
       return (String(d.nama || '') + ' ' + String(d.guru || '')).toLowerCase().indexOf(HQV.cari) >= 0;
     });
     wadah.textContent = '';
-    info.textContent = HQ_PILIH + ': ' + baris.length + ' murid aktif' + (hasil.length !== baris.length ? ' · ditampilkan ' + hasil.length : '');
+    info.textContent = HQ_PILIH + (HQV.gel ? ' · ' + namaGelombang(HQV.gel) : '') + ': ' + (HQV.gel ? hasil.length : baris.length) + ' murid aktif' + (hasil.length !== baris.length ? ' · ditampilkan ' + hasil.length : '');
     if (!hasil.length) {
       wadah.appendChild(pkEl('p', 'hqv-info', baris.length ? 'Tidak ada murid yang cocok dengan pencarian atau filter.' : 'Belum ada murid aktif di periode ini.'));
       return;
@@ -3869,6 +3872,23 @@
     if (nama === 'retensi') hqvRetensi();
   }
   function bindHalaqohV2() {
+    document.querySelectorAll('#hqGelombangBaris .hq-gel-kartu[data-kode]').forEach(function (k) {
+      k.tabIndex = 0;
+      k.setAttribute('role', 'button');
+      k.setAttribute('aria-pressed', 'false');
+      var pilih = function () {
+        var kode = k.getAttribute('data-kode');
+        HQV.gel = HQV.gel === kode ? '' : kode;
+        document.querySelectorAll('#hqGelombangBaris .hq-gel-kartu[data-kode]').forEach(function (x) {
+          var aktif = x.getAttribute('data-kode') === HQV.gel;
+          x.setAttribute('aria-pressed', aktif ? 'true' : 'false');
+        });
+        hqvRenderMurid();
+        tampilPengajar(PENGAJAR);
+      };
+      k.addEventListener('click', pilih);
+      k.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pilih(); } });
+    });
     document.querySelectorAll('.hqv-tab-pil').forEach(function (b) {
       b.addEventListener('click', function () { hqvPilihTab(b.getAttribute('data-tab')); });
     });
@@ -3996,7 +4016,8 @@
       .filter(function (g) { return HALAQOH_JK === 'semua' || jkPengajar(g) === HALAQOH_JK; })
       .filter(function (g) { return HALAQOH_STATUS === 'semua' || statusKapasitas(g) === HALAQOH_STATUS; })
       .filter(function (g) { return !HALAQOH_CARI || String(g.nama || '').toLowerCase().indexOf(HALAQOH_CARI) !== -1; })
-      .filter(function (g) { return HALAQOH_TAMPIL_NONAKTIF || g.aktif; });
+      .filter(function (g) { return HALAQOH_TAMPIL_NONAKTIF || g.aktif; })
+      .filter(function (g) { return !HQV.gel || (Array.isArray(g.gelombang) && g.gelombang.indexOf(HQV.gel) !== -1); });
     var tombolNonaktif = document.getElementById('pengajarTampilNonaktif');
     if (tombolNonaktif) {
       var jumlahNonaktif = list.filter(function (g) { return !g.aktif; }).length;
