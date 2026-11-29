@@ -1375,6 +1375,8 @@
   /* Teks kotak ringkasan dan label alur tidak terpotong di HP */
   .dmv-ringkas-baris span { overflow-wrap: anywhere; hyphens: auto; }
   @media (max-width: 639px) { .dmv-alur-label { font-size: 12px; } }
+  /* Label alur di HP lebih kecil agar tidak berdempetan */
+  @media (max-width: 639px) { .dmv-alur-label { font-size: 11px; letter-spacing: 0; white-space: nowrap; } .dmv-alur-langkah { gap: 0; } }
   </style>
 </head>
 <body>
@@ -1523,7 +1525,7 @@
             <div class="dmv-bar" role="progressbar" aria-label="Progres target minimal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="dmBar"></span></div>
             <ul class="dmv-ringkas">
               <li><button type="button" class="dmv-ringkas-baris" data-dm-ke="verifikasi"><span>Perlu verifikasi</span><b id="dmPerluVerif">0</b><i aria-hidden="true">›</i></button></li>
-              <li><button type="button" class="dmv-ringkas-baris" data-dm-ke="followup"><span>Belum ditindaklanjuti</span><b id="dmBelumFu">0</b><i aria-hidden="true">›</i></button></li>
+              <li><button type="button" class="dmv-ringkas-baris" data-dm-ke="followup"><span>Belum tindak lanjut</span><b id="dmBelumFu">0</b><i aria-hidden="true">›</i></button></li>
               <li><button type="button" class="dmv-ringkas-baris" data-dm-ke="followup"><span>Lead baru</span><b id="dmLeadBaru">0</b><i aria-hidden="true">›</i></button></li>
             </ul>
           </section>
