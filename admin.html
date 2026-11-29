@@ -3825,6 +3825,7 @@
       var angka = document.getElementById('hqvMuridAktif');
       if (angka) angka.textContent = String(HQV_CACHE[p].length);
       hqvRenderMurid();
+      tampilPengajar(PENGAJAR);
       hqvGrafik();
       if (HQV.tab === 'retensi') hqvRetensi();
     }).catch(function () {
@@ -4003,6 +4004,17 @@
     kartu.appendChild(item);
   }
 
+  /* Guru aktif di periode: guru yang punya minimal satu murid aktif di periode yang dipilih */
+  function namaGuruKunci(s) {
+    return String(s || '').toLowerCase().replace(/^\s*ustadz(ah)?\s+/, '').replace(/\s+/g, ' ').trim();
+  }
+  function guruAktifPeriode() {
+    var baris = HQV_CACHE[HQ_PILIH];
+    if (!baris) return null;
+    var set = {};
+    baris.forEach(function (d) { if (d.guru) set[namaGuruKunci(d.guru)] = true; });
+    return set;
+  }
   function tampilPengajar(list) {
     var body = document.getElementById('pengajarBody');
     var kartu = document.getElementById('pengajarKartu');
@@ -4032,7 +4044,8 @@
       .filter(function (g) { return HALAQOH_STATUS === 'semua' || statusKapasitas(g) === HALAQOH_STATUS; })
       .filter(function (g) { return !HALAQOH_CARI || String(g.nama || '').toLowerCase().indexOf(HALAQOH_CARI) !== -1; })
       .filter(function (g) { return HALAQOH_TAMPIL_NONAKTIF || g.aktif; })
-      .filter(function (g) { return !HQV.gel || (Array.isArray(g.gelombang) && g.gelombang.indexOf(HQV.gel) !== -1); });
+      .filter(function (g) { return !HQV.gel || (Array.isArray(g.gelombang) && g.gelombang.indexOf(HQV.gel) !== -1); })
+      .filter(function (g) { var aktif = guruAktifPeriode(); return !aktif || aktif[namaGuruKunci(g.nama)] === true; });
     var tombolNonaktif = document.getElementById('pengajarTampilNonaktif');
     if (tombolNonaktif) {
       var jumlahNonaktif = list.filter(function (g) { return !g.aktif; }).length;
