@@ -2051,9 +2051,23 @@
   var DM_PIC_SIAP = false;
   var PROFIL = 'profil.html';
 
-  function kembali() { window.location.replace(PROFIL); }
+  /* Pemutus lingkaran: admin dan profil saling mengalihkan. Satu pantulan dicatat; pantulan kedua dalam 15 detik dihentikan. */
+  function kembali(alasan) {
+    try {
+      var terakhir = Number(sessionStorage.getItem('mto_pantul') || 0);
+      if (Date.now() - terakhir < 15000) {
+        console.warn('Admin tidak dialihkan lagi untuk mencegah lingkaran. Alasan: ' + (alasan || '-'));
+        var kerangka = document.getElementById('admKerangka');
+        if (kerangka) kerangka.textContent = 'Halaman admin belum bisa dibuka. Muat ulang (Ctrl+F5) atau keluar lalu masuk lagi.';
+        return;
+      }
+      sessionStorage.setItem('mto_pantul', String(Date.now()));
+    } catch (e) { /* storage diblokir: lanjut seperti biasa */ }
+    console.warn('Admin dialihkan ke profil. Alasan: ' + (alasan || '-'));
+    window.location.replace(PROFIL);
+  }
 
-  if (!window.supabase) { kembali(); return; }
+  if (!window.supabase) { kembali('supabase belum dimuat'); return; }
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   /* Percepat: permintaan baca yang sama (nama dan argumen sama) yang sedang berjalan dipakai bersama, tidak dikirim dua kali */
   (function () {
@@ -2085,7 +2099,7 @@
   sb.auth.getSession().then(function (r) {
     var sesi = r && r.data && r.data.session;
     var email = ((sesi && sesi.user && sesi.user.email) || '').toLowerCase();
-    if (!sesi || DIIZINKAN.indexOf(email) === -1) { kembali(); return; }
+    if (!sesi || DIIZINKAN.indexOf(email) === -1) { kembali(sesi ? 'email tidak diizinkan: ' + email : 'sesi tidak ditemukan'); return; }
     /* Rahadi (Deal Maker) boleh pindah ke tampilan After-sales lewat Switch Account; pilihan disimpan di sessionStorage */
     var simpanTampilan = '';
     try { simpanTampilan = sessionStorage.getItem('mto_tampilan') || ''; } catch (e) { simpanTampilan = ''; }
@@ -4723,7 +4737,7 @@
   }
 
   sb.auth.onAuthStateChange(function (event) {
-    if (event === 'SIGNED_OUT') kembali();
+    if (event === 'SIGNED_OUT') kembali('keluar');
   });
 
   /* Router hash: #dashboard, #murid, ... Hash tidak dikenal kembali ke #dashboard. */

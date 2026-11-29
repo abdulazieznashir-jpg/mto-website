@@ -187,7 +187,9 @@
         if (!r.data || !r.data.session) { window.location.replace('login'); return; }
         user = r.data.session.user;
         var adminEmail = ['abdulaziez.nashir@gmail.com', 'mahkota.to3@gmail.com', 'dzikrymaoelana@gmail.com', 'mahkota.to15@gmail.com', 'nurushofwilcans@gmail.com', 'nafaaliffauziah@gmail.com'];
-        if (adminEmail.indexOf((user.email || '').toLowerCase()) !== -1) { window.location.replace('admin'); return; }
+        var pantulTerakhir = 0;
+        try { pantulTerakhir = Number(sessionStorage.getItem('mto_pantul') || 0); } catch (e) { /* abaikan */ }
+        if (adminEmail.indexOf((user.email || '').toLowerCase()) !== -1 && Date.now() - pantulTerakhir > 15000) { window.location.replace('admin'); return; }
         render();
         muatKontak();
         if (window.MTO_MAHKOTA) window.MTO_MAHKOTA.init(sb, user);
