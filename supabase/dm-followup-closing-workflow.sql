@@ -212,7 +212,7 @@ declare
   me text := lower(coalesce(auth.jwt() ->> 'email', ''));
   pic text;
   nama text;
-  wa text;
+  v_wa text;
   kelas_sumber text;
   program_sumber text;
   v_jam time without time zone;
@@ -232,25 +232,25 @@ begin
   if p_tanggal_closing is null then raise exception 'Tanggal closing wajib'; end if;
   if nullif(trim(coalesce(p_metode,'')),'') is null then raise exception 'Metode pembayaran wajib'; end if;
   if p_sumber = 'sheet' then
-    select lower(coalesce(d.pic_email,'')), d.nama, d.hp, d.kelas, d.program into pic, nama, wa, kelas_sumber, program_sumber
+    select lower(coalesce(d.pic_email,'')), d.nama, d.hp, d.kelas, d.program into pic, nama, v_wa, kelas_sumber, program_sumber
       from public.deal_maker_lead d where d.sheet_id=p_id;
   elsif p_sumber = 'kontak' then
-    select lower(coalesce(k.dealmaker_email,'')), k.nama, k.wa, k.kelas, k.program into pic, nama, wa, kelas_sumber, program_sumber
+    select lower(coalesce(k.dealmaker_email,'')), k.nama, k.wa, k.kelas, k.program into pic, nama, v_wa, kelas_sumber, program_sumber
       from public.kontak_masuk k where k.id::text=p_id;
   elsif p_sumber = 'pendaftaran' then
     select lower(coalesce(p.dealmaker_email,'')), p.nama, p.wa, p.kelas, p.program, p.ringkasan
-      into pic, nama, wa, kelas_sumber, program_sumber, ringkasan_lama
+      into pic, nama, v_wa, kelas_sumber, program_sumber, ringkasan_lama
       from public.pendaftaran p where p.id::text=p_id and p.status <> 'diterima';
   end if;
   if not found then raise exception 'Lead tidak ditemukan atau sudah Closing'; end if;
   if me <> 'abdulaziez.nashir@gmail.com' and pic <> me then raise exception 'Lead ini bukan tanggung jawab Anda'; end if;
-  if length(regexp_replace(coalesce(wa,''), '\D', '', 'g')) < 9 then raise exception 'Nomor WhatsApp lead tidak valid'; end if;
+  if length(regexp_replace(coalesce(v_wa,''), '\D', '', 'g')) < 9 then raise exception 'Nomor WhatsApp lead tidak valid'; end if;
   if exists (
     select 1 from public.pendaftaran p
     where p.status='diterima'
       and lower(coalesce(p.dealmaker_email,''))=pic
       and length(regexp_replace(coalesce(p.wa,''), '\D', '', 'g')) >= 9
-      and right(regexp_replace(p.wa, '\D', '', 'g'),9)=right(regexp_replace(wa, '\D', '', 'g'),9)
+      and right(regexp_replace(p.wa, '\D', '', 'g'),9)=right(regexp_replace(v_wa, '\D', '', 'g'),9)
   ) then raise exception 'Peserta ini sudah tercatat di After Sales'; end if;
   if nullif(trim(coalesce(p_jam_diminta,'')),'') is not null then
     begin v_jam := p_jam_diminta::time; exception when others then raise exception 'Format jam tidak valid'; end;
@@ -280,7 +280,7 @@ begin
       batas_bayar, dibuat_at, diterima_at, lunas_at, hari_diminta, jam_diminta,
       sumber, tipe_pendaftar, program, dealmaker_email
     ) values (
-      null, trim(nama), p_jenis_kelamin, nullif(trim(coalesce(p_kota,'')),''), wa,
+      null, trim(nama), p_jenis_kelamin, nullif(trim(coalesce(p_kota,'')),''), v_wa,
       trim(p_kelas), p_durasi, p_nominal, v_ringkasan, 'diterima',
       v_tanggal, now(), v_tanggal, v_tanggal, p_hari_diminta, v_jam,
       'admin', p_tipe_pendaftar, trim(p_program), pic
@@ -289,6 +289,8 @@ begin
   return json_build_object('berhasil',true,'pendaftaran_id',v_id,'nama',nama);
 end
 $function$;
+
+
 
 
 
