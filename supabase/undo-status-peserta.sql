@@ -67,3 +67,31 @@ revoke all on function public.admin_batal_masuk_grup(bigint) from public, anon;
 revoke all on function public.admin_kembalikan_ke_dm(bigint, text) from public, anon;
 grant execute on function public.admin_batal_masuk_grup(bigint) to authenticated;
 grant execute on function public.admin_kembalikan_ke_dm(bigint, text) to authenticated;
+
+-- Tahap peserta untuk daftar admin: antrean_as | grup_besar | halaqoh | lain.
+-- Dipakai untuk menentukan tombol undo yang tepat di setiap baris.
+create or replace function public.admin_tahap_peserta(p_ids bigint[])
+returns table(id bigint, tahap text)
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+begin
+  if coalesce(auth.jwt() ->> 'email', '') not in ('abdulaziez.nashir@gmail.com', 'mahkota.to3@gmail.com', 'mahkota.to15@gmail.com') then
+    raise exception 'Hanya admin yang boleh membuka tahap peserta';
+  end if;
+  return query
+  select d.id,
+         case
+           when d.status <> 'diterima' then 'lain'
+           when exists (select 1 from public.penugasan t where t.peserta_email = d.email)
+                or coalesce(trim(d.pengampu_nama), '') <> '' then 'halaqoh'
+           when d.masuk_grup_at is not null then 'grup_besar'
+           else 'antrean_as'
+         end::text
+    from public.pendaftaran d
+   where d.id = any(p_ids);
+end;
+$$;
+revoke all on function public.admin_tahap_peserta(bigint[]) from public, anon;
+grant execute on function public.admin_tahap_peserta(bigint[]) to authenticated;
