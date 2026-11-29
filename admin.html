@@ -1396,6 +1396,7 @@
             <button type="button" role="menuitemradio" aria-checked="false" data-tampilan="dealmaker" data-pic="nurushofwilcans@gmail.com">Nuru (DM)</button>
             <button type="button" role="menuitemradio" aria-checked="false" data-tampilan="dealmaker" data-pic="nafaaliffauziah@gmail.com">Nafa (DM)</button>
             <button type="button" role="menuitemradio" aria-checked="false" data-tampilan="dealmaker" data-pic="dzikrymaoelana@gmail.com">Zikri (DM)</button>
+            <button type="button" role="menuitemradio" aria-checked="false" data-tampilan="peserta">Peserta (testing)</button>
           </div>
         </div>
       </div>
@@ -5093,6 +5094,12 @@
       }
       try { sessionStorage.setItem('mto_tampilan', t); } catch (err) { /* tidak apa-apa jika storage diblokir */ }
       var pic = pilih.getAttribute('data-pic');
+      if (t === 'peserta') {
+        /* Pindah ke tampilan peserta di halaman profil (untuk testing). Kembali ke admin lewat "Buka Admin". */
+        try { sessionStorage.setItem('mto_tampilan', 'peserta'); sessionStorage.removeItem('mto_pic'); } catch (e) { /* abaikan */ }
+        window.location.href = 'profil';
+        return;
+      }
       if (pic) { DM_PIC_AKTIF = pic; }
       try {
         sessionStorage.setItem('mto_tampilan', t);

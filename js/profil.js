@@ -189,7 +189,13 @@
         var adminEmail = ['abdulaziez.nashir@gmail.com', 'mahkota.to3@gmail.com', 'dzikrymaoelana@gmail.com', 'mahkota.to15@gmail.com', 'nurushofwilcans@gmail.com', 'nafaaliffauziah@gmail.com'];
         var pantulTerakhir = 0;
         try { pantulTerakhir = Number(sessionStorage.getItem('mto_pantul') || 0); } catch (e) { /* abaikan */ }
-        if (adminEmail.indexOf((user.email || '').toLowerCase()) !== -1 && Date.now() - pantulTerakhir > 15000) { window.location.replace('admin'); return; }
+        var adalahAdmin = adminEmail.indexOf((user.email || '').toLowerCase()) !== -1;
+        var kotakAdmin = document.getElementById('adminBaruBox');
+        if (adalahAdmin && kotakAdmin) kotakAdmin.hidden = false;
+        /* Owner yang memilih "Peserta" di Switch Account tetap di halaman profil untuk testing */
+        var mauPeserta = false;
+        try { mauPeserta = sessionStorage.getItem('mto_tampilan') === 'peserta'; } catch (e) { /* abaikan */ }
+        if (adalahAdmin && !mauPeserta && Date.now() - pantulTerakhir > 15000) { window.location.replace('admin'); return; }
         render();
         muatKontak();
         if (window.MTO_MAHKOTA) window.MTO_MAHKOTA.init(sb, user);
