@@ -14,7 +14,11 @@ begin
       p.program, p.durasi, p.jenis_kelamin, p.kota, p.ringkasan as catatan,
       p.tipe_pendaftar as tipe_customer, coalesce(p.lunas_at, p.diterima_at)::text as tanggal_closing,
       p.sumber as sumber_lead, null::text as status_fu,
-      coalesce(array(select f.tahap from follow_up f where f.pendaftaran_id = p.id order by f.tahap), '{}'::int[]) as tahap_sudah,
+      coalesce((select array_agg(distinct z.tahap order by z.tahap) from (
+        select f.tahap::integer as tahap from public.follow_up f where f.pendaftaran_id = p.id
+        union all
+        select a.tahap::integer as tahap from public.dm_lead_aktivitas a where a.sumber = 'pendaftaran' and a.source_id = p.id::text
+      ) z), '{}'::integer[]) as tahap_sudah,
       null::text as tahap_fu, 'pendaftaran'::text as sumber,
       p.bukti_at, p.total, null::bigint as nominal
     from pendaftaran p
@@ -23,7 +27,7 @@ begin
     select k.id::text as id, k.nama, k.wa, k.kelas, 'belum_closing'::text as status, k.dibuat_at, k.dealmaker_email,
       k.program, k.durasi, null::text as jenis_kelamin, null::text as kota, null::text as catatan,
       null::text as tipe_customer, null::text as tanggal_closing, null::text as sumber_lead, null::text as status_fu,
-      '{}'::int[] as tahap_sudah, null::text as tahap_fu, 'kontak'::text as sumber,
+      coalesce((select array_agg(distinct a.tahap::integer order by a.tahap::integer) from public.dm_lead_aktivitas a where a.sumber = 'kontak' and a.source_id = k.id::text), '{}'::integer[]) as tahap_sudah, null::text as tahap_fu, 'kontak'::text as sumber,
       null::timestamptz as bukti_at, null::bigint as total, null::bigint as nominal
     from kontak_masuk k
   ), sheet as (
@@ -36,7 +40,11 @@ begin
       d.program, null::integer as durasi, null::text as jenis_kelamin, null::text as kota,
       d.catatan, d.tipe_customer, d.tanggal_closing::text as tanggal_closing,
       d.sumber as sumber_lead, d.status_fu,
-      case when d.tahap_fu ~ '^FU[0-9]$' then array(select generate_series(1, substr(d.tahap_fu, 3)::int - 1)) else '{}'::int[] end as tahap_sudah,
+      coalesce((select array_agg(distinct z.tahap order by z.tahap) from (
+        select generate_series(1, substr(d.tahap_fu, 3)::int - 1)::integer as tahap where d.tahap_fu ~ '^FU[0-9]$' and substr(d.tahap_fu, 3)::int > 1
+        union all
+        select a.tahap::integer as tahap from public.dm_lead_aktivitas a where a.sumber = 'sheet' and a.source_id = d.sheet_id
+      ) z), '{}'::integer[]) as tahap_sudah,
       d.tahap_fu, 'sheet'::text as sumber,
       null::timestamptz as bukti_at, null::bigint as total, d.nominal::bigint as nominal
     from deal_maker_lead d
