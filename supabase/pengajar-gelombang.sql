@@ -108,3 +108,21 @@ begin
     order by c.email, c.selisih_abs
   ) x);
 end $function$;
+
+-- Status aktif pengajar (non-aktif disembunyikan dari daftar dan saran, datanya tetap ada).
+-- Pengajar tanpa gelombang yang tidak aktif di daftar Owner dinonaktifkan:
+-- pending+akh-028, pending+ikh-003, pending+ikh-008, pending+ikh-009, pending+ikh-004,
+-- pending+akh-029, pending+akh-019, pending+akh-027.
+create or replace function public.admin_set_aktif_pengajar(p_email text, p_aktif boolean)
+returns void language plpgsql security definer set search_path to 'public'
+as $$
+begin
+  if coalesce(auth.jwt() ->> 'email', '') not in ('abdulaziez.nashir@gmail.com', 'mahkota.to3@gmail.com', 'mahkota.to15@gmail.com') then
+    raise exception 'Hanya admin yang boleh mengubah status pengajar';
+  end if;
+  update public.pengajar set aktif = p_aktif where lower(email) = lower(p_email);
+  if not found then raise exception 'Pengajar tidak ditemukan'; end if;
+end;
+$$;
+revoke all on function public.admin_set_aktif_pengajar(text, boolean) from public, anon;
+grant execute on function public.admin_set_aktif_pengajar(text, boolean) to authenticated;
