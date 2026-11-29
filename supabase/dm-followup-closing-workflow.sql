@@ -232,7 +232,7 @@ begin
   if nullif(trim(coalesce(p_metode,'')),'') is null then raise exception 'Metode pembayaran wajib'; end if;
   if p_sumber = 'sheet' then
     select lower(coalesce(d.pic_email,'')), d.nama, d.hp, d.kelas, d.program into pic, nama, wa, kelas_sumber, program_sumber
-      from public.deal_maker_lead d where d.sheet_id=p_id and d.status_closing <> 'Closing';
+      from public.deal_maker_lead d where d.sheet_id=p_id;
   elsif p_sumber = 'kontak' then
     select lower(coalesce(k.dealmaker_email,'')), k.nama, k.wa, k.kelas, k.program into pic, nama, wa, kelas_sumber, program_sumber
       from public.kontak_masuk k where k.id::text=p_id;
