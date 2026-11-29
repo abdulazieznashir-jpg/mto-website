@@ -292,6 +292,8 @@ $function$;
 
 
 
+
+
 revoke execute on function public.dm_catat_aktivitas(text,text,smallint,text,text,text,date) from public, anon;
 revoke execute on function public.dm_daftar_aktivitas(text,text) from public, anon;
 revoke execute on function public.dm_tandai_closing(text,text,text,text,text,integer,text,text,text,text,date,bigint,text,text,text) from public, anon;
