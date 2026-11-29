@@ -5128,7 +5128,7 @@
     if (l.sumber === 'sheet' && l.status === 'diterima') {
       var sinkron = pkEl('button', 'dmv-closing', 'Lengkapi After Sales'); sinkron.type = 'button';
       sinkron.addEventListener('click', function () { dmBukaFormLead(l, 'closing'); }); box.appendChild(sinkron);
-    } else if (l.status !== 'diterima' && (l.sumber === 'sheet' || l.sumber === 'kontak')) {
+    } else if (l.status !== 'diterima' && (l.sumber === 'sheet' || l.sumber === 'kontak' || l.sumber === 'pendaftaran')) {
       var close = pkEl('button', 'dmv-closing', 'Tandai Closing'); close.type = 'button';
       close.addEventListener('click', function () { dmBukaFormLead(l, 'closing'); }); box.appendChild(close);
     }
@@ -5141,7 +5141,7 @@
     var head = document.createElement('div'); head.className = 'dmv-dialog-head';
     head.appendChild(sel('h2', mode === 'closing' ? 'Konfirmasi Closing' : 'Catat follow-up'));
     var x = pkEl('button', 'dmv-dialog-x', 'Tutup'); x.type = 'button'; x.addEventListener('click', function () { dlg.close(); dlg.remove(); }); head.appendChild(x); form.appendChild(head);
-    var note = sel('p', mode === 'closing' ? 'Closing akan membuat satu catatan peserta pada data After Sales.' : 'Catatan ini tersimpan pada riwayat lead di website.');
+    var note = sel('p', mode === 'closing' ? (l.sumber === 'pendaftaran' ? 'Data pendaftaran yang sama akan diubah menjadi Closing dan masuk ke After Sales.' : 'Closing akan membuat satu catatan peserta pada data After Sales.') : 'Catatan ini tersimpan pada riwayat lead di website.');
     note.className = 'dmv-dialog-note'; form.appendChild(note);
     var fields = document.createElement('div'); fields.className = 'dmv-form-grid';
     function field(label, name, type, value, required, options) {
@@ -5162,14 +5162,14 @@
     } else {
       field('Program', 'program', 'text', l.program || '', true);
       field('Paket / kelas', 'kelas', 'text', l.kelas || '', true);
-      field('Jenis peserta', 'tipe', 'select', 'baru', true, [['baru','Peserta baru'],['repeat','Peserta berulang']]);
-      field('Jenis kelamin', 'gender', 'select', '', true, [['','Pilih'],['P','Perempuan'],['L','Laki-laki']]);
-      field('Durasi', 'durasi', 'select', '1', true, [['1','1 bulan'],['3','3 bulan']]);
-      field('Hari belajar', 'hari', 'select', '', true, [['','Pilih'],['weekday','Weekdays'],['weekend','Weekend']]);
-      field('Jam mulai (opsional)', 'jam', 'time', '', false);
+      field('Jenis peserta', 'tipe', 'select', String(l.tipe_customer || '').toLowerCase().indexOf('repeat') >= 0 ? 'repeat' : 'baru', true, [['baru','Peserta baru'],['repeat','Peserta berulang']]);
+      field('Jenis kelamin', 'gender', 'select', String(l.jenis_kelamin || '').toLowerCase().charAt(0) === 'p' ? 'P' : (String(l.jenis_kelamin || '').toLowerCase().charAt(0) === 'l' ? 'L' : ''), true, [['','Pilih'],['P','Perempuan'],['L','Laki-laki']]);
+      field('Durasi', 'durasi', 'select', String(l.durasi || 1), true, [['1','1 bulan'],['3','3 bulan']]);
+      field('Hari belajar', 'hari', 'select', l.hari_diminta || '', true, [['','Pilih'],['weekday','Weekdays'],['weekend','Weekend']]);
+      field('Jam mulai (opsional)', 'jam', 'time', l.jam_diminta || '', false);
       field('Kota (opsional)', 'kota', 'text', l.kota || '', false);
-      field('Tanggal Closing', 'tanggal', 'date', new Date().toISOString().slice(0,10), true);
-      field('Total pembayaran (Rp)', 'nominal', 'number', l.harga || '', true);
+      field('Tanggal Closing', 'tanggal', 'date', new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10), true);
+      field('Total pembayaran (Rp)', 'nominal', 'number', l.total || l.harga || '', true);
       field('Metode pembayaran', 'bayar', 'text', '', true);
       field('Referensi pembayaran (opsional)', 'referensi', 'text', '', false);
       field('Catatan (opsional)', 'catatan', 'textarea', '', false);
