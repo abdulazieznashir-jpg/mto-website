@@ -1148,6 +1148,20 @@
   .dmv-riwayat-item span{display:block;color:#777;font-size:12px;margin-top:4px}
   .dmv-riwayat-item p{margin:5px 0}
   @media(max-width:600px){.dmv-form-grid{grid-template-columns:1fr}.dmv-form{padding:16px}.dmv-form-footer{position:sticky;bottom:-1px;background:#fff;padding-top:10px}}
+
+  .bd-lihat-detail,.adm-detail-view,.bd-detail-close{border:1px solid #d9c49a;border-radius:999px;padding:9px 14px;background:#fff;color:#76541f;font:inherit;font-weight:600;cursor:pointer}
+  .adm-detail-view{padding:7px 12px;font-size:13px}
+  .bd-detail-dialog{width:min(620px,calc(100vw - 28px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:18px;box-shadow:0 20px 70px #0004}
+  .bd-detail-dialog::backdrop{background:#17171788}
+  .bd-detail-box{padding:20px;overflow:auto;max-height:calc(100dvh - 32px)}
+  .bd-detail-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+  .bd-detail-head h2{font-size:20px;margin:0}
+  .bd-detail-grid{display:grid;grid-template-columns:minmax(120px,.75fr) minmax(0,1.25fr);gap:0;margin:0}
+  .bd-detail-grid dt,.bd-detail-grid dd{margin:0;padding:10px 6px;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+  .bd-detail-grid dt{color:#777}
+  .bd-detail-grid dd{font-weight:600}
+  .bd-detail-status{color:#76541f}
+  @media(max-width:600px){.bd-detail-box{padding:16px}.bd-detail-grid{grid-template-columns:1fr;gap:0}.bd-detail-grid dt{padding-bottom:2px;border-bottom:0}.bd-detail-grid dd{padding-top:2px}}
 </style>
 </head>
 <body>
@@ -1427,10 +1441,10 @@
         <div class="adm-murid-tabel-wrap">
           <table aria-label="Daftar murid lunas" class="adm-murid-tabel">
             <thead>
-              <tr><th scope="col">Nama</th><th scope="col">Program</th><th scope="col">Durasi</th><th scope="col">Pengampu</th><th scope="col">Status</th></tr>
+              <tr><th scope="col">Nama</th><th scope="col">Program</th><th scope="col">Durasi</th><th scope="col">Pengampu</th><th scope="col">Status</th><th scope="col">Detail</th></tr>
             </thead>
             <tbody id="muridBody">
-              <tr><td colspan="6" class="adm-murid-kosong">Memuat daftar murid…</td></tr>
+              <tr><td colspan="7" class="adm-murid-kosong">Memuat daftar murid…</td></tr>
             </tbody>
           </table>
         </div>
@@ -2601,6 +2615,11 @@
       badge.textContent = status;
       tdStatus.appendChild(badge);
       tr.appendChild(tdStatus);
+      var tdDetail = document.createElement('td');
+      var detailBtn = pkEl('button', 'adm-detail-view', 'Lihat detail');
+      detailBtn.type = 'button';
+      detailBtn.addEventListener('click', function (e) { e.stopPropagation(); bukaDetailAfterSales(m, detailBtn); });
+      tdDetail.appendChild(detailBtn); tr.appendChild(tdDetail);
       tr.className = 'adm-murid-baris';
       tr.addEventListener('click', function () { bukaDetail(m); });
       body.appendChild(tr);
@@ -2639,6 +2658,10 @@
         panah.className = 'adm-peserta-panah';
         bawah.appendChild(panah);
         item.appendChild(bawah);
+        var detailBtnCard = pkEl('button', 'adm-detail-view', 'Lihat detail');
+        detailBtnCard.type = 'button';
+        detailBtnCard.addEventListener('click', function (e) { e.stopPropagation(); bukaDetailAfterSales(m, detailBtnCard); });
+        item.appendChild(detailBtnCard);
         kartu.appendChild(item);
       }
     });
@@ -2774,6 +2797,58 @@
   function tanggalSingkat(iso) {
     return new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short' }).format(new Date(iso));
   }
+  function bukaDetailAfterSales(p, tombol) {
+    if (!p || !p.id) return;
+    var dlg = document.createElement('dialog'); dlg.className = 'bd-detail-dialog';
+    var box = document.createElement('div'); box.className = 'bd-detail-box';
+    var head = document.createElement('div'); head.className = 'bd-detail-head';
+    var title = document.createElement('h2'); title.textContent = 'Detail After Sales'; head.appendChild(title);
+    var close = document.createElement('button'); close.type = 'button'; close.className = 'bd-detail-close'; close.textContent = 'Tutup';
+    close.addEventListener('click', function () { dlg.close(); dlg.remove(); }); head.appendChild(close); box.appendChild(head);
+    var status = document.createElement('p'); status.className = 'bd-detail-status'; status.textContent = 'Memuat detail peserta…'; status.setAttribute('role','status'); box.appendChild(status);
+    dlg.appendChild(box); document.body.appendChild(dlg);
+    dlg.addEventListener('click', function(e){ if(e.target===dlg){dlg.close();dlg.remove();} });
+    dlg.showModal();
+    if (tombol) tombol.disabled = true;
+    sb.rpc('admin_detail_after_sales', {p_id:Number(p.id)}).then(function(r) {
+      if (tombol) tombol.disabled = false;
+      if (r.error || !r.data) { status.textContent = r.error && r.error.message || 'Detail peserta belum bisa dimuat.'; return; }
+      var x = r.data; status.remove();
+      title.textContent = 'Detail ' + (x.nama || 'Peserta');
+      var grid = document.createElement('dl'); grid.className = 'bd-detail-grid';
+      var rows = [
+        ['No. WhatsApp', x.wa], ['Email', x.email], ['Program', x.program],
+        ['Paket / kelas', x.kelas], ['Durasi', x.durasi ? x.durasi + ' bulan' : null],
+        ['Jenis kelamin', x.jenis_kelamin], ['Kota', x.kota],
+        ['Hari belajar', x.hari_diminta], ['Jam mulai', x.jam_diminta],
+        ['Total pembayaran', x.total], ['Tipe pendaftar', x.tipe_pendaftar],
+        ['Status', x.status], ['Tanggal pendaftaran', x.dibuat_at],
+        ['Batas pembayaran', x.batas_bayar], ['Bukti pembayaran', x.bukti_at],
+        ['Diterima', x.diterima_at], ['Lunas', x.lunas_at],
+        ['Masuk grup', x.masuk_grup_at], ['Pengampu', x.pengampu_nama],
+        ['Gelombang', x.gelombang], ['Periode', x.periode_label],
+        ['Tanggal halaqah', x.tanggal_halaqah], ['PIC Deal Maker', x.dealmaker_email],
+        ['Sumber data', x.sumber], ['Catatan', x.ringkasan], ['Link grup', x.link_grup]
+      ];
+      rows.forEach(function(row) {
+        var dt=document.createElement('dt'); dt.textContent=row[0];
+        var dd=document.createElement('dd'); var v=row[1];
+        if (v === null || v === undefined || v === '') v='—';
+        if (row[0] === 'Total pembayaran' && v !== '—') v='Rp '+Number(v).toLocaleString('id-ID');
+        if (row[0] === 'Jam mulai' && v !== '—') v=String(v).slice(0,5)+' WIB';
+        if (['Tanggal pendaftaran','Batas pembayaran','Bukti pembayaran','Diterima','Lunas','Masuk grup'].indexOf(row[0])>=0 && v!=='—') {
+          var date=new Date(v); if(!isNaN(date.getTime())) v=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'}).format(date)+' WIB';
+        }
+        if (row[0] === 'PIC Deal Maker' && v !== '—') v=NAMA_DM_LENGKAP[String(v).toLowerCase()] || v;
+        dd.textContent=String(v); grid.appendChild(dt); grid.appendChild(dd);
+      });
+      box.appendChild(grid);
+    }).catch(function() {
+      if (tombol) tombol.disabled = false;
+      status.textContent = 'Detail peserta belum bisa dimuat. Coba lagi.';
+    });
+  }
+
   function barisTunggu(p) {
     var art = pkEl('article', 'bd-peserta');
     var inisial = pkEl('span', 'bd-inisial', String(p.nama || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(function (k) { return k.charAt(0).toUpperCase(); }).join(''));
@@ -2788,11 +2863,15 @@
     waktu.appendChild(pkEl('span', 'bd-pill ' + (selisih >= 2 ? 'bd-pill-oranye' : 'bd-pill-netral'), selisih <= 0 ? 'Hari ini' : selisih + ' hari lalu'));
     info.appendChild(nama);
     info.appendChild(waktu);
+    var detailBtn = pkEl('button', 'bd-lihat-detail', 'Lihat detail');
+    detailBtn.type = 'button';
+    detailBtn.addEventListener('click', function () { bukaDetailAfterSales(p, detailBtn); });
     var btn = pkEl('button', 'bd-konfirmasi', 'Konfirmasi Masuk');
     btn.type = 'button';
     btn.addEventListener('click', function () { konfirmasiMasuk(p, art, btn); });
     art.appendChild(inisial);
     art.appendChild(info);
+    art.appendChild(detailBtn);
     art.appendChild(btn);
     return art;
   }
