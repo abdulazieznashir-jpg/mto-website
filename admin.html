@@ -4979,12 +4979,24 @@
   }
   var RUTE = ['dashboard', 'dealmaker', 'followup', 'murid', 'pengajar', 'jadwal', 'pertemuan', 'periode', 'permintaan', 'pengaturan', 'transkrip', 'notifikasi'];
   var DM_RUTE = ['dealmaker', 'followup', 'transkrip', 'notifikasi'];
+  /* Pengaman pengalihan hash: maksimal 3 pengalihan dalam 2 detik. Lewat batas itu pengalihan dihentikan
+     agar halaman tidak berkedip tanpa henti dan tombol tetap bisa dipakai. */
+  var RUTE_ALIH = { n: 0, t: 0 };
+  function aliHash(nilai) {
+    var sekarang = Date.now();
+    if (sekarang - RUTE_ALIH.t > 2000) RUTE_ALIH.n = 0;
+    RUTE_ALIH.t = sekarang;
+    RUTE_ALIH.n++;
+    if (RUTE_ALIH.n > 3) { console.warn('Pengalihan hash dihentikan untuk mencegah kedip berulang.'); return false; }
+    window.location.replace(nilai);
+    return true;
+  }
   function tampilRute() {
     var h = (window.location.hash || '').replace(/^#/, '');
     var aktif = peranAktif();
     if (aktif === 'dealmaker') {
       if (DM_RUTE.indexOf(h) === -1) h = 'dealmaker';
-      if (window.location.hash !== '#' + h) window.location.replace('#' + h);
+      if (window.location.hash !== '#' + h) aliHash('#' + h);
     } else if (RUTE.indexOf(h) === -1 || ((h === 'dealmaker' || h === 'followup') && aktif === 'aftersales')) {
       h = 'dashboard';
     }
@@ -5018,8 +5030,8 @@
     }
     if (window.MTO_ADMIN && window.MTO_ADMIN.peran === 'owner') {
       var h = window.location.hash;
-      if (t === 'dealmaker' && h !== '#dealmaker') window.location.hash = '#dealmaker';
-      else if (t !== 'dealmaker' && h === '#dealmaker') window.location.hash = '#dashboard';
+      if (t === 'dealmaker' && h !== '#dealmaker') aliHash('#dealmaker');
+      else if (t !== 'dealmaker' && h === '#dealmaker') aliHash('#dashboard');
     }
     terapkanPeranUI();
     if (window.MTO_TAMPIL_RUTE) window.MTO_TAMPIL_RUTE();
