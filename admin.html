@@ -1422,8 +1422,7 @@
     <div class="adm-side-brand">
       <span class="adm-side-crown" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor"/></svg></span>
       <div>
-        <div class="adm-side-nama">Mahkota Tahfizh Online</div>
-        <span class="adm-side-peran">Admin</span>
+        <div class="adm-side-nama" id="admNamaSidebar">Admin</div>
       </div>
     </div>
     <ul class="adm-nav">
@@ -1449,8 +1448,7 @@
     <header class="adm-topbar">
       <div class="adm-topbar-brand" aria-hidden="true">
         <span class="adm-side-crown"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor"/></svg></span>
-        <span class="adm-topbar-nama">Mahkota Tahfizh Online</span>
-        <span class="adm-side-peran">Admin</span>
+        <span class="adm-topbar-nama" id="admNamaSingkat">Admin</span>
       </div>
       <div class="adm-topbar-aksi">
         <button type="button" class="adm-ikon-btn" id="topCari" aria-label="Cari murid" aria-controls="muridCari">⌕</button>
@@ -2177,6 +2175,12 @@
       : (email === RAHADI ? (simpanTampilan === 'aftersales' ? 'aftersales' : 'dealmaker')
         : (DAFTAR_PIC.indexOf(email) !== -1 ? 'dealmaker' : 'aftersales'));
     window.MTO_ADMIN = { sb: sb, user: sesi.user, owner: OWNER, peran: peranAwal, bisaSwitch: email === OWNER || email === RAHADI };
+    /* Nama singkat di header: Founder untuk owner, nama panggilan untuk yang lain */
+    var NAMA_SINGKAT = { 'abdulaziez.nashir@gmail.com': 'Founder', 'mahkota.to3@gmail.com': 'Idris', 'mahkota.to15@gmail.com': 'Rahadi', 'nurushofwilcans@gmail.com': 'Nuru', 'nafaaliffauziah@gmail.com': 'Nafa', 'dzikrymaoelana@gmail.com': 'Zikri' };
+    var namaSingkat = NAMA_SINGKAT[email] || 'Admin';
+    var elTop = document.getElementById('admNamaSingkat'), elSide = document.getElementById('admNamaSidebar');
+    if (elTop) elTop.textContent = namaSingkat;
+    if (elSide) elSide.textContent = namaSingkat;
     if (window.MTO_ADMIN.peran === 'dealmaker') DM_PIC_AKTIF = email;
     /* Tombol Keluar: hapus sesi lalu kembali ke halaman masuk */
     var tombolKeluar = document.getElementById('admKeluar');
