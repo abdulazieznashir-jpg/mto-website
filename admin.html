@@ -3615,12 +3615,26 @@
     var awal = Math.max(0, Math.min(idxPilih, idxJalan < 0 ? idxPilih : idxJalan) - 1);
     return HQ_PERIODE.slice(awal, awal + 6);
   }
+  var HQ_JADWAL = [];
+  /* Kartu gelombang mengikuti periode yang dipilih: tanggal mulai gelombang di periode itu */
+  function hqIsiGelombangPeriode() {
+    ['gelombang_1', 'gelombang_2'].forEach(function (kode) {
+      var kartu = document.querySelector('#hqGelombangBaris .hq-gel-kartu[data-kode="' + kode + '"]');
+      if (!kartu) return;
+      var baris = HQ_JADWAL.filter(function (g) { return g.kode === kode && g.periode === HQ_PILIH; })[0];
+      var kecil = kartu.querySelector('small');
+      var isi = kartu.querySelector('b');
+      if (kecil) kecil.textContent = namaGelombang(kode) + ' · ' + HQ_PILIH;
+      if (isi) isi.textContent = baris ? 'Mulai ' + tglPeriode(baris.mulai) : 'Belum dijadwalkan';
+    });
+  }
   function hqTampilkanPeriode() {
     var p = HQ_PERIODE.filter(function (x) { return x.periode === HQ_PILIH; })[0];
     var chips = document.getElementById('hqPeriodeChips');
     var tampil = document.getElementById('hqPeriodeTampil');
     if (!p || !chips) return;
     if (tampil) tampil.textContent = p.periode;
+    hqIsiGelombangPeriode();
     chips.innerHTML = '';
     hqChipTampil().forEach(function (x) {
       var b = document.createElement('button');
@@ -3677,6 +3691,7 @@
   function muatPeriodeHalaqoh() {
     sb.rpc('admin_jadwal_gelombang').then(function (r) {
       if (r.error || !Array.isArray(r.data) || !r.data.length) return;
+      HQ_JADWAL = r.data;
       hqIsiGelombang(r.data);
       var peta = {};
       r.data.forEach(function (g) {
