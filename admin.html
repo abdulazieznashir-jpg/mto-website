@@ -5124,10 +5124,13 @@
     if (l.status !== 'diterima') {
       var fu = pkEl('button', 'dmv-catat', 'Catat follow-up'); fu.type = 'button';
       fu.addEventListener('click', function () { dmBukaFormLead(l, 'followup'); }); box.appendChild(fu);
-      if (l.sumber === 'sheet' || l.sumber === 'kontak') {
-        var close = pkEl('button', 'dmv-closing', 'Tandai Closing'); close.type = 'button';
-        close.addEventListener('click', function () { dmBukaFormLead(l, 'closing'); }); box.appendChild(close);
-      }
+    }
+    if (l.sumber === 'sheet' && l.status === 'diterima') {
+      var sinkron = pkEl('button', 'dmv-closing', 'Lengkapi After Sales'); sinkron.type = 'button';
+      sinkron.addEventListener('click', function () { dmBukaFormLead(l, 'closing'); }); box.appendChild(sinkron);
+    } else if (l.status !== 'diterima' && (l.sumber === 'sheet' || l.sumber === 'kontak')) {
+      var close = pkEl('button', 'dmv-closing', 'Tandai Closing'); close.type = 'button';
+      close.addEventListener('click', function () { dmBukaFormLead(l, 'closing'); }); box.appendChild(close);
     }
     return box;
   }
