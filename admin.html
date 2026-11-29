@@ -4822,7 +4822,8 @@
     });
   }
   pasangTambahPeserta();
-  pasangPeriodeDm();
+  /* Ditunda sampai seluruh skrip selesai dibaca: DM_PERIODE dideklarasikan di bagian bawah skrip ini. */
+  setTimeout(pasangPeriodeDm, 0);
   var ntSemuaTombol = document.getElementById('ntSemua');
   if (ntSemuaTombol) ntSemuaTombol.addEventListener('click', tandaiSemuaNotif);
   window.addEventListener('hashchange', function () { if (location.hash === '#notifikasi') muatNotifikasiAdmin(); });
