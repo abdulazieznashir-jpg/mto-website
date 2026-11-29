@@ -2988,6 +2988,33 @@
         grid.appendChild(dt); grid.appendChild(dd);
       });
       box.appendChild(grid);
+      var waliBox=document.createElement('section');waliBox.className='bd-wali-box';
+      var waliTeks=pkEl('p','bd-detail-status','');waliTeks.setAttribute('role','status');
+      function tulisStatusWali(){
+        var daftarWali=(x.wali||[]).map(function(w){return w.nama+' ('+w.hubungan+', '+waTampilFU(w.wa)+')';}).join('; ');
+        var baris=daftarWali?'Wali: '+daftarWali+'. ':'Wali: belum tercatat. ';
+        if(x.persetujuan_wali_aktif){waliTeks.style.color='#17642F';waliTeks.textContent=baris+'Persetujuan wali sudah tercatat.';}
+        else if(x.anak_di_bawah_umur){waliTeks.style.color='#B3261E';waliTeks.style.fontWeight='600';waliTeks.textContent=baris+'Persetujuan wali BELUM tercatat. Peserta di bawah 18 tahun tidak bisa di-closing sampai dicatat.';}
+        else{waliTeks.style.color='';waliTeks.textContent=baris+'Peserta dewasa, persetujuan wali tidak wajib.';}
+      }
+      tulisStatusWali();
+      waliBox.appendChild(waliTeks);
+      var catatWali=pkEl('button','bd-edit-save','Catat persetujuan wali');catatWali.type='button';
+      catatWali.addEventListener('click',function(){
+        var wali0=(x.wali||[])[0]||{};
+        var nama=window.prompt('Nama orang tua/wali yang menyetujui:',wali0.nama||'');if(!nama)return;
+        var hubungan=window.prompt('Hubungan dengan peserta (ayah / ibu / wali / lainnya):',wali0.hubungan||'wali');if(!hubungan)return;
+        var wa=window.prompt('Nomor WhatsApp penyetuju:',wali0.wa||x.wa||'');if(!wa)return;
+        var metode=window.prompt('Cara persetujuan (whatsapp / formulir / tatap_muka / lainnya):','whatsapp');if(!metode)return;
+        catatWali.disabled=true;
+        sb.rpc('catat_persetujuan_wali',{p_pendaftaran_id:Number(x.id),p_nama:nama.trim(),p_hubungan:hubungan.trim().toLowerCase(),p_wa:wa.trim(),p_metode:metode.trim().toLowerCase()}).then(function(r){
+          catatWali.disabled=false;
+          if(r.error){bdToast((r.error.message||'Gagal mencatat persetujuan.').replace(/^.*?ERROR:\s*/,''),false);return;}
+          x.persetujuan_wali_aktif=true;tulisStatusWali();bdToast('Persetujuan wali tercatat.',true);
+        }).catch(function(){catatWali.disabled=false;bdToast('Gagal mencatat persetujuan. Coba lagi.',false);});
+      });
+      waliBox.appendChild(catatWali);
+      box.appendChild(waliBox);
       var actionBar=document.createElement('div');actionBar.className='bd-edit-footer';
       var editBtn=pkEl('button','bd-edit-save','Edit data');editBtn.type='button';editBtn.addEventListener('click',function(){dlg.close();dlg.remove();bukaEditAfterSales(x,editBtn);});
       var deleteBtn=pkEl('button','bd-hapus-data','Hapus');deleteBtn.type='button';deleteBtn.addEventListener('click',function(){dlg.close();dlg.remove();hapusAfterSales(x,deleteBtn);});
@@ -4336,8 +4363,8 @@
       if (MURID_TAB === 'belum' && !BELUM[m.id]) return false;
       if (MURID_TAB === 'sudah' && !LUNAS[m.id]) return false;
       if (MURID_GEL && String(m.gelombang || '') !== MURID_GEL) return false;
-      if (MURID_JK === 'ikhwan' && m.jenis_kelamin !== 'laki-laki') return false;
-      if (MURID_JK === 'akhwat' && m.jenis_kelamin !== 'perempuan') return false;
+      if (MURID_JK === 'ikhwan' && ['L', 'laki-laki'].indexOf(m.jenis_kelamin) < 0) return false;
+      if (MURID_JK === 'akhwat' && ['P', 'perempuan'].indexOf(m.jenis_kelamin) < 0) return false;
       if (q && String(m.nama || '').toLowerCase().indexOf(q) === -1) return false;
       return true;
     });
