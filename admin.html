@@ -3234,7 +3234,6 @@
       title.textContent = 'Detail ' + (x.nama || 'Peserta');
       var grid = document.createElement('dl'); grid.className = 'bd-detail-grid';
       var hasilAS = barisDetailAS(x);
-      tampilKelengkapan(box, hasilAS.kurang);
       hasilAS.baris.forEach(function (b) {
         var dt = document.createElement('dt'); dt.textContent = b.label;
         var dd = document.createElement('dd'); dd.textContent = b.teks === null ? 'Belum diisi' : b.teks;
@@ -3242,33 +3241,6 @@
         grid.appendChild(dt); grid.appendChild(dd);
       });
       box.appendChild(grid);
-      var waliBox=document.createElement('section');waliBox.className='bd-wali-box';
-      var waliTeks=pkEl('p','bd-detail-status','');waliTeks.setAttribute('role','status');
-      function tulisStatusWali(){
-        var daftarWali=(x.wali||[]).map(function(w){return w.nama+' ('+w.hubungan+', '+waTampilFU(w.wa)+')';}).join('; ');
-        var baris=daftarWali?'Wali: '+daftarWali+'. ':'Wali: belum tercatat. ';
-        if(x.persetujuan_wali_aktif){waliTeks.style.color='#17642F';waliTeks.textContent=baris+'Persetujuan wali sudah tercatat.';}
-        else if(x.anak_di_bawah_umur){waliTeks.style.color='#B3261E';waliTeks.style.fontWeight='600';waliTeks.textContent=baris+'Persetujuan wali BELUM tercatat. Peserta di bawah 18 tahun tidak bisa di-closing sampai dicatat.';}
-        else{waliTeks.style.color='';waliTeks.textContent=baris+'Peserta dewasa, persetujuan wali tidak wajib.';}
-      }
-      tulisStatusWali();
-      waliBox.appendChild(waliTeks);
-      var catatWali=pkEl('button','bd-edit-save','Catat persetujuan wali');catatWali.type='button';
-      catatWali.addEventListener('click',function(){
-        var wali0=(x.wali||[])[0]||{};
-        var nama=window.prompt('Nama orang tua/wali yang menyetujui:',wali0.nama||'');if(!nama)return;
-        var hubungan=window.prompt('Hubungan dengan peserta (ayah / ibu / wali / lainnya):',wali0.hubungan||'wali');if(!hubungan)return;
-        var wa=window.prompt('Nomor WhatsApp penyetuju:',wali0.wa||x.wa||'');if(!wa)return;
-        var metode=window.prompt('Cara persetujuan (whatsapp / formulir / tatap_muka / lainnya):','whatsapp');if(!metode)return;
-        catatWali.disabled=true;
-        sb.rpc('catat_persetujuan_wali',{p_pendaftaran_id:Number(x.id),p_nama:nama.trim(),p_hubungan:hubungan.trim().toLowerCase(),p_wa:wa.trim(),p_metode:metode.trim().toLowerCase()}).then(function(r){
-          catatWali.disabled=false;
-          if(r.error){bdToast((r.error.message||'Gagal mencatat persetujuan.').replace(/^.*?ERROR:\s*/,''),false);return;}
-          x.persetujuan_wali_aktif=true;tulisStatusWali();bdToast('Persetujuan wali tercatat.',true);
-        }).catch(function(){catatWali.disabled=false;bdToast('Gagal mencatat persetujuan. Coba lagi.',false);});
-      });
-      waliBox.appendChild(catatWali);
-      box.appendChild(waliBox);
       var actionBar=document.createElement('div');actionBar.className='bd-edit-footer';
       var editBtn=pkEl('button','bd-edit-save','Edit data');editBtn.type='button';editBtn.addEventListener('click',function(){dlg.close();dlg.remove();bukaEditAfterSales(x,editBtn);});
       var deleteBtn=pkEl('button','bd-hapus-data','Hapus');deleteBtn.type='button';deleteBtn.addEventListener('click',function(){dlg.close();dlg.remove();hapusAfterSales(x,deleteBtn);});
@@ -5725,20 +5697,6 @@
     }).filter(function (b) { return b.teks !== null || b.kosong; });
     return { baris: baris, kurang: kurangDataAS(d) };
   }
-  function tampilKelengkapan(wadah, kurang) {
-    var p = document.createElement('p');
-    p.className = 'bd-detail-status';
-    p.setAttribute('role', 'status');
-    if (kurang.length) {
-      p.style.color = '#B3261E';
-      p.style.fontWeight = '600';
-      p.textContent = 'Data belum lengkap, belum bisa dikirim ke After Sales. Belum diisi: ' + kurang.map(function (k) { return LABEL_BARIS_AS[k] || k; }).join(', ') + '.';
-    } else {
-      p.style.color = '#17642F';
-      p.textContent = 'Data fundamental sudah lengkap.';
-    }
-    wadah.appendChild(p);
-  }
   /* Lead dari daftar Deal Maker, disamakan namanya dengan data After Sales */
   function normalisasiLeadDm(l) {
     return {
@@ -5806,7 +5764,7 @@
     var wadah = document.getElementById('dmTambahIsi');
     wadah.innerHTML = '';
     var ringkas = document.createElement('div'); ringkas.id = 'dmtRingkasan'; ringkas.className = 'dmt-galat'; ringkas.setAttribute('role', 'alert'); ringkas.hidden = true;
-    var rjudul = document.createElement('b'); rjudul.textContent = 'Data belum lengkap. Periksa isian berikut:';
+    var rjudul = document.createElement('b'); rjudul.textContent = 'Ada yang belum diisi:';
     var rdaftar = document.createElement('ul'); rdaftar.id = 'dmtRingkasanDaftar';
     ringkas.appendChild(rjudul); ringkas.appendChild(rdaftar);
     wadah.appendChild(ringkas);
@@ -5969,7 +5927,6 @@
     panel.hidden = true;
     panel.setAttribute('aria-label', 'Detail lead ' + (l.nama || ''));
     var hasilDm = barisDetailAS(normalisasiLeadDm(l));
-    tampilKelengkapan(panel, hasilDm.kurang);
     hasilDm.baris.forEach(function (b) {
       var item = document.createElement('div');
       item.className = 'dmv-detail-item';
@@ -6159,7 +6116,7 @@
     var kurangVerif = kurangDataAS(normalisasiLeadDm(l));
     if (kurangVerif.length) {
       valid.disabled = true;
-      pesan.textContent = 'Belum bisa dikonfirmasi, data belum lengkap. Belum diisi: ' + kurangVerif.map(function (k) { return LABEL_BARIS_AS[k] || k; }).join(', ') + '.';
+      pesan.textContent = 'Belum diisi: ' + kurangVerif.map(function (k) { return LABEL_BARIS_AS[k] || k; }).join(', ');
     }
     function galat(r) { return (r.error && r.error.message || 'Gagal menyimpan. Coba lagi.').replace(/^.*?ERROR:\s*/, ''); }
     function setelahBerhasil() {
