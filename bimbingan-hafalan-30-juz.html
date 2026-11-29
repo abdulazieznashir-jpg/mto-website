@@ -585,6 +585,7 @@
     // Contact: setiap tautan WhatsApp yang diklik
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href*="wa.me"]');
+      if (a) window.mtoTrack('Lead', { content_name: a.textContent.trim().slice(0, 60) });
       if (a) window.mtoTrack('Contact', { content_name: a.textContent.trim().slice(0, 60) });
     });
   })();

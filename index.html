@@ -573,6 +573,7 @@
     // Contact: setiap tautan WhatsApp yang diklik
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href*="wa.me"]');
+      if (a) window.mtoTrack('Lead', { content_name: a.textContent.trim().slice(0, 60) });
       if (a) window.mtoTrack('Contact', { content_name: a.textContent.trim().slice(0, 60) });
     });
   })();
@@ -2256,6 +2257,7 @@
         "\nNomor HP/WhatsApp: " + form.elements.wa.value.trim() +
         "\nProgram: " + program + "\nPertanyaan: " + pertanyaan;
       var url = 'https://wa.me/' + nomorAdmin + '?text=' + encodeURIComponent(message);
+      if (window.mtoTrack) window.mtoTrack('Lead', { content_name: 'Tanya Admin via WhatsApp', content_category: picNama }, { phone: wa });
       if (window.mtoTrack) window.mtoTrack('Contact', { content_name: 'Tanya Admin via WhatsApp', content_category: picNama }, { phone: wa });
       window.location.href = url;
     }).catch(function () {

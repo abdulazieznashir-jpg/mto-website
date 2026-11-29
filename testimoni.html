@@ -35,6 +35,7 @@
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href*="wa.me"]');
       if (!a || !window.fbq) return;
+      window.fbq('track', 'Lead');
       window.fbq('track', 'Contact');
     });
   })();
