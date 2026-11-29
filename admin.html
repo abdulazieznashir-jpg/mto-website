@@ -1383,6 +1383,11 @@
     .dmv-alur-langkah li { min-width: 0; }
     .dmv-alur-label { font-size: 11px; overflow-wrap: normal; white-space: nowrap; }
   }
+  /* Ukuran sentuh dan keterbacaan di HP */
+  @media (max-width: 639px) {
+    .dmv-detail-btn, .dmv-hapus, .dmv-catat { min-height: 44px; display: inline-flex; align-items: center; }
+    .dmv-alur-label { font-size: 12px; }
+  }
   </style>
 </head>
 <body>
@@ -5338,6 +5343,7 @@
   }
   var DM_ANTRE = 'verifikasi';
   var DM_ANTRE_DIPILIH = false;
+  var DM_MUAT_SELESAI = false;
   var DM_TAMPIL_BATAS = 20;
   var DM_HITUNG = null;
   var DM_V2_SIAP = false;
@@ -5551,7 +5557,11 @@
     var list = DM_ANTRE === 'verifikasi' ? DM_HITUNG.verif : (DM_ANTRE === 'followup' ? DM_HITUNG.fu : DM_HITUNG.closing);
     var tampil = list.slice(0, DM_TAMPIL_BATAS);
     wadah.textContent = '';
-    if (kosong) kosong.hidden = list.length > 0;
+    if (kosong) {
+      /* Selama data belum datang, tampilkan "memuat", bukan "tidak ada item" */
+      kosong.textContent = DM_MUAT_SELESAI ? 'Tidak ada item di antrean ini.' : 'Memuat antrean…';
+      kosong.hidden = list.length > 0;
+    }
     tampil.forEach(function (l) {
       wadah.appendChild(DM_ANTRE === 'verifikasi' ? buatKartuVerifikasi(l) : buatBarisLeadDm(l));
     });
@@ -6192,6 +6202,7 @@
     sb.rpc('dm_daftar_lead', { p_filter: 'semua', p_email: fuPicAktif() }).then(function (r) {
       if (r.error || !r.data) return;
       DM_SEMUA = r.data.daftar || [];
+      DM_MUAT_SELESAI = true;
       DM_TAMPIL_BATAS = 20;
       gambarDaftarDm();
     });
