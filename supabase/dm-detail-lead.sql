@@ -11,7 +11,7 @@ begin
   end if;
   with pend as (
     select p.id::text as id, p.nama, p.wa, p.kelas, p.status, p.dibuat_at, p.dealmaker_email,
-      p.program, p.durasi, p.jenis_kelamin, p.kota, p.ringkasan as catatan,
+      p.program, p.durasi, p.jenis_kelamin, p.kota, p.hari_diminta, p.jam_diminta, p.ringkasan as catatan,
       p.tipe_pendaftar as tipe_customer, coalesce(p.lunas_at, p.diterima_at)::text as tanggal_closing,
       p.sumber as sumber_lead, null::text as status_fu,
       coalesce((select array_agg(distinct z.tahap order by z.tahap) from (
@@ -25,7 +25,7 @@ begin
     where coalesce(p.email, '') not like 'uji-e2e@%'
   ), kontak as (
     select k.id::text as id, k.nama, k.wa, k.kelas, 'belum_closing'::text as status, k.dibuat_at, k.dealmaker_email,
-      k.program, k.durasi, null::text as jenis_kelamin, null::text as kota, null::text as catatan,
+      k.program, k.durasi, null::text as jenis_kelamin, null::text as kota, null::text as hari_diminta, null::time as jam_diminta, null::text as catatan,
       null::text as tipe_customer, null::text as tanggal_closing, null::text as sumber_lead, null::text as status_fu,
       coalesce((select array_agg(distinct a.tahap::integer order by a.tahap::integer) from public.dm_lead_aktivitas a where a.sumber = 'kontak' and a.source_id = k.id::text), '{}'::integer[]) as tahap_sudah, null::text as tahap_fu, 'kontak'::text as sumber,
       null::timestamptz as bukti_at, null::bigint as total, null::bigint as nominal
@@ -37,7 +37,7 @@ begin
            else 'belum_closing' end as status,
       coalesce(d.tanggal_masuk::timestamptz, d.dibuat_at) as dibuat_at,
       d.pic_email as dealmaker_email,
-      d.program, null::integer as durasi, null::text as jenis_kelamin, null::text as kota,
+      d.program, null::integer as durasi, null::text as jenis_kelamin, null::text as kota, null::text as hari_diminta, null::time as jam_diminta,
       d.catatan, d.tipe_customer, d.tanggal_closing::text as tanggal_closing,
       d.sumber as sumber_lead, d.status_fu,
       coalesce((select array_agg(distinct z.tahap order by z.tahap) from (
@@ -100,7 +100,7 @@ begin
         'status', status, 'badge', badge, 'fu_terakhir', fu_terakhir, 'tahap_fu', tahap_fu,
         'dibuat_at', dibuat_at, 'dealmaker_email', dealmaker_email,
         'tahap_sudah', tahap_sudah, 'sumber', sumber,
-        'program', program, 'durasi', durasi, 'jenis_kelamin', jenis_kelamin, 'kota', kota,
+        'program', program, 'durasi', durasi, 'jenis_kelamin', jenis_kelamin, 'kota', kota, 'hari_diminta', hari_diminta, 'jam_diminta', jam_diminta,
         'catatan', catatan, 'tipe_customer', tipe_customer, 'tanggal_closing', tanggal_closing,
         'sumber_lead', sumber_lead, 'status_fu', status_fu,
         'bukti_at', bukti_at, 'total', total) order by dibuat_at desc)
