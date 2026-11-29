@@ -1182,6 +1182,41 @@
   .bd-sampah-row span{display:block;color:#777;font-size:12px;margin-top:4px}
   .bd-peserta{flex-wrap:wrap}
   @media(max-width:600px){.bd-edit-grid{grid-template-columns:1fr}.bd-edit-form{padding:14px}.bd-peserta{align-items:flex-start}.bd-peserta .bd-after-aksi{width:100%;margin-left:52px}.bd-peserta .bd-konfirmasi{margin-left:52px}}
+
+  /* After Sales has a distinct layout for desktop, tablet, and phone. */
+  @media (min-width:1024px){
+    .bd-peserta{display:grid;grid-template-columns:44px minmax(180px,1fr) auto auto;align-items:center;gap:12px;box-sizing:border-box;width:100%}
+    .bd-after-aksi{flex-wrap:nowrap}
+    .bd-peserta .bd-konfirmasi{width:auto;max-width:100%;box-sizing:border-box}
+    .bd-sampah-card,.bd-kartu{min-width:0}
+  }
+  @media (min-width:641px) and (max-width:1023px){
+    .bd-peserta{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;box-sizing:border-box;width:100%}
+    .bd-peserta .bd-inisial{grid-column:1;grid-row:1}
+    .bd-peserta .bd-info{grid-column:2;grid-row:1}
+    .bd-peserta .bd-after-aksi{grid-column:2;grid-row:2;width:100%;margin:2px 0 0;display:flex;flex-wrap:wrap}
+    .bd-peserta .bd-konfirmasi{grid-column:2;grid-row:3;width:min(260px,100%);max-width:100%;margin:0;box-sizing:border-box}
+    .bd-edit-form{padding:18px}
+    .bd-edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .bd-sampah-card{margin-top:14px}
+  }
+  @media (max-width:640px){
+    .bd-wrap,.bd-kartu,.bd-sampah-card{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+    .bd-peserta{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:start;gap:8px;box-sizing:border-box;width:100%;max-width:100%;padding:14px 0}
+    .bd-peserta .bd-inisial{grid-column:1;grid-row:1;width:40px;height:40px}
+    .bd-peserta .bd-info{grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere}
+    .bd-peserta .bd-after-aksi{grid-column:2;grid-row:2;width:100%;max-width:100%;min-width:0;margin:3px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .bd-peserta .bd-after-aksi button{width:100%;min-width:0;max-width:100%;min-height:42px;padding:7px 4px;box-sizing:border-box;white-space:nowrap;font-size:12px}
+    .bd-peserta .bd-konfirmasi{grid-column:2;grid-row:3;width:100%;min-width:0;max-width:100%;margin:0;box-sizing:border-box;min-height:44px}
+    .bd-sampah-head{align-items:flex-start}
+    .bd-sampah-head h2{font-size:15px}
+    .bd-sampah-row{align-items:flex-start}
+    .bd-after-aksi{max-width:100%;min-width:0}
+    .bd-edit-dialog,.bd-detail-dialog{width:calc(100vw - 20px);max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px);box-sizing:border-box}
+    .bd-edit-form,.bd-detail-box{padding:14px;max-height:calc(100dvh - 20px);box-sizing:border-box}
+    .bd-edit-grid{grid-template-columns:1fr}
+    .bd-edit-footer{position:sticky;bottom:-14px;background:#fff;padding:10px 0 2px}
+  }
 </style>
 </head>
 <body>
@@ -1259,10 +1294,7 @@
           <div class="bd-sampah-head"><h2 class="bd-judul">Tempat Sampah After Sales</h2><button type="button" class="bd-lihat-detail" id="bdSampahToggle">Buka Tempat Sampah</button></div>
           <div id="bdSampahPanel" hidden><div id="bdSampahDaftar">Memuat…</div></div>
         </section>
-        <section class="bd-kartu bd-sampah-card">
-          <div class="bd-sampah-head"><h2 class="bd-judul">Tempat Sampah After Sales</h2><button type="button" class="bd-lihat-detail" id="bdSampahToggle" aria-expanded="false">Buka Tempat Sampah</button></div>
-          <div id="bdSampahPanel" hidden><div id="bdSampahDaftar">Memuat…</div></div>
-        </section>
+        
         <section class="bd-kartu" aria-labelledby="bdJudulPengajar">
           <h2 class="bd-judul" id="bdJudulPengajar">Penempatan Pengajar</h2>
           <a href="#murid" class="bd-baris">
