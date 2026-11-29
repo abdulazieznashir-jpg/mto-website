@@ -218,10 +218,11 @@ declare
   v_jam time without time zone;
   v_tanggal timestamptz;
   v_id bigint;
-  ringkasan text;
+  v_ringkasan text;
+  ringkasan_lama text;
 begin
   if auth.uid() is null or not public.dm_izin(me) then raise exception 'Akses khusus Deal Maker dan Owner'; end if;
-  if p_sumber not in ('sheet','kontak') then raise exception 'Closing dari sumber ini sudah melalui verifikasi pendaftaran'; end if;
+  if p_sumber not in ('sheet','kontak','pendaftaran') then raise exception 'Sumber lead tidak dikenal'; end if;
   if nullif(trim(coalesce(p_program,'')),'') is null or nullif(trim(coalesce(p_kelas,'')),'') is null then raise exception 'Program dan kelas wajib diisi'; end if;
   if p_jenis_kelamin not in ('L','P') then raise exception 'Pilih jenis kelamin'; end if;
   if p_durasi not in (1,3) then raise exception 'Durasi harus 1 atau 3 bulan'; end if;
@@ -236,6 +237,10 @@ begin
   elsif p_sumber = 'kontak' then
     select lower(coalesce(k.dealmaker_email,'')), k.nama, k.wa, k.kelas, k.program into pic, nama, wa, kelas_sumber, program_sumber
       from public.kontak_masuk k where k.id::text=p_id;
+  elsif p_sumber = 'pendaftaran' then
+    select lower(coalesce(p.dealmaker_email,'')), p.nama, p.wa, p.kelas, p.program, p.ringkasan
+      into pic, nama, wa, kelas_sumber, program_sumber, ringkasan_lama
+      from public.pendaftaran p where p.id::text=p_id and p.status <> 'diterima';
   end if;
   if not found then raise exception 'Lead tidak ditemukan atau sudah Closing'; end if;
   if me <> 'abdulaziez.nashir@gmail.com' and pic <> me then raise exception 'Lead ini bukan tanggung jawab Anda'; end if;
@@ -251,25 +256,41 @@ begin
     begin v_jam := p_jam_diminta::time; exception when others then raise exception 'Format jam tidak valid'; end;
   end if;
   v_tanggal := p_tanggal_closing::timestamp at time zone 'Asia/Jakarta';
-  ringkasan := concat_ws(E'\n',
+  v_ringkasan := concat_ws(E'\n',
+    nullif(ringkasan_lama,''),
     'Closing Deal Maker — sumber: ' || p_sumber || '/' || p_id,
     'Metode pembayaran: ' || trim(p_metode),
     case when nullif(trim(coalesce(p_referensi,'')),'') is not null then 'Referensi: ' || trim(p_referensi) end,
     case when nullif(trim(coalesce(p_catatan,'')),'') is not null then 'Catatan: ' || trim(p_catatan) end
   );
-  insert into public.pendaftaran (
-    email, nama, jenis_kelamin, kota, wa, kelas, durasi, total, ringkasan, status,
-    batas_bayar, dibuat_at, diterima_at, lunas_at, hari_diminta, jam_diminta,
-    sumber, tipe_pendaftar, program, dealmaker_email
-  ) values (
-    null, trim(nama), p_jenis_kelamin, nullif(trim(coalesce(p_kota,'')),''), wa,
-    trim(p_kelas), p_durasi, p_nominal, ringkasan, 'diterima',
-    v_tanggal, now(), v_tanggal, v_tanggal, p_hari_diminta, v_jam,
-    'admin', p_tipe_pendaftar, trim(p_program), pic
-  ) returning id into v_id;
+  if p_sumber = 'pendaftaran' then
+    update public.pendaftaran set
+      program = trim(p_program), kelas = trim(p_kelas), jenis_kelamin = p_jenis_kelamin,
+      kota = coalesce(nullif(trim(coalesce(p_kota,'')),''), kota), durasi = p_durasi,
+      total = p_nominal, ringkasan = v_ringkasan, status = 'diterima',
+      batas_bayar = v_tanggal, diterima_at = v_tanggal, lunas_at = v_tanggal,
+      hari_diminta = p_hari_diminta, jam_diminta = v_jam,
+      tipe_pendaftar = p_tipe_pendaftar, dealmaker_email = pic
+    where id::text = p_id and status <> 'diterima'
+    returning id into v_id;
+    if not found then raise exception 'Pendaftaran tidak ditemukan atau sudah Closing'; end if;
+  else
+    insert into public.pendaftaran (
+      email, nama, jenis_kelamin, kota, wa, kelas, durasi, total, ringkasan, status,
+      batas_bayar, dibuat_at, diterima_at, lunas_at, hari_diminta, jam_diminta,
+      sumber, tipe_pendaftar, program, dealmaker_email
+    ) values (
+      null, trim(nama), p_jenis_kelamin, nullif(trim(coalesce(p_kota,'')),''), wa,
+      trim(p_kelas), p_durasi, p_nominal, v_ringkasan, 'diterima',
+      v_tanggal, now(), v_tanggal, v_tanggal, p_hari_diminta, v_jam,
+      'admin', p_tipe_pendaftar, trim(p_program), pic
+    ) returning id into v_id;
+  end if;
   return json_build_object('berhasil',true,'pendaftaran_id',v_id,'nama',nama);
 end
 $function$;
+
+
 
 revoke execute on function public.dm_catat_aktivitas(text,text,smallint,text,text,text,date) from public, anon;
 revoke execute on function public.dm_daftar_aktivitas(text,text) from public, anon;
