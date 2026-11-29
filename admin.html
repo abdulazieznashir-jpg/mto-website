@@ -80,10 +80,11 @@
   /* Di HP, merek tampil di bawah "Admin" */
   @media (max-width: 899px) {
     #topCari { display: none; }
-    .adm-topbar-aksi { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
+    .adm-topbar-aksi { flex-wrap: nowrap; justify-content: flex-end; }
     .adm-topbar-aksi > .adm-switch { flex-basis: 100%; display: flex; justify-content: flex-end; }
     .adm-topbar-aksi > .adm-switch[hidden] { display: none !important; }
-    .adm-topbar-aksi > .adm-switch .adm-switch-btn { height: auto; padding: 0; border: 0; border-radius: 0; background: none; color: var(--adm-gold-ink, #8A6A1F); font-size: 14px; font-weight: 600; }
+    .adm-topbar-aksi > .adm-switch { display: inline-flex; }
+    .adm-topbar-aksi > .adm-switch .adm-switch-btn { width: 40px; height: 40px; min-height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #E6C9A0; border-radius: 12px; background: #FBF3E4; color: #8A6A1F; cursor: pointer; }
   }
   @media (max-width: 480px) {
     .adm-topbar-brand { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; }
@@ -1414,7 +1415,9 @@
   .dmv-tab-pil:focus-visible { outline: 2px solid #A9801F; outline-offset: 2px; }
   .dmv-tab-pil:active { transform: none; }
   /* Nama di header: tebal dan terbaca, tidak terlalu kecil */
-  #admNamaSingkat, #admNamaSidebar { font-size: 17px; font-weight: 700; line-height: 1.2; color: #1D1D1F; }
+  #admNamaSingkat, #admNamaSidebar { font-size: 19px; font-weight: 700; line-height: 1.2; color: #1D1D1F; }
+  /* Tombol Switch Account: ikon dua panah berputar, ukuran sama dengan Keluar di semua lebar layar */
+  .adm-topbar-aksi > .adm-switch .adm-switch-btn { width: 40px; height: 40px; min-height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #E6C9A0; border-radius: 12px; background: #FBF3E4; color: #8A6A1F; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -1454,10 +1457,9 @@
       </div>
       <div class="adm-topbar-aksi">
         <button type="button" class="adm-ikon-btn" id="topCari" aria-label="Cari murid" aria-controls="muridCari">⌕</button>
-        <span class="adm-avatar" aria-hidden="true">A</span>
         <button type="button" class="adm-keluar" id="admKeluar">Keluar</button>
         <div class="adm-switch" id="admSwitch" hidden>
-          <button type="button" class="adm-switch-btn" id="admSwitchBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="admSwitchMenu">Switch Account</button>
+          <button type="button" class="adm-switch-btn" id="admSwitchBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="admSwitchMenu" aria-label="Switch Account" title="Switch Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg></button>
           <div class="adm-switch-menu" id="admSwitchMenu" role="menu" hidden>
             <button type="button" role="menuitemradio" aria-checked="true" data-tampilan="owner">Owner</button>
             <button type="button" role="menuitemradio" aria-checked="false" data-tampilan="aftersales">Idris (AS)</button>
