@@ -5186,7 +5186,15 @@
       if (cb) cb();
     });
   }
-  function muatDealMaker() {
+  /* Penjadwal: beberapa pemanggilan dalam waktu dekat (ganti hash, ganti tampilan, ganti PIC) digabung jadi satu muat ulang.
+     Ini mencegah daftar dikosongkan dan dibangun ulang berkali-kali yang terlihat sebagai kedip. */
+  var JADWAL_MUAT = {};
+  function jadwalkan(nama, fn) {
+    if (JADWAL_MUAT[nama]) clearTimeout(JADWAL_MUAT[nama]);
+    JADWAL_MUAT[nama] = setTimeout(function () { JADWAL_MUAT[nama] = null; fn(); }, 250);
+  }
+  function muatDealMaker() { jadwalkan('dealmaker', muatDealMakerSekarang); }
+  function muatDealMakerSekarang() {
     if (!DM_PIC_SIAP) { DM_PIC_SIAP = true; muatDaftarPic(muatDealMaker); return; }
     var sb = window.MTO_ADMIN && window.MTO_ADMIN.sb;
     if (!sb) return;
@@ -6076,7 +6084,8 @@
   }
   function isi(id, teks) { var el = document.getElementById(id); if (el) el.textContent = String(teks); }
   var DM_TAB_SIAP = false;
-  function muatDaftarDm() {
+  function muatDaftarDm() { jadwalkan('daftardm', muatDaftarDmSekarang); }
+  function muatDaftarDmSekarang() {
     var sb = window.MTO_ADMIN && window.MTO_ADMIN.sb;
     if (!sb) return;
     if (!DM_PIC_SIAP) { DM_PIC_SIAP = true; muatDaftarPic(muatDaftarDm); return; }
