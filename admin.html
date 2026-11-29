@@ -2891,7 +2891,15 @@
       }
       add('Nama','nama','text',x.nama);
       add('Nomor WhatsApp','wa','tel',x.wa);
-      add('Program / fokus belajar','program','select',x.program||'',[['','Pilih program'],['Pra Tahsin','Pra Tahsin'],['Tahsin','Tahsin'],['Ziyadah','Ziyadah'],["Muroja'ah","Muroja'ah"]]);
+      add('Email peserta','email','email',x.email||'');
+      add('Tanggal lahir peserta','tanggal_lahir','date',x.tanggal_lahir||'');
+      add('Jumlah peserta','peserta','number',x.peserta||'');
+      var programEdit=x.program||'';
+      if(programEdit==='Pra Tahsin')programEdit='Tahsin · Pra Tahsin';
+      else if(programEdit==='Tahsin')programEdit='Tahsin · Reguler';
+      else if(programEdit==='Ziyadah')programEdit='Tahfidz · Ziyadah';
+      else if(programEdit==="Muroja'ah")programEdit="Tahfidz · Muroja'ah";
+      add('Program / fokus belajar','program','select',programEdit,[['','Pilih program'],['Tahsin · Pra Tahsin','Tahsin · Pra Tahsin'],['Tahsin · Reguler','Tahsin · Reguler'],['Tahfidz · Ziyadah','Tahfidz · Ziyadah'],["Tahfidz · Muroja'ah","Tahfidz · Muroja'ah"]]);
       add('Paket / kelas','kelas','select',String(x.kelas||'').toLowerCase(),[['','Pilih paket'],['silver','Silver'],['gold','Gold'],['platinum','Platinum']]);
       var g=String(x.jenis_kelamin||'').toLowerCase();g=g.charAt(0)==='p'?'P':(g.charAt(0)==='l'?'L':'');
       add('Jenis kelamin','jenis_kelamin','select',g,[['','Pilih'],['P','Perempuan'],['L','Laki-laki']]);
@@ -2899,8 +2907,7 @@
       add('Kota','kota','text',x.kota);
       add('Hari belajar','hari_diminta','select',x.hari_diminta||'',[['','Pilih'],['weekday','Weekdays'],['weekend','Weekend']]);
       add('Jam mulai','jam_diminta','time',x.jam_diminta?String(x.jam_diminta).slice(0,5):'');
-      add('Metode pembayaran','metode_pembayaran','select',x.metode_pembayaran||'',[['','Pilih metode'],['tunai','Tunai (cash)'],['non_tunai','Non-tunai (transfer)']]);
-      add('Bank tujuan','bank_pembayaran','select',x.bank_pembayaran||'',[['','Pilih rekening'],['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508']]);
+      add('Rekening tujuan transfer','bank_pembayaran','select',x.bank_pembayaran||'',[['','Pilih rekening'],['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508']]);
       add('Total pembayaran (Rp)','total','number',x.total);
       add('Tipe pendaftar','tipe_pendaftar','select',x.tipe_pendaftar||'baru',[['baru','Peserta baru'],['repeat','Peserta berulang']]);
       add('Pengampu','pengampu_nama','text',x.pengampu_nama);
@@ -2910,10 +2917,7 @@
       add('Link grup','link_grup','url',x.link_grup);
       add('Catatan','ringkasan','textarea',x.ringkasan);
       form.appendChild(grid);
-      ['nama','wa','program','kelas','jenis_kelamin','durasi','total','jam_diminta','metode_pembayaran'].forEach(function(n){var input=form.querySelector('[name="'+n+'"]');if(input)input.required=true;});
-      var metodeEdit=form.querySelector('[name="metode_pembayaran"]'),bankEdit=form.querySelector('[name="bank_pembayaran"]');
-      function aturBankEdit(){var nonTunai=metodeEdit.value==='non_tunai';bankEdit.parentElement.hidden=!nonTunai;bankEdit.required=nonTunai;if(!nonTunai)bankEdit.value='';}
-      metodeEdit.addEventListener('change',aturBankEdit);aturBankEdit();
+      ['nama','email','wa','program','kelas','jenis_kelamin','tanggal_lahir','peserta','durasi','total','jam_diminta','bank_pembayaran'].forEach(function(n){var input=form.querySelector('[name="'+n+'"]');if(input)input.required=true;});
       var status=document.createElement('p');status.className='bd-detail-status';status.setAttribute('role','status');form.appendChild(status);
       var foot=document.createElement('div');foot.className='bd-edit-footer';
       var cancel=document.createElement('button');cancel.type='button';cancel.className='bd-detail-close';cancel.textContent='Batal';cancel.addEventListener('click',function(){dlg.close();dlg.remove();});
@@ -2921,7 +2925,7 @@
       form.addEventListener('submit',function(e){
         e.preventDefault();if(!form.reportValidity())return;
         var f=new FormData(form),payload={};
-        ['nama','wa','program','kelas','jenis_kelamin','durasi','kota','hari_diminta','jam_diminta','total','tipe_pendaftar','metode_pembayaran','bank_pembayaran','pengampu_nama','gelombang','periode_label','tanggal_halaqah','link_grup','ringkasan'].forEach(function(k){payload[k]=f.get(k)||null;});
+        ['nama','email','wa','program','kelas','jenis_kelamin','tanggal_lahir','peserta','durasi','kota','hari_diminta','jam_diminta','total','tipe_pendaftar','bank_pembayaran','pengampu_nama','gelombang','periode_label','tanggal_halaqah','link_grup','ringkasan'].forEach(function(k){payload[k]=f.get(k)||null;});
         save.disabled=true;status.textContent='Menyimpan…';
         sb.rpc('admin_update_after_sales',{p_id:Number(x.id),p_data:payload}).then(function(z){
           if(z.error){save.disabled=false;status.textContent=z.error.message||'Gagal menyimpan perubahan.';return;}
@@ -2975,11 +2979,12 @@
       title.textContent = 'Detail ' + (x.nama || 'Peserta');
       var grid = document.createElement('dl'); grid.className = 'bd-detail-grid';
       var rows = [
-        ['No. WhatsApp', x.wa], ['Email', x.email], ['Program', x.program],
+        ['No. WhatsApp', x.wa], ['Email', x.email], ['Tanggal lahir', x.tanggal_lahir], ['Jumlah peserta', x.peserta], ['Program / fokus belajar', x.program],
         ['Paket / kelas', x.kelas], ['Durasi', x.durasi ? x.durasi + ' bulan' : null],
         ['Jenis kelamin', x.jenis_kelamin], ['Kota', x.kota],
         ['Hari belajar', x.hari_diminta], ['Jam mulai', x.jam_diminta],
-        ['Total pembayaran', x.total], ['Metode pembayaran', x.metode_pembayaran], ['Bank tujuan', x.bank_pembayaran], ['Tipe pendaftar', x.tipe_pendaftar],
+        ['Total pembayaran', x.total], ['Rekening tujuan transfer', x.bank_pembayaran], ['Tipe pendaftar', x.tipe_pendaftar],
+        ['Ringkasan formulir saat mendaftar', x.ringkasan],
         ['Status', x.status], ['Tanggal pendaftaran', x.dibuat_at],
         ['Batas pembayaran', x.batas_bayar], ['Bukti pembayaran', x.bukti_at],
         ['Diterima', x.diterima_at], ['Lunas', x.lunas_at],
@@ -2993,7 +2998,7 @@
         var dd=document.createElement('dd'); var v=row[1];
         if (v === null || v === undefined || v === '') v='—';
         if (row[0] === 'Total pembayaran' && v !== '—') v='Rp '+Number(v).toLocaleString('id-ID');
-        if (row[0] === 'Metode pembayaran' && v !== '—') v=v==='tunai'?'Tunai (cash)':(v==='non_tunai'?'Non-tunai (transfer)':v);
+        
         if (row[0] === 'Jam mulai' && v !== '—') v=String(v).slice(0,5)+' WIB';
         if (['Tanggal pendaftaran','Batas pembayaran','Bukti pembayaran','Diterima','Lunas','Masuk grup'].indexOf(row[0])>=0 && v!=='—') {
           var date=new Date(v); if(!isNaN(date.getTime())) v=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'}).format(date)+' WIB';
@@ -5401,7 +5406,15 @@
       field('Catatan', 'catatan', 'textarea', '', false);
     } else {
       field('Nomor WhatsApp peserta', 'wa', 'tel', l.wa || '', true);
-      field('Program / fokus belajar', 'program', 'select', l.program || '', true, [['','Pilih program'],['Pra Tahsin','Pra Tahsin'],['Tahsin','Tahsin'],['Ziyadah','Ziyadah'],["Muroja'ah","Muroja'ah"]]);
+      field('Email peserta', 'email', 'email', l.email || '', true);
+      field('Tanggal lahir peserta', 'tgl', 'date', l.tanggal_lahir || '', true);
+      field('Jumlah peserta', 'peserta', 'number', l.peserta || '', true);
+      var programClosing=l.program||'';
+      if(programClosing==='Pra Tahsin')programClosing='Tahsin · Pra Tahsin';
+      else if(programClosing==='Tahsin')programClosing='Tahsin · Reguler';
+      else if(programClosing==='Ziyadah')programClosing='Tahfidz · Ziyadah';
+      else if(programClosing==="Muroja'ah")programClosing="Tahfidz · Muroja'ah";
+      field('Program / fokus belajar', 'program', 'select', programClosing, true, [['','Pilih program'],['Tahsin · Pra Tahsin','Tahsin · Pra Tahsin'],['Tahsin · Reguler','Tahsin · Reguler'],['Tahfidz · Ziyadah','Tahfidz · Ziyadah'],["Tahfidz · Muroja'ah","Tahfidz · Muroja'ah"]]);
       field('Paket / kelas', 'kelas', 'select', String(l.kelas || '').toLowerCase(), true, [['','Pilih paket'],['silver','Silver'],['gold','Gold'],['platinum','Platinum']]);
       field('Jenis peserta', 'tipe', 'select', String(l.tipe_customer || '').toLowerCase().indexOf('repeat') >= 0 ? 'repeat' : 'baru', true, [['baru','Peserta baru'],['repeat','Peserta berulang']]);
       field('Jenis kelamin', 'gender', 'select', String(l.jenis_kelamin || '').toLowerCase().charAt(0) === 'p' ? 'P' : (String(l.jenis_kelamin || '').toLowerCase().charAt(0) === 'l' ? 'L' : ''), true, [['','Pilih'],['P','Perempuan'],['L','Laki-laki']]);
@@ -5411,11 +5424,7 @@
       field('Kota (opsional)', 'kota', 'text', l.kota || '', false);
       field('Tanggal Closing', 'tanggal', 'date', new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10), true);
       field('Total pembayaran (Rp)', 'nominal', 'number', l.total || l.harga || '', true);
-      var metodeBayar = field('Metode pembayaran', 'bayar', 'select', '', true, [['','Pilih metode'],['tunai','Tunai (cash)'],['non_tunai','Non-tunai (transfer)']]);
-      var bankBayar = field('Bank tujuan', 'bank', 'select', '', false, [['','Pilih rekening'],['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508']]);
-      var bankWrap = bankBayar.parentElement;
-      function aturBankBayar() { var nonTunai = metodeBayar.value === 'non_tunai'; bankWrap.hidden = !nonTunai; bankBayar.required = nonTunai; if (!nonTunai) bankBayar.value = ''; }
-      metodeBayar.addEventListener('change', aturBankBayar); aturBankBayar();
+      field('Rekening tujuan transfer', 'bank', 'select', '', true, [['','Pilih rekening'],['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508']]);
       field('Referensi pembayaran (opsional)', 'referensi', 'text', '', false);
       field('Catatan (opsional)', 'catatan', 'textarea', '', false);
     }
@@ -5428,9 +5437,9 @@
       e.preventDefault(); if (!form.reportValidity()) return;
       var f = new FormData(form), args;
       if (mode === 'followup') args = {p_sumber:String(l.sumber),p_id:String(l.id),p_tahap:Number(f.get('tahap')),p_metode:f.get('metode'),p_hasil:f.get('hasil'),p_catatan:f.get('catatan') || null,p_tanggal_follow_up_berikutnya:f.get('berikutnya') || null};
-      else args = {p_sumber:String(l.sumber),p_id:String(l.id),p_wa:String(f.get('wa') || '').trim(),p_program:f.get('program'),p_kelas:f.get('kelas'),p_jenis_kelamin:f.get('gender'),p_durasi:Number(f.get('durasi')),p_hari_diminta:f.get('hari'),p_jam_diminta:f.get('jam') || null,p_kota:f.get('kota') || null,p_tipe_pendaftar:f.get('tipe'),p_tanggal_closing:f.get('tanggal'),p_nominal:Number(f.get('nominal')),p_metode:f.get('bayar'),p_bank:f.get('bank') || null,p_referensi:f.get('referensi') || null,p_catatan:f.get('catatan') || null};
+      else args = {p_sumber:String(l.sumber),p_id:String(l.id),p_wa:String(f.get('wa') || '').trim(),p_email:String(f.get('email') || '').trim(),p_tanggal_lahir:f.get('tgl'),p_peserta:Number(f.get('peserta')),p_program:f.get('program'),p_kelas:f.get('kelas'),p_jenis_kelamin:f.get('gender'),p_durasi:Number(f.get('durasi')),p_hari_diminta:f.get('hari'),p_jam_diminta:f.get('jam'),p_kota:f.get('kota') || null,p_tipe_pendaftar:f.get('tipe'),p_tanggal_closing:f.get('tanggal'),p_nominal:Number(f.get('nominal')),p_bank:f.get('bank'),p_referensi:f.get('referensi') || null,p_catatan:f.get('catatan') || null};
       save.disabled = true; status.textContent = 'Menyimpan…';
-      sb.rpc(mode === 'closing' ? 'dm_tandai_closing_v3' : 'dm_catat_aktivitas', args).then(function (r) {
+      sb.rpc(mode === 'closing' ? 'dm_tandai_closing_v4' : 'dm_catat_aktivitas', args).then(function (r) {
         if (r.error) { save.disabled = false; status.textContent = r.error.message || 'Gagal menyimpan.'; return; }
         status.textContent = mode === 'closing' ? 'Closing tersimpan dan peserta masuk ke After Sales.' : 'Follow-up tersimpan.';
         setTimeout(function () { dlg.close(); dlg.remove(); if (typeof muatDaftarDm === 'function') muatDaftarDm(); if (typeof muatFollowUp === 'function') muatFollowUp(); if (typeof muatDealMaker === 'function') muatDealMaker(); }, 650);
