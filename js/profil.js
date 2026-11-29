@@ -193,6 +193,8 @@
         var kotakAdmin = document.getElementById('adminBaruBox');
         if (adalahAdmin && kotakAdmin) kotakAdmin.hidden = false;
         var pilihSwitch = document.getElementById('profilSwitch');
+        var bungkusSwitch = document.getElementById('profilSwitchWrap');
+        if (adalahAdmin && bungkusSwitch) bungkusSwitch.hidden = false;
         if (adalahAdmin && pilihSwitch) {
           var simpanTampilan = '';
           try { simpanTampilan = sessionStorage.getItem('mto_tampilan') || ''; } catch (e) { /* abaikan */ }
