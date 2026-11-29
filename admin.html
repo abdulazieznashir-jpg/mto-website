@@ -5400,6 +5400,7 @@
       field('Tanggal follow-up berikutnya (opsional)', 'berikutnya', 'date', '', false);
       field('Catatan', 'catatan', 'textarea', '', false);
     } else {
+      field('Nomor WhatsApp peserta', 'wa', 'tel', l.wa || '', true);
       field('Program / fokus belajar', 'program', 'select', l.program || '', true, [['','Pilih program'],['Pra Tahsin','Pra Tahsin'],['Tahsin','Tahsin'],['Ziyadah','Ziyadah'],["Muroja'ah","Muroja'ah"]]);
       field('Paket / kelas', 'kelas', 'select', String(l.kelas || '').toLowerCase(), true, [['','Pilih paket'],['silver','Silver'],['gold','Gold'],['platinum','Platinum']]);
       field('Jenis peserta', 'tipe', 'select', String(l.tipe_customer || '').toLowerCase().indexOf('repeat') >= 0 ? 'repeat' : 'baru', true, [['baru','Peserta baru'],['repeat','Peserta berulang']]);
@@ -5427,9 +5428,9 @@
       e.preventDefault(); if (!form.reportValidity()) return;
       var f = new FormData(form), args;
       if (mode === 'followup') args = {p_sumber:String(l.sumber),p_id:String(l.id),p_tahap:Number(f.get('tahap')),p_metode:f.get('metode'),p_hasil:f.get('hasil'),p_catatan:f.get('catatan') || null,p_tanggal_follow_up_berikutnya:f.get('berikutnya') || null};
-      else args = {p_sumber:String(l.sumber),p_id:String(l.id),p_program:f.get('program'),p_kelas:f.get('kelas'),p_jenis_kelamin:f.get('gender'),p_durasi:Number(f.get('durasi')),p_hari_diminta:f.get('hari'),p_jam_diminta:f.get('jam') || null,p_kota:f.get('kota') || null,p_tipe_pendaftar:f.get('tipe'),p_tanggal_closing:f.get('tanggal'),p_nominal:Number(f.get('nominal')),p_metode:f.get('bayar'),p_bank:f.get('bank') || null,p_referensi:f.get('referensi') || null,p_catatan:f.get('catatan') || null};
+      else args = {p_sumber:String(l.sumber),p_id:String(l.id),p_wa:String(f.get('wa') || '').trim(),p_program:f.get('program'),p_kelas:f.get('kelas'),p_jenis_kelamin:f.get('gender'),p_durasi:Number(f.get('durasi')),p_hari_diminta:f.get('hari'),p_jam_diminta:f.get('jam') || null,p_kota:f.get('kota') || null,p_tipe_pendaftar:f.get('tipe'),p_tanggal_closing:f.get('tanggal'),p_nominal:Number(f.get('nominal')),p_metode:f.get('bayar'),p_bank:f.get('bank') || null,p_referensi:f.get('referensi') || null,p_catatan:f.get('catatan') || null};
       save.disabled = true; status.textContent = 'Menyimpan…';
-      sb.rpc(mode === 'closing' ? 'dm_tandai_closing_v2' : 'dm_catat_aktivitas', args).then(function (r) {
+      sb.rpc(mode === 'closing' ? 'dm_tandai_closing_v3' : 'dm_catat_aktivitas', args).then(function (r) {
         if (r.error) { save.disabled = false; status.textContent = r.error.message || 'Gagal menyimpan.'; return; }
         status.textContent = mode === 'closing' ? 'Closing tersimpan dan peserta masuk ke After Sales.' : 'Follow-up tersimpan.';
         setTimeout(function () { dlg.close(); dlg.remove(); if (typeof muatDaftarDm === 'function') muatDaftarDm(); if (typeof muatFollowUp === 'function') muatFollowUp(); if (typeof muatDealMaker === 'function') muatDealMaker(); }, 650);
