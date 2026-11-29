@@ -1223,8 +1223,8 @@
     .bd-peserta{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:start;gap:8px;box-sizing:border-box;width:100%;max-width:100%;padding:14px 0}
     .bd-peserta .bd-inisial{grid-column:1;grid-row:1;width:40px;height:40px}
     .bd-peserta .bd-info{grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere}
-    .bd-peserta .bd-after-aksi{grid-column:2;grid-row:2;width:100%;max-width:100%;min-width:0;margin:3px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-    .bd-peserta .bd-after-aksi button{width:100%;min-width:0;max-width:100%;min-height:42px;padding:7px 4px;box-sizing:border-box;white-space:nowrap;font-size:12px}
+    .bd-peserta .bd-after-aksi{grid-column:2;grid-row:2;width:100%;max-width:100%;min-width:0;margin:3px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    .bd-peserta .bd-after-aksi button{width:100%;min-width:0;max-width:100%;min-height:44px;padding:8px 6px;box-sizing:border-box;white-space:nowrap;font-size:14px}
     .bd-peserta .bd-konfirmasi{grid-column:2;grid-row:3;width:100%;min-width:0;max-width:100%;margin:0;box-sizing:border-box;min-height:44px}
     .bd-sampah-head{align-items:flex-start}
     .bd-sampah-head h2{font-size:15px}
@@ -2757,7 +2757,7 @@
       var batalGrup = pkEl('button', 'pk-tombol-sekunder', 'Rollback');
       batalGrup.type = 'button';
       batalGrup.addEventListener('click', function () {
-        tombolTegas(batalGrup, 'Rollback', 'Tekan lagi: kembali ke antrean After Sales', function () {
+        tombolTegas(batalGrup, 'Rollback', 'Yakin?', function () {
           batalGrup.disabled = true;
           sb.rpc('admin_batal_masuk_grup', { p_id: Number(p.id) }).then(function (r) {
             batalGrup.disabled = false;
@@ -3180,7 +3180,7 @@
     if (tahap === 'grup_besar') {
       t.addEventListener('click', function (e) {
         e.stopPropagation();
-        tombolTegas(t, 'Rollback', 'Tekan lagi: kembali ke antrean After Sales', function () {
+        tombolTegas(t, 'Rollback', 'Yakin?', function () {
           t.disabled = true;
           sb.rpc('admin_batal_masuk_grup', { p_id: Number(p.id) }).then(function (r) {
             t.disabled = false;
@@ -3195,7 +3195,7 @@
     if (tahap === 'halaqoh') {
       t.addEventListener('click', function (e) {
         e.stopPropagation();
-        tombolTegas(t, 'Rollback', 'Tekan lagi: lepas dari pengajar', function () {
+        tombolTegas(t, 'Rollback', 'Yakin?', function () {
           t.disabled = true;
           sb.rpc('admin_lepas_pengajar', { p_pendaftaran: Number(p.id) }).then(function (r) {
             t.disabled = false;
@@ -3227,7 +3227,7 @@
   /* Undo: After Sales → Deal Maker untuk diperbarui. Dikirim lagi lewat verifikasi bukti. */
   function kembalikanKeDm(p,tombol) {
     if(!p||!p.id)return;
-    tombolTegas(tombol,'Rollback','Tekan lagi: kembali ke Deal Maker',function(){
+    tombolTegas(tombol,'Rollback','Yakin?',function(){
       tombol.disabled=true;
       sb.rpc('admin_kembalikan_ke_dm',{p_id:Number(p.id),p_catatan:null}).then(function(r){
         tombol.disabled=false;
@@ -4174,7 +4174,7 @@
     var tombolAktif = pkEl('button', 'dg-status-tombol', statusAktif ? 'Nonaktifkan' : 'Aktifkan kembali');
     tombolAktif.type = 'button';
     tombolAktif.addEventListener('click', function () {
-      tombolTegas(tombolAktif, statusAktif ? 'Nonaktifkan' : 'Aktifkan kembali', statusAktif ? 'Tekan lagi untuk nonaktifkan' : 'Tekan lagi untuk aktifkan', function () {
+      tombolTegas(tombolAktif, statusAktif ? 'Nonaktifkan' : 'Aktifkan kembali', 'Yakin?', function () {
         tombolAktif.disabled = true;
         sb.rpc('admin_set_aktif_pengajar', { p_email: emailGuru, p_aktif: !statusAktif }).then(function (r) {
           tombolAktif.disabled = false;
