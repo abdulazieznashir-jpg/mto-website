@@ -1413,6 +1413,8 @@
   .dmv-tab-pil.dmv-tab-aktif, .dmv-tab-pil[aria-selected="true"] { background: #1D1D1F; color: #FFFFFF; }
   .dmv-tab-pil:focus-visible { outline: 2px solid #A9801F; outline-offset: 2px; }
   .dmv-tab-pil:active { transform: none; }
+  /* Nama di header: tebal dan terbaca, tidak terlalu kecil */
+  #admNamaSingkat, #admNamaSidebar { font-size: 17px; font-weight: 700; line-height: 1.2; color: #1D1D1F; }
   </style>
 </head>
 <body>
@@ -1511,7 +1513,6 @@
     <section class="adm-view" data-view="dealmaker" hidden>
       <div class="adm-murid-wrap dmv">
         <div class="dmv-head">
-          <h1 class="dmv-judul"><span id="dmNama">—</span></h1>
           <div class="dmv-pilihan">
             <select id="dmPilihPic" aria-label="Pilih Deal Maker" hidden></select>
             <div class="dmv-periode" role="group" aria-label="Pilih periode">
@@ -2118,6 +2119,22 @@
   var DM_PIC_LIST = [];
   var DM_PIC_SIAP = false;
   var PROFIL = 'profil.html';
+  /* Nama singkat di header mengikuti tampilan yang dipilih: Founder (Owner), Idris (AS), atau nama Deal Maker yang dipilih */
+  var NAMA_SINGKAT = { 'abdulaziez.nashir@gmail.com': 'Founder', 'mahkota.to3@gmail.com': 'Idris', 'mahkota.to15@gmail.com': 'Rahadi', 'nurushofwilcans@gmail.com': 'Nuru', 'nafaaliffauziah@gmail.com': 'Nafa', 'dzikrymaoelana@gmail.com': 'Zikri' };
+  function segarkanNamaHeader() {
+    if (!window.MTO_ADMIN) return;
+    var email = String((window.MTO_ADMIN.user && window.MTO_ADMIN.user.email) || '').toLowerCase();
+    var t = document.body.getAttribute('data-tampilan');
+    var nama;
+    if (window.MTO_ADMIN.peran === 'owner') {
+      nama = t === 'dealmaker' ? (NAMA_SINGKAT[DM_PIC_AKTIF] || 'Deal Maker') : (t === 'aftersales' ? 'Idris' : 'Founder');
+    } else {
+      nama = NAMA_SINGKAT[email] || 'Admin';
+    }
+    var a = document.getElementById('admNamaSingkat'), b = document.getElementById('admNamaSidebar');
+    if (a) a.textContent = nama;
+    if (b) b.textContent = nama;
+  }
 
   /* Pemutus lingkaran: admin dan profil saling mengalihkan. Satu pantulan dicatat; pantulan kedua dalam 15 detik dihentikan. */
   function kembali(alasan) {
@@ -2175,12 +2192,7 @@
       : (email === RAHADI ? (simpanTampilan === 'aftersales' ? 'aftersales' : 'dealmaker')
         : (DAFTAR_PIC.indexOf(email) !== -1 ? 'dealmaker' : 'aftersales'));
     window.MTO_ADMIN = { sb: sb, user: sesi.user, owner: OWNER, peran: peranAwal, bisaSwitch: email === OWNER || email === RAHADI };
-    /* Nama singkat di header: Founder untuk owner, nama panggilan untuk yang lain */
-    var NAMA_SINGKAT = { 'abdulaziez.nashir@gmail.com': 'Founder', 'mahkota.to3@gmail.com': 'Idris', 'mahkota.to15@gmail.com': 'Rahadi', 'nurushofwilcans@gmail.com': 'Nuru', 'nafaaliffauziah@gmail.com': 'Nafa', 'dzikrymaoelana@gmail.com': 'Zikri' };
-    var namaSingkat = NAMA_SINGKAT[email] || 'Admin';
-    var elTop = document.getElementById('admNamaSingkat'), elSide = document.getElementById('admNamaSidebar');
-    if (elTop) elTop.textContent = namaSingkat;
-    if (elSide) elSide.textContent = namaSingkat;
+    segarkanNamaHeader();
     if (window.MTO_ADMIN.peran === 'dealmaker') DM_PIC_AKTIF = email;
     /* Tombol Keluar: hapus sesi lalu kembali ke halaman masuk */
     var tombolKeluar = document.getElementById('admKeluar');
@@ -5114,6 +5126,7 @@
   var TAMPILAN = ['owner', 'aftersales', 'dealmaker'];
   function terapkanTampilan(t) {
     document.body.setAttribute('data-tampilan', t);
+    segarkanNamaHeader();
     var item = document.querySelectorAll('#admSwitchMenu [data-tampilan]');
     for (var i = 0; i < item.length; i++) {
       var pic = item[i].getAttribute('data-pic');
