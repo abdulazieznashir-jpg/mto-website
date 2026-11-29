@@ -598,6 +598,10 @@
   .pk-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
   .pk-panel-head b { font-size: 18px; color: #1D1D1F; }
   .pk-tutup { border: 0; background: #F1EEE8; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; color: #1D1D1F; }
+  .pk-panel-aksi { display: flex; align-items: center; gap: 8px; }
+  .pk-detail { min-height: 44px; padding: 0 14px; border: 1px solid #E4DED2; border-radius: 999px; background: #FFF; color: #8A6D3B; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .pk-tombol-sekunder { display: block; width: 100%; min-height: 44px; margin-top: 10px; border: 1px solid #E4DED2; border-radius: 999px; background: #FFF; color: #8A6D3B; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .pk-tombol-sekunder.is-tegas { background: #8A6D3B; border-color: #8A6D3B; color: #FFF; }
   .pk-info { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 0; }
   .pk-info dt { font-size: 12px; color: #6E6E73; }
   .pk-info dd { margin: 0; font-size: 14px; color: #1D1D1F; font-weight: 600; }
@@ -647,7 +651,7 @@
   .dg-kelas-silver { background: #ECEBEA; color: #4A4740; }
   .dg-kelas-gold { background: #FFF1C2; color: #8A6100; }
   .dg-kelas-platinum { background: #E3ECF7; color: #1F3A5F; }
-  .dg-lepas { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid #F1C4C0; background: #FFF5F4; color: #B3261E; font-size: 16px; line-height: 1; cursor: pointer; padding: 0; }
+  .dg-lepas { flex: none; min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid #F1C4C0; background: #FFF5F4; color: #B3261E; font: inherit; font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer; }
   .dg-lepas[hidden] { display: none !important; }
   .dg-lepas-konfirm { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
   .dg-lepas-tombol { display: flex; gap: 8px; }
@@ -1666,7 +1670,7 @@
           <p class="pk-kosong" id="pkKosong" hidden>Belum ada peserta yang menunggu pengajar.</p>
           <div class="pk-panel" id="pkPanel" hidden>
             <div class="pk-panel-kartu" role="dialog" aria-modal="true" aria-labelledby="pkPanelNama">
-              <div class="pk-panel-head"><b id="pkPanelNama"></b><button type="button" class="pk-tutup" id="pkTutup" aria-label="Tutup">✕</button></div>
+              <div class="pk-panel-head"><b id="pkPanelNama"></b><div class="pk-panel-aksi"><button type="button" class="pk-detail" id="pkDetail">Detail</button><button type="button" class="pk-tutup" id="pkTutup" aria-label="Tutup">✕</button></div></div>
               <div id="pkPanelIsi"></div>
             </div>
           </div>
@@ -2743,6 +2747,23 @@
         }).catch(function () { pilih.disabled = false; pkTahap('pilih'); });
       });
       isi.appendChild(pilih);
+      /* Undo: grup besar → kembali ke antrean After Sales (ditolak server jika sudah punya pengajar) */
+      var batalGrup = pkEl('button', 'pk-tombol-sekunder', 'Batalkan masuk grup');
+      batalGrup.type = 'button';
+      batalGrup.addEventListener('click', function () {
+        tombolTegas(batalGrup, 'Batalkan masuk grup', 'Tekan lagi untuk membatalkan', function () {
+          batalGrup.disabled = true;
+          sb.rpc('admin_batal_masuk_grup', { p_id: Number(p.id) }).then(function (r) {
+            batalGrup.disabled = false;
+            if (r.error) { bdToast(r.error.message || 'Gagal membatalkan.', false); return; }
+            bdToast('Peserta kembali ke antrean After Sales.', true);
+            tutupPanelPeserta();
+            muatPesertaBaru();
+            muatMenungguMasukGrup();
+          }).catch(function () { batalGrup.disabled = false; bdToast('Gagal membatalkan. Coba lagi.', false); });
+        });
+      });
+      isi.appendChild(batalGrup);
     } else if (tahap === 'pilih') {
       var kembali = pkEl('button', 'pk-kembali', '‹ Kembali');
       kembali.type = 'button';
@@ -2884,6 +2905,8 @@
     if (urut) urut.addEventListener('change', function () { PK_URUT = urut.value; tampilPesertaBaru(); });
     var tutup = document.getElementById('pkTutup');
     if (tutup) tutup.addEventListener('click', tutupPanelPeserta);
+    var detailPk = document.getElementById('pkDetail');
+    if (detailPk) detailPk.addEventListener('click', function () { if (PK_AKTIF) bukaDetailAfterSales(PK_AKTIF, detailPk); });
     var panel = document.getElementById('pkPanel');
     if (panel) panel.addEventListener('click', function (ev) { if (ev.target === panel) tutupPanelPeserta(); });
   }
@@ -3132,7 +3155,21 @@
     edit.addEventListener('click',function(e){e.stopPropagation();bukaEditAfterSales(p,edit);});
     var hapus=pkEl('button','bd-hapus-data','Hapus'); hapus.type='button';
     hapus.addEventListener('click',function(e){e.stopPropagation();hapusAfterSales(p,hapus);});
-    box.appendChild(detail);box.appendChild(edit);box.appendChild(hapus);return box;
+    var keDm=pkEl('button','bd-edit-data','Ke Deal Maker'); keDm.type='button';
+    keDm.addEventListener('click',function(e){e.stopPropagation();kembalikanKeDm(p,keDm);});
+    box.appendChild(detail);box.appendChild(edit);box.appendChild(keDm);box.appendChild(hapus);return box;
+  }
+  /* Undo: After Sales → Deal Maker untuk diperbarui. Dikirim lagi lewat verifikasi bukti. */
+  function kembalikanKeDm(p,tombol) {
+    if(!p||!p.id)return;
+    tombolTegas(tombol,'Ke Deal Maker','Tekan lagi untuk kembalikan',function(){
+      tombol.disabled=true;
+      sb.rpc('admin_kembalikan_ke_dm',{p_id:Number(p.id),p_catatan:null}).then(function(r){
+        tombol.disabled=false;
+        if(r.error){bdToast(r.error.message||'Gagal mengembalikan data.',false);return;}
+        bdToast('Data dikembalikan ke Deal Maker.',true);muatMenungguMasukGrup();muatMurid();
+      }).catch(function(){tombol.disabled=false;bdToast('Gagal mengembalikan data. Coba lagi.',false);});
+    });
   }
   function hapusAfterSales(p,tombol) {
     if(!p||!p.id||!window.confirm('Pindahkan '+(p.nama||'peserta')+' ke Tempat Sampah After Sales? Data bisa dipulihkan.'))return;
@@ -4120,7 +4157,7 @@
       atas.appendChild(pkEl('span', 'dg-murid-nama', m.nama || '—'));
       var kananAtas = pkEl('div', 'dg-murid-kanan');
       kananAtas.appendChild(pkEl('span', 'dg-kelas dg-kelas-' + kelasKunci(m.kelas), kelasLabel(m.kelas)));
-      var lepas = pkEl('button', 'dg-lepas', '×');
+      var lepas = pkEl('button', 'dg-lepas', 'Lepas');
       lepas.type = 'button';
       lepas.setAttribute('aria-label', 'Lepas ' + (m.nama || 'murid') + ' dari pengajar');
       lepas.addEventListener('click', function () {
