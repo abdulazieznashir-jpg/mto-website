@@ -85,7 +85,7 @@ begin
          select 1 from public.persetujuan_wali s
           where s.pendaftaran_id = new.id and s.dicabut_at is null
        ) then
-      raise exception 'Peserta di bawah 18 tahun: persetujuan orang tua/wali belum tercatat. Catat persetujuan wali sebelum closing.';
+      raise exception 'Data peserta belum bisa dikirim. Hubungi admin.';
     end if;
   end if;
   return new;
