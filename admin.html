@@ -2979,33 +2979,13 @@
       var x = r.data; status.remove();
       title.textContent = 'Detail ' + (x.nama || 'Peserta');
       var grid = document.createElement('dl'); grid.className = 'bd-detail-grid';
-      var rows = [
-        ['No. WhatsApp', x.wa], ['Email', x.email], ['Tanggal lahir', x.tanggal_lahir], ['Jumlah peserta', x.peserta], ['Program / fokus belajar', x.program],
-        ['Paket / kelas', x.kelas], ['Durasi', x.durasi ? x.durasi + ' bulan' : null],
-        ['Jenis kelamin', x.jenis_kelamin], ['Kota', x.kota],
-        ['Hari belajar', x.hari_diminta], ['Jam mulai', x.jam_diminta],
-        ['Total pembayaran', x.total], ['Rekening tujuan transfer', x.bank_pembayaran], ['Tipe pendaftar', x.tipe_pendaftar],
-        ['Ringkasan formulir saat mendaftar', x.ringkasan],
-        ['Status', x.status], ['Tanggal pendaftaran', x.dibuat_at],
-        ['Batas pembayaran', x.batas_bayar], ['Bukti pembayaran', x.bukti_at],
-        ['Diterima', x.diterima_at], ['Lunas', x.lunas_at],
-        ['Masuk grup', x.masuk_grup_at], ['Pengampu', x.pengampu_nama],
-        ['Gelombang', x.gelombang], ['Periode', x.periode_label],
-        ['Tanggal halaqah', x.tanggal_halaqah], ['PIC Deal Maker', x.dealmaker_email],
-        ['Sumber data', x.sumber], ['Catatan', x.ringkasan], ['Link grup', x.link_grup]
-      ];
-      rows.forEach(function(row) {
-        var dt=document.createElement('dt'); dt.textContent=row[0];
-        var dd=document.createElement('dd'); var v=row[1];
-        if (v === null || v === undefined || v === '') v='—';
-        if (row[0] === 'Total pembayaran' && v !== '—') v='Rp '+Number(v).toLocaleString('id-ID');
-        
-        if (row[0] === 'Jam mulai' && v !== '—') v=String(v).slice(0,5)+' WIB';
-        if (['Tanggal pendaftaran','Batas pembayaran','Bukti pembayaran','Diterima','Lunas','Masuk grup'].indexOf(row[0])>=0 && v!=='—') {
-          var date=new Date(v); if(!isNaN(date.getTime())) v=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'}).format(date)+' WIB';
-        }
-        if (row[0] === 'PIC Deal Maker' && v !== '—') v=NAMA_DM_LENGKAP[String(v).toLowerCase()] || v;
-        dd.textContent=String(v); grid.appendChild(dt); grid.appendChild(dd);
+      var hasilAS = barisDetailAS(x);
+      tampilKelengkapan(box, hasilAS.kurang);
+      hasilAS.baris.forEach(function (b) {
+        var dt = document.createElement('dt'); dt.textContent = b.label;
+        var dd = document.createElement('dd'); dd.textContent = b.teks === null ? 'Belum diisi' : b.teks;
+        if (b.kosong) dd.style.color = '#B3261E';
+        grid.appendChild(dt); grid.appendChild(dd);
       });
       box.appendChild(grid);
       var actionBar=document.createElement('div');actionBar.className='bd-edit-footer';
@@ -5305,6 +5285,85 @@
       if (pesanEl) pesanEl.textContent = 'Koneksi gagal. Lead belum dipindahkan.';
     });
   }
+  /* Data fundamental wajib lengkap sebelum dikirim ke After Sales (sama dengan SOP closing).
+   * Detail Deal Maker dan detail After Sales memakai fungsi yang sama, agar isinya sama. */
+  var FUNDAMENTAL_AS = ['nama', 'wa', 'email', 'tanggal_lahir', 'jenis_kelamin', 'program', 'kelas', 'durasi', 'peserta', 'hari_diminta', 'jam_diminta', 'total'];
+  var BARIS_DETAIL_AS = [
+    ['nama', 'Nama'], ['wa', 'No. WhatsApp'], ['email', 'Email'], ['tanggal_lahir', 'Tanggal lahir'], ['jenis_kelamin', 'Jenis kelamin'], ['kota', 'Kota'],
+    ['program', 'Program / fokus belajar'], ['kelas', 'Paket / kelas'], ['durasi', 'Durasi'], ['peserta', 'Jumlah peserta'],
+    ['hari_diminta', 'Hari belajar'], ['jam_diminta', 'Jam mulai'],
+    ['total', 'Total pembayaran'], ['bank_pembayaran', 'Rekening tujuan transfer'], ['tipe_pendaftar', 'Tipe pendaftar'],
+    ['status', 'Status'], ['dibuat_at', 'Tanggal pendaftaran'], ['bukti_at', 'Bukti pembayaran'], ['diterima_at', 'Tanggal closing'], ['lunas_at', 'Lunas'],
+    ['dealmaker_email', 'PIC Deal Maker'], ['sumber', 'Sumber data'],
+    ['pengampu_nama', 'Pengampu'], ['gelombang', 'Gelombang'], ['periode_label', 'Periode'], ['tanggal_halaqah', 'Tanggal halaqah'], ['link_grup', 'Link grup'],
+    ['ringkasan', 'Catatan saat mendaftar']
+  ];
+  var LABEL_BARIS_AS = {};
+  BARIS_DETAIL_AS.forEach(function (b) { LABEL_BARIS_AS[b[0]] = b[1]; });
+  function kosongDetail(v) { return v === null || v === undefined || String(v).trim() === ''; }
+  function emailAsli(v) {
+    var e = String(v || '').toLowerCase();
+    return !!e && e.indexOf('pending+') !== 0 && !/@mto\.local$/.test(e);
+  }
+  function kurangDataAS(d) {
+    var k = [];
+    if (kosongDetail(d.nama)) k.push('nama');
+    if (String(d.wa || '').replace(/\D/g, '').length < 9) k.push('wa');
+    if (!emailAsli(d.email)) k.push('email');
+    if (kosongDetail(d.tanggal_lahir)) k.push('tanggal_lahir');
+    if (['L', 'P', 'laki-laki', 'perempuan'].indexOf(String(d.jenis_kelamin || '')) < 0) k.push('jenis_kelamin');
+    if (kosongDetail(d.program)) k.push('program');
+    if (kosongDetail(d.kelas)) k.push('kelas');
+    if (kosongDetail(d.durasi)) k.push('durasi');
+    if (kosongDetail(d.peserta)) k.push('peserta');
+    if (kosongDetail(d.hari_diminta)) k.push('hari_diminta');
+    if (kosongDetail(d.jam_diminta)) k.push('jam_diminta');
+    if (!(Number(d.total) > 0)) k.push('total');
+    return k;
+  }
+  function nilaiDetailAS(k, v) {
+    if (k === 'email') return emailAsli(v) ? String(v) : null;
+    if (kosongDetail(v)) return null;
+    if (k === 'jenis_kelamin') return { L: 'Laki-laki', 'laki-laki': 'Laki-laki', P: 'Perempuan', perempuan: 'Perempuan' }[v] || String(v);
+    if (k === 'durasi') return v + ' bulan';
+    if (k === 'hari_diminta') return v === 'weekday' ? 'Senin–Jumat' : (v === 'weekend' ? 'Sabtu–Ahad' : String(v));
+    if (k === 'jam_diminta') return String(v).slice(0, 5) + ' WIB';
+    if (k === 'total') return Number(v) > 0 ? 'Rp ' + Number(v).toLocaleString('id-ID') : null;
+    if (k === 'status') return { diterima: 'Diterima', menunggu_bayar: 'Menunggu bayar', menunggu_verifikasi: 'Menunggu verifikasi', belum_closing: 'Belum closing' }[v] || String(v);
+    if (k === 'dealmaker_email') return NAMA_DM_LENGKAP[String(v).toLowerCase()] || String(v);
+    if (k === 'dibuat_at' || k === 'bukti_at' || k === 'diterima_at' || k === 'lunas_at') return waktuWib(v) || String(v);
+    return String(v);
+  }
+  function barisDetailAS(d) {
+    var baris = BARIS_DETAIL_AS.map(function (b) {
+      var teks = nilaiDetailAS(b[0], d[b[0]]);
+      return { label: b[1], teks: teks, kosong: teks === null && FUNDAMENTAL_AS.indexOf(b[0]) >= 0 };
+    }).filter(function (b) { return b.teks !== null || b.kosong; });
+    return { baris: baris, kurang: kurangDataAS(d) };
+  }
+  function tampilKelengkapan(wadah, kurang) {
+    var p = document.createElement('p');
+    p.className = 'bd-detail-status';
+    p.setAttribute('role', 'status');
+    if (kurang.length) {
+      p.style.color = '#B3261E';
+      p.style.fontWeight = '600';
+      p.textContent = 'Data belum lengkap, belum bisa dikirim ke After Sales. Belum diisi: ' + kurang.map(function (k) { return LABEL_BARIS_AS[k] || k; }).join(', ') + '.';
+    } else {
+      p.style.color = '#17642F';
+      p.textContent = 'Data fundamental sudah lengkap.';
+    }
+    wadah.appendChild(p);
+  }
+  /* Lead dari daftar Deal Maker, disamakan namanya dengan data After Sales */
+  function normalisasiLeadDm(l) {
+    return {
+      nama: l.nama, wa: l.wa, email: l.email, tanggal_lahir: l.tanggal_lahir, jenis_kelamin: l.jenis_kelamin, kota: l.kota,
+      program: l.program, kelas: l.kelas, durasi: l.durasi, peserta: l.peserta, hari_diminta: l.hari_diminta, jam_diminta: l.jam_diminta,
+      total: l.total, tipe_pendaftar: l.tipe_customer, status: l.status, dibuat_at: l.dibuat_at, diterima_at: l.tanggal_closing,
+      dealmaker_email: l.dealmaker_email, sumber: l.sumber_lead, ringkasan: l.catatan
+    };
+  }
   function buatTombolDetailLead(l) {
     var wrap = document.createElement('div');
     wrap.className = 'dmv-detail-wrap';
@@ -5315,33 +5374,15 @@
     panel.className = 'dmv-detail-panel';
     panel.hidden = true;
     panel.setAttribute('aria-label', 'Detail lead ' + (l.nama || ''));
-    var label = {
-      nama: 'Nama lead', wa: 'Nomor WhatsApp', kelas: 'Paket / kelas',
-      program: 'Program diminati', harga: 'Nominal paket', total: 'Tagihan',
-      durasi: 'Durasi', jenis_kelamin: 'Jenis kelamin', kota: 'Kota',
-      tipe_customer: 'Tipe pelanggan', status: 'Status lead',
-      tanggal_closing: 'Tanggal Closing', dibuat_at: 'Tanggal masuk',
-      bukti_at: 'Tanggal bukti transfer', sumber_lead: 'Sumber lead',
-      sumber: 'Sumber data', dealmaker_email: 'PIC Deal Maker',
-      tahap_fu: 'Tahap follow-up dari Leads MTO',
-      status_fu: 'Status follow-up dari Leads MTO',
-      fu_terakhir: 'Follow-up terakhir', tahap_sudah: 'Tahap follow-up tersimpan',
-      catatan: 'Catatan'
-    };
-    Object.keys(label).forEach(function (k) {
-      var v = l[k];
-      if (v === null || v === undefined || v === '') return;
-      var nilai;
-      if (k === 'tahap_sudah' && Array.isArray(v)) nilai = v.length ? v.map(function (n) { return 'FU ' + n; }).join(', ') : 'Belum follow-up';
-      else if ((k === 'harga' || k === 'total') && Number.isFinite(Number(v))) nilai = 'Rp ' + Number(v).toLocaleString('id-ID');
-      else if (k === 'dibuat_at' || k === 'bukti_at' || k === 'tanggal_closing') nilai = waktuWib(v) || tanggalMasuk(v) || String(v);
-      else if (k === 'dealmaker_email') nilai = NAMA_DM_LENGKAP[String(v).toLowerCase()] || String(v);
-      else if (k === 'fu_terakhir' && Number(v)) nilai = 'FU ' + Number(v);
-      else nilai = String(v);
+    var hasilDm = barisDetailAS(normalisasiLeadDm(l));
+    tampilKelengkapan(panel, hasilDm.kurang);
+    hasilDm.baris.forEach(function (b) {
       var item = document.createElement('div');
       item.className = 'dmv-detail-item';
-      item.appendChild(sel('span', label[k]));
-      item.appendChild(sel('b', nilai));
+      item.appendChild(sel('span', b.label));
+      var nilai = sel('b', b.teks === null ? 'Belum diisi' : b.teks);
+      if (b.kosong) nilai.style.color = '#B3261E';
+      item.appendChild(nilai);
       panel.appendChild(item);
     });
     tombol.addEventListener('click', function () {
@@ -5500,6 +5541,11 @@
     valid.type = 'button';
     var ulang = pkEl('button', 'dmv-tombol-merah', 'Minta bukti ulang');
     ulang.type = 'button';
+    var kurangVerif = kurangDataAS(normalisasiLeadDm(l));
+    if (kurangVerif.length) {
+      valid.disabled = true;
+      pesan.textContent = 'Belum bisa dikonfirmasi, data belum lengkap. Belum diisi: ' + kurangVerif.map(function (k) { return LABEL_BARIS_AS[k] || k; }).join(', ') + '.';
+    }
     function galat(r) { return (r.error && r.error.message || 'Gagal menyimpan. Coba lagi.').replace(/^.*?ERROR:\s*/, ''); }
     function setelahBerhasil() {
       muatDaftarDm();
