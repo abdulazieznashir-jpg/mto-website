@@ -1220,6 +1220,52 @@
   }
 </style>
   <style id="dmv-responsif">
+  /* Tambahkan data peserta */
+  .dmv-tambah { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #1D1D1F; color: #FFFFFF; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; }
+  .dmt { width: min(680px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  .dmt::backdrop { background: rgba(20,18,12,.45); }
+  .dmt-kotak { display: flex; flex-direction: column; gap: 14px; padding: 22px; max-height: calc(100dvh - 24px); overflow-y: auto; box-sizing: border-box; }
+  .dmt-kepala { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .dmt-kepala h2 { margin: 0; font-size: 20px; }
+  .dmt-tutup { min-height: 40px; padding: 0 14px; border: 1px solid #E5DED1; border-radius: 999px; background: #FFFFFF; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; }
+  .dmt-langkah { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+  .dmt-langkah li { flex: 1 1 0; min-width: 0; padding: 8px 6px; border-radius: 999px; background: #F1EEE7; color: #6E6E73; font-size: 13px; font-weight: 600; text-align: center; }
+  .dmt-langkah li.is-aktif { background: #1D1D1F; color: #FFFFFF; }
+  .dmt-isi { display: flex; flex-direction: column; gap: 12px; }
+  .dmt-isi p { margin: 0; color: #4A4740; font-size: 14px; line-height: 1.5; }
+  .dmt-opsi { display: flex; flex-direction: column; gap: 8px; }
+  .dmt-opsi label { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid #E5DED1; border-radius: 12px; background: #FFFFFF; cursor: pointer; }
+  .dmt-opsi label:has(input:checked) { border-color: #1D1D1F; background: #FBFAF7; }
+  .dmt-opsi input { margin-top: 3px; }
+  .dmt-opsi b { display: block; font-size: 15px; }
+  .dmt-opsi small { display: block; color: #6E6E73; font-size: 13px; margin-top: 2px; }
+  .dmt-area { width: 100%; min-height: 240px; box-sizing: border-box; padding: 12px; border: 1px solid #E5DED1; border-radius: 12px; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; color: #1D1D1F; background: #FFFFFF; resize: vertical; }
+  .dmt-area[readonly] { background: #FBFAF7; }
+  .dmt-hasil { display: flex; flex-direction: column; gap: 8px; padding: 0; margin: 0; list-style: none; }
+  .dmt-hasil li { padding: 10px 12px; border: 1px solid #E5DED1; border-radius: 12px; font-size: 14px; }
+  .dmt-hasil li.is-kurang { border-color: #E9B7B3; background: #FDF3F2; }
+  .dmt-hasil li.is-siap { border-color: #B7DCC0; background: #F4FBF6; }
+  .dmt-kurang { color: #B3261E; font-weight: 600; }
+  .dmt-kaki { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+  .dmt-kaki button { min-height: 44px; padding: 0 18px; border-radius: 999px; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; }
+  .dmt-kedua { border: 1px solid #E5DED1; background: #FFFFFF; color: #1D1D1F; }
+  .dmt-utama { border: 0; background: #1D1D1F; color: #FFFFFF; }
+  .dmt-utama:disabled, .dmt-kedua:disabled { opacity: .5; cursor: default; }
+  .dmt-status { margin: 0; min-height: 0; color: #6E6E73; font-size: 14px; }
+  .dmt-draf { display: flex; flex-direction: column; gap: 8px; }
+  .dmt-draf-item { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #E5DED1; border-radius: 12px; background: #FFFFFF; }
+  .dmt-draf-item small { color: #6E6E73; font-size: 13px; }
+  .dmt-draf-aksi { display: flex; gap: 8px; flex-wrap: wrap; }
+  .dmt-draf-aksi button { min-height: 40px; padding: 0 14px; border-radius: 999px; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; }
+  .dmt-draf-aksi .dmt-jadikan { border: 0; background: #1E6B3A; color: #FFFFFF; }
+  .dmt-draf-aksi .dmt-jadikan:disabled { background: #B9C8BE; cursor: default; }
+  .dmt-draf-aksi .dmt-hapus { border: 1px solid #F0C9C6; background: #FFFFFF; color: #B3261E; }
+  @media (max-width: 639px) {
+    .dmt { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+    .dmt-kotak { max-height: 100dvh; padding: 16px; }
+    .dmt-area { min-height: 200px; }
+    .dmt-kaki { position: sticky; bottom: -16px; background: #FFFFFF; padding: 10px 0 4px; }
+  }
   /* ===== Dashboard Deal Maker: tiga tampilan ===== 
    * HP (di bawah 640px): satu kolom, ringkasan tiga kotak, tombol verifikasi sejajar.
    * Tablet (640px sampai 1023px): dua kolom, ringkasan di kiri, antrean di kanan.
@@ -1376,6 +1422,7 @@
           <div class="dmv-pilihan">
             <select id="dmPilihPic" aria-label="Pilih Deal Maker" hidden></select>
             <span class="dmv-pill" id="dmPeriode">—</span>
+            <button type="button" class="dmv-tambah" id="dmTambahBuka">Tambahkan data peserta</button>
           </div>
         </div>
         <div class="dmv-grid">
@@ -1430,6 +1477,21 @@
         <p class="bd-kosong" id="dmGalat" hidden>Data belum bisa dimuat. Muat ulang halaman.</p>
       </div>
     </section>
+    <dialog class="dmt" id="dmTambah" aria-labelledby="dmTambahJudul">
+      <div class="dmt-kotak">
+        <div class="dmt-kepala">
+          <h2 id="dmTambahJudul">Tambahkan data peserta</h2>
+          <button type="button" class="dmt-tutup" id="dmTambahTutup">Tutup</button>
+        </div>
+        <ol class="dmt-langkah" id="dmTambahLangkah" aria-label="Langkah"></ol>
+        <div class="dmt-isi" id="dmTambahIsi"></div>
+        <p class="dmt-status" id="dmTambahStatus" role="status"></p>
+        <div class="dmt-kaki">
+          <button type="button" class="dmt-kedua" id="dmTambahKembali">Kembali</button>
+          <button type="button" class="dmt-utama" id="dmTambahLanjut">Lanjut</button>
+        </div>
+      </div>
+    </dialog>
     <section class="adm-view" data-view="followup" hidden>
       <div class="bd-wrap">
         <h1 class="adm-dash-judul">Follow Up</h1>
@@ -4711,6 +4773,7 @@
       tampilNotifikasiAdmin();
     });
   }
+  pasangTambahPeserta();
   var ntSemuaTombol = document.getElementById('ntSemua');
   if (ntSemuaTombol) ntSemuaTombol.addEventListener('click', tandaiSemuaNotif);
   window.addEventListener('hashchange', function () { if (location.hash === '#notifikasi') muatNotifikasiAdmin(); });
@@ -5448,6 +5511,325 @@
       dealmaker_email: l.dealmaker_email, sumber: l.sumber_lead, ringkasan: l.catatan
     };
   }
+  /* ===== Tambahkan data peserta: template yang disalin, lalu teks tempel diurai dengan aturan label (tanpa AI) ===== */
+  var KASUS_DMT = [
+    { k: 'saya_sendiri', judul: 'Saya sendiri', hint: 'Peserta dewasa mendaftar untuk dirinya sendiri.', hub: [] },
+    { k: 'ortu_untuk_anak', judul: 'Orang tua atau wali mendaftarkan anak', hint: 'Peserta di bawah 18 tahun. Wajib persetujuan orang tua atau wali.', hub: ['Ayah', 'Ibu', 'Wali', 'Lainnya'] },
+    { k: 'ortu_untuk_dewasa', judul: 'Orang tua mendaftarkan anak dewasa', hint: 'Peserta 18 tahun ke atas. Pendaftar wajib izin dari peserta.', hub: ['Ayah', 'Ibu', 'Lainnya'] },
+    { k: 'pasangan', judul: 'Suami atau istri mendaftarkan pasangan', hint: 'Peserta dewasa. Pendaftar wajib izin dari peserta.', hub: ['Suami', 'Istri', 'Lainnya'] },
+    { k: 'anak_untuk_ortu', judul: 'Anak mendaftarkan orang tua', hint: 'Peserta dewasa. Pendaftar wajib izin dari peserta.', hub: ['Anak', 'Lainnya'] },
+    { k: 'kerabat', judul: 'Saudara atau kerabat mendaftarkan', hint: 'Peserta dewasa. Pendaftar wajib izin dari peserta.', hub: ['Saudara', 'Kerabat', 'Lainnya'] }
+  ];
+  var LABEL_DMT = {
+    pendaftar_nama: 'Nama pendaftar', pendaftar_hub: 'Hubungan dengan peserta', pendaftar_wa: 'No WhatsApp pendaftar',
+    nama: 'Nama lengkap peserta', jk: 'Jenis kelamin (Perempuan / Laki-laki)', tgl: 'Tanggal lahir (dd/mm/yyyy)',
+    wa: 'No WhatsApp peserta', email: 'Email peserta', kota: 'Kota atau domisili',
+    program: "Program (Tahsin Pra Tahsin / Tahsin Reguler / Tahfidz Ziyadah / Tahfidz Muroja'ah)",
+    kelas: 'Paket (Silver / Gold / Platinum)', durasi: 'Durasi (1 atau 3 bulan)', hari: 'Hari belajar (Weekday / Weekend)',
+    jam: 'Jam mulai (contoh 19.30)', pekerjaan: 'Pekerjaan', doa: 'Doa dan harapan',
+    setuju_wali: 'Persetujuan orang tua/wali (ketik SETUJU)', izin: 'Izin dari peserta (ketik SETUJU)'
+  };
+  var DMT = { kasus: 'saya_sendiri', langkah: 1, hasil: null };
+  var DMT_LANGKAH_JUDUL = ['Pilih jenis pendaftaran', 'Salin template', 'Tempel hasil isian'];
+
+  function kasusDmt(k) { for (var i = 0; i < KASUS_DMT.length; i++) if (KASUS_DMT[i].k === k) return KASUS_DMT[i]; return KASUS_DMT[0]; }
+
+  function buatTemplateDmt(kasus) {
+    var info = kasusDmt(kasus), b = [];
+    b.push('FORMULIR DATA PESERTA, Mahkota Tahfidz Online');
+    b.push('Jenis pendaftaran: ' + info.judul);
+    b.push('');
+    if (kasus !== 'saya_sendiri') {
+      b.push('--- DATA PENDAFTAR ---');
+      b.push(LABEL_DMT.pendaftar_nama + ':');
+      b.push(LABEL_DMT.pendaftar_hub + ' (' + info.hub.join(' / ') + '):');
+      b.push(LABEL_DMT.pendaftar_wa + ':');
+      b.push('');
+    }
+    b.push('--- DATA PESERTA ---');
+    ['nama', 'jk', 'tgl', 'wa', 'email', 'kota', 'program', 'kelas', 'durasi', 'hari', 'jam', 'pekerjaan', 'doa'].forEach(function (k) { b.push(LABEL_DMT[k] + ':'); });
+    if (kasus === 'ortu_untuk_anak') b.push(LABEL_DMT.setuju_wali + ':');
+    else if (kasus !== 'saya_sendiri') b.push(LABEL_DMT.izin + ':');
+    b.push('');
+    b.push('Jika peserta lebih dari satu, salin bagian DATA PESERTA lagi di bawahnya.');
+    return b.join('\n');
+  }
+
+  function normKunciDmt(label) { return String(label || '').toLowerCase().replace(/[^a-z]+/g, ' ').trim(); }
+
+  /* Setiap baris "Label: isi" dipetakan ke kunci data lewat kata kunci. Tidak ada tebakan di luar aturan ini. */
+  function kunciDmt(label) {
+    var k = normKunciDmt(label), has = function (re) { return re.test(k); };
+    if (has(/persetujuan|izin|setuju/)) return has(/orang tua|wali|pendaftar/) ? 'setuju_wali' : 'izin';
+    if (has(/hubungan/)) return 'pendaftar_hub';
+    if (has(/pendaftar|orang tua|wali/) && has(/\bnama\b/)) return 'pendaftar_nama';
+    if (has(/pendaftar|orang tua|wali/) && has(/\b(whatsapp|wa|hp|nomor|no)\b/)) return 'pendaftar_wa';
+    if (has(/\bnama\b/)) return 'nama';
+    if (has(/\b(whatsapp|wa|hp|nomor|no)\b/)) return 'wa';
+    if (has(/\bemail\b/)) return 'email';
+    if (has(/kelamin/)) return 'jk';
+    if (has(/lahir/)) return 'tgl';
+    if (has(/kota|domisili/)) return 'kota';
+    if (has(/program/)) return 'program';
+    if (has(/paket|kelas/)) return 'kelas';
+    if (has(/durasi/)) return 'durasi';
+    if (has(/\bhari\b/)) return 'hari';
+    if (has(/\bjam\b/)) return 'jam';
+    if (has(/pekerjaan/)) return 'pekerjaan';
+    if (has(/doa|harapan/)) return 'doa';
+    return null;
+  }
+
+  function nilaiDmt(k, v) {
+    var t = String(v || '').trim(), low = t.toLowerCase();
+    if (!t) return '';
+    if (k === 'jk') return /laki|pria|^l$/.test(low) ? 'L' : (/perempuan|wanita|^p$/.test(low) ? 'P' : '');
+    if (k === 'tgl') {
+      var m = t.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
+      if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+      var m2 = t.match(/(\d{4})-(\d{2})-(\d{2})/);
+      return m2 ? m2[0] : '';
+    }
+    if (k === 'wa' || k === 'pendaftar_wa') {
+      var d = t.replace(/\D/g, '');
+      if (d.charAt(0) === '0') d = '62' + d.slice(1);
+      return d;
+    }
+    if (k === 'program') {
+      if (/muroja/.test(low)) return "Tahfidz · Muroja'ah";
+      if (/ziyadah/.test(low)) return 'Tahfidz · Ziyadah';
+      if (/pra/.test(low)) return 'Tahsin · Pra Tahsin';
+      if (/tahsin/.test(low)) return 'Tahsin · Reguler';
+      return t;
+    }
+    if (k === 'kelas') { var c = ['silver', 'gold', 'platinum'].filter(function (x) { return low.indexOf(x) >= 0; })[0]; return c || t.toLowerCase(); }
+    if (k === 'durasi') { var n = t.match(/[13]/); return n ? n[0] : ''; }
+    if (k === 'hari') { if (/weekend|sabtu|ahad/.test(low)) return 'weekend'; if (/weekday|senin|jum/.test(low)) return 'weekday'; return ''; }
+    if (k === 'jam') { var j = t.match(/(\d{1,2})[.:](\d{2})/); return j ? ('0' + j[1]).slice(-2) + ':' + j[2] : ''; }
+    if (k === 'setuju_wali' || k === 'izin') return /^(setuju|ya|iya)$/i.test(t) ? 'SETUJU' : t;
+    if (k === 'pendaftar_hub') return low;
+    if (k === 'email') return low;
+    return t;
+  }
+
+  /* Pecah teks tempel menjadi peserta. Data pendaftar ditulis sekali di atas dan berlaku untuk semua peserta. */
+  function uraiTempelDmt(teks) {
+    var bersama = {}, blok = [], aktif = null;
+    String(teks || '').split(/\r?\n/).forEach(function (b) {
+      var i = b.indexOf(':'); if (i < 0) return;
+      var k = kunciDmt(b.slice(0, i)); if (!k) return;
+      var v = nilaiDmt(k, b.slice(i + 1));
+      if (k.indexOf('pendaftar_') === 0) { if (v) bersama[k] = v; return; }
+      if (k === 'nama' && aktif && aktif.nama) { blok.push(aktif); aktif = null; }
+      if (!aktif) aktif = {};
+      if (v) aktif[k] = v;
+    });
+    if (aktif) blok.push(aktif);
+    return blok.filter(function (d) { return Object.keys(d).length > 0; }).map(function (d) {
+      var o = {};
+      Object.keys(bersama).forEach(function (x) { o[x] = bersama[x]; });
+      Object.keys(d).forEach(function (x) { o[x] = d[x]; });
+      return o;
+    });
+  }
+
+  function usiaDmt(tgl) {
+    var t = new Date(tgl + 'T00:00:00'); if (isNaN(t)) return null;
+    var n = new Date(), u = n.getFullYear() - t.getFullYear(), m = n.getMonth() - t.getMonth();
+    if (m < 0 || (m === 0 && n.getDate() < t.getDate())) u--;
+    return u;
+  }
+
+  function bukaTambahPeserta() {
+    DMT.kasus = 'saya_sendiri'; DMT.langkah = 1; DMT.hasil = null;
+    var d = document.getElementById('dmTambah');
+    if (!d) return;
+    tampilLangkahDmt();
+    if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+  }
+
+  function tampilLangkahDmt() {
+    var isi = document.getElementById('dmTambahIsi'), lg = document.getElementById('dmTambahLangkah');
+    var kembali = document.getElementById('dmTambahKembali'), lanjut = document.getElementById('dmTambahLanjut');
+    var status = document.getElementById('dmTambahStatus');
+    if (!isi || !lg) return;
+    status.textContent = '';
+    lg.innerHTML = '';
+    DMT_LANGKAH_JUDUL.forEach(function (j, i) {
+      var li = document.createElement('li');
+      li.textContent = (i + 1) + '. ' + j;
+      if (i + 1 === DMT.langkah) li.className = 'is-aktif';
+      lg.appendChild(li);
+    });
+    isi.innerHTML = '';
+    kembali.hidden = DMT.langkah === 1;
+    lanjut.hidden = false;
+    lanjut.textContent = DMT.langkah === 3 ? 'Selesai' : 'Lanjut';
+    if (DMT.langkah === 1) {
+      var pengantar = document.createElement('p'); pengantar.textContent = 'Pilih siapa yang mendaftar. Template yang sesuai akan disiapkan untuk disalin.';
+      isi.appendChild(pengantar);
+      var opsi = document.createElement('div'); opsi.className = 'dmt-opsi';
+      KASUS_DMT.forEach(function (kasus) {
+        var lab = document.createElement('label');
+        var r = document.createElement('input'); r.type = 'radio'; r.name = 'dmtKasus'; r.value = kasus.k; r.checked = DMT.kasus === kasus.k;
+        r.addEventListener('change', function () { DMT.kasus = kasus.k; });
+        var teks = document.createElement('span');
+        var b = document.createElement('b'); b.textContent = kasus.judul;
+        var sm = document.createElement('small'); sm.textContent = kasus.hint;
+        teks.appendChild(b); teks.appendChild(sm);
+        lab.appendChild(r); lab.appendChild(teks); opsi.appendChild(lab);
+      });
+      isi.appendChild(opsi);
+      kembali.hidden = true;
+    } else if (DMT.langkah === 2) {
+      var p2 = document.createElement('p'); p2.textContent = 'Salin teks ini dan kirim ke pendaftar lewat WhatsApp. Setelah diisi, minta pendaftar mengirim kembali teksnya.';
+      isi.appendChild(p2);
+      var area = document.createElement('textarea'); area.className = 'dmt-area'; area.readOnly = true; area.id = 'dmtTemplate';
+      area.value = buatTemplateDmt(DMT.kasus);
+      isi.appendChild(area);
+      var salin = document.createElement('button'); salin.type = 'button'; salin.className = 'dmt-kedua';
+      salin.textContent = 'Salin template';
+      salin.addEventListener('click', function () {
+        var teks = area.value;
+        var berhasil = function () { status.textContent = 'Template sudah disalin.'; };
+        var gagal = function () { area.select(); status.textContent = 'Salin manual: teks sudah dipilih, tekan Ctrl+C.'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(teks).then(berhasil, gagal);
+        else gagal();
+      });
+      isi.appendChild(salin);
+    } else {
+      var p3 = document.createElement('p'); p3.textContent = 'Tempel isian pendaftar di kotak ini, lalu simpan. Setiap peserta dibaca dari label yang sama dengan template.';
+      isi.appendChild(p3);
+      var tempel = document.createElement('textarea'); tempel.className = 'dmt-area'; tempel.id = 'dmtTempel';
+      tempel.placeholder = 'Tempel isian di sini';
+      isi.appendChild(tempel);
+      var simpan = document.createElement('button'); simpan.type = 'button'; simpan.className = 'dmt-kedua';
+      simpan.textContent = 'Baca dan simpan sebagai draf';
+      simpan.addEventListener('click', simpanTempelDmt);
+      isi.appendChild(simpan);
+      var hasilEl = document.createElement('ul'); hasilEl.className = 'dmt-hasil'; hasilEl.id = 'dmtHasil';
+      isi.appendChild(hasilEl);
+      var judulDraf = document.createElement('h3'); judulDraf.textContent = 'Draf yang menunggu'; judulDraf.style.margin = '6px 0 0'; judulDraf.style.fontSize = '16px';
+      isi.appendChild(judulDraf);
+      var wadahDraf = document.createElement('div'); wadahDraf.className = 'dmt-draf'; wadahDraf.id = 'dmtDraf';
+      isi.appendChild(wadahDraf);
+      muatDrafDmt();
+    }
+  }
+
+  function simpanTempelDmt() {
+    var sb = window.MTO_ADMIN && window.MTO_ADMIN.sb;
+    var teks = document.getElementById('dmtTempel'), status = document.getElementById('dmTambahStatus'), hasilEl = document.getElementById('dmtHasil');
+    if (!sb || !teks) return;
+    var daftar = uraiTempelDmt(teks.value);
+    if (!daftar.length) { status.textContent = 'Tidak ada data yang bisa dibaca. Pastikan setiap baris berbentuk "Label: isi" sesuai template.'; return; }
+    status.textContent = 'Menyimpan ' + daftar.length + ' peserta…';
+    hasilEl.innerHTML = '';
+    var kasus = DMT.kasus;
+    daftar.forEach(function (d) {
+      if (!d.wa && d.tgl && usiaDmt(d.tgl) !== null && usiaDmt(d.tgl) < 18 && d.pendaftar_wa) d.wa = d.pendaftar_wa;
+    });
+    var urut = Promise.resolve([]);
+    daftar.forEach(function (d) {
+      urut = urut.then(function (acc) {
+        return sb.rpc('buat_draf_peserta', { p_kasus: kasus, p_data: d, p_pic: DMT_PIC_DMT() }).then(function (r) {
+          acc.push({ nama: d.nama || '(tanpa nama)', galat: r.error ? (r.error.message || 'Gagal disimpan') : '', kurang: (!r.error && r.data && r.data.kurang) || [] });
+          return acc;
+        });
+      });
+    });
+    urut.then(function (hasil) {
+      hasil.forEach(function (h) {
+        var li = document.createElement('li');
+        if (h.galat) { li.className = 'is-kurang'; li.textContent = h.nama + ': ' + h.galat.replace(/^.*?ERROR:\s*/, ''); }
+        else if (h.kurang.length) {
+          li.className = 'is-kurang';
+          li.appendChild(sel('b', h.nama));
+          var k = document.createElement('div'); k.className = 'dmt-kurang';
+          k.textContent = 'Belum lengkap: ' + h.kurang.join(', ');
+          li.appendChild(k);
+        } else {
+          li.className = 'is-siap';
+          li.appendChild(sel('b', h.nama));
+          var s2 = document.createElement('div'); s2.textContent = 'Lengkap, siap dijadikan pendaftaran.';
+          li.appendChild(s2);
+        }
+        hasilEl.appendChild(li);
+      });
+      status.textContent = 'Selesai. Periksa daftar di bawah, lalu jadikan pendaftaran untuk yang sudah lengkap.';
+      teks.value = '';
+      muatDrafDmt();
+    });
+  }
+
+  function DMT_PIC_DMT() { return (typeof DM_PIC_AKTIF === 'string' && DM_PIC_AKTIF) ? DM_PIC_AKTIF : null; }
+
+  function muatDrafDmt() {
+    var sb = window.MTO_ADMIN && window.MTO_ADMIN.sb, wadah = document.getElementById('dmtDraf');
+    if (!sb || !wadah) return;
+    sb.rpc('daftar_draf_peserta').then(function (r) {
+      wadah.innerHTML = '';
+      if (r.error || !Array.isArray(r.data)) { wadah.appendChild(pkEl('p', '', 'Draf belum bisa dimuat.')); return; }
+      if (!r.data.length) { wadah.appendChild(pkEl('p', '', 'Belum ada draf.')); return; }
+      r.data.forEach(function (dr) {
+        var kartu = document.createElement('article'); kartu.className = 'dmt-draf-item';
+        kartu.appendChild(sel('b', (dr.data && dr.data.nama) || '(tanpa nama)'));
+        var meta = document.createElement('small');
+        meta.textContent = kasusDmt(dr.kasus).judul + (dr.pic_email ? ' · PIC ' + (NAMA_DM_LENGKAP[String(dr.pic_email).toLowerCase()] || dr.pic_email) : '');
+        kartu.appendChild(meta);
+        var kurang = dr.kurang || [];
+        var st = document.createElement('small');
+        st.className = kurang.length ? 'dmt-kurang' : '';
+        st.textContent = kurang.length ? 'Belum lengkap: ' + kurang.join(', ') : 'Lengkap, siap dijadikan pendaftaran.';
+        kartu.appendChild(st);
+        var aksi = document.createElement('div'); aksi.className = 'dmt-draf-aksi';
+        var jadikan = pkEl('button', 'dmt-jadikan', 'Jadikan pendaftaran'); jadikan.type = 'button'; jadikan.disabled = kurang.length > 0;
+        jadikan.addEventListener('click', function () {
+          jadikan.disabled = true;
+          sb.rpc('jadikan_pendaftaran_dari_draf', { p_id: Number(dr.id) }).then(function (z) {
+            if (z.error) { jadikan.disabled = kurang.length > 0; bdToast((z.error.message || 'Gagal.').replace(/^.*?ERROR:\s*/, ''), false); return; }
+            bdToast('Pendaftaran dibuat untuk ' + (dr.data && dr.data.nama) + '.', true);
+            muatDrafDmt();
+            if (typeof muatDaftarDm === 'function') muatDaftarDm();
+          });
+        });
+        var hapus = pkEl('button', 'dmt-hapus', 'Hapus'); hapus.type = 'button';
+        hapus.addEventListener('click', function () {
+          if (!window.confirm('Hapus draf ' + ((dr.data && dr.data.nama) || '') + '?')) return;
+          sb.rpc('hapus_draf_peserta', { p_id: Number(dr.id) }).then(function (z) {
+            if (z.error) { bdToast('Draf belum bisa dihapus.', false); return; }
+            muatDrafDmt();
+          });
+        });
+        aksi.appendChild(jadikan); aksi.appendChild(hapus);
+        kartu.appendChild(aksi);
+        wadah.appendChild(kartu);
+      });
+    });
+  }
+
+  function pasangTambahPeserta() {
+    var buka = document.getElementById('dmTambahBuka'), d = document.getElementById('dmTambah');
+    var tutup = document.getElementById('dmTambahTutup'), kembali = document.getElementById('dmTambahKembali'), lanjut = document.getElementById('dmTambahLanjut');
+    if (!buka || !d) return;
+    buka.addEventListener('click', bukaTambahPeserta);
+    tutup.addEventListener('click', function () { d.close(); });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    kembali.addEventListener('click', function () { DMT.langkah = Math.max(1, DMT.langkah - 1); tampilLangkahDmt(); });
+    lanjut.addEventListener('click', function () {
+      if (DMT.langkah === 1) {
+        var pilih = d.querySelector('input[name="dmtKasus"]:checked');
+        DMT.kasus = pilih ? pilih.value : 'saya_sendiri';
+        DMT.langkah = 2;
+      } else if (DMT.langkah === 2) {
+        DMT.langkah = 3;
+      } else {
+        d.close(); return;
+      }
+      tampilLangkahDmt();
+    });
+  }
+
   function buatTombolDetailLead(l) {
     var wrap = document.createElement('div');
     wrap.className = 'dmv-detail-wrap';
