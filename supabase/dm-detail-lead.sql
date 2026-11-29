@@ -18,7 +18,7 @@ begin
       null::text as tahap_fu, 'pendaftaran'::text as sumber,
       p.bukti_at, p.total, null::bigint as nominal
     from pendaftaran p
-    where p.email not like 'uji-e2e@%'
+    where coalesce(p.email, '') not like 'uji-e2e@%'
   ), kontak as (
     select k.id::text as id, k.nama, k.wa, k.kelas, 'belum_closing'::text as status, k.dibuat_at, k.dealmaker_email,
       k.program, k.durasi, null::text as jenis_kelamin, null::text as kota, null::text as catatan,
@@ -42,7 +42,7 @@ begin
     from deal_maker_lead d
     where not exists (
       select 1 from pendaftaran p2
-      where p2.email not like 'uji-e2e@%'
+      where coalesce(p2.email, '') not like 'uji-e2e@%'
         and lower(coalesce(p2.dealmaker_email,'')) = lower(d.pic_email)
         and length(regexp_replace(coalesce(d.hp,''), '\D', '', 'g')) >= 9
         and right(regexp_replace(p2.wa, '\D', '', 'g'), 9) = right(regexp_replace(d.hp, '\D', '', 'g'), 9)
