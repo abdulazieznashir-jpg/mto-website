@@ -600,7 +600,7 @@
   .pk-tutup { border: 0; background: #F1EEE8; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; color: #1D1D1F; }
   .pk-panel-aksi { display: flex; align-items: center; gap: 8px; }
   .pk-detail { min-height: 44px; padding: 0 14px; border: 1px solid #E4DED2; border-radius: 999px; background: #FFF; color: #8A6D3B; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-  .dg-aksi-kecil { min-height: 44px; padding: 0 12px; border: 1px solid #E4DED2; border-radius: 999px; background: #FFF; color: #8A6D3B; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .dg-aksi-kecil { min-height: 40px; padding: 0 10px; border: 1px solid #E4DED2; border-radius: 999px; background: #FFF; color: #8A6D3B; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
   .pk-tombol-sekunder { display: block; width: 100%; min-height: 44px; margin-top: 10px; border: 1px solid #E4DED2; border-radius: 999px; background: #FFF; color: #8A6D3B; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
   .pk-tombol-sekunder.is-tegas { background: #8A6D3B; border-color: #8A6D3B; color: #FFF; }
   .pk-info { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 0; }
@@ -652,7 +652,7 @@
   .dg-kelas-silver { background: #ECEBEA; color: #4A4740; }
   .dg-kelas-gold { background: #FFF1C2; color: #8A6100; }
   .dg-kelas-platinum { background: #E3ECF7; color: #1F3A5F; }
-  .dg-lepas { flex: none; min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid #F1C4C0; background: #FFF5F4; color: #B3261E; font: inherit; font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer; }
+  .dg-lepas { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid #F1C4C0; background: #FFF5F4; color: #B3261E; font: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
   .dg-lepas[hidden] { display: none !important; }
   .dg-lepas-konfirm { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
   .dg-lepas-tombol { display: flex; gap: 8px; }
@@ -4262,7 +4262,7 @@
       atas.appendChild(pkEl('span', 'dg-murid-nama', m.nama || '—'));
       var kananAtas = pkEl('div', 'dg-murid-kanan');
       kananAtas.appendChild(pkEl('span', 'dg-kelas dg-kelas-' + kelasKunci(m.kelas), kelasLabel(m.kelas)));
-      var lepas = pkEl('button', 'dg-lepas', 'Rollback');
+      var lepas = pkEl('button', 'dg-lepas', '×');
       lepas.type = 'button';
       lepas.setAttribute('aria-label', 'Lepas ' + (m.nama || 'murid') + ' dari pengajar');
       lepas.addEventListener('click', function () {
