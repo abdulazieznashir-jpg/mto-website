@@ -192,6 +192,24 @@
         var adalahAdmin = adminEmail.indexOf((user.email || '').toLowerCase()) !== -1;
         var kotakAdmin = document.getElementById('adminBaruBox');
         if (adalahAdmin && kotakAdmin) kotakAdmin.hidden = false;
+        var pilihSwitch = document.getElementById('profilSwitch');
+        if (adalahAdmin && pilihSwitch) {
+          var simpanTampilan = '';
+          try { simpanTampilan = sessionStorage.getItem('mto_tampilan') || ''; } catch (e) { /* abaikan */ }
+          var simpanPic = '';
+          try { simpanPic = sessionStorage.getItem('mto_pic') || ''; } catch (e) { /* abaikan */ }
+          pilihSwitch.value = simpanTampilan === 'dealmaker' && simpanPic ? 'dealmaker|' + simpanPic
+            : (['owner', 'aftersales'].indexOf(simpanTampilan) !== -1 ? simpanTampilan : 'peserta');
+          pilihSwitch.addEventListener('change', function () {
+            var nilai = pilihSwitch.value.split('|'), t = nilai[0], pic = nilai[1] || '';
+            try {
+              sessionStorage.setItem('mto_tampilan', t);
+              if (pic) sessionStorage.setItem('mto_pic', pic); else sessionStorage.removeItem('mto_pic');
+            } catch (e) { /* abaikan */ }
+            if (t === 'peserta') return; /* tetap di halaman peserta */
+            window.location.href = 'admin';
+          });
+        }
         /* Owner yang memilih "Peserta" di Switch Account tetap di halaman profil untuk testing */
         var mauPeserta = false;
         try { mauPeserta = sessionStorage.getItem('mto_tampilan') === 'peserta'; } catch (e) { /* abaikan */ }
