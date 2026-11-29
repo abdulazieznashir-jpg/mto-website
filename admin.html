@@ -215,7 +215,8 @@
   .dmv-detail-btn { min-height: 36px; padding: 0 12px; border: 1px solid #D8C69C; border-radius: 999px; background: #FBF7EF; color: #76591D; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; }
   .dmv-detail-btn { min-height: 36px; padding: 0 12px; border: 1px solid #D8C69C; border-radius: 999px; background: #FBF7EF; color: #76591D; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; }
   .dmv-detail-btn:hover, .dmv-detail-btn:focus-visible { background: #F3E9D2; }
-  .dmv-detail-panel { flex: 1 0 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; padding: 14px; border: 1px solid #ECE7DE; border-radius: 12px; background: #FBFAF7; }
+  .dmv-detail-wrap { flex: 1 0 100%; min-width: 0; }
+  .dmv-detail-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; padding: 14px; border: 1px solid #ECE7DE; border-radius: 12px; background: #FBFAF7; }
   .dmv-detail-panel[hidden] { display: none !important; }
   .dmv-detail-item { min-width: 0; display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
   .dmv-detail-item span { color: #6E6E73; font-size: 12px; }
@@ -1126,6 +1127,97 @@
   .trd-wa { flex:0 0 auto; background:#5E9A77; color:#fff; text-decoration:none; font-size:14px; font-weight:600; padding:8px 14px; border-radius:999px; }
   .trd-kosong { font-size:13px; color:#A1A1A6; }
   .trd-lagi { display:block; width:100%; margin-top:12px; background:none; border:0; color:#8B5E1A; font-size:14px; font-weight:600; padding:10px; cursor:pointer; }
+
+  .dmv-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .dmv-closing,.dmv-catat,.dmv-primary,.dmv-secondary,.dmv-dialog-x{border:1px solid #D9C49A;border-radius:999px;padding:9px 14px;background:#fff;color:#76541F;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .dmv-closing,.dmv-primary{background:#8C6526;color:#fff}
+  .dmv-dialog{width:min(620px,calc(100vw - 28px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:18px;box-shadow:0 20px 70px #0004}
+  .dmv-dialog::backdrop{background:#17171788}
+  .dmv-form{padding:20px;overflow:auto;max-height:calc(100dvh - 32px)}
+  .dmv-dialog-head,.dmv-form-footer{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .dmv-dialog-head h2{margin:0;font-size:20px}
+  .dmv-dialog-x{border-color:#e5e2dc;color:#333}
+  .dmv-dialog-note{color:#666;margin:10px 0 16px}
+  .dmv-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .dmv-field{display:grid;gap:6px;font-size:13px;font-weight:600;color:#48443d}
+  .dmv-field input,.dmv-field select,.dmv-field textarea{width:100%;box-sizing:border-box;border:1px solid #d8d5ce;border-radius:10px;padding:11px;font:inherit;font-weight:400;background:#fff;color:#222}
+  .dmv-form-status{min-height:22px;color:#76541F}
+  .dmv-form-footer{justify-content:flex-end}
+  .dmv-riwayat{grid-column:1/-1;border-top:1px solid #e5e2dc;margin-top:12px;padding-top:8px}
+  .dmv-riwayat h4{margin:0 0 8px}
+  .dmv-riwayat-item{padding:9px 0;border-bottom:1px solid #eee}
+  .dmv-riwayat-item span{display:block;color:#777;font-size:12px;margin-top:4px}
+  .dmv-riwayat-item p{margin:5px 0}
+  @media(max-width:600px){.dmv-form-grid{grid-template-columns:1fr}.dmv-form{padding:16px}.dmv-form-footer{position:sticky;bottom:-1px;background:#fff;padding-top:10px}}
+
+  .bd-lihat-detail,.adm-detail-view,.bd-detail-close{border:1px solid #d9c49a;border-radius:999px;padding:9px 14px;background:#fff;color:#76541f;font:inherit;font-weight:600;cursor:pointer}
+  .adm-detail-view{padding:7px 12px;font-size:13px}
+  .bd-detail-dialog{width:min(620px,calc(100vw - 28px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:18px;box-shadow:0 20px 70px #0004}
+  .bd-detail-dialog::backdrop{background:#17171788}
+  .bd-detail-box{padding:20px;overflow:auto;max-height:calc(100dvh - 32px)}
+  .bd-detail-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+  .bd-detail-head h2{font-size:20px;margin:0}
+  .bd-detail-grid{display:grid;grid-template-columns:minmax(120px,.75fr) minmax(0,1.25fr);gap:0;margin:0}
+  .bd-detail-grid dt,.bd-detail-grid dd{margin:0;padding:10px 6px;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+  .bd-detail-grid dt{color:#777}
+  .bd-detail-grid dd{font-weight:600}
+  .bd-detail-status{color:#76541f}
+  @media(max-width:600px){.bd-detail-box{padding:16px}.bd-detail-grid{grid-template-columns:1fr;gap:0}.bd-detail-grid dt{padding-bottom:2px;border-bottom:0}.bd-detail-grid dd{padding-top:2px}}
+
+  .bd-after-aksi{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .bd-lihat-detail,.bd-edit-data,.bd-hapus-data,.bd-edit-save,.bd-restore,.bd-detail-close{border:1px solid #d9c49a;border-radius:999px;padding:8px 12px;background:#fff;color:#76541f;font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+  .bd-edit-save,.bd-restore{background:#8c6526;color:#fff}
+  .bd-hapus-data{color:#b42318;border-color:#e8c7c3}
+  .adm-peserta-kartu .bd-after-aksi{margin-top:12px}
+  .adm-murid-tabel td:last-child{min-width:190px}
+  .bd-edit-dialog{width:min(680px,calc(100vw - 28px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:18px;box-shadow:0 20px 70px #0004}
+  .bd-edit-form{padding:18px;overflow:auto;max-height:calc(100dvh - 32px)}
+  .bd-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .bd-edit-field{display:grid;gap:5px;color:#5b554b;font-size:13px;font-weight:600}
+  .bd-edit-field input,.bd-edit-field select,.bd-edit-field textarea{box-sizing:border-box;width:100%;border:1px solid #d8d5ce;border-radius:10px;padding:10px;font:inherit;font-weight:400;color:#222;background:#fff}
+  .bd-edit-footer,.bd-sampah-head{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .bd-sampah-head{justify-content:space-between;margin-top:0}
+  .bd-sampah-head h2{margin:0}
+  .bd-sampah-card{margin-top:16px}
+  .bd-sampah-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #eee}
+  .bd-sampah-row span{display:block;color:#777;font-size:12px;margin-top:4px}
+  .bd-peserta{flex-wrap:wrap}
+  @media(max-width:600px){.bd-edit-grid{grid-template-columns:1fr}.bd-edit-form{padding:14px}.bd-peserta{align-items:flex-start}.bd-peserta .bd-after-aksi{width:100%;margin-left:52px}.bd-peserta .bd-konfirmasi{margin-left:52px}}
+
+  /* After Sales has a distinct layout for desktop, tablet, and phone. */
+  @media (min-width:1024px){
+    .bd-peserta{display:grid;grid-template-columns:44px minmax(180px,1fr) auto auto;align-items:center;gap:12px;box-sizing:border-box;width:100%}
+    .bd-after-aksi{flex-wrap:nowrap}
+    .bd-peserta .bd-konfirmasi{width:auto;max-width:100%;box-sizing:border-box}
+    .bd-sampah-card,.bd-kartu{min-width:0}
+  }
+  @media (min-width:641px) and (max-width:1023px){
+    .bd-peserta{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;box-sizing:border-box;width:100%}
+    .bd-peserta .bd-inisial{grid-column:1;grid-row:1}
+    .bd-peserta .bd-info{grid-column:2;grid-row:1}
+    .bd-peserta .bd-after-aksi{grid-column:2;grid-row:2;width:100%;margin:2px 0 0;display:flex;flex-wrap:wrap}
+    .bd-peserta .bd-konfirmasi{grid-column:2;grid-row:3;width:min(260px,100%);max-width:100%;margin:0;box-sizing:border-box}
+    .bd-edit-form{padding:18px}
+    .bd-edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .bd-sampah-card{margin-top:14px}
+  }
+  @media (max-width:640px){
+    .bd-wrap,.bd-kartu,.bd-sampah-card{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+    .bd-peserta{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:start;gap:8px;box-sizing:border-box;width:100%;max-width:100%;padding:14px 0}
+    .bd-peserta .bd-inisial{grid-column:1;grid-row:1;width:40px;height:40px}
+    .bd-peserta .bd-info{grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere}
+    .bd-peserta .bd-after-aksi{grid-column:2;grid-row:2;width:100%;max-width:100%;min-width:0;margin:3px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .bd-peserta .bd-after-aksi button{width:100%;min-width:0;max-width:100%;min-height:42px;padding:7px 4px;box-sizing:border-box;white-space:nowrap;font-size:12px}
+    .bd-peserta .bd-konfirmasi{grid-column:2;grid-row:3;width:100%;min-width:0;max-width:100%;margin:0;box-sizing:border-box;min-height:44px}
+    .bd-sampah-head{align-items:flex-start}
+    .bd-sampah-head h2{font-size:15px}
+    .bd-sampah-row{align-items:flex-start}
+    .bd-after-aksi{max-width:100%;min-width:0}
+    .bd-edit-dialog,.bd-detail-dialog{width:calc(100vw - 20px);max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px);box-sizing:border-box}
+    .bd-edit-form,.bd-detail-box{padding:14px;max-height:calc(100dvh - 20px);box-sizing:border-box}
+    .bd-edit-grid{grid-template-columns:1fr}
+    .bd-edit-footer{position:sticky;bottom:-14px;background:#fff;padding:10px 0 2px}
+  }
 </style>
 </head>
 <body>
@@ -1199,6 +1291,11 @@
           <p class="bd-kosong" id="bdKosong" hidden>Semua peserta baru sudah masuk grup.</p>
           <p class="bd-ringkas" id="bdRingkas"></p>
         </section>
+        <section class="bd-kartu bd-sampah-card">
+          <div class="bd-sampah-head"><h2 class="bd-judul">Tempat Sampah After Sales</h2><button type="button" class="bd-lihat-detail" id="bdSampahToggle">Buka Tempat Sampah</button></div>
+          <div id="bdSampahPanel" hidden><div id="bdSampahDaftar">Memuat…</div></div>
+        </section>
+        
         <section class="bd-kartu" aria-labelledby="bdJudulPengajar">
           <h2 class="bd-judul" id="bdJudulPengajar">Penempatan Pengajar</h2>
           <a href="#murid" class="bd-baris">
@@ -1405,10 +1502,10 @@
         <div class="adm-murid-tabel-wrap">
           <table aria-label="Daftar murid lunas" class="adm-murid-tabel">
             <thead>
-              <tr><th scope="col">Nama</th><th scope="col">Program</th><th scope="col">Durasi</th><th scope="col">Pengampu</th><th scope="col">Status</th></tr>
+              <tr><th scope="col">Nama</th><th scope="col">Program</th><th scope="col">Durasi</th><th scope="col">Pengampu</th><th scope="col">Status</th><th scope="col">Tindakan</th></tr>
             </thead>
             <tbody id="muridBody">
-              <tr><td colspan="6" class="adm-murid-kosong">Memuat daftar murid…</td></tr>
+              <tr><td colspan="7" class="adm-murid-kosong">Memuat daftar murid…</td></tr>
             </tbody>
           </table>
         </div>
@@ -2579,6 +2676,8 @@
       badge.textContent = status;
       tdStatus.appendChild(badge);
       tr.appendChild(tdStatus);
+      var tdDetail = document.createElement('td');
+      tdDetail.appendChild(aksiAfterSales(m)); tr.appendChild(tdDetail);
       tr.className = 'adm-murid-baris';
       tr.addEventListener('click', function () { bukaDetail(m); });
       body.appendChild(tr);
@@ -2617,6 +2716,7 @@
         panah.className = 'adm-peserta-panah';
         bawah.appendChild(panah);
         item.appendChild(bawah);
+        item.appendChild(aksiAfterSales(m));
         kartu.appendChild(item);
       }
     });
@@ -2752,6 +2852,172 @@
   function tanggalSingkat(iso) {
     return new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short' }).format(new Date(iso));
   }
+  function aksiAfterSales(p) {
+    var box=document.createElement('div'); box.className='bd-after-aksi';
+    var detail=pkEl('button','bd-lihat-detail','Detail'); detail.type='button';
+    detail.addEventListener('click',function(e){e.stopPropagation();bukaDetailAfterSales(p,detail);});
+    var edit=pkEl('button','bd-edit-data','Edit'); edit.type='button';
+    edit.addEventListener('click',function(e){e.stopPropagation();bukaEditAfterSales(p,edit);});
+    var hapus=pkEl('button','bd-hapus-data','Hapus'); hapus.type='button';
+    hapus.addEventListener('click',function(e){e.stopPropagation();hapusAfterSales(p,hapus);});
+    box.appendChild(detail);box.appendChild(edit);box.appendChild(hapus);return box;
+  }
+  function hapusAfterSales(p,tombol) {
+    if(!p||!p.id||!window.confirm('Pindahkan '+(p.nama||'peserta')+' ke Tempat Sampah After Sales? Data bisa dipulihkan.'))return;
+    if(tombol)tombol.disabled=true;
+    sb.rpc('admin_hapus_after_sales',{p_id:Number(p.id)}).then(function(r){
+      if(tombol)tombol.disabled=false;
+      if(r.error){bdToast(r.error.message||'Gagal memindahkan peserta.',false);return;}
+      bdToast('Peserta dipindahkan ke Tempat Sampah.',true);muatMurid();muatMenungguMasukGrup();muatSampahAfterSales();
+    }).catch(function(){if(tombol)tombol.disabled=false;bdToast('Gagal menghapus peserta. Coba lagi.',false);});
+  }
+  function bukaEditAfterSales(p,tombol) {
+    if(!p||!p.id)return;
+    if(tombol)tombol.disabled=true;
+    sb.rpc('admin_detail_after_sales',{p_id:Number(p.id)}).then(function(r){
+      if(tombol)tombol.disabled=false;
+      if(r.error||!r.data){bdToast('Detail peserta belum bisa dimuat.',false);return;}
+      var x=r.data,dlg=document.createElement('dialog');dlg.className='bd-detail-dialog';
+      var form=document.createElement('form');form.className='bd-edit-form';
+      var head=document.createElement('div');head.className='bd-detail-head';
+      var title=document.createElement('h2');title.textContent='Edit data peserta';head.appendChild(title);
+      var close=document.createElement('button');close.type='button';close.className='bd-detail-close';close.textContent='Tutup';close.addEventListener('click',function(){dlg.close();dlg.remove();});head.appendChild(close);form.appendChild(head);
+      var grid=document.createElement('div');grid.className='bd-edit-grid';
+      function add(label,name,type,value,opts){
+        var lab=document.createElement('label');lab.className='bd-edit-field';var cap=document.createElement('span');cap.textContent=label;lab.appendChild(cap);
+        var el;
+        if(opts){el=document.createElement('select');opts.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];el.appendChild(op);});}
+        else{el=document.createElement(type==='textarea'?'textarea':'input');if(type!=='textarea')el.type=type||'text';if(type==='textarea')el.rows=3;}
+        el.name=name;if(value!==null&&value!==undefined)el.value=String(value);lab.appendChild(el);grid.appendChild(lab);
+      }
+      add('Nama','nama','text',x.nama);
+      add('Nomor WhatsApp','wa','tel',x.wa);
+      add('Email peserta','email','email',x.email||'');
+      add('Tanggal lahir peserta','tanggal_lahir','date',x.tanggal_lahir||'');
+      add('Jumlah peserta','peserta','number',x.peserta||'');
+      var programEdit=x.program||'';
+      if(programEdit==='Pra Tahsin')programEdit='Tahsin · Pra Tahsin';
+      else if(programEdit==='Tahsin')programEdit='Tahsin · Reguler';
+      else if(programEdit==='Ziyadah')programEdit='Tahfidz · Ziyadah';
+      else if(programEdit==="Muroja'ah")programEdit="Tahfidz · Muroja'ah";
+      add('Program / fokus belajar','program','select',programEdit,[['','Pilih program'],['Tahsin · Pra Tahsin','Tahsin · Pra Tahsin'],['Tahsin · Reguler','Tahsin · Reguler'],['Tahfidz · Ziyadah','Tahfidz · Ziyadah'],["Tahfidz · Muroja'ah","Tahfidz · Muroja'ah"]]);
+      add('Paket / kelas','kelas','select',String(x.kelas||'').toLowerCase(),[['','Pilih paket'],['silver','Silver'],['gold','Gold'],['platinum','Platinum']]);
+      var g=String(x.jenis_kelamin||'').toLowerCase();g=g.charAt(0)==='p'?'P':(g.charAt(0)==='l'?'L':'');
+      add('Jenis kelamin','jenis_kelamin','select',g,[['','Pilih'],['P','Perempuan'],['L','Laki-laki']]);
+      add('Durasi','durasi','select',x.durasi||1,[['1','1 bulan'],['3','3 bulan']]);
+      add('Kota','kota','text',x.kota);
+      add('Hari belajar','hari_diminta','select',x.hari_diminta||'',[['','Pilih'],['weekday','Weekdays'],['weekend','Weekend']]);
+      add('Jam mulai','jam_diminta','time',x.jam_diminta?String(x.jam_diminta).slice(0,5):'');
+      add('Rekening tujuan transfer','bank_pembayaran','select',x.bank_pembayaran||'',[['','Pilih rekening'],['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508']]);
+      add('Total pembayaran (Rp)','total','number',x.total);
+      add('Tipe pendaftar','tipe_pendaftar','select',x.tipe_pendaftar||'baru',[['baru','Peserta baru'],['repeat','Peserta berulang']]);
+      add('Pengampu','pengampu_nama','text',x.pengampu_nama);
+      add('Gelombang','gelombang','text',x.gelombang);
+      add('Periode','periode_label','text',x.periode_label);
+      add('Tanggal halaqah','tanggal_halaqah','date',x.tanggal_halaqah);
+      add('Link grup','link_grup','url',x.link_grup);
+      add('Catatan','ringkasan','textarea',x.ringkasan);
+      form.appendChild(grid);
+      ['nama','email','wa','program','kelas','jenis_kelamin','tanggal_lahir','peserta','durasi','total','jam_diminta','bank_pembayaran'].forEach(function(n){var input=form.querySelector('[name="'+n+'"]');if(input)input.required=true;});
+      var status=document.createElement('p');status.className='bd-detail-status';status.setAttribute('role','status');form.appendChild(status);
+      var foot=document.createElement('div');foot.className='bd-edit-footer';
+      var cancel=document.createElement('button');cancel.type='button';cancel.className='bd-detail-close';cancel.textContent='Batal';cancel.addEventListener('click',function(){dlg.close();dlg.remove();});
+      var save=document.createElement('button');save.type='submit';save.className='bd-edit-save';save.textContent='Simpan perubahan';foot.appendChild(cancel);foot.appendChild(save);form.appendChild(foot);
+      form.addEventListener('submit',function(e){
+        e.preventDefault();if(!form.reportValidity())return;
+        var f=new FormData(form),payload={};
+        ['nama','email','wa','program','kelas','jenis_kelamin','tanggal_lahir','peserta','durasi','kota','hari_diminta','jam_diminta','total','tipe_pendaftar','bank_pembayaran','pengampu_nama','gelombang','periode_label','tanggal_halaqah','link_grup','ringkasan'].forEach(function(k){payload[k]=f.get(k)||null;});
+        save.disabled=true;status.textContent='Menyimpan…';
+        sb.rpc('admin_update_after_sales',{p_id:Number(x.id),p_data:payload}).then(function(z){
+          if(z.error){save.disabled=false;status.textContent=z.error.message||'Gagal menyimpan perubahan.';return;}
+          dlg.close();dlg.remove();bdToast('Data peserta berhasil diperbarui.',true);muatMurid();muatMenungguMasukGrup();
+        }).catch(function(){save.disabled=false;status.textContent='Gagal menyimpan perubahan. Coba lagi.';});
+      });
+      dlg.appendChild(form);document.body.appendChild(dlg);dlg.addEventListener('click',function(e){if(e.target===dlg){dlg.close();dlg.remove();}});dlg.showModal();
+    }).catch(function(){if(tombol)tombol.disabled=false;bdToast('Detail peserta belum bisa dimuat.',false);});
+  }
+  function muatSampahAfterSales(){
+    var wadah=document.getElementById('bdSampahDaftar');if(!wadah)return;
+    wadah.textContent='Memuat…';
+    sb.rpc('admin_daftar_sampah_after_sales').then(function(r){
+      wadah.innerHTML='';
+      if(r.error||!Array.isArray(r.data)){wadah.textContent='Tempat Sampah belum bisa dimuat.';return;}
+      if(!r.data.length){wadah.textContent='Tempat Sampah kosong.';return;}
+      r.data.forEach(function(x){
+        var row=document.createElement('div');row.className='bd-sampah-row';
+        var info=document.createElement('div');info.appendChild(pkEl('b','',x.nama||'(tanpa nama)'));info.appendChild(pkEl('span','',[x.kelas,x.wa].filter(Boolean).join(' · ')));row.appendChild(info);
+        var restore=pkEl('button','bd-restore','Pulihkan');restore.type='button';
+        restore.addEventListener('click',function(){restore.disabled=true;sb.rpc('admin_pulihkan_after_sales',{p_id:Number(x.id)}).then(function(z){if(z.error){restore.disabled=false;bdToast('Gagal memulihkan peserta.',false);return;}bdToast('Peserta berhasil dipulihkan.',true);muatSampahAfterSales();muatMurid();muatMenungguMasukGrup();}).catch(function(){restore.disabled=false;bdToast('Gagal memulihkan peserta.',false);});});
+        row.appendChild(restore);wadah.appendChild(row);
+      });
+    }).catch(function(){wadah.textContent='Tempat Sampah belum bisa dimuat.';});
+  }
+
+  var bdSampahToggle = document.getElementById('bdSampahToggle');
+  if (bdSampahToggle) bdSampahToggle.addEventListener('click', function () {
+    var panel=document.getElementById('bdSampahPanel'); if(!panel)return;
+    panel.hidden=!panel.hidden; bdSampahToggle.setAttribute('aria-expanded',String(!panel.hidden));
+    bdSampahToggle.textContent=panel.hidden?'Buka Tempat Sampah':'Tutup Tempat Sampah';
+    if(!panel.hidden)muatSampahAfterSales();
+  });
+  function bukaDetailAfterSales(p, tombol) {
+    if (!p || !p.id) return;
+    var dlg = document.createElement('dialog'); dlg.className = 'bd-detail-dialog';
+    var box = document.createElement('div'); box.className = 'bd-detail-box';
+    var head = document.createElement('div'); head.className = 'bd-detail-head';
+    var title = document.createElement('h2'); title.textContent = 'Detail After Sales'; head.appendChild(title);
+    var close = document.createElement('button'); close.type = 'button'; close.className = 'bd-detail-close'; close.textContent = 'Tutup';
+    close.addEventListener('click', function () { dlg.close(); dlg.remove(); }); head.appendChild(close); box.appendChild(head);
+    var status = document.createElement('p'); status.className = 'bd-detail-status'; status.textContent = 'Memuat detail peserta…'; status.setAttribute('role','status'); box.appendChild(status);
+    dlg.appendChild(box); document.body.appendChild(dlg);
+    dlg.addEventListener('click', function(e){ if(e.target===dlg){dlg.close();dlg.remove();} });
+    dlg.showModal();
+    if (tombol) tombol.disabled = true;
+    sb.rpc('admin_detail_after_sales', {p_id:Number(p.id)}).then(function(r) {
+      if (tombol) tombol.disabled = false;
+      if (r.error || !r.data) { status.textContent = r.error && r.error.message || 'Detail peserta belum bisa dimuat.'; return; }
+      var x = r.data; status.remove();
+      title.textContent = 'Detail ' + (x.nama || 'Peserta');
+      var grid = document.createElement('dl'); grid.className = 'bd-detail-grid';
+      var rows = [
+        ['No. WhatsApp', x.wa], ['Email', x.email], ['Tanggal lahir', x.tanggal_lahir], ['Jumlah peserta', x.peserta], ['Program / fokus belajar', x.program],
+        ['Paket / kelas', x.kelas], ['Durasi', x.durasi ? x.durasi + ' bulan' : null],
+        ['Jenis kelamin', x.jenis_kelamin], ['Kota', x.kota],
+        ['Hari belajar', x.hari_diminta], ['Jam mulai', x.jam_diminta],
+        ['Total pembayaran', x.total], ['Rekening tujuan transfer', x.bank_pembayaran], ['Tipe pendaftar', x.tipe_pendaftar],
+        ['Ringkasan formulir saat mendaftar', x.ringkasan],
+        ['Status', x.status], ['Tanggal pendaftaran', x.dibuat_at],
+        ['Batas pembayaran', x.batas_bayar], ['Bukti pembayaran', x.bukti_at],
+        ['Diterima', x.diterima_at], ['Lunas', x.lunas_at],
+        ['Masuk grup', x.masuk_grup_at], ['Pengampu', x.pengampu_nama],
+        ['Gelombang', x.gelombang], ['Periode', x.periode_label],
+        ['Tanggal halaqah', x.tanggal_halaqah], ['PIC Deal Maker', x.dealmaker_email],
+        ['Sumber data', x.sumber], ['Catatan', x.ringkasan], ['Link grup', x.link_grup]
+      ];
+      rows.forEach(function(row) {
+        var dt=document.createElement('dt'); dt.textContent=row[0];
+        var dd=document.createElement('dd'); var v=row[1];
+        if (v === null || v === undefined || v === '') v='—';
+        if (row[0] === 'Total pembayaran' && v !== '—') v='Rp '+Number(v).toLocaleString('id-ID');
+        
+        if (row[0] === 'Jam mulai' && v !== '—') v=String(v).slice(0,5)+' WIB';
+        if (['Tanggal pendaftaran','Batas pembayaran','Bukti pembayaran','Diterima','Lunas','Masuk grup'].indexOf(row[0])>=0 && v!=='—') {
+          var date=new Date(v); if(!isNaN(date.getTime())) v=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'}).format(date)+' WIB';
+        }
+        if (row[0] === 'PIC Deal Maker' && v !== '—') v=NAMA_DM_LENGKAP[String(v).toLowerCase()] || v;
+        dd.textContent=String(v); grid.appendChild(dt); grid.appendChild(dd);
+      });
+      box.appendChild(grid);
+      var actionBar=document.createElement('div');actionBar.className='bd-edit-footer';
+      var editBtn=pkEl('button','bd-edit-save','Edit data');editBtn.type='button';editBtn.addEventListener('click',function(){dlg.close();dlg.remove();bukaEditAfterSales(x,editBtn);});
+      var deleteBtn=pkEl('button','bd-hapus-data','Hapus');deleteBtn.type='button';deleteBtn.addEventListener('click',function(){dlg.close();dlg.remove();hapusAfterSales(x,deleteBtn);});
+      actionBar.appendChild(editBtn);actionBar.appendChild(deleteBtn);box.appendChild(actionBar);
+    }).catch(function() {
+      if (tombol) tombol.disabled = false;
+      status.textContent = 'Detail peserta belum bisa dimuat. Coba lagi.';
+    });
+  }
+
   function barisTunggu(p) {
     var art = pkEl('article', 'bd-peserta');
     var inisial = pkEl('span', 'bd-inisial', String(p.nama || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(function (k) { return k.charAt(0).toUpperCase(); }).join(''));
@@ -2766,11 +3032,13 @@
     waktu.appendChild(pkEl('span', 'bd-pill ' + (selisih >= 2 ? 'bd-pill-oranye' : 'bd-pill-netral'), selisih <= 0 ? 'Hari ini' : selisih + ' hari lalu'));
     info.appendChild(nama);
     info.appendChild(waktu);
+    var actionBar = aksiAfterSales(p);
     var btn = pkEl('button', 'bd-konfirmasi', 'Konfirmasi Masuk');
     btn.type = 'button';
     btn.addEventListener('click', function () { konfirmasiMasuk(p, art, btn); });
     art.appendChild(inisial);
     art.appendChild(info);
+    art.appendChild(actionBar);
     art.appendChild(btn);
     return art;
   }
@@ -5037,6 +5305,162 @@
       if (pesanEl) pesanEl.textContent = 'Koneksi gagal. Lead belum dipindahkan.';
     });
   }
+  function buatTombolDetailLead(l) {
+    var wrap = document.createElement('div');
+    wrap.className = 'dmv-detail-wrap';
+    var tombol = pkEl('button', 'dmv-detail-btn', 'Lihat detail');
+    tombol.type = 'button';
+    tombol.setAttribute('aria-expanded', 'false');
+    var panel = document.createElement('div');
+    panel.className = 'dmv-detail-panel';
+    panel.hidden = true;
+    panel.setAttribute('aria-label', 'Detail lead ' + (l.nama || ''));
+    var label = {
+      nama: 'Nama lead', wa: 'Nomor WhatsApp', kelas: 'Paket / kelas',
+      program: 'Program diminati', harga: 'Nominal paket', total: 'Tagihan',
+      durasi: 'Durasi', jenis_kelamin: 'Jenis kelamin', kota: 'Kota',
+      tipe_customer: 'Tipe pelanggan', status: 'Status lead',
+      tanggal_closing: 'Tanggal Closing', dibuat_at: 'Tanggal masuk',
+      bukti_at: 'Tanggal bukti transfer', sumber_lead: 'Sumber lead',
+      sumber: 'Sumber data', dealmaker_email: 'PIC Deal Maker',
+      tahap_fu: 'Tahap follow-up dari Leads MTO',
+      status_fu: 'Status follow-up dari Leads MTO',
+      fu_terakhir: 'Follow-up terakhir', tahap_sudah: 'Tahap follow-up tersimpan',
+      catatan: 'Catatan'
+    };
+    Object.keys(label).forEach(function (k) {
+      var v = l[k];
+      if (v === null || v === undefined || v === '') return;
+      var nilai;
+      if (k === 'tahap_sudah' && Array.isArray(v)) nilai = v.length ? v.map(function (n) { return 'FU ' + n; }).join(', ') : 'Belum follow-up';
+      else if ((k === 'harga' || k === 'total') && Number.isFinite(Number(v))) nilai = 'Rp ' + Number(v).toLocaleString('id-ID');
+      else if (k === 'dibuat_at' || k === 'bukti_at' || k === 'tanggal_closing') nilai = waktuWib(v) || tanggalMasuk(v) || String(v);
+      else if (k === 'dealmaker_email') nilai = NAMA_DM_LENGKAP[String(v).toLowerCase()] || String(v);
+      else if (k === 'fu_terakhir' && Number(v)) nilai = 'FU ' + Number(v);
+      else nilai = String(v);
+      var item = document.createElement('div');
+      item.className = 'dmv-detail-item';
+      item.appendChild(sel('span', label[k]));
+      item.appendChild(sel('b', nilai));
+      panel.appendChild(item);
+    });
+    tombol.addEventListener('click', function () {
+      var buka = panel.hidden;
+      panel.hidden = !buka;
+      tombol.setAttribute('aria-expanded', String(buka));
+      tombol.textContent = buka ? 'Tutup detail' : 'Lihat detail';
+      if (buka && !panel.dataset.riwayatDimuat) {
+        panel.dataset.riwayatDimuat = 'memuat';
+        var riwayat = document.createElement('section'); riwayat.className = 'dmv-riwayat';
+        riwayat.appendChild(sel('h4', 'Riwayat follow-up'));
+        riwayat.appendChild(sel('p', 'Memuat riwayat…')); panel.appendChild(riwayat);
+        var sb = window.MTO_ADMIN && window.MTO_ADMIN.sb;
+        if (!sb) { riwayat.lastChild.textContent = 'Riwayat belum dapat dimuat.'; return; }
+        sb.rpc('dm_daftar_aktivitas', {p_sumber:String(l.sumber),p_id:String(l.id)}).then(function(r) {
+          riwayat.innerHTML = ''; riwayat.appendChild(sel('h4','Riwayat follow-up'));
+          if (r.error) { riwayat.appendChild(sel('p', r.error.message || 'Riwayat belum dapat dimuat.')); panel.dataset.riwayatDimuat = ''; return; }
+          var daftar = r.data && r.data.daftar || [];
+          if (!daftar.length) riwayat.appendChild(sel('p','Belum ada catatan follow-up.'));
+          daftar.forEach(function(a) {
+            var item = document.createElement('article'); item.className = 'dmv-riwayat-item';
+            item.appendChild(sel('b', 'FU ' + a.tahap + ' · ' + (a.metode || 'WhatsApp') + ' · ' + (a.hasil || 'Tercatat')));
+            if (a.dicatat_at) item.appendChild(sel('span', waktuWib(a.dicatat_at)));
+            if (a.catatan) item.appendChild(sel('p', a.catatan));
+            if (a.tanggal_follow_up_berikutnya) item.appendChild(sel('span', 'Tindak lanjut berikutnya: ' + a.tanggal_follow_up_berikutnya));
+            riwayat.appendChild(item);
+          });
+          panel.dataset.riwayatDimuat = 'ya';
+        });
+      }
+    });
+    wrap.appendChild(tombol);
+    wrap.appendChild(panel);
+    return wrap;
+  }
+  function dmAksiLead(l) {
+    var box = document.createElement('div'); box.className = 'dmv-actions';
+    if (l.status !== 'diterima') {
+      var fu = pkEl('button', 'dmv-catat', 'Catat follow-up'); fu.type = 'button';
+      fu.addEventListener('click', function () { dmBukaFormLead(l, 'followup'); }); box.appendChild(fu);
+    }
+    if (l.sumber === 'sheet' && l.status === 'diterima') {
+      var sinkron = pkEl('button', 'dmv-closing', 'Lengkapi After Sales'); sinkron.type = 'button';
+      sinkron.addEventListener('click', function () { dmBukaFormLead(l, 'closing'); }); box.appendChild(sinkron);
+    } else if (l.status !== 'diterima' && (l.sumber === 'sheet' || l.sumber === 'kontak' || l.sumber === 'pendaftaran')) {
+      var close = pkEl('button', 'dmv-closing', 'Tandai Closing'); close.type = 'button';
+      close.addEventListener('click', function () { dmBukaFormLead(l, 'closing'); }); box.appendChild(close);
+    }
+    return box;
+  }
+  function dmBukaFormLead(l, mode) {
+    var sb = window.MTO_ADMIN && window.MTO_ADMIN.sb; if (!sb) return;
+    var dlg = document.createElement('dialog'); dlg.className = 'dmv-dialog';
+    var form = document.createElement('form'); form.method = 'dialog'; form.className = 'dmv-form';
+    var head = document.createElement('div'); head.className = 'dmv-dialog-head';
+    head.appendChild(sel('h2', mode === 'closing' ? 'Konfirmasi Closing' : 'Catat follow-up'));
+    var x = pkEl('button', 'dmv-dialog-x', 'Tutup'); x.type = 'button'; x.addEventListener('click', function () { dlg.close(); dlg.remove(); }); head.appendChild(x); form.appendChild(head);
+    var note = sel('p', mode === 'closing' ? (l.sumber === 'pendaftaran' ? 'Data pendaftaran yang sama akan diubah menjadi Closing dan masuk ke After Sales.' : 'Closing akan membuat satu catatan peserta pada data After Sales.') : 'Catatan ini tersimpan pada riwayat lead di website.');
+    note.className = 'dmv-dialog-note'; form.appendChild(note);
+    var fields = document.createElement('div'); fields.className = 'dmv-form-grid';
+    function field(label, name, type, value, required, options) {
+      var wrap = document.createElement('label'); wrap.className = 'dmv-field'; wrap.appendChild(sel('span', label));
+      var el;
+      if (options) { el = document.createElement('select'); options.forEach(function (item) { var o = document.createElement('option'); o.value = item[0]; o.textContent = item[1]; el.appendChild(o); }); }
+      else { el = document.createElement(type === 'textarea' ? 'textarea' : 'input'); if (type !== 'textarea') el.type = type || 'text'; if (type === 'textarea') el.rows = 3; }
+      el.name = name; if (value !== undefined && value !== null) el.value = String(value); if (required) el.required = true;
+      wrap.appendChild(el); fields.appendChild(wrap); return el;
+    }
+    if (mode === 'followup') {
+      var next = Math.min(5, (Number(l.fu_terakhir) || 0) + 1);
+      field('Tahap follow-up', 'tahap', 'select', next, true, [[1,'FU 1'],[2,'FU 2'],[3,'FU 3'],[4,'FU 4'],[5,'FU 5']]);
+      field('Metode', 'metode', 'select', 'whatsapp', true, [['whatsapp','WhatsApp'],['telepon','Telepon'],['lainnya','Lainnya']]);
+      field('Hasil', 'hasil', 'select', 'terhubung', true, [['terhubung','Terhubung'],['tidak_terhubung','Tidak terhubung'],['menunggu_balasan','Menunggu balasan'],['minta_follow_up','Minta dihubungi lagi'],['lainnya','Lainnya']]);
+      field('Tanggal follow-up berikutnya (opsional)', 'berikutnya', 'date', '', false);
+      field('Catatan', 'catatan', 'textarea', '', false);
+    } else {
+      field('Nomor WhatsApp peserta', 'wa', 'tel', l.wa || '', true);
+      field('Email peserta', 'email', 'email', l.email || '', true);
+      field('Tanggal lahir peserta', 'tgl', 'date', l.tanggal_lahir || '', true);
+      field('Jumlah peserta', 'peserta', 'number', l.peserta || '', true);
+      var programClosing=l.program||'';
+      if(programClosing==='Pra Tahsin')programClosing='Tahsin · Pra Tahsin';
+      else if(programClosing==='Tahsin')programClosing='Tahsin · Reguler';
+      else if(programClosing==='Ziyadah')programClosing='Tahfidz · Ziyadah';
+      else if(programClosing==="Muroja'ah")programClosing="Tahfidz · Muroja'ah";
+      field('Program / fokus belajar', 'program', 'select', programClosing, true, [['','Pilih program'],['Tahsin · Pra Tahsin','Tahsin · Pra Tahsin'],['Tahsin · Reguler','Tahsin · Reguler'],['Tahfidz · Ziyadah','Tahfidz · Ziyadah'],["Tahfidz · Muroja'ah","Tahfidz · Muroja'ah"]]);
+      field('Paket / kelas', 'kelas', 'select', String(l.kelas || '').toLowerCase(), true, [['','Pilih paket'],['silver','Silver'],['gold','Gold'],['platinum','Platinum']]);
+      field('Jenis peserta', 'tipe', 'select', String(l.tipe_customer || '').toLowerCase().indexOf('repeat') >= 0 ? 'repeat' : 'baru', true, [['baru','Peserta baru'],['repeat','Peserta berulang']]);
+      field('Jenis kelamin', 'gender', 'select', String(l.jenis_kelamin || '').toLowerCase().charAt(0) === 'p' ? 'P' : (String(l.jenis_kelamin || '').toLowerCase().charAt(0) === 'l' ? 'L' : ''), true, [['','Pilih'],['P','Perempuan'],['L','Laki-laki']]);
+      field('Durasi', 'durasi', 'select', String(l.durasi || 1), true, [['1','1 bulan'],['3','3 bulan']]);
+      field('Hari belajar', 'hari', 'select', l.hari_diminta || '', true, [['','Pilih'],['weekday','Weekdays'],['weekend','Weekend']]);
+      field('Jam mulai', 'jam', 'time', l.jam_diminta || '', true);
+      field('Kota (opsional)', 'kota', 'text', l.kota || '', false);
+      field('Tanggal Closing', 'tanggal', 'date', new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10), true);
+      field('Total pembayaran (Rp)', 'nominal', 'number', l.total || l.harga || '', true);
+      field('Rekening tujuan transfer', 'bank', 'select', '', true, [['','Pilih rekening'],['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508']]);
+      field('Referensi pembayaran (opsional)', 'referensi', 'text', '', false);
+      field('Catatan (opsional)', 'catatan', 'textarea', '', false);
+    }
+    form.appendChild(fields);
+    var status = sel('p', ''); status.className = 'dmv-form-status'; status.setAttribute('role','status'); form.appendChild(status);
+    var footer = document.createElement('div'); footer.className = 'dmv-form-footer';
+    var cancel = pkEl('button', 'dmv-secondary', 'Batal'); cancel.type = 'button'; cancel.addEventListener('click', function () { dlg.close(); dlg.remove(); });
+    var save = pkEl('button', 'dmv-primary', mode === 'closing' ? 'Simpan Closing & After Sales' : 'Simpan follow-up'); save.type = 'submit'; footer.appendChild(cancel); footer.appendChild(save); form.appendChild(footer);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); if (!form.reportValidity()) return;
+      var f = new FormData(form), args;
+      if (mode === 'followup') args = {p_sumber:String(l.sumber),p_id:String(l.id),p_tahap:Number(f.get('tahap')),p_metode:f.get('metode'),p_hasil:f.get('hasil'),p_catatan:f.get('catatan') || null,p_tanggal_follow_up_berikutnya:f.get('berikutnya') || null};
+      else args = {p_sumber:String(l.sumber),p_id:String(l.id),p_wa:String(f.get('wa') || '').trim(),p_email:String(f.get('email') || '').trim(),p_tanggal_lahir:f.get('tgl'),p_peserta:Number(f.get('peserta')),p_program:f.get('program'),p_kelas:f.get('kelas'),p_jenis_kelamin:f.get('gender'),p_durasi:Number(f.get('durasi')),p_hari_diminta:f.get('hari'),p_jam_diminta:f.get('jam'),p_kota:f.get('kota') || null,p_tipe_pendaftar:f.get('tipe'),p_tanggal_closing:f.get('tanggal'),p_nominal:Number(f.get('nominal')),p_bank:f.get('bank'),p_referensi:f.get('referensi') || null,p_catatan:f.get('catatan') || null};
+      save.disabled = true; status.textContent = 'Menyimpan…';
+      sb.rpc(mode === 'closing' ? 'dm_tandai_closing_v4' : 'dm_catat_aktivitas', args).then(function (r) {
+        if (r.error) { save.disabled = false; status.textContent = r.error.message || 'Gagal menyimpan.'; return; }
+        status.textContent = mode === 'closing' ? 'Closing tersimpan dan peserta masuk ke After Sales.' : 'Follow-up tersimpan.';
+        setTimeout(function () { dlg.close(); dlg.remove(); if (typeof muatDaftarDm === 'function') muatDaftarDm(); if (typeof muatFollowUp === 'function') muatFollowUp(); if (typeof muatDealMaker === 'function') muatDealMaker(); }, 650);
+      });
+    });
+    dlg.appendChild(form); document.body.appendChild(dlg); dlg.addEventListener('click', function(e){if(e.target===dlg){dlg.close();dlg.remove();}}); dlg.showModal();
+  }
+
   function buatBarisLeadDm(l) {
     var baris = document.createElement('article');
     baris.className = 'dmv-lead';
@@ -5046,53 +5470,8 @@
     teks.appendChild(sel('span', [l.kelas, l.harga ? 'Rp ' + Number(l.harga).toLocaleString('id-ID') : ''].filter(Boolean).join(' · ')));
     baris.appendChild(teks);
     baris.appendChild(pkEl('span', 'dm-tahap ' + badgeKelas(l.badge), badgeTeks(l)));
-    if (l.status === 'diterima') {
-      var detailBtn = pkEl('button', 'dmv-detail-btn', 'Lihat detail');
-      detailBtn.type = 'button';
-      detailBtn.setAttribute('aria-expanded', 'false');
-      var panelDetail = document.createElement('div');
-      panelDetail.className = 'dmv-detail-panel';
-      panelDetail.hidden = true;
-      panelDetail.setAttribute('aria-label', 'Detail lead ' + (l.nama || ''));
-      var labelDetail = {
-        nama: 'Nama peserta', wa: 'Nomor WhatsApp', nomor_hp: 'Nomor HP',
-        kelas: 'Paket', program: 'Program', fokus: 'Fokus belajar',
-        durasi: 'Durasi', hari: 'Hari belajar', jam: 'Jam sesi', jam_mulai: 'Jam mulai',
-        harga: 'Harga', total: 'Total pembayaran', status: 'Status',
-        sumber: 'Sumber lead', dealmaker_email: 'Deal Maker',
-        created_at: 'Tanggal masuk', dibuat_at: 'Tanggal masuk',
-        bukti_at: 'Tanggal bukti transfer', jenis_kelamin: 'Jenis kelamin',
-        gender: 'Jenis kelamin', email: 'Email', catatan: 'Catatan'
-      };
-      Object.keys(l).forEach(function (k) {
-        var v = l[k];
-        if (v === null || v === undefined || v === '' || k === 'badge') return;
-        var teksNilai;
-        if (Array.isArray(v)) teksNilai = v.join(', ');
-        else if (typeof v === 'object') teksNilai = JSON.stringify(v);
-        else if ((k === 'harga' || k === 'total') && Number.isFinite(Number(v))) teksNilai = 'Rp ' + Number(v).toLocaleString('id-ID');
-        else if (/(created_at|dibuat_at|bukti_at|tanggal)/i.test(k)) teksNilai = waktuWib(v) || String(v);
-        else teksNilai = String(v);
-        var item = document.createElement('div');
-        item.className = 'dmv-detail-item';
-        item.appendChild(sel('span', labelDetail[k] || k.replace(/_/g, ' ').replace(/\b\w/g, function (huruf) { return huruf.toUpperCase(); })));
-        item.appendChild(sel('b', teksNilai));
-        panelDetail.appendChild(item);
-      });
-      detailBtn.addEventListener('click', function () {
-        var buka = panelDetail.hidden;
-        panelDetail.hidden = !buka;
-        detailBtn.setAttribute('aria-expanded', String(buka));
-        detailBtn.textContent = buka ? 'Tutup detail' : 'Lihat detail';
-      });
-      baris.appendChild(detailBtn);
-      baris.appendChild(panelDetail);
-    }
-    if (l.status !== 'diterima') {
-      var catat = pkEl('a', 'dmv-catat', 'Catat follow up');
-      catat.href = '#followup';
-      baris.appendChild(catat);
-    }
+    baris.appendChild(buatTombolDetailLead(l));
+    baris.appendChild(dmAksiLead(l));
     var hapus = pkEl('button', 'dmv-hapus', 'Hapus');
     hapus.type = 'button';
     hapus.addEventListener('click', function () { pindahkanLeadKeSampah(l, hapus, null); });
@@ -5285,6 +5664,8 @@
       wrapTahap.appendChild(b);
     }
     baris.appendChild(teks); baris.appendChild(wrapTahap);
+    baris.appendChild(buatTombolDetailLead(l));
+    baris.appendChild(dmAksiLead(l));
     var hapus = pkEl('button', 'dmv-hapus', 'Hapus');
     hapus.type = 'button';
     hapus.addEventListener('click', function () { pindahkanLeadKeSampah(l, hapus, null); });
