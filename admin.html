@@ -2153,7 +2153,10 @@
       (PRIORITAS[kunci] || []).forEach(function (nama) { jalankan(nama, true); });
     };
     awal.forEach(jalankan);
-  }).catch(kembali);
+  }).catch(function (e) {
+    /* Error setelah login tidak boleh mengirim owner ke profil: catat saja, halaman tetap terbuka */
+    console.error('Admin: bagian awal gagal dimuat, halaman tetap dibuka.', e);
+  });
 
   /* Murid: isi tabel desktop dari admin_daftar_murid. Teks dimasukkan lewat textContent (aman dari HTML). */
   function sel(tag, teks) {
