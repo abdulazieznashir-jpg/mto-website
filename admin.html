@@ -1220,6 +1220,17 @@
   }
 </style>
   <style id="dmv-responsif">
+  /* Pilihan periode dashboard Deal Maker */
+  .dmv-periode { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .dmv-periode-pil { min-height: 40px; padding: 0 14px; border: 1px solid #E5DED1; border-radius: 999px; background: #FFFFFF; color: #1D1D1F; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+  .dmv-periode-pil[aria-pressed="true"], .dmv-periode-pil.is-aktif { background: #1D1D1F; border-color: #1D1D1F; color: #FFFFFF; }
+  .dmv-periode-tgl { min-height: 40px; padding: 0 12px; border: 1px solid #E5DED1; border-radius: 999px; background: #FFFFFF; font: 14px Inter, system-ui, sans-serif; }
+  .dmv-periode-tgl[hidden] { display: none; }
+  @media (max-width: 639px) {
+    .dmv-periode { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 4px; scrollbar-width: none; }
+    .dmv-periode::-webkit-scrollbar { display: none; }
+    .dmv-periode-tgl { flex: 0 0 auto; }
+  }
   /* Form tambah peserta: satu kolom, label di atas kolom isian, galat di ringkasan dan dekat kolom */
   .dmt-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .dmt-field[hidden] { display: none !important; }
@@ -1435,7 +1446,14 @@
           <h1 class="dmv-judul"><span id="dmNama">—</span></h1>
           <div class="dmv-pilihan">
             <select id="dmPilihPic" aria-label="Pilih Deal Maker" hidden></select>
-            <span class="dmv-pill" id="dmPeriode">—</span>
+            <div class="dmv-periode" role="group" aria-label="Pilih periode">
+              <button type="button" class="dmv-periode-pil" data-dmp="hari" aria-pressed="false">Hari ini</button>
+              <button type="button" class="dmv-periode-pil" data-dmp="7" aria-pressed="false">7 hari</button>
+              <button type="button" class="dmv-periode-pil is-aktif" data-dmp="30" aria-pressed="true">30 hari</button>
+              <button type="button" class="dmv-periode-pil" data-dmp="bulan" aria-pressed="false">Bulan ini</button>
+              <button type="button" class="dmv-periode-pil" data-dmp="tanggal" aria-pressed="false">Pilih tanggal</button>
+              <input type="date" class="dmv-periode-tgl" id="dmPeriodeTanggal" aria-label="Pilih tanggal" hidden>
+            </div>
             <button type="button" class="dmv-tambah" id="dmTambahBuka">Tambahkan data peserta</button>
           </div>
         </div>
@@ -1465,7 +1483,7 @@
           <section class="dmv-kartu dmv-omset" aria-labelledby="dmJudulOmset">
             <div class="dmv-omset-atas">
               <div>
-                <h2 class="dmv-kartu-judul" id="dmJudulOmset">Omset bulan ini</h2>
+                <h2 class="dmv-kartu-judul" id="dmJudulOmset">Omset periode ini</h2>
                 <p class="dmv-catatan" id="dmTargetTeks">Target Rp 17.000.000</p>
               </div>
               <b class="dmv-omset-angka" id="dmOmsetBulan">—</b>
@@ -1474,7 +1492,7 @@
             <ul class="dmv-ringkas">
               <li><button type="button" class="dmv-ringkas-baris" data-dm-ke="verifikasi"><span>Perlu verifikasi</span><b id="dmPerluVerif">0</b><i aria-hidden="true">›</i></button></li>
               <li><button type="button" class="dmv-ringkas-baris" data-dm-ke="followup"><span>Belum di-follow-up</span><b id="dmBelumFu">0</b><i aria-hidden="true">›</i></button></li>
-              <li><button type="button" class="dmv-ringkas-baris" data-dm-ke="followup"><span>Lead baru 24 jam</span><b id="dmLeadBaru">0</b><i aria-hidden="true">›</i></button></li>
+              <li><button type="button" class="dmv-ringkas-baris" data-dm-ke="followup"><span>Lead baru</span><b id="dmLeadBaru">0</b><i aria-hidden="true">›</i></button></li>
             </ul>
           </section>
           <section class="dmv-kartu dmv-alur" aria-labelledby="dmJudulAlur">
@@ -4786,6 +4804,7 @@
     });
   }
   pasangTambahPeserta();
+  pasangPeriodeDm();
   var ntSemuaTombol = document.getElementById('ntSemua');
   if (ntSemuaTombol) ntSemuaTombol.addEventListener('click', tandaiSemuaNotif);
   window.addEventListener('hashchange', function () { if (location.hash === '#notifikasi') muatNotifikasiAdmin(); });
@@ -5353,22 +5372,81 @@
     var li = el.closest('li');
     if (li && !li.classList.contains('is-selesai')) li.classList.toggle('is-isi', n > 0);
   }
+  /* Periode: hitung rentang tanggal (zona Asia/Jakarta), lalu saring daftar lead di browser */
+  var DM_PERIODE = { kode: '30', dari: '', sampai: '' };
+  var DM_PERIODE_NAMA = { hari: 'Hari ini', '7': '7 hari terakhir', '30': '30 hari terakhir', bulan: 'Bulan ini', tanggal: 'Tanggal dipilih' };
+  function ymdJakarta(d) { return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }); }
+  function ymdKurang(ymd, n) { var t = new Date(ymd + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); }
+  function hitungPeriodeDm(kode, tanggal) {
+    var sampai = ymdJakarta(new Date());
+    if (kode === 'hari') return { dari: sampai, sampai: sampai };
+    if (kode === '7') return { dari: ymdKurang(sampai, 6), sampai: sampai };
+    if (kode === '30') return { dari: ymdKurang(sampai, 29), sampai: sampai };
+    if (kode === 'bulan') return { dari: sampai.slice(0, 8) + '01', sampai: sampai };
+    if (kode === 'tanggal' && tanggal) return { dari: tanggal, sampai: tanggal };
+    return { dari: sampai, sampai: sampai };
+  }
+  function dalamPeriodeDm(iso) {
+    if (!iso) return false;
+    var t = ymdJakarta(new Date(iso));
+    return t >= DM_PERIODE.dari && t <= DM_PERIODE.sampai;
+  }
+  function pasangPeriodeDm() {
+    var wadah = document.querySelector('.dmv-periode'), tgl = document.getElementById('dmPeriodeTanggal');
+    if (!wadah || !tgl) return;
+    var sampai = ymdJakarta(new Date());
+    tgl.max = sampai;
+    var ubah = function (kode) {
+      DM_PERIODE.kode = kode;
+      wadah.querySelectorAll('[data-dmp]').forEach(function (b) {
+        var aktif = b.getAttribute('data-dmp') === kode;
+        b.setAttribute('aria-pressed', aktif ? 'true' : 'false');
+        b.classList.toggle('is-aktif', aktif);
+      });
+      tgl.hidden = kode !== 'tanggal';
+      if (kode === 'tanggal' && !tgl.value) tgl.value = sampai;
+      var r = hitungPeriodeDm(kode, tgl.value);
+      DM_PERIODE.dari = r.dari; DM_PERIODE.sampai = r.sampai;
+      if (typeof gambarDaftarDm === 'function' && DM_SEMUA) gambarDaftarDm();
+    };
+    wadah.querySelectorAll('[data-dmp]').forEach(function (b) {
+      b.addEventListener('click', function () { ubah(b.getAttribute('data-dmp')); });
+    });
+    tgl.addEventListener('change', function () { ubah('tanggal'); });
+    ubah('30');
+  }
+
   function gambarDaftarDm() {
     var daftar = DM_SEMUA.filter(function (l) {
       return !DM_LIHAT_OWNER || String(l.dealmaker_email || '').toLowerCase() === DM_PIC_AKTIF;
     });
+    var masuk = daftar.filter(function (l) { return dalamPeriodeDm(l.dibuat_at); });
     var verif = daftar.filter(function (l) { return l.status === 'menunggu_verifikasi' && l.sumber === 'pendaftaran'; });
-    var fu = daftar.filter(function (l) { return l.status !== 'diterima'; });
+    var fu = masuk.filter(function (l) { return l.status !== 'diterima'; });
     var belumFu = fu.filter(function (l) { return (l.tahap_sudah || []).length === 0; });
-    var closing = daftar.filter(function (l) { return l.status === 'diterima'; });
+    var closing = daftar.filter(function (l) { return l.status === 'diterima' && dalamPeriodeDm(l.tanggal_closing || l.dibuat_at); });
     DM_HITUNG = { verif: verif, fu: fu, closing: closing };
+    var omset = closing.reduce(function (acc, l) { return acc + Number(l.total || l.harga || 0); }, 0);
+    dmIsi('dmOmsetBulan', 'Rp ' + omset.toLocaleString('id-ID'));
+    var judul = document.getElementById('dmJudulOmset');
+    if (judul) judul.textContent = 'Omset ' + (DM_PERIODE_NAMA[DM_PERIODE.kode] || 'periode ini').toLowerCase();
+    var target = document.getElementById('dmTargetTeks'), bar = document.getElementById('dmBar');
+    if (DM_PERIODE.kode === 'bulan') {
+      var persen = Math.min(100, Math.round(omset / 17000000 * 100));
+      if (target) target.textContent = 'Target bulan ini Rp 17.000.000 · ' + persen + '%';
+      if (bar) { bar.style.width = persen + '%'; bar.setAttribute('aria-valuenow', String(persen)); bar.parentNode.hidden = false; }
+    } else {
+      if (target) target.textContent = DM_PERIODE_NAMA[DM_PERIODE.kode] + ' (' + DM_PERIODE.dari + (DM_PERIODE.dari !== DM_PERIODE.sampai ? ' sampai ' + DM_PERIODE.sampai : '') + ')';
+      if (bar) bar.parentNode.hidden = true;
+    }
     dmIsi('dmPerluVerif', String(verif.length));
     dmIsi('dmBelumFu', String(belumFu.length));
+    dmIsi('dmLeadBaru', String(masuk.length));
     dmIsi('dmAntreVerif', String(verif.length));
     dmIsi('dmAntreFu', String(fu.length));
     dmIsi('dmAntreClosing', String(closing.length));
-    dmAlurIsi('dmAlurLead', daftar.length);
-    dmAlurIsi('dmAlurDaftar', daftar.filter(function (l) { return l.sumber === 'pendaftaran' && l.status === 'menunggu_bayar'; }).length);
+    dmAlurIsi('dmAlurLead', masuk.length);
+    dmAlurIsi('dmAlurDaftar', masuk.filter(function (l) { return l.sumber === 'pendaftaran' && l.status === 'menunggu_bayar'; }).length);
     dmAlurIsi('dmAlurPurchase', verif.length);
     dmAlurIsi('dmAlurLunas', closing.length);
     if (!DM_V2_SIAP) { bindDmV2(); dmPasangSampah(); }
