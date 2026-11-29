@@ -1222,6 +1222,7 @@
   <style id="dmv-responsif">
   /* Form tambah peserta: satu kolom, label di atas kolom isian, galat di ringkasan dan dekat kolom */
   .dmt-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .dmt-field[hidden] { display: none !important; }
   .dmt-field > label:not(.dmt-cek) { font-size: 14px; font-weight: 600; color: #1D1D1F; }
   .dmt-field input:not([type=checkbox]), .dmt-field select, .dmt-field textarea { width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 12px; border: 1px solid #D6CFC0; border-radius: 10px; background: #FFFFFF; font: 15px Inter, system-ui, sans-serif; color: #1D1D1F; }
   .dmt-field textarea { min-height: 88px; resize: vertical; }
