@@ -2239,6 +2239,7 @@
         "\nNomor HP/WhatsApp: " + form.elements.wa.value.trim() +
         "\nProgram: " + program + "\nPertanyaan: " + pertanyaan;
       var url = 'https://wa.me/' + nomorAdmin + '?text=' + encodeURIComponent(message);
+      if (window.mtoTrack) window.mtoTrack('Lead', { content_name: 'Tanya Admin via WhatsApp', content_category: picNama, program: program }, { phone: wa });
       if (window.mtoTrack) window.mtoTrack('Contact', { content_name: 'Tanya Admin via WhatsApp', content_category: picNama }, { phone: wa });
       window.location.href = url;
     }).catch(function () {
