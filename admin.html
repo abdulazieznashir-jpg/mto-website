@@ -1162,6 +1162,26 @@
   .bd-detail-grid dd{font-weight:600}
   .bd-detail-status{color:#76541f}
   @media(max-width:600px){.bd-detail-box{padding:16px}.bd-detail-grid{grid-template-columns:1fr;gap:0}.bd-detail-grid dt{padding-bottom:2px;border-bottom:0}.bd-detail-grid dd{padding-top:2px}}
+
+  .bd-after-aksi{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .bd-lihat-detail,.bd-edit-data,.bd-hapus-data,.bd-edit-save,.bd-restore,.bd-detail-close{border:1px solid #d9c49a;border-radius:999px;padding:8px 12px;background:#fff;color:#76541f;font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+  .bd-edit-save,.bd-restore{background:#8c6526;color:#fff}
+  .bd-hapus-data{color:#b42318;border-color:#e8c7c3}
+  .adm-peserta-kartu .bd-after-aksi{margin-top:12px}
+  .adm-murid-tabel td:last-child{min-width:190px}
+  .bd-edit-dialog{width:min(680px,calc(100vw - 28px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:18px;box-shadow:0 20px 70px #0004}
+  .bd-edit-form{padding:18px;overflow:auto;max-height:calc(100dvh - 32px)}
+  .bd-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .bd-edit-field{display:grid;gap:5px;color:#5b554b;font-size:13px;font-weight:600}
+  .bd-edit-field input,.bd-edit-field select,.bd-edit-field textarea{box-sizing:border-box;width:100%;border:1px solid #d8d5ce;border-radius:10px;padding:10px;font:inherit;font-weight:400;color:#222;background:#fff}
+  .bd-edit-footer,.bd-sampah-head{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .bd-sampah-head{justify-content:space-between;margin-top:0}
+  .bd-sampah-head h2{margin:0}
+  .bd-sampah-card{margin-top:16px}
+  .bd-sampah-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #eee}
+  .bd-sampah-row span{display:block;color:#777;font-size:12px;margin-top:4px}
+  .bd-peserta{flex-wrap:wrap}
+  @media(max-width:600px){.bd-edit-grid{grid-template-columns:1fr}.bd-edit-form{padding:14px}.bd-peserta{align-items:flex-start}.bd-peserta .bd-after-aksi{width:100%;margin-left:52px}.bd-peserta .bd-konfirmasi{margin-left:52px}}
 </style>
 </head>
 <body>
@@ -1234,6 +1254,14 @@
           <div id="bdDaftar"></div>
           <p class="bd-kosong" id="bdKosong" hidden>Semua peserta baru sudah masuk grup.</p>
           <p class="bd-ringkas" id="bdRingkas"></p>
+        </section>
+        <section class="bd-kartu bd-sampah-card">
+          <div class="bd-sampah-head"><h2 class="bd-judul">Tempat Sampah After Sales</h2><button type="button" class="bd-lihat-detail" id="bdSampahToggle">Buka Tempat Sampah</button></div>
+          <div id="bdSampahPanel" hidden><div id="bdSampahDaftar">Memuat…</div></div>
+        </section>
+        <section class="bd-kartu bd-sampah-card">
+          <div class="bd-sampah-head"><h2 class="bd-judul">Tempat Sampah After Sales</h2><button type="button" class="bd-lihat-detail" id="bdSampahToggle" aria-expanded="false">Buka Tempat Sampah</button></div>
+          <div id="bdSampahPanel" hidden><div id="bdSampahDaftar">Memuat…</div></div>
         </section>
         <section class="bd-kartu" aria-labelledby="bdJudulPengajar">
           <h2 class="bd-judul" id="bdJudulPengajar">Penempatan Pengajar</h2>
@@ -1441,7 +1469,7 @@
         <div class="adm-murid-tabel-wrap">
           <table aria-label="Daftar murid lunas" class="adm-murid-tabel">
             <thead>
-              <tr><th scope="col">Nama</th><th scope="col">Program</th><th scope="col">Durasi</th><th scope="col">Pengampu</th><th scope="col">Status</th><th scope="col">Detail</th></tr>
+              <tr><th scope="col">Nama</th><th scope="col">Program</th><th scope="col">Durasi</th><th scope="col">Pengampu</th><th scope="col">Status</th><th scope="col">Tindakan</th></tr>
             </thead>
             <tbody id="muridBody">
               <tr><td colspan="7" class="adm-murid-kosong">Memuat daftar murid…</td></tr>
@@ -2616,10 +2644,7 @@
       tdStatus.appendChild(badge);
       tr.appendChild(tdStatus);
       var tdDetail = document.createElement('td');
-      var detailBtn = pkEl('button', 'adm-detail-view', 'Lihat detail');
-      detailBtn.type = 'button';
-      detailBtn.addEventListener('click', function (e) { e.stopPropagation(); bukaDetailAfterSales(m, detailBtn); });
-      tdDetail.appendChild(detailBtn); tr.appendChild(tdDetail);
+      tdDetail.appendChild(aksiAfterSales(m)); tr.appendChild(tdDetail);
       tr.className = 'adm-murid-baris';
       tr.addEventListener('click', function () { bukaDetail(m); });
       body.appendChild(tr);
@@ -2658,10 +2683,7 @@
         panah.className = 'adm-peserta-panah';
         bawah.appendChild(panah);
         item.appendChild(bawah);
-        var detailBtnCard = pkEl('button', 'adm-detail-view', 'Lihat detail');
-        detailBtnCard.type = 'button';
-        detailBtnCard.addEventListener('click', function (e) { e.stopPropagation(); bukaDetailAfterSales(m, detailBtnCard); });
-        item.appendChild(detailBtnCard);
+        item.appendChild(aksiAfterSales(m));
         kartu.appendChild(item);
       }
     });
@@ -2797,6 +2819,105 @@
   function tanggalSingkat(iso) {
     return new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short' }).format(new Date(iso));
   }
+  function aksiAfterSales(p) {
+    var box=document.createElement('div'); box.className='bd-after-aksi';
+    var detail=pkEl('button','bd-lihat-detail','Detail'); detail.type='button';
+    detail.addEventListener('click',function(e){e.stopPropagation();bukaDetailAfterSales(p,detail);});
+    var edit=pkEl('button','bd-edit-data','Edit'); edit.type='button';
+    edit.addEventListener('click',function(e){e.stopPropagation();bukaEditAfterSales(p,edit);});
+    var hapus=pkEl('button','bd-hapus-data','Hapus'); hapus.type='button';
+    hapus.addEventListener('click',function(e){e.stopPropagation();hapusAfterSales(p,hapus);});
+    box.appendChild(detail);box.appendChild(edit);box.appendChild(hapus);return box;
+  }
+  function hapusAfterSales(p,tombol) {
+    if(!p||!p.id||!window.confirm('Pindahkan '+(p.nama||'peserta')+' ke Tempat Sampah After Sales? Data bisa dipulihkan.'))return;
+    if(tombol)tombol.disabled=true;
+    sb.rpc('admin_hapus_after_sales',{p_id:Number(p.id)}).then(function(r){
+      if(tombol)tombol.disabled=false;
+      if(r.error){bdToast(r.error.message||'Gagal memindahkan peserta.',false);return;}
+      bdToast('Peserta dipindahkan ke Tempat Sampah.',true);muatMurid();muatMenungguMasukGrup();muatSampahAfterSales();
+    }).catch(function(){if(tombol)tombol.disabled=false;bdToast('Gagal menghapus peserta. Coba lagi.',false);});
+  }
+  function bukaEditAfterSales(p,tombol) {
+    if(!p||!p.id)return;
+    if(tombol)tombol.disabled=true;
+    sb.rpc('admin_detail_after_sales',{p_id:Number(p.id)}).then(function(r){
+      if(tombol)tombol.disabled=false;
+      if(r.error||!r.data){bdToast('Detail peserta belum bisa dimuat.',false);return;}
+      var x=r.data,dlg=document.createElement('dialog');dlg.className='bd-detail-dialog';
+      var form=document.createElement('form');form.className='bd-edit-form';
+      var head=document.createElement('div');head.className='bd-detail-head';
+      var title=document.createElement('h2');title.textContent='Edit data peserta';head.appendChild(title);
+      var close=document.createElement('button');close.type='button';close.className='bd-detail-close';close.textContent='Tutup';close.addEventListener('click',function(){dlg.close();dlg.remove();});head.appendChild(close);form.appendChild(head);
+      var grid=document.createElement('div');grid.className='bd-edit-grid';
+      function add(label,name,type,value,opts){
+        var lab=document.createElement('label');lab.className='bd-edit-field';var cap=document.createElement('span');cap.textContent=label;lab.appendChild(cap);
+        var el;
+        if(opts){el=document.createElement('select');opts.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];el.appendChild(op);});}
+        else{el=document.createElement(type==='textarea'?'textarea':'input');if(type!=='textarea')el.type=type||'text';if(type==='textarea')el.rows=3;}
+        el.name=name;if(value!==null&&value!==undefined)el.value=String(value);lab.appendChild(el);grid.appendChild(lab);
+      }
+      add('Nama','nama','text',x.nama);
+      add('Nomor WhatsApp','wa','tel',x.wa);
+      add('Program','program','text',x.program);
+      add('Paket / kelas','kelas','text',x.kelas);
+      var g=String(x.jenis_kelamin||'').toLowerCase();g=g.charAt(0)==='p'?'P':(g.charAt(0)==='l'?'L':'');
+      add('Jenis kelamin','jenis_kelamin','select',g,[['','Pilih'],['P','Perempuan'],['L','Laki-laki']]);
+      add('Durasi','durasi','select',x.durasi||1,[['1','1 bulan'],['3','3 bulan']]);
+      add('Kota','kota','text',x.kota);
+      add('Hari belajar','hari_diminta','select',x.hari_diminta||'',[['','Pilih'],['weekday','Weekdays'],['weekend','Weekend']]);
+      add('Jam mulai','jam_diminta','time',x.jam_diminta?String(x.jam_diminta).slice(0,5):'');
+      add('Total pembayaran (Rp)','total','number',x.total);
+      add('Tipe pendaftar','tipe_pendaftar','select',x.tipe_pendaftar||'baru',[['baru','Peserta baru'],['repeat','Peserta berulang']]);
+      add('Pengampu','pengampu_nama','text',x.pengampu_nama);
+      add('Gelombang','gelombang','text',x.gelombang);
+      add('Periode','periode_label','text',x.periode_label);
+      add('Tanggal halaqah','tanggal_halaqah','date',x.tanggal_halaqah);
+      add('Link grup','link_grup','url',x.link_grup);
+      add('Catatan','ringkasan','textarea',x.ringkasan);
+      form.appendChild(grid);
+      ['nama','wa','program','kelas','jenis_kelamin','durasi','total'].forEach(function(n){var input=form.querySelector('[name="'+n+'"]');if(input)input.required=true;});
+      var status=document.createElement('p');status.className='bd-detail-status';status.setAttribute('role','status');form.appendChild(status);
+      var foot=document.createElement('div');foot.className='bd-edit-footer';
+      var cancel=document.createElement('button');cancel.type='button';cancel.className='bd-detail-close';cancel.textContent='Batal';cancel.addEventListener('click',function(){dlg.close();dlg.remove();});
+      var save=document.createElement('button');save.type='submit';save.className='bd-edit-save';save.textContent='Simpan perubahan';foot.appendChild(cancel);foot.appendChild(save);form.appendChild(foot);
+      form.addEventListener('submit',function(e){
+        e.preventDefault();if(!form.reportValidity())return;
+        var f=new FormData(form),payload={};
+        ['nama','wa','program','kelas','jenis_kelamin','durasi','kota','hari_diminta','jam_diminta','total','tipe_pendaftar','pengampu_nama','gelombang','periode_label','tanggal_halaqah','link_grup','ringkasan'].forEach(function(k){payload[k]=f.get(k)||null;});
+        save.disabled=true;status.textContent='Menyimpan…';
+        sb.rpc('admin_update_after_sales',{p_id:Number(x.id),p_data:payload}).then(function(z){
+          if(z.error){save.disabled=false;status.textContent=z.error.message||'Gagal menyimpan perubahan.';return;}
+          dlg.close();dlg.remove();bdToast('Data peserta berhasil diperbarui.',true);muatMurid();muatMenungguMasukGrup();
+        }).catch(function(){save.disabled=false;status.textContent='Gagal menyimpan perubahan. Coba lagi.';});
+      });
+      dlg.appendChild(form);document.body.appendChild(dlg);dlg.addEventListener('click',function(e){if(e.target===dlg){dlg.close();dlg.remove();}});dlg.showModal();
+    }).catch(function(){if(tombol)tombol.disabled=false;bdToast('Detail peserta belum bisa dimuat.',false);});
+  }
+  function muatSampahAfterSales(){
+    var wadah=document.getElementById('bdSampahDaftar');if(!wadah)return;
+    wadah.textContent='Memuat…';
+    sb.rpc('admin_daftar_sampah_after_sales').then(function(r){
+      wadah.innerHTML='';
+      if(r.error||!Array.isArray(r.data)){wadah.textContent='Tempat Sampah belum bisa dimuat.';return;}
+      if(!r.data.length){wadah.textContent='Tempat Sampah kosong.';return;}
+      r.data.forEach(function(x){
+        var row=document.createElement('div');row.className='bd-sampah-row';
+        var info=document.createElement('div');info.appendChild(pkEl('b','',x.nama||'(tanpa nama)'));info.appendChild(pkEl('span','',[x.kelas,x.wa].filter(Boolean).join(' · ')));row.appendChild(info);
+        var restore=pkEl('button','bd-restore','Pulihkan');restore.type='button';
+        restore.addEventListener('click',function(){restore.disabled=true;sb.rpc('admin_pulihkan_after_sales',{p_id:Number(x.id)}).then(function(z){if(z.error){restore.disabled=false;bdToast('Gagal memulihkan peserta.',false);return;}bdToast('Peserta berhasil dipulihkan.',true);muatSampahAfterSales();muatMurid();muatMenungguMasukGrup();}).catch(function(){restore.disabled=false;bdToast('Gagal memulihkan peserta.',false);});});
+        row.appendChild(restore);wadah.appendChild(row);
+      });
+    }).catch(function(){wadah.textContent='Tempat Sampah belum bisa dimuat.';});
+  }
+
+  var bdSampahToggle = document.getElementById('bdSampahToggle');
+  if (bdSampahToggle) bdSampahToggle.addEventListener('click', function () {
+    var panel=document.getElementById('bdSampahPanel'); if(!panel)return;
+    panel.hidden=!panel.hidden; bdSampahToggle.setAttribute('aria-expanded',String(!panel.hidden));
+    bdSampahToggle.textContent=panel.hidden?'Buka Tempat Sampah':'Tutup Tempat Sampah';
+    if(!panel.hidden)muatSampahAfterSales();
+  });
   function bukaDetailAfterSales(p, tombol) {
     if (!p || !p.id) return;
     var dlg = document.createElement('dialog'); dlg.className = 'bd-detail-dialog';
@@ -2843,6 +2964,10 @@
         dd.textContent=String(v); grid.appendChild(dt); grid.appendChild(dd);
       });
       box.appendChild(grid);
+      var actionBar=document.createElement('div');actionBar.className='bd-edit-footer';
+      var editBtn=pkEl('button','bd-edit-save','Edit data');editBtn.type='button';editBtn.addEventListener('click',function(){dlg.close();dlg.remove();bukaEditAfterSales(x,editBtn);});
+      var deleteBtn=pkEl('button','bd-hapus-data','Hapus');deleteBtn.type='button';deleteBtn.addEventListener('click',function(){dlg.close();dlg.remove();hapusAfterSales(x,deleteBtn);});
+      actionBar.appendChild(editBtn);actionBar.appendChild(deleteBtn);box.appendChild(actionBar);
     }).catch(function() {
       if (tombol) tombol.disabled = false;
       status.textContent = 'Detail peserta belum bisa dimuat. Coba lagi.';
@@ -2863,15 +2988,13 @@
     waktu.appendChild(pkEl('span', 'bd-pill ' + (selisih >= 2 ? 'bd-pill-oranye' : 'bd-pill-netral'), selisih <= 0 ? 'Hari ini' : selisih + ' hari lalu'));
     info.appendChild(nama);
     info.appendChild(waktu);
-    var detailBtn = pkEl('button', 'bd-lihat-detail', 'Lihat detail');
-    detailBtn.type = 'button';
-    detailBtn.addEventListener('click', function () { bukaDetailAfterSales(p, detailBtn); });
+    var actionBar = aksiAfterSales(p);
     var btn = pkEl('button', 'bd-konfirmasi', 'Konfirmasi Masuk');
     btn.type = 'button';
     btn.addEventListener('click', function () { konfirmasiMasuk(p, art, btn); });
     art.appendChild(inisial);
     art.appendChild(info);
-    art.appendChild(detailBtn);
+    art.appendChild(actionBar);
     art.appendChild(btn);
     return art;
   }
