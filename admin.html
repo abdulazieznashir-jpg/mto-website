@@ -1399,6 +1399,11 @@
   .dmv-aksi-baris .dmv-hapus { background: #FFFFFF; color: #C4343A; border: 1px solid #E5484D; cursor: pointer; }
   /* Tombol Lihat detail selebar baris aksi, tinggi sama */
   .dmv-detail-wrap .dmv-detail-btn { width: 100%; min-height: 44px; border-radius: 999px; box-sizing: border-box; }
+  /* Tab antrean: tiga kolom sama lebar, teks di tengah, tinggi sama (tab aktif tidak membesar) */
+  .dmv-tab { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; overflow: visible; padding: 4px; }
+  .dmv-tab-pil { flex: none; width: 100%; height: 44px; min-height: 44px; padding: 0 6px; display: flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; text-align: center; font-size: 14px; line-height: 1; }
+  .dmv-tab-pil > span { font-variant-numeric: tabular-nums; opacity: .72; }
+  .dmv-tab-aktif > span, .dmv-tab-pil[aria-selected="true"] > span { opacity: .9; }
   </style>
 </head>
 <body>
