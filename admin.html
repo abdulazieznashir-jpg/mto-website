@@ -665,6 +665,13 @@
   .dg-nama { margin: 0; font-size: 20px; }
   .dg-chip { display: inline-block; margin-top: 4px; background: #F1EEE8; border-radius: 999px; padding: 2px 10px; font-size: 12px; color: #6E6E73; }
   .dg-angka { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .dg-gel { margin: 0 0 14px; display: grid; gap: 6px; }
+  .dg-gel-judul { font-size: 13px; color: #6E6E73; }
+  .dg-gel-catatan { font-size: 12px; color: #8A6D3B; }
+  .dg-gel-baris { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dg-gel-tombol { min-height: 44px; border: 1px solid #E4DED2; border-radius: 999px; background: #FFF; color: #6E6E73; font: inherit; font-size: 14px; cursor: pointer; }
+  .dg-gel-aktif { background: #8A6D3B; border-color: #8A6D3B; color: #FFF; }
+  .dg-gel-tombol:disabled { opacity: .6; cursor: default; }
   .dg-kartu-angka { background: #FFFFFF; border: 1px solid #EEE6D8; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 2px; }
   .dg-kartu-angka b { font-size: 22px; }
   .dg-kartu-angka small { color: #6E6E73; font-size: 12px; }
@@ -2512,8 +2519,8 @@
     return m[kelasKunci(k)] || (k ? String(k) : '—');
   }
   function jkPeserta(p) {
-    if (p.jenis_kelamin === 'laki-laki') return 'ikhwan';
-    if (p.jenis_kelamin === 'perempuan') return 'akhwat';
+    if (p.jenis_kelamin === 'laki-laki' || p.jenis_kelamin === 'L') return 'ikhwan';
+    if (p.jenis_kelamin === 'perempuan' || p.jenis_kelamin === 'P') return 'akhwat';
     return '';
   }
   function jkTeks(p) {
@@ -2565,6 +2572,17 @@
     var s = SARAN[p.id];
     var judul = '';
     var detail = '';
+    if (!jkPeserta(p)) {
+      /* Bukan "tidak ada pengajar": data peserta yang kurang membuat pencarian tidak bisa jalan */
+      wadah.appendChild(pkEl('b', '', 'Jenis kelamin peserta belum diisi'));
+      wadah.appendChild(pkEl('small', '', 'Lengkapi di data peserta, lalu saran pengajar bisa dicari.'));
+      return;
+    }
+    if (!waktuPeserta(p)) {
+      wadah.appendChild(pkEl('b', '', 'Waktu peserta belum diisi'));
+      wadah.appendChild(pkEl('small', '', 'Lengkapi hari dan jam mulai, lalu saran pengajar bisa dicari.'));
+      return;
+    }
     if (!s) {
       judul = 'Buka detail untuk melihat saran pengajar';
     } else if (s.loading) {
@@ -3349,8 +3367,8 @@
     if (surel.indexOf('akh-') !== -1) return 'akhwat';
     if (surel.indexOf('ikh-') !== -1) return 'ikhwan';
     var anak = anakDari(g);
-    var lk = anak.filter(function (m) { return m.jenis_kelamin === 'laki-laki'; }).length;
-    var pr = anak.filter(function (m) { return m.jenis_kelamin === 'perempuan'; }).length;
+    var lk = anak.filter(function (m) { return m.jenis_kelamin === 'laki-laki' || m.jenis_kelamin === 'L'; }).length;
+    var pr = anak.filter(function (m) { return m.jenis_kelamin === 'perempuan' || m.jenis_kelamin === 'P'; }).length;
     if (lk || pr) return lk >= pr ? 'ikhwan' : 'akhwat';
     return '';
   }
@@ -4034,6 +4052,32 @@
     if (labelJk) teksKepala.appendChild(pkEl('span', 'dg-chip', labelJk));
     kepala.appendChild(teksKepala);
     wadah.appendChild(kepala);
+    /* Gelombang mengajar: kosong = belum diisi, dianggap bisa semua gelombang */
+    var infoGuru = (PENGAJAR || []).filter(function (x) { return x.email === emailGuru; })[0] || {};
+    var gelAktif = Array.isArray(infoGuru.gelombang) ? infoGuru.gelombang : [];
+    var blokGel = pkEl('div', 'dg-gel');
+    blokGel.appendChild(pkEl('small', 'dg-gel-judul', 'Mengajar di gelombang'));
+    if (!gelAktif.length) blokGel.appendChild(pkEl('small', 'dg-gel-catatan', 'Belum diisi. Sementara dianggap bisa semua gelombang.'));
+    var barisGel = pkEl('div', 'dg-gel-baris');
+    [['gelombang_1', 'Gelombang 1'], ['gelombang_2', 'Gelombang 2']].forEach(function (g) {
+      var tomb = pkEl('button', 'dg-gel-tombol' + (gelAktif.indexOf(g[0]) !== -1 ? ' dg-gel-aktif' : ''), g[1]);
+      tomb.type = 'button';
+      tomb.setAttribute('aria-pressed', gelAktif.indexOf(g[0]) !== -1 ? 'true' : 'false');
+      tomb.addEventListener('click', function () {
+        var baru = gelAktif.indexOf(g[0]) !== -1 ? gelAktif.filter(function (x) { return x !== g[0]; }) : gelAktif.concat([g[0]]);
+        tomb.disabled = true;
+        sb.rpc('admin_set_gelombang_pengajar', { p_email: emailGuru, p_gelombang: baru }).then(function (r) {
+          if (r.error) { tomb.disabled = false; alert('Gelombang belum tersimpan: ' + r.error.message); return; }
+          infoGuru.gelombang = baru;
+          muatPengajar();
+          var panel = document.getElementById('pengajarDetail');
+          if (panel && !panel.hidden) renderDetailGuru(wadah, d, daftar, emailGuru);
+        }).catch(function () { tomb.disabled = false; alert('Gelombang belum tersimpan. Coba lagi.'); });
+      });
+      barisGel.appendChild(tomb);
+    });
+    blokGel.appendChild(barisGel);
+    wadah.appendChild(blokGel);
     var angka = pkEl('div', 'dg-angka');
     var kartuMurid = pkEl('div', 'dg-kartu-angka');
     kartuMurid.appendChild(pkEl('small', '', 'Murid'));
