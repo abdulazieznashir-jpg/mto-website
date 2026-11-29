@@ -186,7 +186,8 @@
   .dmv-verif-aksi { display: flex; flex-direction: column; gap: 6px; }
   .dmv-tombol-biru { width: 100%; height: 52px; border: 0; border-radius: 16px; background: #1D1D1F; color: #FFFFFF; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
   .dmv-tombol-biru:disabled, .dmv-tombol-merah:disabled { opacity: .55; cursor: default; }
-  .dmv-tombol-merah { width: 100%; border: 0; background: transparent; color: #E5484D; font: inherit; font-size: 17px; font-weight: 600; padding: 10px; cursor: pointer; }
+  .dmv-tombol-merah { width: 100%; height: 52px; border: 1px solid #E5484D; border-radius: 16px; background: #FFFFFF; color: #C4343A; font: inherit; font-size: 16px; font-weight: 700; padding: 0 10px; cursor: pointer; }
+  .dmv-tombol-biru.is-tegas, .dmv-tombol-merah.is-tegas { background: #B3261E; border-color: #B3261E; color: #FFFFFF; }
   .dmv-verif-pesan { margin: 0; font-size: 13px; color: #B42318; }
   .dmv-verif-pesan:empty { display: none; }
   .dmv-lead { display: flex; align-items: center; gap: 10px; padding: 14px 0; border-bottom: 1px solid #ECECF0; flex-wrap: wrap; }
@@ -1388,6 +1389,16 @@
     .dmv-detail-btn, .dmv-hapus, .dmv-catat { min-height: 44px; display: inline-flex; align-items: center; }
     .dmv-alur-label { font-size: 12px; }
   }
+  /* Tombol verifikasi: dua tombol sama lebar dan tinggi, sejajar */
+  .dmv-verif-aksi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .dmv-verif-aksi button { min-width: 0; font-size: 15px; line-height: 1.2; }
+  /* Baris aksi kartu Follow up dan Closing: simetris, sama tinggi 44 piksel */
+  .dmv-aksi-baris { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; width: 100%; }
+  .dmv-aksi-baris > * { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; text-align: center; border-radius: 999px; font: 600 14px Inter, system-ui, sans-serif; box-sizing: border-box; margin: 0; }
+  .dmv-aksi-baris .dmv-catat, .dmv-aksi-baris .dmv-closing { background: #1D1D1F; color: #FFFFFF; border: 0; text-decoration: none; cursor: pointer; }
+  .dmv-aksi-baris .dmv-hapus { background: #FFFFFF; color: #C4343A; border: 1px solid #E5484D; cursor: pointer; }
+  /* Tombol Lihat detail selebar baris aksi, tinggi sama */
+  .dmv-detail-wrap .dmv-detail-btn { width: 100%; min-height: 44px; border-radius: 999px; box-sizing: border-box; }
   </style>
 </head>
 <body>
@@ -6062,12 +6073,33 @@
     baris.appendChild(teks);
     baris.appendChild(pkEl('span', 'dm-tahap ' + badgeKelas(l.badge), badgeTeks(l)));
     baris.appendChild(buatTombolDetailLead(l));
-    baris.appendChild(dmAksiLead(l));
+    /* Semua aksi kartu dalam satu baris yang simetris: sama tinggi, sama lebar */
+    var aksi = document.createElement('div');
+    aksi.className = 'dmv-aksi-baris';
+    var kotakAksi = dmAksiLead(l);
+    while (kotakAksi.firstChild) aksi.appendChild(kotakAksi.firstChild);
     var hapus = pkEl('button', 'dmv-hapus', 'Hapus');
     hapus.type = 'button';
     hapus.addEventListener('click', function () { pindahkanLeadKeSampah(l, hapus, null); });
-    baris.appendChild(hapus);
+    aksi.appendChild(hapus);
+    baris.appendChild(aksi);
     return baris;
+  }
+  /* Konfirmasi di dalam tombol (tekan dua kali), bukan kotak bawaan browser. Lewat 4 detik kembali seperti semula. */
+  function tombolTegas(tombol, teksAwal, teksKonfirmasi, aksi) {
+    if (tombol.dataset.tegas !== '1') {
+      tombol.dataset.tegas = '1';
+      tombol.textContent = teksKonfirmasi;
+      tombol.classList.add('is-tegas');
+      setTimeout(function () {
+        if (tombol.dataset.tegas === '1') { tombol.dataset.tegas = ''; tombol.textContent = teksAwal; tombol.classList.remove('is-tegas'); }
+      }, 4000);
+      return;
+    }
+    tombol.dataset.tegas = '';
+    tombol.textContent = teksAwal;
+    tombol.classList.remove('is-tegas');
+    aksi();
   }
   /* Bukti transfer sudah masuk: PIC memeriksa, lalu menandai valid atau meminta unggah ulang */
   function buatKartuVerifikasi(l) {
@@ -6103,20 +6135,24 @@
     }
     valid.addEventListener('click', function () {
       var sb = window.MTO_ADMIN && window.MTO_ADMIN.sb;
-      if (!sb || !window.confirm('Tandai bukti transfer ' + (l.nama || '') + ' sebagai valid?')) return;
-      valid.disabled = true; ulang.disabled = true; pesan.textContent = 'Menyimpan…';
-      sb.rpc('dm_verifikasi_bukti', { p_id: Number(l.id) }).then(function (r) {
-        if (r.error) { valid.disabled = false; ulang.disabled = false; pesan.textContent = galat(r); return; }
-        setelahBerhasil();
+      if (!sb) return;
+      tombolTegas(valid, 'Bukti valid, konfirmasi', 'Ya, bukti valid', function () {
+        valid.disabled = true; ulang.disabled = true; pesan.textContent = 'Menyimpan…';
+        sb.rpc('dm_verifikasi_bukti', { p_id: Number(l.id) }).then(function (r) {
+          if (r.error) { valid.disabled = false; ulang.disabled = false; pesan.textContent = galat(r); return; }
+          setelahBerhasil();
+        });
       });
     });
     ulang.addEventListener('click', function () {
       var sb = window.MTO_ADMIN && window.MTO_ADMIN.sb;
-      if (!sb || !window.confirm('Minta ' + (l.nama || 'peserta') + ' mengunggah ulang bukti transfer?')) return;
-      valid.disabled = true; ulang.disabled = true; pesan.textContent = 'Menyimpan…';
-      sb.rpc('dm_minta_bukti_ulang', { p_id: Number(l.id) }).then(function (r) {
-        if (r.error) { valid.disabled = false; ulang.disabled = false; pesan.textContent = galat(r); return; }
-        setelahBerhasil();
+      if (!sb) return;
+      tombolTegas(ulang, 'Minta bukti ulang', 'Ya, minta unggah ulang', function () {
+        valid.disabled = true; ulang.disabled = true; pesan.textContent = 'Menyimpan…';
+        sb.rpc('dm_minta_bukti_ulang', { p_id: Number(l.id) }).then(function (r) {
+          if (r.error) { valid.disabled = false; ulang.disabled = false; pesan.textContent = galat(r); return; }
+          setelahBerhasil();
+        });
       });
     });
     aksi.appendChild(valid);
@@ -6263,11 +6299,16 @@
     }
     baris.appendChild(teks); baris.appendChild(wrapTahap);
     baris.appendChild(buatTombolDetailLead(l));
-    baris.appendChild(dmAksiLead(l));
+    /* Semua aksi kartu dalam satu baris yang simetris: sama tinggi, sama lebar */
+    var aksi = document.createElement('div');
+    aksi.className = 'dmv-aksi-baris';
+    var kotakAksi = dmAksiLead(l);
+    while (kotakAksi.firstChild) aksi.appendChild(kotakAksi.firstChild);
     var hapus = pkEl('button', 'dmv-hapus', 'Hapus');
     hapus.type = 'button';
     hapus.addEventListener('click', function () { pindahkanLeadKeSampah(l, hapus, null); });
-    baris.appendChild(hapus);
+    aksi.appendChild(hapus);
+    baris.appendChild(aksi);
     return baris;
   }
   var FU_DATA = [];
