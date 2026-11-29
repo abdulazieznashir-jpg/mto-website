@@ -1404,6 +1404,15 @@
   .dmv-tab-pil { flex: none; width: 100%; height: 44px; min-height: 44px; padding: 0 6px; display: flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; text-align: center; font-size: 14px; line-height: 1; }
   .dmv-tab-pil > span { font-variant-numeric: tabular-nums; opacity: .72; }
   .dmv-tab-aktif > span, .dmv-tab-pil[aria-selected="true"] > span { opacity: .9; }
+  /* Tab antrean: ketiga tab identik. Saat dipilih hanya warna yang berubah, ukuran dan posisi tidak. */
+  .dmv-tab-pil, .dmv-tab-pil.dmv-tab-aktif, .dmv-tab-pil[aria-selected="true"] {
+    border: 1px solid transparent; box-shadow: none; outline: none; transform: none;
+    font-weight: 600; font-size: 14px; padding: 0 6px; height: 44px; min-height: 44px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dmv-tab-pil.dmv-tab-aktif, .dmv-tab-pil[aria-selected="true"] { background: #1D1D1F; color: #FFFFFF; }
+  .dmv-tab-pil:focus-visible { outline: 2px solid #A9801F; outline-offset: 2px; }
+  .dmv-tab-pil:active { transform: none; }
   </style>
 </head>
 <body>
