@@ -2522,6 +2522,7 @@
   var PK_URUT = 'lama';
   var PK_AKTIF = null;
   var PK_PENGAJAR = '';
+  var PK_SUDAH_MUAT_GURU = false;
   var URUT_KELAS = { silver: 1, gold: 2, platinum: 3 };
   function kelasKunci(k) { return String(k || '').toLowerCase(); }
   function kelasLabel(k) {
@@ -2771,6 +2772,12 @@
       });
       isi.appendChild(batalGrup);
     } else if (tahap === 'pilih') {
+      if (!(PENGAJAR || []).length && !PK_SUDAH_MUAT_GURU) {
+        PK_SUDAH_MUAT_GURU = true;
+        isi.appendChild(pkEl('p', 'pk-catatan', 'Memuat daftar pengajar…'));
+        muatPengajar().then(function () { if (PK_AKTIF && PK_AKTIF.id === p.id) pkTahap('pilih'); });
+        return;
+      }
       var kembali = pkEl('button', 'pk-kembali', '‹ Kembali');
       kembali.type = 'button';
       kembali.addEventListener('click', function () { pkTahap('detail'); });
@@ -2778,7 +2785,7 @@
       isi.appendChild(pkEl('p', 'pk-catatan', 'Hanya pengajar dengan jenis kelamin yang sesuai. Yang cocok di waktu ini tampil lebih dulu.'));
       var daftar = pkEl('div', 'pk-pilihan');
       var kodeJkMurid = jkPeserta(p) === 'ikhwan' ? 'L' : (jkPeserta(p) === 'akhwat' ? 'P' : '');
-      var terlihat = (PENGAJAR || []).filter(function (g) { return kodeJkMurid && g.jenis_kelamin === kodeJkMurid; });
+      var terlihat = (PENGAJAR || []).filter(function (g) { return g.aktif && kodeJkMurid && g.jenis_kelamin === kodeJkMurid; });
       var emailCocok = ((SARAN[p.id] && SARAN[p.id].cocok) || []).map(function (g) { return g.email; });
       var urutan = terlihat.slice().sort(function (a, b) {
         var da = emailCocok.indexOf(a.email) === -1 ? 1 : 0;
@@ -3102,7 +3109,7 @@
   /* Pengajar: isi tabel dan panel detail dari admin_daftar_pengajar */
   var PENGAJAR = [];
   function muatPengajar() {
-    Promise.all([sb.rpc('admin_daftar_pengajar'), sb.rpc('admin_kapasitas_halaqoh')]).then(function (hasil) {
+    return Promise.all([sb.rpc('admin_daftar_pengajar'), sb.rpc('admin_kapasitas_halaqoh')]).then(function (hasil) {
       var r = hasil[0];
       var k = hasil[1];
       if (r.error || !Array.isArray(r.data)) { tampilPengajar(null); isiRingkasanKapasitas(null); return; }
