@@ -1222,13 +1222,14 @@
   /* Pilihan periode dashboard Deal Maker */
   .dmv-periode { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .dmv-periode-pil { min-height: 40px; padding: 0 14px; border: 1px solid #E5DED1; border-radius: 999px; background: #FFFFFF; color: #1D1D1F; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
-  .dmv-periode-pil[aria-pressed="true"], .dmv-periode-pil.is-aktif { background: #1D1D1F; border-color: #1D1D1F; color: #FFFFFF; }
+  .dmv-periode-pil[aria-pressed="true"], .dmv-periode-pil.is-aktif { background: #FBF7EF; border-color: #A9801F; color: #55421C; font-weight: 700; }
   .dmv-periode-tgl { min-height: 40px; padding: 0 12px; border: 1px solid #E5DED1; border-radius: 999px; background: #FFFFFF; font: 14px Inter, system-ui, sans-serif; }
   .dmv-periode-tgl[hidden] { display: none; }
   @media (max-width: 639px) {
     .dmv-periode { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 4px; scrollbar-width: none; }
     .dmv-periode::-webkit-scrollbar { display: none; }
     .dmv-periode-tgl { flex: 0 0 auto; }
+    .dmv-head .dmv-pilihan { width: 100%; min-width: 0; max-width: 100%; }
   }
   /* Form tambah peserta: satu kolom, label di atas kolom isian, galat di ringkasan dan dekat kolom */
   .dmt-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -1342,6 +1343,38 @@
     .dmv-antre-daftar { max-height: none; }
     .dmv-verif-aksi { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   }
+  /* Urutan baca di HP: omset dan ringkasan dulu, lalu antrean, lalu alur pendaftar. Di tablet dan PC tetap dua kolom. */
+  @media (max-width: 639px) {
+    .dmv-grid { display: flex; flex-direction: column; gap: 16px; }
+    .dmv-kiri { display: contents; }
+    .dmv-omset { order: 1; }
+    .dmv-antrean { order: 2; }
+    .dmv-alur { order: 3; }
+  }
+  @media (min-width: 640px) {
+    .dmv-grid { display: grid; }
+    .dmv-kiri { display: flex; }
+    .dmv-omset, .dmv-antrean, .dmv-alur { order: 0; }
+  }
+  /* Judul: nama panjang dipotong rapi, badge sejajar dengan judul */
+  .dmv-judul { min-width: 0; overflow-wrap: anywhere; }
+  .dmv-judul .dm-lencana { vertical-align: middle; }
+  /* Tempat Sampah: aksi sekunder, tidak bersaing dengan judul dan tombol utama */
+  .dmv-sampah-toggle { min-height: 36px; padding: 0 10px; border: 0; background: transparent; color: #6E6E73; font-size: 13px; font-weight: 600; }
+  .dmv-sampah-toggle span { background: #F1EEE7; color: #55421C; }
+  /* Jarak seragam antar kartu dan antar bagian */
+  .dmv-grid { gap: 16px; }
+  @media (min-width: 1024px) { .dmv-grid { gap: 20px; } .dmv-kiri { gap: 20px; } }
+  /* Ringkasan: label cukup kontras, angka peringatan hanya merah bila ada yang perlu diverifikasi */
+  .dmv-ringkas-baris span { color: #55555C; }
+  .dmv-ringkas-baris.is-perlu b { color: #B3261E; }
+  /* Teks kosong di antrean rata kiri, sejajar dengan isi kartu */
+  #dmAntreanKosong { text-align: left; }
+  /* Sentuhan di HP: chip periode dan tab antrean minimal 44 piksel */
+  @media (max-width: 639px) { .dmv-periode-pil, .dmv-tab-pil { min-height: 44px; } }
+  /* Teks kotak ringkasan dan label alur tidak terpotong di HP */
+  .dmv-ringkas-baris span { overflow-wrap: anywhere; hyphens: auto; }
+  @media (max-width: 639px) { .dmv-alur-label { font-size: 12px; } }
   </style>
 </head>
 <body>
@@ -1490,7 +1523,7 @@
             <div class="dmv-bar" role="progressbar" aria-label="Progres target minimal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="dmBar"></span></div>
             <ul class="dmv-ringkas">
               <li><button type="button" class="dmv-ringkas-baris" data-dm-ke="verifikasi"><span>Perlu verifikasi</span><b id="dmPerluVerif">0</b><i aria-hidden="true">›</i></button></li>
-              <li><button type="button" class="dmv-ringkas-baris" data-dm-ke="followup"><span>Belum di-follow-up</span><b id="dmBelumFu">0</b><i aria-hidden="true">›</i></button></li>
+              <li><button type="button" class="dmv-ringkas-baris" data-dm-ke="followup"><span>Belum ditindaklanjuti</span><b id="dmBelumFu">0</b><i aria-hidden="true">›</i></button></li>
               <li><button type="button" class="dmv-ringkas-baris" data-dm-ke="followup"><span>Lead baru</span><b id="dmLeadBaru">0</b><i aria-hidden="true">›</i></button></li>
             </ul>
           </section>
@@ -5296,6 +5329,7 @@
     return isNaN(d.getTime()) ? '' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
   }
   var DM_ANTRE = 'verifikasi';
+  var DM_ANTRE_DIPILIH = false;
   var DM_TAMPIL_BATAS = 20;
   var DM_HITUNG = null;
   var DM_V2_SIAP = false;
@@ -5469,16 +5503,27 @@
     var belumFu = fu.filter(function (l) { return (l.tahap_sudah || []).length === 0; });
     var closing = daftar.filter(function (l) { return l.status === 'diterima' && dalamPeriodeDm(l.tanggal_closing || l.dibuat_at); });
     DM_HITUNG = { verif: verif, fu: fu, closing: closing };
+    /* Tab awal: kalau belum ada yang perlu diverifikasi, buka tab yang punya isi (sampai pengguna memilih sendiri) */
+    if (!DM_ANTRE_DIPILIH && verif.length === 0) {
+      DM_ANTRE = fu.length ? 'followup' : 'closing';
+      document.querySelectorAll('[data-dm-antre]').forEach(function (x) {
+        var aktif = x.getAttribute('data-dm-antre') === DM_ANTRE;
+        x.classList.toggle('dmv-tab-aktif', aktif);
+        x.setAttribute('aria-selected', aktif ? 'true' : 'false');
+      });
+    }
     var omset = closing.reduce(function (acc, l) { return acc + Number(l.total || l.harga || 0); }, 0);
     dmIsi('dmOmsetBulan', 'Rp ' + omset.toLocaleString('id-ID'));
     var judul = document.getElementById('dmJudulOmset');
-    if (judul) judul.textContent = 'Omset ' + (DM_PERIODE_NAMA[DM_PERIODE.kode] || 'periode ini').toLowerCase();
+    if (judul) judul.textContent = 'Omset';
     /* Bar target selalu tampil. Angka periode dibandingkan dengan target bulanan Rp 17.000.000. */
     var target = document.getElementById('dmTargetTeks'), bar = document.getElementById('dmBar');
     var persen = Math.min(100, Math.round(omset / 17000000 * 100));
-    if (target) target.textContent = 'Target bulanan Rp 17.000.000 · ' + persen + '% tercapai (' + DM_PERIODE_NAMA[DM_PERIODE.kode].toLowerCase() + ')';
+    if (target) target.textContent = 'Target bulanan Rp 17 juta · ' + persen + '%';
     if (bar) { bar.style.width = persen + '%'; bar.setAttribute('aria-valuenow', String(persen)); bar.parentNode.hidden = false; }
     dmIsi('dmPerluVerif', String(verif.length));
+    var baris = document.querySelector('[data-dm-ke="verifikasi"]');
+    if (baris) baris.classList.toggle('is-perlu', verif.length > 0);
     dmIsi('dmBelumFu', String(belumFu.length));
     dmIsi('dmLeadBaru', String(masuk.length));
     dmIsi('dmAntreVerif', String(verif.length));
@@ -5511,6 +5556,7 @@
   }
   function dmPilihAntre(nama) {
     DM_ANTRE = nama;
+    DM_ANTRE_DIPILIH = true;
     DM_TAMPIL_BATAS = 20;
     document.querySelectorAll('[data-dm-antre]').forEach(function (x) {
       var aktif = x.getAttribute('data-dm-antre') === nama;
