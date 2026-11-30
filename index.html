@@ -126,6 +126,8 @@
   .testi-band .section-header .eyebrow { color: #FFC83D; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-shadow: 0 0 18px rgba(255,200,61,.35); }
   .testi-band .testi-link { color: #FFC83D; font-size: 17px; font-weight: 600; }
   .testi-band .testi-link:hover { color: #FFDA7A; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .pricing-note { margin: 20px 0 0; text-align: center; font-size: 15px; color: var(--text-secondary); }
   .hero-via { margin: 0 auto 18px; }
   .hero-via-label { margin: 0 0 10px; font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; color: #8a6a3f; }
   .hero-via-list { display: flex; flex-wrap: nowrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -1053,10 +1055,7 @@
 <!-- PAKET -->
 <section class="section section-alt">
   <div class="container">
-    <div class="section-header reveal">
-      <h2>Paket Belajar</h2>
-      <p class="lead">Berlaku untuk Tahsin maupun Tahfidz, dengan jadwal weekdays atau weekends.</p>
-    </div>
+    <h2 class="sr-only">Paket Belajar</h2>
 
     <div class="pricing-grid">
       <div class="pricing-card reveal">
@@ -1122,6 +1121,7 @@
         <a href="#daftar" class="btn btn-secondary" data-daftar data-tier="platinum">Pilih Platinum</a>
       </div>
     </div>
+    <p class="pricing-note">Berlaku untuk Tahsin maupun Tahfidz.</p>
   </div>
 </section>
 
