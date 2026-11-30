@@ -1230,6 +1230,33 @@
   .bd-renew-total strong{font-size:20px;color:#76541f}
   .bd-renew-link{box-sizing:border-box;width:100%;padding:12px;border:1px solid #d8d5ce;border-radius:10px;font:inherit;color:#222;background:#fff}
   .bd-renew-dialog a.bd-detail-close{display:inline-flex;align-items:center;text-decoration:none}
+  .bd-renew-dialog:focus,.bd-renew-dialog:focus-visible{outline:none}
+  .du-info{margin:4px 0 0;color:#6E6E73;font-size:14px;line-height:1.45}
+  .du-tanya{margin:18px 0 10px;font-size:18px;font-weight:700;color:#1D1D1F}
+  .du-pilihan{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .du-opsi{display:grid;gap:4px;justify-items:start;text-align:left;min-height:96px;padding:16px;border:1px solid #E4DED2;border-radius:16px;background:#fff;font:inherit;cursor:pointer;box-sizing:border-box}
+  .du-opsi b{font-size:18px;color:#1D1D1F}
+  .du-opsi .du-harga{font-size:16px;font-weight:700;color:#8A6D3B}
+  .du-opsi small{font-size:12px;color:#6E6E73}
+  .du-opsi:hover:not(:disabled){border-color:#8A6D3B;background:#FBF7EE}
+  .du-opsi:disabled{opacity:.55;cursor:default}
+  .du-status{margin:12px 0 0;color:#6E6E73;font-size:14px;line-height:1.45}
+  .du-invoice{border:1px solid #E4DED2;border-radius:16px;padding:16px;background:#fff;margin-top:6px}
+  .du-pill{display:inline-block;padding:4px 10px;border-radius:999px;background:#FFF4DE;color:#7A5200;font-size:12px;font-weight:600}
+  .du-pill-bukti{background:#E6F4EA;color:#1E6B34}
+  .du-nama{margin:10px 0 8px;font-size:18px}
+  .du-rincian{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
+  .du-rincian dt{color:#6E6E73}
+  .du-rincian dd{margin:0;color:#1D1D1F;font-weight:500;overflow-wrap:anywhere}
+  .du-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px dashed #E4DED2}
+  .du-total strong{font-size:22px;color:#76541F}
+  .du-aksi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .du-tombol{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid #D9C49A;border-radius:999px;background:#fff;color:#76541F;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;box-sizing:border-box}
+  .du-tombol-wa{background:#1F7A3C;border-color:#1F7A3C;color:#fff}
+  .du-tombol-utama{display:flex;width:100%;margin-top:10px;background:#8C6526;border-color:#8C6526;color:#fff}
+  .du-tombol-utama.is-tegas{background:#1D1D1F;border-color:#1D1D1F}
+  .du-selesai{margin:14px 0;font-size:16px;line-height:1.5}
+  @media(max-width:420px){.du-pilihan{grid-template-columns:1fr}}
   .adm-peserta-kartu .bd-after-aksi{margin-top:12px}
   .adm-murid-tabel td:last-child{min-width:190px}
   .bd-edit-dialog{width:min(680px,calc(100vw - 28px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:18px;box-shadow:0 20px 70px #0004}
@@ -3387,92 +3414,187 @@
     if(!panel.hidden)muatSampahAfterSales();
   });
 
-  function bukaFormDaftarUlang(x,tombol) {
-    if(!x||!x.id)return;
-    var dlg=document.createElement('dialog');dlg.className='bd-detail-dialog bd-renew-dialog';
-    var form=document.createElement('form');form.className='bd-edit-form';
-    var head=document.createElement('div');head.className='bd-detail-head';
-    var title=document.createElement('h2');title.textContent='Buat order daftar ulang';head.appendChild(title);
-    var close=document.createElement('button');close.type='button';close.className='bd-detail-close';close.textContent='Tutup';close.addEventListener('click',function(){dlg.close();dlg.remove();});head.appendChild(close);form.appendChild(head);
-    var note=pkEl('p','bd-renew-note','Order baru akan dibuat untuk '+(x.nama||'peserta ini')+'. Data lama tetap tersimpan. Tautan transfer khusus akan muncul setelah disimpan.');form.appendChild(note);
-    var grid=document.createElement('div');grid.className='bd-edit-grid';
-    function field(label,name,opts,value,type){
-      var l=document.createElement('label');l.className='bd-edit-field';var cap=document.createElement('span');cap.textContent=label;l.appendChild(cap);
-      var el;
-      if(opts){el=document.createElement('select');opts.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];el.appendChild(op);});}
-      else{el=document.createElement('input');el.type=type||'text';}
-      el.name=name;if(value!==undefined&&value!==null)el.value=String(value);l.appendChild(el);grid.appendChild(l);return el;
+  /* Daftar ulang sederhana: pilih 1 atau 3 bulan → invoice → salin / WhatsApp → sudah bayar.
+     Periode, gelombang, jam, jumlah peserta, dan rekening diambil dari data peserta saat ini. */
+  var REKENING_DU = { 'BSI': '7103439840', 'BCA Syariah': '0552004772', 'Mandiri': '1370022421529', 'CIMB Niaga': '763163454100', 'BRI': '307001011600508' };
+  var TARIF_DU = { silver: { 1: 199000, 3: 525000 }, gold: { 1: 349000, 3: 921000 }, platinum: { 1: 499000, 3: 1317000 } };
+  function rpDU(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+  function gelDU(k) { return k === 'gelombang_1' ? 'Gelombang 1' : (k === 'gelombang_2' ? 'Gelombang 2' : '—'); }
+  function periodeDU(l) { var m = String(l || '').match(/^P(\d+)(?:-3BLN-P(\d+))?$/); return m ? (m[2] ? 'P' + m[1] + ' – P' + m[2] : 'P' + m[1]) : (l || '—'); }
+  function bukaFormDaftarUlang(x, tombol) {
+    if (!x || !x.id) return;
+    var dlg = document.createElement('dialog'); dlg.className = 'bd-detail-dialog bd-renew-dialog';
+    var box = document.createElement('div'); box.className = 'bd-detail-box du-box';
+    dlg.appendChild(box); document.body.appendChild(dlg);
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) tutup(); });
+    dlg.showModal();
+    function tutup() { dlg.close(); dlg.remove(); }
+    var status = pkEl('p', 'du-status', ''); status.setAttribute('role', 'status');
+    function kepala(judul) {
+      box.innerHTML = '';
+      status.textContent = '';
+      var head = document.createElement('div'); head.className = 'bd-detail-head';
+      head.appendChild(pkEl('h2', '', judul));
+      var c = pkEl('button', 'bd-detail-close', 'Tutup'); c.type = 'button'; c.addEventListener('click', tutup); head.appendChild(c);
+      box.appendChild(head);
     }
-    var dur=field('Durasi','durasi',[['1','1 bulan'],['3','3 bulan']],1);
-    var peserta=field('Jumlah peserta','peserta',null,x.peserta||1,'number');peserta.min='1';peserta.max='10';peserta.required=true;
-    var jam=field('Jam mulai','jam_diminta',null,x.jam_diminta?String(x.jam_diminta).slice(0,5):'','time');jam.required=true;
-    var bank=field('Rekening tujuan transfer','bank_pembayaran',[
-      ['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508']
-    ],'');bank.required=true;
-    var schedule=field('Periode dan gelombang','jadwal',[],'');
-    schedule.required=true;
-    var totalLabel=document.createElement('div');totalLabel.className='bd-renew-total';totalLabel.innerHTML='<span>Total order</span><strong>Memuat harga…</strong>';grid.appendChild(totalLabel);
-    form.appendChild(grid);
-    var status=pkEl('p','bd-detail-status','Memuat jadwal tersedia…');status.setAttribute('role','status');form.appendChild(status);
-    var foot=document.createElement('div');foot.className='bd-edit-footer';
-    var cancel=document.createElement('button');cancel.type='button';cancel.className='bd-detail-close';cancel.textContent='Batal';cancel.addEventListener('click',function(){dlg.close();dlg.remove();});
-    var save=document.createElement('button');save.type='submit';save.className='bd-edit-save';save.textContent='Buat order & tautan pembayaran';foot.appendChild(cancel);foot.appendChild(save);form.appendChild(foot);
-    dlg.appendChild(form);document.body.appendChild(dlg);dlg.addEventListener('click',function(e){if(e.target===dlg){dlg.close();dlg.remove();}});dlg.showModal();
-    var tarif={silver:{1:199000,3:525000},gold:{1:349000,3:921000},platinum:{1:499000,3:1317000}};
-    function fmt(n){return 'Rp '+Number(n||0).toLocaleString('id-ID');}
-    function updateTotal(){var k=String(x.kelas||'').toLowerCase(),d=Number(dur.value),n=Math.max(1,Number(peserta.value)||1),v=tarif[k]&&tarif[k][d];totalLabel.querySelector('strong').textContent=v?fmt(v*n):'Paket belum dikenali';}
-    dur.addEventListener('change',updateTotal);peserta.addEventListener('input',updateTotal);updateTotal();
-    if(tombol)tombol.disabled=true;
-    sb.rpc('admin_jadwal_gelombang').then(function(r){
-      if(tombol)tombol.disabled=false;
-      if(r.error||!Array.isArray(r.data)){status.textContent='Jadwal belum bisa dimuat. Coba lagi.';return;}
-      var hariIni=new Date();hariIni.setHours(0,0,0,0);
-      function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-      var akhirLama=x.periode_berakhir?new Date(String(x.periode_berakhir).slice(0,10)+'T00:00:00'):null;
-      var m=String(x.periode_label||'').match(/-3BLN-P([0-9]+)$/)||String(x.periode_label||'').match(/^P([0-9]+)/);
-      if(!akhirLama&&m){
-        var n=Number(m[1]),kodeLama=x.gelombang;
-        var oldRows=r.data.filter(function(g){return g.periode==='P'+n&&(!kodeLama||g.kode===kodeLama);});
-        if(oldRows.length)akhirLama=new Date(Math.max.apply(null,oldRows.map(function(g){return new Date(String(g.berakhir).slice(0,10)+'T00:00:00').getTime();})));
-      }
-      if(!akhirLama&&x.tanggal_halaqah){akhirLama=new Date(String(x.tanggal_halaqah).slice(0,10)+'T00:00:00');akhirLama.setMonth(akhirLama.getMonth()+Math.max(1,Number(x.durasi)||1));akhirLama.setDate(akhirLama.getDate()-1);}
-      var palingAwal=new Date(Math.max(hariIni.getTime(),akhirLama?akhirLama.getTime()+86400000:hariIni.getTime()));
-      var data=r.data.filter(function(g){return g&&g.periode&&g.kode&&String(g.mulai).slice(0,10)>=dateKey(palingAwal);});
-      data.sort(function(a,b){return String(a.mulai).localeCompare(String(b.mulai));});
-      function isiJadwal(){
-        var durasi=Number(dur.value);schedule.innerHTML='';
-        var kosong=document.createElement('option');kosong.value='';kosong.textContent='Pilih periode dan gelombang';schedule.appendChild(kosong);
-        var cocok=data.filter(function(g){var p=Number(String(g.periode).replace(/^P/i,''));return !!r.data.find(function(t){return t.periode==='P'+(p+durasi-1)&&t.kode===g.kode;});});
-        cocok.forEach(function(g){var op=document.createElement('option');op.value=g.periode+'|'+g.kode;op.textContent=g.periode+' · '+(g.kode==='gelombang_1'?'Gelombang 1':'Gelombang 2')+' · mulai '+String(g.mulai).slice(0,10);op.dataset.periode=g.periode;op.dataset.kode=g.kode;schedule.appendChild(op);});
-        if(!cocok.length){status.textContent='Belum ada jadwal yang cocok untuk durasi '+durasi+' bulan setelah masa belajar saat ini.';save.disabled=true;}
-        else{status.textContent='Program: '+(x.program||'—')+' · Paket: '+(x.kelas||'—')+'. Jadwal harus dimulai setelah masa belajar saat ini.';save.disabled=false;}
-        updateTotal();
-      }
-      dur.addEventListener('change',isiJadwal);isiJadwal();
-      schedule.addEventListener('change',updateTotal);
-    }).catch(function(){if(tombol)tombol.disabled=false;status.textContent='Jadwal belum bisa dimuat. Coba lagi.';});
-    form.addEventListener('submit',function(e){
-      e.preventDefault();if(!form.reportValidity())return;
-      var opt=schedule.options[schedule.selectedIndex];
-      if(!opt||!opt.dataset.periode){status.textContent='Pilih periode dan gelombang terlebih dahulu.';return;}
-      save.disabled=true;status.textContent='Membuat order…';
-      sb.rpc('admin_buat_daftar_ulang',{p_id:Number(x.id),p_data:{durasi:Number(dur.value),peserta:Number(peserta.value),jam_diminta:jam.value,bank_pembayaran:bank.value,periode:opt.dataset.periode,gelombang:opt.dataset.kode}}).then(function(z){
-        if(z.error||!z.data){save.disabled=false;status.textContent=z.error&&z.error.message||'Order belum berhasil dibuat.';return;}
-        var url=location.origin+'/pembayaran?token='+encodeURIComponent(z.data.token);
-        form.innerHTML='';
-        var h=document.createElement('h2');h.textContent='Tautan pembayaran siap';form.appendChild(h);
-        var p=pkEl('p','bd-renew-note','Order '+z.data.periode_label+' · '+(z.data.gelombang==='gelombang_1'?'Gelombang 1':'Gelombang 2')+' · '+fmt(z.data.total)+'. Bagikan tautan ini kepada peserta. Order lama tidak berubah.');form.appendChild(p);
-        var input=document.createElement('input');input.type='url';input.readOnly=true;input.value=url;input.className='bd-renew-link';form.appendChild(input);
-        var actions=document.createElement('div');actions.className='bd-edit-footer';
-        var copy=document.createElement('button');copy.type='button';copy.className='bd-edit-save';copy.textContent='Salin tautan';copy.addEventListener('click',function(){function fallback(){input.focus();input.select();try{var ok=document.execCommand('copy');copy.textContent=ok?'Tersalin':'Pilih dan salin tautan';}catch(e){copy.textContent='Pilih dan salin tautan';}}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){copy.textContent='Tersalin';},fallback);else fallback();});
-        var text='Assalamu’alaikum '+(x.nama||'')+', berikut tautan pembayaran daftar ulang program '+(x.program||'')+' untuk '+z.data.periode_label+' ('+(z.data.gelombang==='gelombang_1'?'Gelombang 1':'Gelombang 2')+'), total '+fmt(z.data.total)+': '+url;
-        var wa=String(x.wa||'').replace(/\D/g,'');if(wa.indexOf('0')===0)wa='62'+wa.slice(1);if(wa&&wa.indexOf('62')!==0)wa='62'+wa;
-        var link=document.createElement('a');link.className='bd-detail-close';link.textContent='Buka WhatsApp peserta';link.target='_blank';link.rel='noopener';link.href='https://wa.me/'+wa+'?text='+encodeURIComponent(text);
-        actions.appendChild(copy);if(wa)actions.appendChild(link);
-        var done=document.createElement('button');done.type='button';done.className='bd-detail-close';done.textContent='Selesai';done.addEventListener('click',function(){dlg.close();dlg.remove();});actions.appendChild(done);form.appendChild(actions);
-        muatMurid();muatMenungguMasukGrup();
-      }).catch(function(){save.disabled=false;status.textContent='Order belum berhasil dibuat. Coba lagi.';});
+    var peserta = Math.max(1, Number(x.peserta) || 1);
+    var bank = REKENING_DU[x.bank_pembayaran] ? x.bank_pembayaran : 'BSI';
+    var kelas = String(x.kelas || '').toLowerCase();
+    kepala('Daftar ulang · ' + (x.nama || ''));
+    box.appendChild(pkEl('p', 'du-status', 'Memuat…'));
+    if (tombol) tombol.disabled = true;
+    Promise.all([sb.rpc('admin_daftar_ulang_terbuka', { p_lama: Number(x.id) }), sb.rpc('admin_jadwal_gelombang')]).then(function (h) {
+      if (tombol) tombol.disabled = false;
+      var jadwal = (!h[1].error && Array.isArray(h[1].data)) ? h[1].data : [];
+      if (!h[0].error && h[0].data) { tampilInvoice(h[0].data); return; }
+      pilihDurasi(jadwal);
+    }).catch(function () {
+      if (tombol) tombol.disabled = false;
+      kepala('Daftar ulang'); box.appendChild(pkEl('p', 'du-status', 'Data belum bisa dimuat. Coba lagi.'));
     });
+
+    /* Periode berikutnya: setelah masa belajar sekarang selesai, gelombang yang sama */
+    function jadwalOtomatis(jadwal, durasi) {
+      function tgl(t) { return new Date(String(t).slice(0, 10) + 'T00:00:00'); }
+      function kunci(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+      var hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
+      var akhir = x.periode_berakhir ? tgl(x.periode_berakhir) : null;
+      var m = String(x.periode_label || '').match(/-3BLN-P([0-9]+)$/) || String(x.periode_label || '').match(/^P([0-9]+)/);
+      if (!akhir && m) {
+        var baris = jadwal.filter(function (g) { return g.periode === 'P' + m[1] && (!x.gelombang || g.kode === x.gelombang); });
+        if (baris.length) akhir = new Date(Math.max.apply(null, baris.map(function (g) { return tgl(g.berakhir).getTime(); })));
+      }
+      if (!akhir && x.tanggal_halaqah) { akhir = tgl(x.tanggal_halaqah); akhir.setMonth(akhir.getMonth() + Math.max(1, Number(x.durasi) || 1)); akhir.setDate(akhir.getDate() - 1); }
+      var awal = new Date(Math.max(hariIni.getTime(), akhir ? akhir.getTime() + 86400000 : hariIni.getTime()));
+      function cari(pakaiGel) {
+        return jadwal.filter(function (g) {
+          if (!g || !g.periode || !g.kode || String(g.mulai).slice(0, 10) < kunci(awal)) return false;
+          if (pakaiGel && x.gelombang && g.kode !== x.gelombang) return false;
+          var n = Number(String(g.periode).replace(/^P/i, ''));
+          return jadwal.some(function (t) { return t.periode === 'P' + (n + durasi - 1) && t.kode === g.kode; });
+        }).sort(function (a, b) { return String(a.mulai).localeCompare(String(b.mulai)); })[0];
+      }
+      var g = cari(true) || cari(false);
+      return g ? { periode: g.periode, kode: g.kode, mulai: g.mulai } : null;
+    }
+
+    function pilihDurasi(jadwal) {
+      kepala('Daftar ulang · ' + (x.nama || ''));
+      box.appendChild(pkEl('p', 'du-info', [x.program, x.kelas ? 'Paket ' + kelasLabel(x.kelas) : '', x.pengampu_nama].filter(Boolean).join(' · ')));
+      box.appendChild(pkEl('p', 'du-tanya', 'Mau lanjut berapa bulan?'));
+      var pilihan = document.createElement('div'); pilihan.className = 'du-pilihan';
+      [1, 3].forEach(function (durasi) {
+        var j = jadwalOtomatis(jadwal, durasi);
+        var harga = TARIF_DU[kelas] && TARIF_DU[kelas][durasi] ? TARIF_DU[kelas][durasi] * peserta : null;
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'du-opsi';
+        b.appendChild(pkEl('b', '', durasi + ' bulan'));
+        b.appendChild(pkEl('span', 'du-harga', harga ? rpDU(harga) : 'Harga belum dikenali'));
+        b.appendChild(pkEl('small', '', j ? (durasi === 1 ? j.periode : j.periode + ' – P' + (Number(j.periode.slice(1)) + 2)) + ' · ' + gelDU(j.kode) : 'Jadwal belum tersedia'));
+        b.disabled = !j;
+        b.addEventListener('click', function () { buat(durasi, j); });
+        pilihan.appendChild(b);
+      });
+      box.appendChild(pilihan);
+      box.appendChild(status);
+    }
+
+    function buat(durasi, j) {
+      box.querySelectorAll('.du-opsi').forEach(function (b) { b.disabled = true; });
+      status.textContent = 'Membuat invoice…';
+      sb.rpc('admin_buat_daftar_ulang', { p_id: Number(x.id), p_data: {
+        durasi: durasi, peserta: peserta, jam_diminta: x.jam_diminta ? String(x.jam_diminta).slice(0, 5) : '',
+        bank_pembayaran: bank, periode: j.periode, gelombang: j.kode } }).then(function (z) {
+        if (z.error || !z.data) {
+          box.querySelectorAll('.du-opsi').forEach(function (b) { b.disabled = false; });
+          status.textContent = ((z.error && z.error.message) || 'Invoice belum berhasil dibuat.') + ' Kalau ada data yang kurang, pencet Edit data dulu.';
+          return;
+        }
+        var d = z.data; d.durasi = durasi; d.peserta = peserta; d.bank_pembayaran = bank; d.status = 'menunggu_bayar';
+        tampilInvoice(d);
+        muatMurid(); muatMenungguMasukGrup();
+      }).catch(function () {
+        box.querySelectorAll('.du-opsi').forEach(function (b) { b.disabled = false; });
+        status.textContent = 'Invoice belum berhasil dibuat. Coba lagi.';
+      });
+    }
+
+    function teksInvoice(d, url) {
+      var bk = d.bank_pembayaran || bank;
+      return 'Assalamu’alaikum ' + (x.nama || '') + ',\n\n' +
+        'Invoice daftar ulang Mahkota Tahfizh Online\n' +
+        'Program: ' + (x.program || '-') + '\n' +
+        'Paket: ' + kelasLabel(x.kelas) + '\n' +
+        'Durasi: ' + d.durasi + ' bulan (' + periodeDU(d.periode_label) + ', ' + gelDU(d.gelombang) + ')\n' +
+        'Mulai: ' + tglPeriode(d.tanggal_mulai) + '\n' +
+        (Number(d.peserta) > 1 ? 'Jumlah peserta: ' + d.peserta + '\n' : '') +
+        'Total: ' + rpDU(d.total) + '\n\n' +
+        'Transfer ke ' + bk + ' ' + (REKENING_DU[bk] || '') + '\n' +
+        'Kirim bukti transfer di: ' + url + '\n\nJazakumullahu khairan.';
+    }
+
+    function tampilInvoice(d) {
+      kepala('Invoice daftar ulang');
+      var url = location.origin + '/pembayaran?token=' + encodeURIComponent(d.token || '');
+      var inv = document.createElement('div'); inv.className = 'du-invoice';
+      var pill = pkEl('span', 'du-pill' + (d.status === 'menunggu_verifikasi' ? ' du-pill-bukti' : ''), d.status === 'menunggu_verifikasi' ? 'Bukti transfer masuk' : 'Menunggu pembayaran');
+      inv.appendChild(pill);
+      inv.appendChild(pkEl('h3', 'du-nama', x.nama || ''));
+      var dl = document.createElement('dl'); dl.className = 'du-rincian';
+      var bk = d.bank_pembayaran || bank;
+      [['Program', x.program || '—'], ['Paket', kelasLabel(x.kelas)], ['Durasi', (d.durasi || '—') + ' bulan'],
+       ['Periode', periodeDU(d.periode_label)], ['Gelombang', gelDU(d.gelombang)],
+       ['Mulai', tglPeriode(d.tanggal_mulai)], ['Selesai', tglPeriode(d.tanggal_berakhir)],
+       ['Pengajar', x.pengampu_nama || '—'], ['Transfer ke', bk + ' · ' + (REKENING_DU[bk] || '')]].forEach(function (r) {
+        dl.appendChild(pkEl('dt', '', r[0])); dl.appendChild(pkEl('dd', '', r[1]));
+      });
+      if (Number(d.peserta) > 1) { dl.appendChild(pkEl('dt', '', 'Jumlah peserta')); dl.appendChild(pkEl('dd', '', String(d.peserta))); }
+      inv.appendChild(dl);
+      var total = document.createElement('div'); total.className = 'du-total';
+      total.appendChild(pkEl('span', '', 'Total'));
+      total.appendChild(pkEl('strong', '', rpDU(d.total)));
+      inv.appendChild(total);
+      box.appendChild(inv);
+
+      var teks = teksInvoice(d, url);
+      var aksi = document.createElement('div'); aksi.className = 'du-aksi';
+      var salin = pkEl('button', 'du-tombol', 'Salin invoice'); salin.type = 'button';
+      salin.addEventListener('click', function () {
+        function cadangan() {
+          var ta = document.createElement('textarea'); ta.value = teks; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); salin.textContent = 'Tersalin'; } catch (e) { salin.textContent = 'Gagal menyalin'; }
+          ta.remove();
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(teks).then(function () { salin.textContent = 'Tersalin'; }, cadangan);
+        else cadangan();
+        setTimeout(function () { salin.textContent = 'Salin invoice'; }, 2500);
+      });
+      aksi.appendChild(salin);
+      var wa = String(x.wa || '').replace(/\D/g, ''); if (wa.indexOf('0') === 0) wa = '62' + wa.slice(1);
+      if (wa) {
+        var kirim = document.createElement('a'); kirim.className = 'du-tombol du-tombol-wa'; kirim.textContent = 'WhatsApp peserta';
+        kirim.target = '_blank'; kirim.rel = 'noopener'; kirim.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(teks);
+        aksi.appendChild(kirim);
+      }
+      box.appendChild(aksi);
+
+      var bayar = pkEl('button', 'du-tombol du-tombol-utama', 'Sudah bayar, verifikasi'); bayar.type = 'button';
+      bayar.addEventListener('click', function () {
+        tombolTegas(bayar, 'Sudah bayar, verifikasi', 'Yakin transfer sudah masuk?', function () {
+          bayar.disabled = true; status.textContent = 'Memverifikasi…';
+          sb.rpc('admin_verifikasi_daftar_ulang', { p_id: Number(d.id) }).then(function (r) {
+            if (r.error) { bayar.disabled = false; status.textContent = r.error.message || 'Belum bisa diverifikasi.'; return; }
+            kepala('Daftar ulang berhasil');
+            box.appendChild(pkEl('p', 'du-selesai', (x.nama || 'Peserta') + ' lanjut ' + periodeDU(d.periode_label) + ' (' + gelDU(d.gelombang) + ')' + (x.pengampu_nama ? ' bersama ' + x.pengampu_nama : '') + '.'));
+            var ok = pkEl('button', 'du-tombol du-tombol-utama', 'Selesai'); ok.type = 'button'; ok.addEventListener('click', tutup);
+            box.appendChild(ok);
+            muatMurid(); muatMenungguMasukGrup();
+          }).catch(function () { bayar.disabled = false; status.textContent = 'Belum bisa diverifikasi. Coba lagi.'; });
+        });
+      });
+      box.appendChild(bayar);
+      box.appendChild(status);
+    }
   }
 
   function bukaDetailAfterSales(p, tombol) {
