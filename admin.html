@@ -107,13 +107,27 @@
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding-block: var(--adm-s-4, 16px);
     padding-left: max(16px, env(safe-area-inset-left, 0px));
-    padding-right: max(16px, env(safe-area-inset-right, 0px));
-    background: var(--adm-surface, #FFFFFF);
-    border-bottom: 1px solid var(--adm-line, #ECE7DE);
-    position: sticky; top: 0; z-index: 5; box-sizing: border-box;
-  }
-  .adm-topbar-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .adm-topbar-nama { font-weight: 700; font-size: var(--adm-lg, 18px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    padding-right: max(16px  select * into v_existing from public.pendaftaran u
+  where u.daftar_ulang_dari=p_id
+    and u.status='menunggu_bayar' and u.batas_bayar>=now()
+  order by u.dibuat_at desc,u.id desc limit 1;
+  if found then
+    if v_existing.token_pembayaran is null then
+      raise exception 'Order daftar ulang sudah ada, tetapi tautan pembayarannya perlu dibantu admin';
+    end if;
+    return json_build_object(
+      'berhasil',true,'existing',true,'id',v_existing.id,'token',v_existing.token_pembayaran,
+      'total',v_existing.total,'periode_label',v_existing.periode_label,'gelombang',v_existing.gelombang,
+      'tanggal_mulai',v_existing.tanggal_halaqah,'tanggal_berakhir',v_existing.periode_berakhir
+    );
+  end if;
+  if exists (
+    select 1 from public.pendaftaran u
+    where u.daftar_ulang_dari=p_id
+      and (u.status='menunggu_verifikasi' or u.status='diterima')
+  ) then
+    raise exception 'Daftar ulang sebelumnya sedang diverifikasi atau sudah diterima. Lanjutkan dari data After Sales terbaru.';
+  end if;dm-topbar-nama { font-weight: 700; font-size: var(--adm-lg, 18px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* Di HP, merek tampil di bawah "Admin" */
   @media (max-width: 899px) {
     #topCari { display: none; }
@@ -1224,6 +1238,12 @@
   .bd-lihat-detail,.bd-edit-data,.bd-hapus-data,.bd-edit-save,.bd-restore,.bd-detail-close{border:1px solid #d9c49a;border-radius:999px;padding:8px 12px;background:#fff;color:#76541f;font:inherit;font-weight:600;font-size:13px;cursor:pointer}
   .bd-edit-save,.bd-restore{background:#8c6526;color:#fff}
   .bd-hapus-data{color:#b42318;border-color:#e8c7c3}
+  .bd-renew-dialog{width:min(680px,calc(100vw - 28px));max-height:calc(100dvh - 32px)}
+  .bd-renew-note{color:#665b48;line-height:1.5;margin:8px 0 16px}
+  .bd-renew-total{display:grid;gap:4px;align-content:center;padding:12px;border-radius:10px;background:#f7f1e5;color:#5b554b}
+  .bd-renew-total strong{font-size:20px;color:#76541f}
+  .bd-renew-link{box-sizing:border-box;width:100%;padding:12px;border:1px solid #d8d5ce;border-radius:10px;font:inherit;color:#222;background:#fff}
+  .bd-renew-dialog a.bd-detail-close{display:inline-flex;align-items:center;text-decoration:none}
   .adm-peserta-kartu .bd-after-aksi{margin-top:12px}
   .adm-murid-tabel td:last-child{min-width:190px}
   .bd-edit-dialog{width:min(680px,calc(100vw - 28px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:18px;box-shadow:0 20px 70px #0004}
@@ -1865,7 +1885,7 @@
           <button type="button" class="hq-status-pil" data-st="hampir" aria-pressed="false">Hampir</button>
           <button type="button" class="hq-status-pil" data-st="penuh" aria-pressed="false">Penuh</button>
         </div>
-        <p class="hq-legenda">Bisa: di bawah 70% · Hampir: 70–89% · Penuh: 90% ke atas</p>
+        <p class="hq-legenda">Bisa: di bawah 70% · Hampir: 70–89% · Penuh: 90% ke atas</p> <p class="hq-legenda">Daftar memuat semua guru aktif lintas periode; guru nonaktif tetap tampil jika masih memiliki murid di periode terpilih.</p>
         <div class="adm-halaqoh-filter" role="group" aria-label="Filter jenis kelamin">
           <button type="button" class="adm-halaqoh-pil adm-halaqoh-pil-aktif adm-halaqoh-jk" data-jk="semua" aria-pressed="true">Semua</button>
           <button type="button" class="adm-halaqoh-pil adm-halaqoh-jk" data-jk="ikhwan" aria-pressed="false">Ikhwan</button>
@@ -3380,6 +3400,95 @@
     bdSampahToggle.textContent=panel.hidden?'Buka Tempat Sampah':'Tutup Tempat Sampah';
     if(!panel.hidden)muatSampahAfterSales();
   });
+
+  function bukaFormDaftarUlang(x,tombol) {
+    if(!x||!x.id)return;
+    var dlg=document.createElement('dialog');dlg.className='bd-detail-dialog bd-renew-dialog';
+    var form=document.createElement('form');form.className='bd-edit-form';
+    var head=document.createElement('div');head.className='bd-detail-head';
+    var title=document.createElement('h2');title.textContent='Buat order daftar ulang';head.appendChild(title);
+    var close=document.createElement('button');close.type='button';close.className='bd-detail-close';close.textContent='Tutup';close.addEventListener('click',function(){dlg.close();dlg.remove();});head.appendChild(close);form.appendChild(head);
+    var note=pkEl('p','bd-renew-note','Order baru akan dibuat untuk '+(x.nama||'peserta ini')+'. Data lama tetap tersimpan. Tautan transfer khusus akan muncul setelah disimpan.');form.appendChild(note);
+    var grid=document.createElement('div');grid.className='bd-edit-grid';
+    function field(label,name,opts,value,type){
+      var l=document.createElement('label');l.className='bd-edit-field';var cap=document.createElement('span');cap.textContent=label;l.appendChild(cap);
+      var el;
+      if(opts){el=document.createElement('select');opts.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];el.appendChild(op);});}
+      else{el=document.createElement('input');el.type=type||'text';}
+      el.name=name;if(value!==undefined&&value!==null)el.value=String(value);l.appendChild(el);grid.appendChild(l);return el;
+    }
+    var dur=field('Durasi','durasi',[['1','1 bulan'],['3','3 bulan']],1);
+    var peserta=field('Jumlah peserta','peserta',null,x.peserta||1,'number');peserta.min='1';peserta.max='10';peserta.required=true;
+    var jam=field('Jam mulai','jam_diminta',null,x.jam_diminta?String(x.jam_diminta).slice(0,5):'','time');jam.required=true;
+    var bank=field('Rekening tujuan transfer','bank_pembayaran',[
+      ['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508']
+    ],'');bank.required=true;
+    var schedule=field('Periode dan gelombang','jadwal',[],'');
+    schedule.required=true;
+    var totalLabel=document.createElement('div');totalLabel.className='bd-renew-total';totalLabel.innerHTML='<span>Total order</span><strong>Memuat harga…</strong>';grid.appendChild(totalLabel);
+    form.appendChild(grid);
+    var status=pkEl('p','bd-detail-status','Memuat jadwal tersedia…');status.setAttribute('role','status');form.appendChild(status);
+    var foot=document.createElement('div');foot.className='bd-edit-footer';
+    var cancel=document.createElement('button');cancel.type='button';cancel.className='bd-detail-close';cancel.textContent='Batal';cancel.addEventListener('click',function(){dlg.close();dlg.remove();});
+    var save=document.createElement('button');save.type='submit';save.className='bd-edit-save';save.textContent='Buat order & tautan pembayaran';foot.appendChild(cancel);foot.appendChild(save);form.appendChild(foot);
+    dlg.appendChild(form);document.body.appendChild(dlg);dlg.addEventListener('click',function(e){if(e.target===dlg){dlg.close();dlg.remove();}});dlg.showModal();
+    var tarif={silver:{1:199000,3:525000},gold:{1:349000,3:921000},platinum:{1:499000,3:1317000}};
+    function fmt(n){return 'Rp '+Number(n||0).toLocaleString('id-ID');}
+    function updateTotal(){var k=String(x.kelas||'').toLowerCase(),d=Number(dur.value),n=Math.max(1,Number(peserta.value)||1),v=tarif[k]&&tarif[k][d];totalLabel.querySelector('strong').textContent=v?fmt(v*n):'Paket belum dikenali';}
+    dur.addEventListener('change',updateTotal);peserta.addEventListener('input',updateTotal);updateTotal();
+    if(tombol)tombol.disabled=true;
+    sb.rpc('admin_jadwal_gelombang').then(function(r){
+      if(tombol)tombol.disabled=false;
+      if(r.error||!Array.isArray(r.data)){status.textContent='Jadwal belum bisa dimuat. Coba lagi.';return;}
+      var hariIni=new Date();hariIni.setHours(0,0,0,0);
+      function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+      var akhirLama=x.periode_berakhir?new Date(String(x.periode_berakhir).slice(0,10)+'T00:00:00'):null;
+      var m=String(x.periode_label||'').match(/-3BLN-P([0-9]+)$/)||String(x.periode_label||'').match(/^P([0-9]+)/);
+      if(!akhirLama&&m){
+        var n=Number(m[1]),kodeLama=x.gelombang;
+        var oldRows=r.data.filter(function(g){return g.periode==='P'+n&&(!kodeLama||g.kode===kodeLama);});
+        if(oldRows.length)akhirLama=new Date(Math.max.apply(null,oldRows.map(function(g){return new Date(String(g.berakhir).slice(0,10)+'T00:00:00').getTime();})));
+      }
+      if(!akhirLama&&x.tanggal_halaqah){akhirLama=new Date(String(x.tanggal_halaqah).slice(0,10)+'T00:00:00');akhirLama.setMonth(akhirLama.getMonth()+Math.max(1,Number(x.durasi)||1));akhirLama.setDate(akhirLama.getDate()-1);}
+      var palingAwal=new Date(Math.max(hariIni.getTime(),akhirLama?akhirLama.getTime()+86400000:hariIni.getTime()));
+      var data=r.data.filter(function(g){return g&&g.periode&&g.kode&&String(g.mulai).slice(0,10)>=dateKey(palingAwal);});
+      data.sort(function(a,b){return String(a.mulai).localeCompare(String(b.mulai));});
+      function isiJadwal(){
+        var durasi=Number(dur.value);schedule.innerHTML='';
+        var kosong=document.createElement('option');kosong.value='';kosong.textContent='Pilih periode dan gelombang';schedule.appendChild(kosong);
+        var cocok=data.filter(function(g){var p=Number(String(g.periode).replace(/^P/i,''));return !!r.data.find(function(t){return t.periode==='P'+(p+durasi-1)&&t.kode===g.kode;});});
+        cocok.forEach(function(g){var op=document.createElement('option');op.value=g.periode+'|'+g.kode;op.textContent=g.periode+' · '+(g.kode==='gelombang_1'?'Gelombang 1':'Gelombang 2')+' · mulai '+String(g.mulai).slice(0,10);op.dataset.periode=g.periode;op.dataset.kode=g.kode;schedule.appendChild(op);});
+        if(!cocok.length){status.textContent='Belum ada jadwal yang cocok untuk durasi '+durasi+' bulan setelah masa belajar saat ini.';save.disabled=true;}
+        else{status.textContent='Program: '+(x.program||'—')+' · Paket: '+(x.kelas||'—')+'. Jadwal harus dimulai setelah masa belajar saat ini.';save.disabled=false;}
+        updateTotal();
+      }
+      dur.addEventListener('change',isiJadwal);isiJadwal();
+      schedule.addEventListener('change',updateTotal);
+    }).catch(function(){if(tombol)tombol.disabled=false;status.textContent='Jadwal belum bisa dimuat. Coba lagi.';});
+    form.addEventListener('submit',function(e){
+      e.preventDefault();if(!form.reportValidity())return;
+      var opt=schedule.options[schedule.selectedIndex];
+      if(!opt||!opt.dataset.periode){status.textContent='Pilih periode dan gelombang terlebih dahulu.';return;}
+      save.disabled=true;status.textContent='Membuat order…';
+      sb.rpc('admin_buat_daftar_ulang',{p_id:Number(x.id),p_data:{durasi:Number(dur.value),peserta:Number(peserta.value),jam_diminta:jam.value,bank_pembayaran:bank.value,periode:opt.dataset.periode,gelombang:opt.dataset.kode}}).then(function(z){
+        if(z.error||!z.data){save.disabled=false;status.textContent=z.error&&z.error.message||'Order belum berhasil dibuat.';return;}
+        var url=location.origin+'/pembayaran?token='+encodeURIComponent(z.data.token);
+        form.innerHTML='';
+        var h=document.createElement('h2');h.textContent='Tautan pembayaran siap';form.appendChild(h);
+        var p=pkEl('p','bd-renew-note','Order '+z.data.periode_label+' · '+(z.data.gelombang==='gelombang_1'?'Gelombang 1':'Gelombang 2')+' · '+fmt(z.data.total)+'. Bagikan tautan ini kepada peserta. Order lama tidak berubah.');form.appendChild(p);
+        var input=document.createElement('input');input.type='url';input.readOnly=true;input.value=url;input.className='bd-renew-link';form.appendChild(input);
+        var actions=document.createElement('div');actions.className='bd-edit-footer';
+        var copy=document.createElement('button');copy.type='button';copy.className='bd-edit-save';copy.textContent='Salin tautan';copy.addEventListener('click',function(){function fallback(){input.focus();input.select();try{var ok=document.execCommand('copy');copy.textContent=ok?'Tersalin':'Pilih dan salin tautan';}catch(e){copy.textContent='Pilih dan salin tautan';}}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){copy.textContent='Tersalin';},fallback);else fallback();});
+        var text='Assalamu’alaikum '+(x.nama||'')+', berikut tautan pembayaran daftar ulang program '+(x.program||'')+' untuk '+z.data.periode_label+' ('+(z.data.gelombang==='gelombang_1'?'Gelombang 1':'Gelombang 2')+'), total '+fmt(z.data.total)+': '+url;
+        var wa=String(x.wa||'').replace(/\D/g,'');if(wa.indexOf('0')===0)wa='62'+wa.slice(1);if(wa&&wa.indexOf('62')!==0)wa='62'+wa;
+        var link=document.createElement('a');link.className='bd-detail-close';link.textContent='Buka WhatsApp peserta';link.target='_blank';link.rel='noopener';link.href='https://wa.me/'+wa+'?text='+encodeURIComponent(text);
+        actions.appendChild(copy);if(wa)actions.appendChild(link);
+        var done=document.createElement('button');done.type='button';done.className='bd-detail-close';done.textContent='Selesai';done.addEventListener('click',function(){dlg.close();dlg.remove();});actions.appendChild(done);form.appendChild(actions);
+        muatMurid();muatMenungguMasukGrup();
+      }).catch(function(){save.disabled=false;status.textContent='Order belum berhasil dibuat. Coba lagi.';});
+    });
+  }
+
   function bukaDetailAfterSales(p, tombol) {
     if (!p || !p.id) return;
     var dlg = document.createElement('dialog'); dlg.className = 'bd-detail-dialog';
@@ -3410,7 +3519,8 @@
       var actionBar=document.createElement('div');actionBar.className='bd-edit-footer';
       var editBtn=pkEl('button','bd-edit-save','Edit data');editBtn.type='button';editBtn.addEventListener('click',function(){dlg.close();dlg.remove();bukaEditAfterSales(x,editBtn);});
       var deleteBtn=pkEl('button','bd-hapus-data','Hapus');deleteBtn.type='button';deleteBtn.addEventListener('click',function(){dlg.close();dlg.remove();hapusAfterSales(x,deleteBtn);});
-      actionBar.appendChild(editBtn);actionBar.appendChild(deleteBtn);box.appendChild(actionBar);
+      var renewBtn=pkEl('button','bd-edit-save','Daftar ulang');renewBtn.type='button';renewBtn.addEventListener('click',function(){bukaFormDaftarUlang(x,renewBtn);});
+      actionBar.appendChild(renewBtn);actionBar.appendChild(editBtn);actionBar.appendChild(deleteBtn);box.appendChild(actionBar);
     }).catch(function() {
       if (tombol) tombol.disabled = false;
       status.textContent = 'Detail peserta belum bisa dimuat. Coba lagi.';
@@ -3685,7 +3795,7 @@
     });
     var jalan = p.status === 'jalan';
     var isi = document.getElementById('hqIsiPengajar');
-    if (isi) isi.hidden = !jalan;
+    if (isi) isi.hidden = false;
     var ketK = document.getElementById('hqKapasitasKet');
     if (!jalan) {
       var angka = document.getElementById('hqKapasitasAngka');
@@ -4041,7 +4151,7 @@
     kartu.appendChild(item);
   }
 
-  /* Guru aktif di periode: guru yang punya minimal satu murid aktif di periode yang dipilih */
+  /* Roster guru aktif lintas periode; pengajar nonaktif tetap terlihat bila masih memiliki murid pada periode terpilih. */
   function namaGuruKunci(s) {
     return String(s || '').toLowerCase().replace(/^\s*ustadz(ah)?\s+/, '').replace(/\s+/g, ' ').trim();
   }
@@ -4080,9 +4190,16 @@
       .filter(function (g) { return HALAQOH_JK === 'semua' || jkPengajar(g) === HALAQOH_JK; })
       .filter(function (g) { return HALAQOH_STATUS === 'semua' || statusKapasitas(g) === HALAQOH_STATUS; })
       .filter(function (g) { return !HALAQOH_CARI || String(g.nama || '').toLowerCase().indexOf(HALAQOH_CARI) !== -1; })
-      .filter(function (g) { return HALAQOH_TAMPIL_NONAKTIF || g.aktif; })
-      .filter(function (g) { return !HQV.gel || (Array.isArray(g.gelombang) && g.gelombang.indexOf(HQV.gel) !== -1); })
-      .filter(function (g) { var aktif = guruAktifPeriode(); return !aktif || aktif[namaGuruKunci(g.nama)] === true; });
+      .filter(function (g) {
+        var terhubung = guruAktifPeriode();
+        return HALAQOH_TAMPIL_NONAKTIF || g.aktif || (!!terhubung && terhubung[namaGuruKunci(g.nama)] === true);
+      })
+      .filter(function (g) {
+        var terhubung = guruAktifPeriode();
+        return !HQV.gel
+          || (Array.isArray(g.gelombang) && g.gelombang.indexOf(HQV.gel) !== -1)
+          || (!!terhubung && terhubung[namaGuruKunci(g.nama)] === true);
+      });
     var tombolNonaktif = document.getElementById('pengajarTampilNonaktif');
     if (tombolNonaktif) {
       var jumlahNonaktif = list.filter(function (g) { return !g.aktif; }).length;
