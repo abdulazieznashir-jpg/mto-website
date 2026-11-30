@@ -405,35 +405,46 @@
       if (r.error || !r.data) { if(daftarUlang)$('isi').hidden=false; pesan(daftarUlang?'Tautan pembayaran tidak valid atau tidak lagi aktif. Hubungi admin.':'Data pendaftaran belum bisa dimuat. Coba muat ulang halaman.', true); return cb && cb(null); }
       tampil(r.data);
       if (cb) cb(r.data);
+}).catch(function () {
+      if(daftarUlang)$('isi').hidden=false;
+      pesan('Koneksi terputus saat memuat pembayaran. Periksa internet lalu tekan Muat ulang.',true);
+      if(cb)cb(null);
     });
   }
 
   function namaBersih(n) { return String(n).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80); }
 
+  var sedangKirimBukti = false;
   function kirimBukti() {
     var file = $('fileBukti').files[0];
+    if (sedangKirimBukti) return;
     if (!file) { pesan('Pilih file bukti transfer terlebih dahulu.', true); return; }
     if (file.size > 5 * 1024 * 1024) { pesan('Ukuran file maksimal 5 MB. Coba ambil ulang tangkapan layar, atau kirim lewat WhatsApp.', true); return; }
     var idOrder=data&&data.id || (simpan&&simpan.id);
     if(!idOrder){pesan('Data order belum siap dimuat. Muat ulang halaman.',true);return;}
     var path = idOrder + '/' + Date.now() + '-' + namaBersih(file.name);
-    pesan('Mengirim bukti transfer…');
+    sedangKirimBukti=true;$('btnBukti').disabled=true;pesan('Mengirim bukti transfer…');
     sb.storage.from(BUCKET).upload(path, file, { upsert: false }).then(function (u) {
-      if (u.error) { pesan('Bukti belum terkirim. Coba lagi, pilih file lain, atau kirim lewat WhatsApp.', true); return; }
+      if (u.error) throw u.error;
       var kirim=daftarUlang ? sb.rpc('kirim_bukti_token',{p_token:tokenPembayaran,p_path:path,p_nama:file.name}) : sb.rpc('kirim_bukti', { p_id: simpan.id, p_email: simpan.email, p_path: path, p_nama: file.name });
-      kirim.then(function (r) {
+      return kirim.then(function (r) {
         if (!r.error) {
           $('fileBukti').value = '';
           pesan('');
           return muat();
         }
-        muat(function (d) {
-          if (!d) return;
+        return muat(function (d) {
+          if (!d) { pesan('Bukti belum terkonfirmasi. Periksa koneksi dan muat ulang status pembayaran.',true); return; }
           if (d.status === 'diterima') pesan('Pembayaran Anda sudah dikonfirmasi.');
           else if (d.status === 'kedaluwarsa') pesan('Waktu pembayaran sudah habis. Hubungi admin untuk dibukakan kembali.', true);
           else pesan(r.error.message || 'Bukti belum terkirim. Coba lagi.', true);
         });
       });
+    }).catch(function () {
+      pesan('Koneksi terputus. Bukti mungkin belum terkirim; muat ulang status sebelum mencoba lagi.',true);
+    }).then(function(){
+      sedangKirimBukti=false;
+      $('btnBukti').disabled=!$('fileBukti').files.length;
     });
   }
 
@@ -463,11 +474,17 @@
         return;
       }
       var b = e.target.closest('[data-copy]');
-      if (!b || !navigator.clipboard) return;
-      navigator.clipboard.writeText(b.dataset.copy).then(function () {
-        b.textContent = 'Tersalin';
-        setTimeout(function () { b.textContent = 'Salin'; }, 1500);
-      });
+      if (!b) return;
+      function selesaiSalin(ok) {
+        if(!ok){pesan('Salin gagal. Tekan lama nomor rekening untuk menyalin.',true);return;}
+        b.textContent='Tersalin';setTimeout(function(){b.textContent='Salin';},1500);
+      }
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(b.dataset.copy).then(function(){selesaiSalin(true);},function(){selesaiSalin(false);});
+      } else {
+        var tmp=document.createElement('textarea');tmp.value=b.dataset.copy;tmp.style.position='fixed';tmp.style.opacity='0';document.body.appendChild(tmp);tmp.select();
+        try{selesaiSalin(document.execCommand('copy'));}catch(e){selesaiSalin(false);}tmp.remove();
+      }
     });
     $('btnBukti').addEventListener('click', kirimBukti);
     $('fileBukti').addEventListener('change', function () {
@@ -499,6 +516,7 @@
       });
       muat();
     };
+    s.onerror = function () { pesan('Layanan pembayaran gagal dimuat. Periksa koneksi lalu muat ulang halaman.',true); $('btnBukti').disabled=true; };
     document.head.appendChild(s);
   }
   init();
