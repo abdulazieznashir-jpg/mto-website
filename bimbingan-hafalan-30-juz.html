@@ -124,10 +124,22 @@
   .why-card p { font-size: 15px; color: var(--text-secondary); line-height: 1.5; }
   /* TESTIMONI */
   .testi-band { padding: 72px 0; }
+  .hero-price { max-width: 460px; margin: 0 auto 24px; padding: 18px 20px; border: 1px solid #E5D7BD; border-radius: 18px; background: rgba(255,254,251,.85); }
+  .hero-price-label { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a6a3f; }
+  .hero-price-main { margin: 0; font-size: 18px; color: var(--text-secondary); }
+  .hero-price-main s { opacity: .7; }
+  .hero-price-main strong { font-size: 34px; color: #72501D; font-weight: 800; letter-spacing: -.02em; }
+  .hero-price-main span { font-size: 15px; }
+  .hero-price-note { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+  .hero-daftar-btn { display: flex; justify-content: center; margin-bottom: 8px; }
   @media (max-width: 640px) {
     .testi-band { padding: 44px 0; }
     .testi-band .section-header { margin-bottom: 24px !important; }
-    .hero { padding: 40px 0 36px; }
+    .hero { padding: 24px 0 32px; }
+    .hero .art-frame { width: min(100%, 210px); margin-bottom: 12px; }
+    .hero-badge { margin-bottom: 14px; }
+    .hero h1 { margin-bottom: 14px; }
+    .hero .lead { font-size: 16px; line-height: 1.55; }
     .hero .lead { margin-bottom: 28px; }
     .hero-cta { margin-bottom: 28px !important; }
     .hero-features { gap: 20px; padding-top: 28px; }
@@ -759,7 +771,14 @@
       <p class="lead animate" style="animation-delay: 0.1s">
         Kami siapkan jalannya, mulai hari ini. Belajar dari dasar hingga mahir dan hafal 30 Juz, cukup dari rumah. Tanpa malu, tanpa bingung, agar Anda tidak hanya bisa dan hafal, tetapi juga istiqamah bersama Al-Qur'an.
       </p>
-
+      <div class="hero-price animate" style="animation-delay: 0.15s">
+        <p class="hero-price-label">Investasi belajar Anda</p>
+        <p class="hero-price-main"><s>Rp350.000</s> <strong>Rp199.000</strong><span>/bulan</span></p>
+        <p class="hero-price-note">Sesi private 1-on-1 bersama pengajar hafidz 30 Juz, dari rumah Anda. Pilih jadwal weekdays atau weekends.</p>
+      </div>
+      <div class="hero-daftar-btn animate" style="animation-delay: 0.2s">
+        <a href="#daftar" class="btn btn-primary btn-lg" data-daftar>Daftar Sekarang &amp; Mulai Belajar</a>
+      </div>
     </div>
   </div>
 </section>
@@ -827,18 +846,6 @@
     </div>
     <div class="testi-grid">
       <div class="testi-single">
-        <p class="testi-quote">"Maasya Allah ini adalah tempat tahfidz online yg paling nyaman menurut saya. Selain ustadzahnya juga sudah terjamin kualitasnya bahkan sudah mempunyai sanad, program setor disesuaikan dengan kemampuan. Cocok untuk saya yg menghafal sambil bekerja"</p>
-        <div class="testi-name">Citra Atrina Sari</div>
-        <div class="testi-city">Depok</div>
-        <div class="testimonial-stars">★★★★★</div>
-      </div>
-      <div class="testi-single">
-        <p class="testi-quote">"Alhamdulillah saya sudah mengikuti program ini 6 periode, Alhamdulillah bisa memperbaiki kualitas bacaan Al-Qur'an saya dan menambah jumlah halan saya. Jazaakumullahu Khairan utk program MTO"</p>
-        <div class="testi-name">Anisa Rizki Rahmayani</div>
-        <div class="testi-city">Bogor</div>
-        <div class="testimonial-stars">★★★★★</div>
-      </div>
-      <div class="testi-single">
         <p class="testi-quote">"Alhamdulillah, setelah mengikuti program MTO selama dua bulan, saya bisa membaca Al-Qur'an dengan lebih baik dan kekuatan Hapalan Alquran saya juga lebih baik."</p>
         <div class="testi-name">Sarlina</div>
         <div class="testi-city">Bekasi</div>
@@ -854,12 +861,6 @@
         <p class="testi-quote">"Alhamdulillah ustazahnya sangat mutqin dalam membimbing ana, jadi hafalan ana benar-benar mantap dari segi tajwid panjang pendek makharijul dst."</p>
         <div class="testi-name">Aanisah Hani Sharfina</div>
         <div class="testi-city">Batam</div>
-        <div class="testimonial-stars">★★★★★</div>
-      </div>
-      <div class="testi-single">
-        <p class="testi-quote">"Alhamdulillah merasa terbantu sekali untuk menjaga hafalan saya setelah mengikuti program ini.Tidak hanya itu, saya juga mendapat perbaikan bacaan agar bacaan saya jauh lebih baik lagi.Dan saya juga mendapatkan teman seperjuangan yang sama-sama berjuang untuk menjaga hafalannya. Dan itu adalah sebuah anugerah."</p>
-        <div class="testi-name">Afifah</div>
-        <div class="testi-city">Bogor</div>
         <div class="testimonial-stars">★★★★★</div>
       </div>
     </div>
