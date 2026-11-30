@@ -293,6 +293,9 @@
   .flow-tag { display: inline-block; vertical-align: middle; margin-left: 8px; font-size: 11px; font-weight: 600; color: #8a6a3f; background: #fbf5ec; border-radius: 999px; padding: 2px 8px; }
   .cek-link { all: unset; display: block; box-sizing: border-box; margin: 18px auto 0; font-size: 15px; font-weight: 500; color: #8a6a3f; text-align: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .cek-link:focus-visible { outline: 2px solid #BE966A; outline-offset: 2px; }
+  .flow-step .step-admin-link { display:flex; align-items:center; justify-content:center; gap:9px; box-sizing:border-box; width:100%; margin:12px auto 0; padding:15px 18px; border:1px solid #e8dfd1; border-radius:999px; background:#fff; color:#80602f; text-align:center; text-decoration:none; font-size:15px; font-weight:600; }
+  .flow-step .step-admin-link svg { width:21px; height:21px; flex:0 0 21px; display:block; }
+  .flow-step .step-admin-link:focus-visible { outline:2px solid #BE966A; outline-offset:3px; }
   .cek-rekom { border: 1px solid #d2d2d7; border-radius: 18px; padding: 18px; background: #fff; margin: 16px 0; }
   .cek-rekom h4 { margin: 10px 0 6px; font-size: 18px; color: var(--text-primary); }
   .cek-rekom p { margin: 0; color: var(--text-secondary); line-height: 1.5; font-size: 15px; }
@@ -2142,6 +2145,26 @@
 </script>
 <script src="js/main.js?v=20261119"></script>
 <script src="js/notifikasi.js?v=20261119"></script>
+<script>
+/* Tombol Tanya Admin paling bawah di setiap langkah pilihan pendaftaran.
+   Memakai data-ask, jadi membuka modal yang sama dengan tombol admin di beranda. */
+(function () {
+  var LANGKAH = ['program', 'jenisTahsin', 'jenisTahfidz', 'untuk', 'kondisi', 'harapan', 'rekom', 'hari', 'kelas', 'durasi', 'jam'];
+  function pasang() {
+    LANGKAH.forEach(function (k) {
+      var step = document.querySelector('.flow-step[data-step="' + k + '"]');
+      if (!step || step.querySelector('.step-admin-link')) return;
+      var a = document.createElement('a');
+      a.className = 'step-admin-link';
+      a.href = 'https://wa.me/6285727533000';
+      a.setAttribute('data-ask', '');
+      a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg><span>Tanya Admin</span>';
+      step.appendChild(a);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasang); else pasang();
+})();
+</script>
 <div class="ask-backdrop" id="askModal" hidden>
   <div class="ask-panel" role="dialog" aria-modal="true" aria-labelledby="askTitle">
     <div class="ask-top">
