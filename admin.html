@@ -6434,6 +6434,79 @@
     aksi();
   }
   /* Bukti transfer sudah masuk: PIC memeriksa, lalu menandai valid atau meminta unggah ulang */
+  /* Detail dan Edit data pendaftar saat menunggu verifikasi (lewat dm_detail_pendaftaran / dm_edit_pendaftaran) */
+  var DMV_LABEL_DETAIL = [['nama', 'Nama'], ['email', 'Email'], ['wa', 'WhatsApp'], ['tanggal_lahir', 'Tanggal lahir'],
+    ['jenis_kelamin', 'Jenis kelamin'], ['kota', 'Kota'], ['program', 'Program'], ['kelas', 'Paket'], ['durasi', 'Durasi (bulan)'],
+    ['peserta', 'Jumlah peserta'], ['hari_diminta', 'Hari belajar'], ['jam_diminta', 'Jam mulai'], ['total', 'Total pembayaran'],
+    ['bank_pembayaran', 'Rekening tujuan']];
+  function dmBukaDetailPendaftaran(l, mode) {
+    var sb = window.MTO_ADMIN && window.MTO_ADMIN.sb; if (!sb) return;
+    sb.rpc('dm_detail_pendaftaran', { p_id: Number(l.id) }).then(function (r) {
+      if (r.error || !r.data) { bdToast((r.error && r.error.message) || 'Detail belum bisa dimuat.', false); return; }
+      var d = r.data;
+      var dlg = document.createElement('dialog'); dlg.className = 'dmv-dialog';
+      var form = document.createElement('form'); form.className = 'dmv-form';
+      var head = document.createElement('div'); head.className = 'dmv-dialog-head';
+      head.appendChild(sel('h2', (mode === 'edit' ? 'Edit · ' : 'Detail · ') + (d.nama || '')));
+      var x = pkEl('button', 'dmv-dialog-x', 'Tutup'); x.type = 'button';
+      x.addEventListener('click', function () { dlg.close(); dlg.remove(); }); head.appendChild(x); form.appendChild(head);
+      var kurang = d.kurang || [];
+      var info = pkEl('p', 'dmv-dialog-note', kurang.length ? 'Belum diisi: ' + kurang.join(', ') : 'Semua data fundamental sudah terisi.');
+      form.appendChild(info);
+      var grid = document.createElement('div'); grid.className = 'dmv-form-grid'; form.appendChild(grid);
+      var galat = pkEl('p', 'dmv-dialog-note', ''); galat.setAttribute('role', 'status');
+      function baca(k) { return d[k] === null || d[k] === undefined ? '' : String(d[k]); }
+      function isi(label, name, tipe, opsi) {
+        var wrap = document.createElement('label'); wrap.className = 'dmv-field'; wrap.appendChild(sel('span', label));
+        if (mode !== 'edit') {
+          var tampil = sel('span', baca(name) || '—'); tampil.className = 'dmv-field-nilai'; wrap.appendChild(tampil);
+        } else {
+          var el;
+          if (opsi) { el = document.createElement('select'); opsi.forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; el.appendChild(op); }); }
+          else { el = document.createElement('input'); el.type = tipe || 'text'; }
+          el.name = name; el.value = baca(name);
+          wrap.appendChild(el);
+        }
+        grid.appendChild(wrap);
+      }
+      var editableNama = { nama: 'text', email: 'email', wa: 'text', tanggal_lahir: 'date', kota: 'text', peserta: 'number', total: 'number', jam_diminta: 'text' };
+      DMV_LABEL_DETAIL.forEach(function (k) {
+        if (mode === 'edit' && ['program', 'bank_pembayaran'].indexOf(k[0]) !== -1) return;
+        var opsi = null;
+        if (k[0] === 'jenis_kelamin') opsi = [['L', 'Laki-laki'], ['P', 'Perempuan']];
+        if (k[0] === 'kelas') opsi = [['silver', 'Silver'], ['gold', 'Gold'], ['platinum', 'Platinum']];
+        if (k[0] === 'durasi') opsi = [['1', '1 bulan'], ['3', '3 bulan']];
+        if (k[0] === 'hari_diminta') opsi = [['weekday', 'Weekday'], ['weekend', 'Weekend']];
+        var tipe = editableNama[k[0]] || 'text';
+        if (mode === 'edit' && !opsi && !editableNama[k[0]]) return;
+        isi(k[1], k[0], tipe, opsi);
+      });
+      form.appendChild(galat);
+      var footer = document.createElement('div'); footer.className = 'dmv-dialog-foot';
+      if (mode === 'edit') {
+        var simpan = pkEl('button', 'dmv-primary', 'Simpan perubahan'); simpan.type = 'submit';
+        footer.appendChild(simpan);
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var data = {};
+          Array.prototype.forEach.call(form.elements, function (el) { if (el.name) data[el.name] = String(el.value || '').trim(); });
+          simpan.disabled = true;
+          sb.rpc('dm_edit_pendaftaran', { p_id: Number(l.id), p_data: data }).then(function (r2) {
+            simpan.disabled = false;
+            if (r2.error) { galat.textContent = (r2.error.message || 'Perubahan belum tersimpan.').replace(/^.*?ERROR:\s*/, ''); return; }
+            var sisa = (r2.data && r2.data.kurang) || [];
+            if (sisa.length) { galat.textContent = 'Belum diisi: ' + sisa.join(', '); return; }
+            bdToast('Data tersimpan. Sekarang bisa diverifikasi.', true);
+            dlg.close(); dlg.remove();
+            muatDaftarDm();
+          }).catch(function () { simpan.disabled = false; galat.textContent = 'Perubahan belum tersimpan. Coba lagi.'; });
+        });
+      }
+      form.appendChild(footer);
+      dlg.appendChild(form); document.body.appendChild(dlg);
+      dlg.showModal();
+    }).catch(function () { bdToast('Detail belum bisa dimuat.', false); });
+  }
   function buatKartuVerifikasi(l) {
     var kartu = document.createElement('article');
     kartu.className = 'dmv-verif';
@@ -6447,6 +6520,14 @@
     kepala.appendChild(pkEl('span', 'dmv-badge-kuning', 'Bukti transfer masuk'));
     kartu.appendChild(kepala);
     kartu.appendChild(buatDropdownBukti(l));
+    var baris = document.createElement('div');
+    baris.className = 'dmv-verif-detail';
+    var btnDetail = pkEl('button', 'dmv-secondary', 'Detail'); btnDetail.type = 'button';
+    btnDetail.addEventListener('click', function () { dmBukaDetailPendaftaran(l, 'detail'); });
+    var btnEdit = pkEl('button', 'dmv-secondary', 'Edit'); btnEdit.type = 'button';
+    btnEdit.addEventListener('click', function () { dmBukaDetailPendaftaran(l, 'edit'); });
+    baris.appendChild(btnDetail); baris.appendChild(btnEdit);
+    kartu.appendChild(baris);
     var aksi = document.createElement('div');
     aksi.className = 'dmv-verif-aksi';
     var pesan = pkEl('p', 'dmv-verif-pesan', '');
