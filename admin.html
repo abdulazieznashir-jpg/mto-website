@@ -107,27 +107,13 @@
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding-block: var(--adm-s-4, 16px);
     padding-left: max(16px, env(safe-area-inset-left, 0px));
-    padding-right: max(16px  select * into v_existing from public.pendaftaran u
-  where u.daftar_ulang_dari=p_id
-    and u.status='menunggu_bayar' and u.batas_bayar>=now()
-  order by u.dibuat_at desc,u.id desc limit 1;
-  if found then
-    if v_existing.token_pembayaran is null then
-      raise exception 'Order daftar ulang sudah ada, tetapi tautan pembayarannya perlu dibantu admin';
-    end if;
-    return json_build_object(
-      'berhasil',true,'existing',true,'id',v_existing.id,'token',v_existing.token_pembayaran,
-      'total',v_existing.total,'periode_label',v_existing.periode_label,'gelombang',v_existing.gelombang,
-      'tanggal_mulai',v_existing.tanggal_halaqah,'tanggal_berakhir',v_existing.periode_berakhir
-    );
-  end if;
-  if exists (
-    select 1 from public.pendaftaran u
-    where u.daftar_ulang_dari=p_id
-      and (u.status='menunggu_verifikasi' or u.status='diterima')
-  ) then
-    raise exception 'Daftar ulang sebelumnya sedang diverifikasi atau sudah diterima. Lanjutkan dari data After Sales terbaru.';
-  end if;dm-topbar-nama { font-weight: 700; font-size: var(--adm-lg, 18px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    background: var(--adm-surface, #FFFFFF);
+    border-bottom: 1px solid var(--adm-line, #ECE7DE);
+    position: sticky; top: 0; z-index: 5; box-sizing: border-box;
+  }
+  .adm-topbar-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .adm-topbar-nama { font-weight: 700; font-size: var(--adm-lg, 18px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* Di HP, merek tampil di bawah "Admin" */
   @media (max-width: 899px) {
     #topCari { display: none; }
