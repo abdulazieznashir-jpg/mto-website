@@ -237,6 +237,8 @@
   var CHIP = { belum: 'Belum unggah', menunggu: 'Menunggu verifikasi', lunas: 'Lunas', habis: 'Waktu habis' };
   var $ = function (id) { return document.getElementById(id); };
   var simpan = null, sb = null, data = null, timer = null;
+  var tokenPembayaran = new URLSearchParams(location.search).get('token') || '';
+  var daftarUlang = !!tokenPembayaran;
 
   try { simpan = JSON.parse(localStorage.getItem('mtoDaftar') || 'null'); } catch (e) { simpan = null; }
 
@@ -362,6 +364,14 @@
     }
 
     var belum = k === 'belum';
+    if (daftarUlang && d.bank_pembayaran) {
+      $('rekBox').querySelector('h2').textContent = 'Rekening tujuan transfer';
+      $('rekBox').querySelector('.pm-hint').textContent = 'Transfer hanya ke rekening yang dipilih untuk order ini.';
+      document.querySelectorAll('#rekening .pm-rek-item').forEach(function(it){
+        var i=Number(it.dataset.i), nama=REKENING[i]&&REKENING[i][0];
+        it.hidden=nama!==d.bank_pembayaran;
+      });
+    }
     $('nominalBox').hidden = !belum;
     $('timerBox').hidden = !belum;
     $('rekBox').hidden = !belum;
@@ -390,8 +400,9 @@
   }
 
   function muat(cb) {
-    sb.rpc('status_pendaftaran', { p_id: simpan.id, p_email: simpan.email }).then(function (r) {
-      if (r.error || !r.data) { pesan('Data pendaftaran belum bisa dimuat. Coba muat ulang halaman.', true); return cb && cb(null); }
+    var req=daftarUlang ? sb.rpc('status_pendaftaran_token',{p_token:tokenPembayaran}) : sb.rpc('status_pendaftaran', { p_id: simpan.id, p_email: simpan.email });
+    req.then(function (r) {
+      if (r.error || !r.data) { if(daftarUlang)$('isi').hidden=false; pesan(daftarUlang?'Tautan pembayaran tidak valid atau tidak lagi aktif. Hubungi admin.':'Data pendaftaran belum bisa dimuat. Coba muat ulang halaman.', true); return cb && cb(null); }
       tampil(r.data);
       if (cb) cb(r.data);
     });
@@ -403,11 +414,14 @@
     var file = $('fileBukti').files[0];
     if (!file) { pesan('Pilih file bukti transfer terlebih dahulu.', true); return; }
     if (file.size > 5 * 1024 * 1024) { pesan('Ukuran file maksimal 5 MB. Coba ambil ulang tangkapan layar, atau kirim lewat WhatsApp.', true); return; }
-    var path = simpan.id + '/' + Date.now() + '-' + namaBersih(file.name);
+    var idOrder=data&&data.id || (simpan&&simpan.id);
+    if(!idOrder){pesan('Data order belum siap dimuat. Muat ulang halaman.',true);return;}
+    var path = idOrder + '/' + Date.now() + '-' + namaBersih(file.name);
     pesan('Mengirim bukti transfer…');
     sb.storage.from(BUCKET).upload(path, file, { upsert: false }).then(function (u) {
       if (u.error) { pesan('Bukti belum terkirim. Coba lagi, pilih file lain, atau kirim lewat WhatsApp.', true); return; }
-      sb.rpc('kirim_bukti', { p_id: simpan.id, p_email: simpan.email, p_path: path, p_nama: file.name }).then(function (r) {
+      var kirim=daftarUlang ? sb.rpc('kirim_bukti_token',{p_token:tokenPembayaran,p_path:path,p_nama:file.name}) : sb.rpc('kirim_bukti', { p_id: simpan.id, p_email: simpan.email, p_path: path, p_nama: file.name });
+      kirim.then(function (r) {
         if (!r.error) {
           $('fileBukti').value = '';
           pesan('');
@@ -424,7 +438,7 @@
   }
 
   function init() {
-    if (!simpan || !simpan.id || !simpan.email) { $('kosong').hidden = false; return; }
+    if (!daftarUlang && (!simpan || !simpan.id || !simpan.email)) { $('kosong').hidden = false; return; }
     $('rekening').innerHTML = REKENING.map(function (x, i) {
       return '<div class="pm-rek-item" data-i="' + i + '">' +
         '<button type="button" class="pm-rek-head" aria-expanded="false">' + esc(x[0]) + '<span class="pm-chev" aria-hidden="true">›</span></button>' +
