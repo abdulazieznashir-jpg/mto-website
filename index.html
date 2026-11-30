@@ -123,6 +123,12 @@
   .why-card p { font-size: 15px; color: var(--text-secondary); line-height: 1.5; }
   /* TESTIMONI */
   .testi-band { padding: 72px 0; }
+  .hero-via { margin: 0 auto 18px; }
+  .hero-via-label { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: #8a6a3f; }
+  .hero-via-list { display: flex; flex-wrap: nowrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .hero-via-list li { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px 6px 7px; border: 1px solid #E5D7BD; border-radius: 999px; background: rgba(255,254,251,.9); font-size: 13px; font-weight: 600; line-height: 1; color: var(--text-primary); white-space: nowrap; }
+  .hero-via-list svg { width: 18px; height: 18px; flex: none; }
+  @media (max-width: 380px) { .hero-via-list { gap: 4px; } .hero-via-list li { gap: 4px; padding: 6px 8px 6px 5px; } .hero-via-list svg { width: 16px; height: 16px; } }
   .hero-price { max-width: 460px; margin: 0 auto 24px; padding: 18px 20px; border: 1px solid #E5D7BD; border-radius: 18px; background: rgba(255,254,251,.85); }
   .hero-price-label { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a6a3f; }
   .hero-price-main { margin: 0; font-size: 18px; color: var(--text-secondary); }
@@ -136,11 +142,11 @@
     .testi-band .section-header { margin-bottom: 24px !important; }
     /* Skala tipografi mengikuti Apple HIG (iOS): Large Title 34, Body 17, Subhead 15, Footnote 13 */
     .hero { padding: 24px 0 32px; }
-    .hero .art-frame { margin-bottom: 16px; }
+    .hero .hero-content .art-frame { margin: -14px auto -16px; }
     .section.section:has(+ .tanya-section) { padding-bottom: 36px; }
     .section.tanya-section { padding-top: 32px; }
     .hero-price { padding: 14px 18px; margin-bottom: 18px; }
-    .hero-badge { margin-bottom: 16px; font-size: 13px; }
+    .hero-via { margin-bottom: 16px; }
     .hero h1 { margin-bottom: 14px; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
     .hero .lead { font-size: 17px; line-height: 1.47; letter-spacing: -0.01em; max-width: 34ch; text-wrap: pretty; color: #5f5c55; }
     .hero-price-label { font-size: 13px; }
@@ -149,7 +155,7 @@
     .hero-daftar-btn .btn { font-weight: 600; }
     /* Angka kepercayaan: besar & bertumpuk agar terasa kuat di HP */
     .trust-card .trust-header h2 { max-width: none; font-size: 21px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: #4a443a; }
-    .trust-header .trust-highlight { display: block; margin: 4px 0 2px; font-size: clamp(60px, 19vw, 80px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+    .trust-header .trust-highlight { display: block; margin: 4px 0 2px; font-size: clamp(44px, 13vw, 54px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
     .trust-metric-label { font-size: 13px; }
     .trust-country-list li { font-size: 13px; }
     .trust-caption { font-size: 13px; }
@@ -158,6 +164,7 @@
     .hero-features { gap: 20px; padding-top: 28px; }
     .trust-section { padding: 28px 0; }
   }
+  @media (max-width: 380px) { .hero h1 { font-size: 30px; } .hero-via-list { margin: 0 -8px; } }
   .testi-single {
     max-width: 640px; margin: 0 auto; text-align: center;
     background: white; color: var(--text-primary);
@@ -772,9 +779,13 @@
   <div class="container">
     <div class="hero-content">
       <picture class="art-frame"><img src="bimbingan-hero-960.webp" srcset="bimbingan-hero-480.webp 480w, bimbingan-hero-960.webp 960w" sizes="330px" alt="Ilustrasi muslimah belajar Al-Qur'an online dengan headset, laptop, dan pengajar di layar" width="960" height="960" fetchpriority="high" decoding="async"></picture>
-      <div class="hero-badge">
-        <span class="dot"></span>
-        Private 1-on-1 via Google Meet, WhatsApp &amp; Zoom
+      <div class="hero-via">
+        <p class="hero-via-label">Private 1-on-1 via</p>
+        <ul class="hero-via-list">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M2 8a2 2 0 0 1 2-2h4v4H2z"/><path fill="#2684FC" d="M2 10h6v4H2z"/><path fill="#00AC47" d="M2 14h6v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/><path fill="#FFBA00" d="M8 6h6a1 1 0 0 1 1 1v3H8z"/><path fill="#2684FC" d="M8 10h7v4H8z"/><path fill="#00832D" d="M8 14h7v3a1 1 0 0 1-1 1H8z"/><path fill="#00AC47" d="M15 10.6 21.2 6.6v10.8L15 13.4z"/></svg>Google Meet</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M12 1.5a10.5 10.5 0 0 0-9 15.9L1.5 22.5l5.3-1.4A10.5 10.5 0 1 0 12 1.5z"/><path fill="#fff" d="M8.2 6.8c.3-.4.8-.4 1.1 0l1 1.6c.2.3.1.7-.1.9l-.6.6c.6 1.2 1.6 2.2 2.8 2.8l.6-.6c.2-.2.6-.3.9-.1l1.6 1c.4.3.4.8 0 1.2-.9 1-2.1 1.3-3.4.8-2.7-1-4.6-3-5.4-5.6-.4-1.2 0-2.1.5-2.6z"/></svg>WhatsApp</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#0B5CFF"/><rect x="4.5" y="8.5" width="9" height="7" rx="1.8" fill="#fff"/><path fill="#fff" d="M14.8 11.2 19.5 8.6v6.8l-4.7-2.6z"/></svg>Zoom</li>
+        </ul>
       </div>
       <h1 class="animate">Ingin hafal 30 Juz<br><span class="accent">dengan bimbingan terarah?</span></h1>
       <p class="lead animate" style="animation-delay: 0.1s">
