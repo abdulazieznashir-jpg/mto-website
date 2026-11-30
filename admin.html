@@ -1828,7 +1828,7 @@
           <button type="button" class="hq-status-pil" data-st="hampir" aria-pressed="false">Hampir</button>
           <button type="button" class="hq-status-pil" data-st="penuh" aria-pressed="false">Penuh</button>
         </div>
-        <p class="hq-legenda">Bisa: di bawah 70% · Hampir: 70–89% · Penuh: 90% ke atas</p>
+        <p class="hq-legenda">Bisa: di bawah 70% · Hampir: 70–89% · Penuh: 90% ke atas</p> <p class="hq-legenda">Daftar memuat semua guru aktif lintas periode; guru nonaktif tetap tampil jika masih memiliki murid di periode terpilih.</p>
         <div class="adm-halaqoh-filter" role="group" aria-label="Filter jenis kelamin">
           <button type="button" class="adm-halaqoh-pil adm-halaqoh-pil-aktif adm-halaqoh-jk" data-jk="semua" aria-pressed="true">Semua</button>
           <button type="button" class="adm-halaqoh-pil adm-halaqoh-jk" data-jk="ikhwan" aria-pressed="false">Ikhwan</button>
@@ -3648,7 +3648,7 @@
     });
     var jalan = p.status === 'jalan';
     var isi = document.getElementById('hqIsiPengajar');
-    if (isi) isi.hidden = !jalan;
+    if (isi) isi.hidden = false;
     var ketK = document.getElementById('hqKapasitasKet');
     if (!jalan) {
       var angka = document.getElementById('hqKapasitasAngka');
@@ -4004,7 +4004,7 @@
     kartu.appendChild(item);
   }
 
-  /* Guru aktif di periode: guru yang punya minimal satu murid aktif di periode yang dipilih */
+  /* Roster guru aktif lintas periode; pengajar nonaktif tetap terlihat bila masih memiliki murid pada periode terpilih. */
   function namaGuruKunci(s) {
     return String(s || '').toLowerCase().replace(/^\s*ustadz(ah)?\s+/, '').replace(/\s+/g, ' ').trim();
   }
@@ -4043,9 +4043,16 @@
       .filter(function (g) { return HALAQOH_JK === 'semua' || jkPengajar(g) === HALAQOH_JK; })
       .filter(function (g) { return HALAQOH_STATUS === 'semua' || statusKapasitas(g) === HALAQOH_STATUS; })
       .filter(function (g) { return !HALAQOH_CARI || String(g.nama || '').toLowerCase().indexOf(HALAQOH_CARI) !== -1; })
-      .filter(function (g) { return HALAQOH_TAMPIL_NONAKTIF || g.aktif; })
-      .filter(function (g) { return !HQV.gel || (Array.isArray(g.gelombang) && g.gelombang.indexOf(HQV.gel) !== -1); })
-      .filter(function (g) { var aktif = guruAktifPeriode(); return !aktif || aktif[namaGuruKunci(g.nama)] === true; });
+      .filter(function (g) {
+        var terhubung = guruAktifPeriode();
+        return HALAQOH_TAMPIL_NONAKTIF || g.aktif || (!!terhubung && terhubung[namaGuruKunci(g.nama)] === true);
+      })
+      .filter(function (g) {
+        var terhubung = guruAktifPeriode();
+        return !HQV.gel
+          || (Array.isArray(g.gelombang) && g.gelombang.indexOf(HQV.gel) !== -1)
+          || (!!terhubung && terhubung[namaGuruKunci(g.nama)] === true);
+      });
     var tombolNonaktif = document.getElementById('pengajarTampilNonaktif');
     if (tombolNonaktif) {
       var jumlahNonaktif = list.filter(function (g) { return !g.aktif; }).length;
