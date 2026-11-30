@@ -6210,6 +6210,108 @@
     wrap.appendChild(panel);
     return wrap;
   }
+  /* Lead sheet yang sudah Closing: "Lengkapi data" (isi draf) atau "Data lengkap" (kirim ke After Sales) */
+  function aksiSheetDiterima(l, box) {
+    if (!Array.isArray(l.kurang)) {
+      var memuat = pkEl('button', 'dmv-closing', 'Memuat…'); memuat.type = 'button'; memuat.disabled = true;
+      box.appendChild(memuat); return;
+    }
+    if (l.status_pendaftaran === 'diterima') {
+      var sudah = pkEl('button', 'dmv-closing', 'Sudah di After Sales'); sudah.type = 'button'; sudah.disabled = true;
+      box.appendChild(sudah); return;
+    }
+    if (l.kurang.length) {
+      var lengkapi = pkEl('button', 'dmv-closing', 'Lengkapi data'); lengkapi.type = 'button';
+      lengkapi.addEventListener('click', function () { dmBukaDrafSheet(l); });
+      box.appendChild(lengkapi); return;
+    }
+    var lengkap = pkEl('button', 'dmv-closing', 'Data lengkap'); lengkap.type = 'button';
+    lengkap.addEventListener('click', function () { kirimSheetKeAs(l, lengkap); });
+    box.appendChild(lengkap);
+  }
+  function kirimSheetKeAs(l, tombol) {
+    var sb = window.MTO_ADMIN && window.MTO_ADMIN.sb; if (!sb) return;
+    tombol.disabled = true;
+    sb.rpc('dm_kirim_sheet_ke_as', { p_sheet_id: String(l.id) }).then(function (r) {
+      tombol.disabled = false;
+      if (r.error) { bdToast(r.error.message || 'Gagal mengirim ke After Sales.', false); return; }
+      bdToast('Data dikirim ke After Sales.', true);
+      muatDaftarDm();
+    }).catch(function () { tombol.disabled = false; bdToast('Gagal mengirim ke After Sales. Coba lagi.', false); });
+  }
+  function pasangKelengkapanSheet() {
+    var sb = window.MTO_ADMIN && window.MTO_ADMIN.sb; if (!sb) return;
+    var ids = DM_SEMUA.filter(function (l) { return l.sumber === 'sheet' && l.status === 'diterima'; }).map(function (l) { return String(l.id); });
+    if (!ids.length) return;
+    sb.rpc('dm_kelengkapan_sheet', { p_ids: ids }).then(function (r) {
+      if (r.error || !Array.isArray(r.data)) return;
+      var peta = {};
+      r.data.forEach(function (x) { peta[x.sheet_id] = x; });
+      DM_SEMUA.forEach(function (l) {
+        var x = peta[String(l.id)];
+        if (!x) return;
+        l.kurang = x.kurang || [];
+        l.pendaftaran_id = x.pendaftaran_id;
+        l.status_pendaftaran = x.status_pendaftaran;
+      });
+      gambarDaftarDm();
+    }).catch(function () {});
+  }
+  /* Form draf: isi data yang kurang, disimpan tanpa mengirim */
+  function dmBukaDrafSheet(l) {
+    var sb = window.MTO_ADMIN && window.MTO_ADMIN.sb; if (!sb) return;
+    var dlg = document.createElement('dialog'); dlg.className = 'dmv-dialog';
+    var form = document.createElement('form'); form.className = 'dmv-form';
+    var head = document.createElement('div'); head.className = 'dmv-dialog-head';
+    head.appendChild(sel('h2', 'Lengkapi data · ' + (l.nama || '')));
+    var x = pkEl('button', 'dmv-dialog-x', 'Tutup'); x.type = 'button';
+    x.addEventListener('click', function () { dlg.close(); dlg.remove(); }); head.appendChild(x); form.appendChild(head);
+    var note = sel('p', 'Disimpan sebagai draf. Belum dikirim ke After Sales. Kalau data sudah lengkap, tekan Data lengkap.');
+    note.className = 'dmv-dialog-note'; form.appendChild(note);
+    var grid = document.createElement('div'); grid.className = 'dmv-form-grid'; form.appendChild(grid);
+    var galat = pkEl('p', 'dmv-dialog-note', ''); galat.setAttribute('role', 'status');
+    function field(label, name, tipe, nilai, opsi) {
+      var wrap = document.createElement('label'); wrap.className = 'dmv-field'; wrap.appendChild(sel('span', label));
+      var el;
+      if (opsi) { el = document.createElement('select'); opsi.forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; el.appendChild(op); }); }
+      else { el = document.createElement('input'); el.type = tipe || 'text'; }
+      el.name = name;
+      if (nilai !== undefined && nilai !== null && nilai !== '') el.value = String(nilai);
+      wrap.appendChild(el); grid.appendChild(wrap); return el;
+    }
+    field('Email aktif', 'email', 'email', '');
+    field('Tanggal lahir', 'tanggal_lahir', 'date', '');
+    field('Jenis kelamin', 'jenis_kelamin', null, '', [['', 'Pilih'], ['L', 'Laki-laki'], ['P', 'Perempuan']]);
+    field('Jumlah peserta', 'peserta', 'number', '1');
+    field('Durasi (bulan)', 'durasi', null, '', [['', 'Pilih'], ['1', '1 bulan'], ['3', '3 bulan']]);
+    field('Hari belajar', 'hari_diminta', null, '', [['', 'Pilih'], ['weekday', 'Weekday'], ['weekend', 'Weekend']]);
+    field('Jam mulai (HH:MM)', 'jam_diminta', 'text', '');
+    field('Total pembayaran (Rp)', 'nominal', 'number', l.harga || '');
+    field('Rekening tujuan', 'bank_pembayaran', null, '', [['', 'Pilih'], ['BSI', 'BSI'], ['BCA Syariah', 'BCA Syariah'], ['Mandiri', 'Mandiri'], ['CIMB Niaga', 'CIMB Niaga'], ['BRI', 'BRI']]);
+    form.appendChild(galat);
+    var footer = document.createElement('div'); footer.className = 'dmv-dialog-foot';
+    var simpan = pkEl('button', 'dmv-primary', 'Simpan draf'); simpan.type = 'submit';
+    footer.appendChild(simpan); form.appendChild(footer);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var data = {};
+      ['email', 'tanggal_lahir', 'jenis_kelamin', 'peserta', 'durasi', 'hari_diminta', 'jam_diminta', 'nominal', 'bank_pembayaran'].forEach(function (k) {
+        data[k] = String(form.elements[k].value || '').trim();
+      });
+      simpan.disabled = true;
+      sb.rpc('dm_simpan_draf_sheet', { p_sheet_id: String(l.id), p_data: data }).then(function (r) {
+        simpan.disabled = false;
+        if (r.error) { galat.textContent = r.error.message || 'Draf belum tersimpan.'; return; }
+        var kurang = (r.data && r.data.kurang) || [];
+        if (kurang.length) { galat.textContent = 'Belum diisi: ' + kurang.join(', '); return; }
+        bdToast('Data sudah lengkap. Tekan Data lengkap untuk mengirim.', true);
+        dlg.close(); dlg.remove();
+        muatDaftarDm();
+      }).catch(function () { simpan.disabled = false; galat.textContent = 'Draf belum tersimpan. Coba lagi.'; });
+    });
+    dlg.appendChild(form); document.body.appendChild(dlg);
+    dlg.showModal();
+  }
   function dmAksiLead(l) {
     var box = document.createElement('div'); box.className = 'dmv-actions';
     if (l.status !== 'diterima') {
@@ -6217,8 +6319,7 @@
       fu.addEventListener('click', function () { dmBukaFormLead(l, 'followup'); }); box.appendChild(fu);
     }
     if (l.sumber === 'sheet' && l.status === 'diterima') {
-      var sinkron = pkEl('button', 'dmv-closing', 'Lengkapi After Sales'); sinkron.type = 'button';
-      sinkron.addEventListener('click', function () { dmBukaFormLead(l, 'closing'); }); box.appendChild(sinkron);
+      aksiSheetDiterima(l, box);
     } else if (l.status !== 'diterima' && (l.sumber === 'sheet' || l.sumber === 'kontak' || l.sumber === 'pendaftaran')) {
       var close = pkEl('button', 'dmv-closing', 'Tandai Closing'); close.type = 'button';
       close.addEventListener('click', function () { dmBukaFormLead(l, 'closing'); }); box.appendChild(close);
@@ -6472,6 +6573,7 @@
       DM_MUAT_SELESAI = true;
       DM_TAMPIL_BATAS = 20;
       gambarDaftarDm();
+      pasangKelengkapanSheet();
     });
   }
 
