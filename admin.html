@@ -3507,7 +3507,8 @@
         bank_pembayaran: bank, periode: j.periode, gelombang: j.kode } }).then(function (z) {
         if (z.error || !z.data) {
           box.querySelectorAll('.du-opsi').forEach(function (b) { b.disabled = false; });
-          status.textContent = ((z.error && z.error.message) || 'Invoice belum berhasil dibuat.') + ' Kalau ada data yang kurang, pencet Edit data dulu.';
+          var psn = String((z.error && z.error.message) || 'Invoice belum berhasil dibuat').replace(/\.?\s*$/, '.');
+          status.textContent = psn + ' Kalau ada data yang kurang, pencet Edit data dulu.';
           return;
         }
         var d = z.data; d.durasi = durasi; d.peserta = peserta; d.bank_pembayaran = bank; d.status = 'menunggu_bayar';
