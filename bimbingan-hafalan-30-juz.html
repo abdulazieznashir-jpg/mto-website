@@ -1717,6 +1717,7 @@
       if (kurang) { S.editing = true; hist[hist.length - 1] = kurang; step = kurang; }
     }
     if (window.mtoTrack && step === 'data') window.mtoTrack('InitiateCheckout', { content_name: 'Form data pendaftaran' });
+    if (window.fbq && step === 'data' && !window.__purchaseSent) { window.__purchaseSent = true; window.fbq('track', 'Purchase', { value: totalBayar(), currency: 'IDR', content_name: 'Form data pendaftaran' }); }
     Object.keys(steps).forEach(function (k) { steps[k].classList.toggle('active', k === step); });
     var flowPanel = cek.querySelector('.flow');
     if (flowPanel) flowPanel.scrollTop = 0;
