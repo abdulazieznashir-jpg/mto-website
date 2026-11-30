@@ -79,15 +79,7 @@ security definer
 set search_path = public
 as $$
 begin
-  if new.status = 'diterima' and (tg_op = 'INSERT' or old.status is distinct from 'diterima') then
-    if public.anak_di_bawah_umur(new)
-       and not exists (
-         select 1 from public.persetujuan_wali s
-          where s.pendaftaran_id = new.id and s.dicabut_at is null
-       ) then
-      raise exception 'Data peserta belum bisa dikirim. Hubungi admin.';
-    end if;
-  end if;
+  -- Pemblokiran berdasarkan usia dinonaktifkan atas keputusan pemilik. Usia bukan data dasar.
   return new;
 end
 $$;
