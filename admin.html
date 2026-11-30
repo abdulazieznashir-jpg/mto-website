@@ -3324,6 +3324,31 @@
       bdToast('Peserta dipindahkan ke Tempat Sampah.',true);muatMurid();muatMenungguMasukGrup();muatSampahAfterSales();
     }).catch(function(){if(tombol)tombol.disabled=false;bdToast('Gagal menghapus peserta. Coba lagi.',false);});
   }
+  /* Total pembayaran otomatis dari paket, durasi, dan jumlah peserta (tidak diketik manual).
+     Total lama dipertahankan selama paket, durasi, dan jumlah peserta tidak diubah, supaya harga promo lama tidak tertimpa. */
+  var TARIF_TOTAL = { silver: { 1: 199000, 3: 525000 }, gold: { 1: 349000, 3: 921000 }, platinum: { 1: 499000, 3: 1317000 } };
+  function pasangTotalOtomatis(form, awal) {
+    var kelasEl = form.querySelector('[name="kelas"]'), durEl = form.querySelector('[name="durasi"]');
+    var psEl = form.querySelector('[name="peserta"]'), totEl = form.querySelector('[name="total"]');
+    if (!kelasEl || !durEl || !psEl || !totEl) return;
+    totEl.readOnly = true; totEl.tabIndex = -1; totEl.style.background = '#F6F3EC';
+    var cap = totEl.parentNode.querySelector('span');
+    if (cap) cap.textContent = 'Total pembayaran (otomatis)';
+    function norm(v) { return String(v === null || v === undefined ? '' : v).trim().toLowerCase(); }
+    var a = { kelas: norm(awal.kelas), durasi: String(awal.durasi || ''), peserta: String(awal.peserta || ''), total: Number(awal.total) || 0 };
+    function segarkan() {
+      var sama = norm(kelasEl.value) === a.kelas && String(durEl.value) === a.durasi && String(psEl.value || '') === a.peserta;
+      if (sama && a.total > 0) { totEl.value = String(a.total); return; }
+      var tarif = TARIF_TOTAL[norm(kelasEl.value)];
+      var v = tarif && tarif[Number(durEl.value)];
+      var n = Math.max(1, Number(psEl.value) || 1);
+      totEl.value = v ? String(v * n) : '';
+    }
+    ['change', 'input'].forEach(function (ev) {
+      kelasEl.addEventListener(ev, segarkan); durEl.addEventListener(ev, segarkan); psEl.addEventListener(ev, segarkan);
+    });
+    segarkan();
+  }
   function bukaEditAfterSales(p,tombol) {
     if(!p||!p.id)return;
     if(tombol)tombol.disabled=true;
@@ -3371,6 +3396,7 @@
       add('Link grup','link_grup','url',x.link_grup);
       add('Catatan','ringkasan','textarea',x.ringkasan);
       form.appendChild(grid);
+      pasangTotalOtomatis(form,x);
       ['nama','email','wa','program','kelas','jenis_kelamin','tanggal_lahir','peserta','durasi','total','jam_diminta','bank_pembayaran'].forEach(function(n){var input=form.querySelector('[name="'+n+'"]');if(input)input.required=true;});
       var status=document.createElement('p');status.className='bd-detail-status';status.setAttribute('role','status');form.appendChild(status);
       var foot=document.createElement('div');foot.className='bd-edit-footer';
@@ -6730,6 +6756,7 @@
         if (mode === 'edit' && !opsi && !editableNama[k[0]]) return;
         isi(k[1], k[0], tipe, opsi);
       });
+      if (mode === 'edit') pasangTotalOtomatis(form, d);
       form.appendChild(galat);
       var footer = document.createElement('div'); footer.className = 'dmv-dialog-foot';
       if (mode === 'edit') {
