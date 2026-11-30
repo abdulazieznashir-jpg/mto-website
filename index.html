@@ -147,7 +147,9 @@
     .hero-price-main strong { line-height: 1.1; }
     .hero-price-note { font-size: 15px; }
     .hero-daftar-btn .btn { font-weight: 600; }
-    .trust-eyebrow { font-size: 12px; }
+    /* Angka kepercayaan: besar & bertumpuk agar terasa kuat di HP */
+    .trust-card .trust-header h2 { max-width: none; font-size: 21px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: #4a443a; }
+    .trust-header .trust-highlight { display: block; margin: 4px 0 2px; font-size: clamp(60px, 19vw, 80px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
     .trust-metric-label { font-size: 13px; }
     .trust-country-list li { font-size: 13px; }
     .trust-caption { font-size: 13px; }
@@ -819,8 +821,7 @@
   <div class="container">
     <div class="trust-card">
       <header class="trust-header reveal">
-        <p class="trust-eyebrow">Bukti kepercayaan</p>
-        <h2 id="trust-title">Dipercaya oleh <span class="trust-highlight">16.000+</span> peserta</h2>
+        <h2 id="trust-title">Dipercaya oleh <span class="trust-highlight" data-count-to="16000" data-count-suffix="+" aria-label="16.000 lebih">16.000+</span> peserta</h2>
       </header>
 
       <div class="trust-metrics" aria-label="Pencapaian Mahkota Tahfizh Online">
@@ -2159,6 +2160,31 @@
   }
   tick();
   setInterval(tick, 1000);
+})();
+</script>
+<script>
+/* Hitung naik 0 -> 16.000 saat bagian "Dipercaya oleh" terlihat saat di-scroll */
+(function () {
+  var el = document.querySelector('[data-count-to]');
+  if (!el) return;
+  var target = parseInt(el.getAttribute('data-count-to'), 10) || 0;
+  var suffix = el.getAttribute('data-count-suffix') || '';
+  var fmt = function (n) { try { return n.toLocaleString('id-ID'); } catch (e) { return String(n); } };
+  if (!('IntersectionObserver' in window) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  el.textContent = '0' + suffix;
+  var io = new IntersectionObserver(function (entries) {
+    if (!entries[0].isIntersecting) return;
+    io.disconnect();
+    var t0 = null, dur = 2200;
+    function tick(ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min((ts - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(target * e)) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }, { threshold: 0.6 });
+  io.observe(el);
 })();
 </script>
 <script src="js/main.js?v=20261119"></script>
