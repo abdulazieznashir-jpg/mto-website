@@ -134,12 +134,22 @@
   @media (max-width: 640px) {
     .testi-band { padding: 44px 0; }
     .testi-band .section-header { margin-bottom: 24px !important; }
+    /* Skala tipografi mengikuti Apple HIG (iOS): Large Title 34, Body 17, Subhead 15, Footnote 13 */
     .hero { padding: 24px 0 32px; }
-    .hero .art-frame { width: min(100%, 210px); margin-bottom: 12px; }
-    .hero-badge { margin-bottom: 14px; }
-    .hero h1 { margin-bottom: 14px; }
-    .hero .lead { font-size: 16px; line-height: 1.55; }
-    .hero .lead { margin-bottom: 28px; }
+    .hero .art-frame { width: min(100%, 196px); margin-bottom: 10px; }
+    .hero-price { padding: 14px 18px; margin-bottom: 18px; }
+    .hero-badge { margin-bottom: 16px; font-size: 13px; }
+    .hero h1 { margin-bottom: 14px; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+    .hero .lead { font-size: 17px; line-height: 1.47; letter-spacing: -0.01em; max-width: 34ch; text-wrap: pretty; color: #5f5c55; }
+    .hero-price-label { font-size: 13px; }
+    .hero-price-main strong { line-height: 1.1; }
+    .hero-price-note { font-size: 15px; }
+    .hero-daftar-btn .btn { font-weight: 600; }
+    .trust-eyebrow { font-size: 12px; }
+    .trust-metric-label { font-size: 13px; }
+    .trust-country-list li { font-size: 13px; }
+    .trust-caption { font-size: 13px; }
+    .hero .lead { margin-bottom: 20px; }
     .hero-cta { margin-bottom: 28px !important; }
     .hero-features { gap: 20px; padding-top: 28px; }
     .trust-section { padding: 28px 0; }
@@ -757,19 +767,19 @@
   <div class="hero-ornament"></div>
   <div class="container">
     <div class="hero-content">
-      <picture class="art-frame"><img src="bimbingan-hero-960.webp" alt="Ilustrasi muslimah belajar Al-Qur'an online dengan headset, laptop, dan pengajar di layar" width="960" height="960" fetchpriority="high" decoding="async"></picture>
+      <picture class="art-frame"><img src="bimbingan-hero-960.webp" srcset="bimbingan-hero-480.webp 480w, bimbingan-hero-960.webp 960w" sizes="(max-width: 640px) 200px, 330px" alt="Ilustrasi muslimah belajar Al-Qur'an online dengan headset, laptop, dan pengajar di layar" width="960" height="960" fetchpriority="high" decoding="async"></picture>
       <div class="hero-badge">
         <span class="dot"></span>
         Private 1-on-1 via Google Meet, WhatsApp &amp; Zoom
       </div>
       <h1 class="animate">Ingin hafal 30 Juz<br><span class="accent">dengan bimbingan terarah?</span></h1>
       <p class="lead animate" style="animation-delay: 0.1s">
-        Kami siapkan jalannya, mulai hari ini. Belajar dari dasar hingga mahir dan hafal 30 Juz, cukup dari rumah. Tanpa malu, tanpa bingung, agar Anda tidak hanya bisa dan hafal, tetapi juga istiqamah bersama Al-Qur'an.
+        Belajar dari dasar hingga hafal 30 Juz, cukup dari rumah. Tanpa malu, tanpa bingung, dan istiqamah bersama Al-Qur'an.
       </p>
       <div class="hero-price animate" style="animation-delay: 0.15s">
         <p class="hero-price-label">Investasi belajar Anda</p>
         <p class="hero-price-main"><s>Rp350.000</s> <strong>Rp199.000</strong><span>/bulan</span></p>
-        <p class="hero-price-note">Sesi private 1-on-1 bersama pengajar hafidz 30 Juz, dari rumah Anda. Pilih jadwal weekdays atau weekends.</p>
+        <p class="hero-price-note">Private 1-on-1 bersama pengajar hafidz 30 Juz. Jadwal weekdays atau weekends.</p>
       </div>
       <div class="hero-cta animate" style="animation-delay: 0.2s; margin-bottom: 60px; flex-direction: column; align-items: center; gap: 12px">
         <button type="button" id="cekOpen" class="btn btn-primary btn-lg">Cek Program yang Cocok (1 Menit)</button>
