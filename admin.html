@@ -70,13 +70,27 @@
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding-block: var(--adm-s-4, 16px);
     padding-left: max(16px, env(safe-area-inset-left, 0px));
-    padding-right: max(16px, env(safe-area-inset-right, 0px));
-    background: var(--adm-surface, #FFFFFF);
-    border-bottom: 1px solid var(--adm-line, #ECE7DE);
-    position: sticky; top: 0; z-index: 5; box-sizing: border-box;
-  }
-  .adm-topbar-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .adm-topbar-nama { font-weight: 700; font-size: var(--adm-lg, 18px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    padding-right: max(16px  select * into v_existing from public.pendaftaran u
+  where u.daftar_ulang_dari=p_id
+    and u.status='menunggu_bayar' and u.batas_bayar>=now()
+  order by u.dibuat_at desc,u.id desc limit 1;
+  if found then
+    if v_existing.token_pembayaran is null then
+      raise exception 'Order daftar ulang sudah ada, tetapi tautan pembayarannya perlu dibantu admin';
+    end if;
+    return json_build_object(
+      'berhasil',true,'existing',true,'id',v_existing.id,'token',v_existing.token_pembayaran,
+      'total',v_existing.total,'periode_label',v_existing.periode_label,'gelombang',v_existing.gelombang,
+      'tanggal_mulai',v_existing.tanggal_halaqah,'tanggal_berakhir',v_existing.periode_berakhir
+    );
+  end if;
+  if exists (
+    select 1 from public.pendaftaran u
+    where u.daftar_ulang_dari=p_id
+      and (u.status='menunggu_verifikasi' or u.status='diterima')
+  ) then
+    raise exception 'Daftar ulang sebelumnya sedang diverifikasi atau sudah diterima. Lanjutkan dari data After Sales terbaru.';
+  end if;dm-topbar-nama { font-weight: 700; font-size: var(--adm-lg, 18px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* Di HP, merek tampil di bawah "Admin" */
   @media (max-width: 899px) {
     #topCari { display: none; }
@@ -3427,7 +3441,7 @@
         var p=pkEl('p','bd-renew-note','Order '+z.data.periode_label+' · '+(z.data.gelombang==='gelombang_1'?'Gelombang 1':'Gelombang 2')+' · '+fmt(z.data.total)+'. Bagikan tautan ini kepada peserta. Order lama tidak berubah.');form.appendChild(p);
         var input=document.createElement('input');input.type='url';input.readOnly=true;input.value=url;input.className='bd-renew-link';form.appendChild(input);
         var actions=document.createElement('div');actions.className='bd-edit-footer';
-        var copy=document.createElement('button');copy.type='button';copy.className='bd-edit-save';copy.textContent='Salin tautan';copy.addEventListener('click',function(){navigator.clipboard.writeText(url).then(function(){copy.textContent='Tersalin';},function(){input.select();document.execCommand('copy');copy.textContent='Tersalin';});});
+        var copy=document.createElement('button');copy.type='button';copy.className='bd-edit-save';copy.textContent='Salin tautan';copy.addEventListener('click',function(){function fallback(){input.focus();input.select();try{var ok=document.execCommand('copy');copy.textContent=ok?'Tersalin':'Pilih dan salin tautan';}catch(e){copy.textContent='Pilih dan salin tautan';}}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){copy.textContent='Tersalin';},fallback);else fallback();});
         var text='Assalamu’alaikum '+(x.nama||'')+', berikut tautan pembayaran daftar ulang program '+(x.program||'')+' untuk '+z.data.periode_label+' ('+(z.data.gelombang==='gelombang_1'?'Gelombang 1':'Gelombang 2')+'), total '+fmt(z.data.total)+': '+url;
         var wa=String(x.wa||'').replace(/\D/g,'');if(wa.indexOf('0')===0)wa='62'+wa.slice(1);if(wa&&wa.indexOf('62')!==0)wa='62'+wa;
         var link=document.createElement('a');link.className='bd-detail-close';link.textContent='Buka WhatsApp peserta';link.target='_blank';link.rel='noopener';link.href='https://wa.me/'+wa+'?text='+encodeURIComponent(text);
