@@ -123,7 +123,16 @@
   .why-card h3 { font-size: 19px; margin-bottom: 8px; letter-spacing: -0.01em; }
   .why-card p { font-size: 15px; color: var(--text-secondary); line-height: 1.5; }
   /* TESTIMONI */
-  .testi-band { padding: 100px 0; }
+  .testi-band { padding: 72px 0; }
+  @media (max-width: 640px) {
+    .testi-band { padding: 44px 0; }
+    .testi-band .section-header { margin-bottom: 24px !important; }
+    .hero { padding: 40px 0 36px; }
+    .hero .lead { margin-bottom: 28px; }
+    .hero-cta { margin-bottom: 28px !important; }
+    .hero-features { gap: 20px; padding-top: 28px; }
+    .trust-section { padding: 28px 0; }
+  }
   .testi-single {
     max-width: 640px; margin: 0 auto; text-align: center;
     background: white; color: var(--text-primary);
