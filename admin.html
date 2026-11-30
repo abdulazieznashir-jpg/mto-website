@@ -3371,7 +3371,7 @@
     var jam=field('Jam mulai','jam_diminta',null,x.jam_diminta?String(x.jam_diminta).slice(0,5):'','time');jam.required=true;
     var bank=field('Rekening tujuan transfer','bank_pembayaran',[
       ['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508']
-    ],'');
+    ],'');bank.required=true;
     var schedule=field('Periode dan gelombang','jadwal',[],'');
     schedule.required=true;
     var totalLabel=document.createElement('div');totalLabel.className='bd-renew-total';totalLabel.innerHTML='<span>Total order</span><strong>Memuat harga…</strong>';grid.appendChild(totalLabel);
@@ -3390,16 +3390,28 @@
       if(tombol)tombol.disabled=false;
       if(r.error||!Array.isArray(r.data)){status.textContent='Jadwal belum bisa dimuat. Coba lagi.';return;}
       var hariIni=new Date();hariIni.setHours(0,0,0,0);
-      var akhirLama=x.periode_berakhir?new Date(String(x.periode_berakhir).slice(0,10)+'T00:00:00'):hariIni;
-      var palingAwal=new Date(Math.max(hariIni.getTime(),akhirLama.getTime()+86400000));
-      var data=r.data.filter(function(g){return g&&g.periode&&g.kode&&String(g.mulai).slice(0,10)>=palingAwal.toISOString().slice(0,10);});
+      function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+      var akhirLama=x.periode_berakhir?new Date(String(x.periode_berakhir).slice(0,10)+'T00:00:00'):null;
+      var m=String(x.periode_label||'').match(/-3BLN-P([0-9]+)$/)||String(x.periode_label||'').match(/^P([0-9]+)/);
+      if(!akhirLama&&m){
+        var n=Number(m[1]),kodeLama=x.gelombang;
+        var oldRows=r.data.filter(function(g){return g.periode==='P'+n&&(!kodeLama||g.kode===kodeLama);});
+        if(oldRows.length)akhirLama=new Date(Math.max.apply(null,oldRows.map(function(g){return new Date(String(g.berakhir).slice(0,10)+'T00:00:00').getTime();})));
+      }
+      if(!akhirLama&&x.tanggal_halaqah){akhirLama=new Date(String(x.tanggal_halaqah).slice(0,10)+'T00:00:00');akhirLama.setMonth(akhirLama.getMonth()+Math.max(1,Number(x.durasi)||1));akhirLama.setDate(akhirLama.getDate()-1);}
+      var palingAwal=new Date(Math.max(hariIni.getTime(),akhirLama?akhirLama.getTime()+86400000:hariIni.getTime()));
+      var data=r.data.filter(function(g){return g&&g.periode&&g.kode&&String(g.mulai).slice(0,10)>=dateKey(palingAwal);});
       data.sort(function(a,b){return String(a.mulai).localeCompare(String(b.mulai));});
-      schedule.innerHTML='';
-      var kosong=document.createElement('option');kosong.value='';kosong.textContent='Pilih periode dan gelombang';schedule.appendChild(kosong);
-      data.forEach(function(g){var op=document.createElement('option');op.value=g.periode+'|'+g.kode;op.textContent=g.periode+' · '+(g.kode==='gelombang_1'?'Gelombang 1':'Gelombang 2')+' · mulai '+String(g.mulai).slice(0,10);op.dataset.periode=g.periode;op.dataset.kode=g.kode;schedule.appendChild(op);});
-      if(!data.length){status.textContent='Belum ada jadwal yang dimulai setelah periode peserta berakhir. Atur jadwal periode berikutnya dulu.';save.disabled=true;return;}
-      status.textContent='Program: '+(x.program||'—')+' · Paket: '+(x.kelas||'—')+'. Jadwal harus dimulai setelah masa belajar saat ini.';
-      save.disabled=false;
+      function isiJadwal(){
+        var durasi=Number(dur.value);schedule.innerHTML='';
+        var kosong=document.createElement('option');kosong.value='';kosong.textContent='Pilih periode dan gelombang';schedule.appendChild(kosong);
+        var cocok=data.filter(function(g){var p=Number(String(g.periode).replace(/^P/i,''));return !!r.data.find(function(t){return t.periode==='P'+(p+durasi-1)&&t.kode===g.kode;});});
+        cocok.forEach(function(g){var op=document.createElement('option');op.value=g.periode+'|'+g.kode;op.textContent=g.periode+' · '+(g.kode==='gelombang_1'?'Gelombang 1':'Gelombang 2')+' · mulai '+String(g.mulai).slice(0,10);op.dataset.periode=g.periode;op.dataset.kode=g.kode;schedule.appendChild(op);});
+        if(!cocok.length){status.textContent='Belum ada jadwal yang cocok untuk durasi '+durasi+' bulan setelah masa belajar saat ini.';save.disabled=true;}
+        else{status.textContent='Program: '+(x.program||'—')+' · Paket: '+(x.kelas||'—')+'. Jadwal harus dimulai setelah masa belajar saat ini.';save.disabled=false;}
+        updateTotal();
+      }
+      dur.addEventListener('change',isiJadwal);isiJadwal();
       schedule.addEventListener('change',updateTotal);
     }).catch(function(){if(tombol)tombol.disabled=false;status.textContent='Jadwal belum bisa dimuat. Coba lagi.';});
     form.addEventListener('submit',function(e){
