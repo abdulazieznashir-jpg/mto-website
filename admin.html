@@ -5994,13 +5994,6 @@
     if (tambahan) Object.keys(tambahan).forEach(function (k) { el.setAttribute(k, tambahan[k]); });
     return el;
   }
-  function usiaDmt(tgl) {
-    var t = new Date(tgl + 'T00:00:00'); if (isNaN(t)) return null;
-    var n = new Date(), u = n.getFullYear() - t.getFullYear(), m = n.getMonth() - t.getMonth();
-    if (m < 0 || (m === 0 && n.getDate() < t.getDate())) u--;
-    return u;
-  }
-
   function bangunFormDmt() {
     var wadah = document.getElementById('dmTambahIsi');
     wadah.innerHTML = '';
@@ -6061,7 +6054,6 @@
   function segarkanFormDmt() {
     var kasus = document.getElementById('dmt-kasus').value;
     var tgl = document.getElementById('dmt-tgl').value;
-    var anak = !!tgl && usiaDmt(tgl) !== null && usiaDmt(tgl) < 18;
     var bagianPendaftar = document.getElementById('dmt-bagian-pendaftar');
     bagianPendaftar.hidden = kasus === 'saya_sendiri';
     var hub = document.getElementById('dmt-pendaftar-hub');
@@ -6073,14 +6065,8 @@
     if (hubPilih.some(function (h) { return h[0] === nilai; })) hub.value = nilai;
     var teks = document.getElementById('dmt-setuju-teks');
     var bagianSetuju = document.getElementById('dmt-bagian-setuju');
-    if (kasus === 'saya_sendiri' && !anak) {
-      bagianSetuju.hidden = true;
-    } else {
-      bagianSetuju.hidden = false;
-      teks.textContent = anak
-        ? 'Saya orang tua atau wali. Saya setuju data anak saya diproses untuk program belajar (UU 27/2022). Wajib untuk peserta di bawah 18 tahun.'
-        : 'Peserta sudah setuju didaftarkan oleh pendaftar ini.';
-    }
+    bagianSetuju.hidden = kasus === 'saya_sendiri';
+    teks.textContent = 'Peserta sudah setuju didaftarkan oleh pendaftar ini.';
   }
 
   function galatDmt(pesan) {
@@ -6104,7 +6090,7 @@
     }
     var setuju = document.getElementById('dmt-setuju');
     if (setuju && !document.getElementById('dmt-bagian-setuju').hidden && setuju.checked) {
-      if (usiaDmt(d.tgl) !== null && usiaDmt(d.tgl) < 18) d.setuju_wali = 'SETUJU'; else d.izin = 'SETUJU';
+      d.izin = 'SETUJU';
     }
     Object.keys(d).forEach(function (k) { if (d[k] === '') delete d[k]; });
     return { kasus: kasus, data: d };
