@@ -80,7 +80,7 @@
     { n: 'Bagaimana cara Antum menilai calon guru (kriteria dan langkah seleksi)?', t: 'area', r: 1, ph: 'Tuliskan pendapat Antum' },
     { n: 'Apa yang Antum ketahui tentang Mahkota Tahfizh Online?', t: 'area', r: 1, ph: 'Tuliskan yang Antum ketahui' },
     { n: 'Alasan ingin menjadi Koordinator Pengajar', t: 'area', r: 1, ph: 'Isi dengan jujur dan jelas' },
-    { n: 'Akad kerja: freelance dengan imbalan Rp500.000. Apakah Antum bersedia?', t: 'select', r: 1, o: ['Bersedia', 'Ingin bertanya dulu', 'Belum bersedia'] },
+    { n: 'Akad kerja: freelance, dengan skema imbalan sebagaimana tertulis di atas. Apakah Antum bersedia?', t: 'select', r: 1, o: ['Bersedia', 'Ingin bertanya dulu', 'Belum bersedia'] },
     { n: 'Syarat mendapat info tahapan berikutnya: apakah Antum bersedia menyimpan nomor kami?', t: 'select', r: 1, o: BERSEDIA_SAVE }
   ];
 
@@ -146,7 +146,12 @@
         '• Menyeleksi calon guru baru.',
         '• Mengedukasi guru yang sudah diterima agar siap mengajar sesuai standar Mahkota.',
         '• Memastikan proses pembelajaran berjalan dengan baik.',
-        'Akad kerja: freelance, imbalan Rp500.000.'
+        'Akad kerja: freelance. Skema imbalan:',
+        '• Rapat: Rp100.000 per rapat, 2 kali sebulan (tetap).',
+        '• Rekrutmen: Rp20.000 per pengajar yang lolos seleksi, tanpa batas jumlah.',
+        '• Target minimal: 15 pengajar yang lolos seleksi per bulan. Jika kurang dari 15, imbalan rekrutmen dikurangi sesuai kekurangannya.',
+        '• Bonus: Rp50.000 sekali seumur pengajar, saat pengajar yang Anda rekrut mendapat 5 atau lebih pendaftar ulang (repeat order).',
+        '• Pembayaran setiap tanggal 13.'
       ],
       catatan: CATATAN
     },
