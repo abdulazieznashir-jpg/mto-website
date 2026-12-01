@@ -84,23 +84,48 @@
     { n: 'Syarat mendapat info tahapan berikutnya: apakah Antum bersedia menyimpan nomor kami?', t: 'select', r: 1, o: BERSEDIA_SAVE }
   ];
 
+  // h: judul bagian | t: date/file/check/... | ktp: wajib 16 digit | auto: terisi otomatis dan terkunci
   var KOLOM_DEALMAKER = [
-    { n: 'Nama', t: 'text', r: 1, ph: 'Nama lengkap', key: 'nama' },
-    { n: 'Usia', t: 'number', r: 1, ph: 'Contoh: 25' },
-    { n: 'No Handphone/WhatsApp', t: 'tel', r: 1, ph: 'Contoh: 08123456789', key: 'wa' },
+    { h: 'Bagian A. Data Diri' },
+    { n: 'Nama lengkap sesuai KTP', t: 'text', r: 1, key: 'nama' },
+    { n: 'Nama panggilan', t: 'text', r: 1 },
+    { n: 'Tempat dan tanggal lahir', t: 'text', r: 1, ph: 'Contoh: Sleman, 12 Mei 2000' },
+    { n: 'Nomor KTP', t: 'text', r: 1, ktp: 1, ph: '16 digit angka' },
+    { n: 'Alamat sesuai KTP', t: 'area', r: 1 },
+    { n: 'Alamat domisili saat ini', t: 'area', r: 1 },
+    { n: 'Nomor WhatsApp aktif', t: 'tel', r: 1, key: 'wa', ph: 'Contoh: 08123456789' },
     { n: 'Email', t: 'email', r: 1, ph: 'nama@gmail.com' },
-    { n: 'Domisili (kota/kabupaten)', t: 'text', r: 1, ph: 'Contoh: Sleman, DI Yogyakarta' },
-    { n: 'Jenis Kelamin', t: 'select', r: 1, o: ['IKHWAN', 'AKHWAT'] },
-    { n: 'Pendidikan Terakhir', t: 'text', r: 1, ph: 'Contoh: SMA / S1 Manajemen' },
-    { n: 'Pengalaman penjualan, customer service, atau closing', t: 'area', r: 1, ph: 'Ceritakan pengalaman Anda. Tulis "belum ada" bila belum pernah' },
-    { n: 'Pengalaman melayani calon pelanggan lewat WhatsApp/chat', t: 'area', ph: 'Ceritakan pengalaman Anda' },
-    { n: 'Kesibukan saat ini', t: 'area', r: 1, ph: 'Pekerjaan atau kegiatan Anda saat ini' },
-    { n: 'Waktu yang siap dialokasikan per minggu', t: 'select', r: 1, o: ['Kurang dari 10 jam', '10 - 20 jam', '20 - 40 jam', 'Lebih dari 40 jam'] },
-    { n: 'Hari dan jam yang siap untuk melayani calon peserta', t: 'area', r: 1, ph: 'Contoh: Setiap hari 09.00-17.00 WIB' },
-    { n: 'Perangkat dan internet', t: 'select', r: 1, o: ['Laptop/komputer dan internet stabil', 'HP saja, internet stabil', 'Perangkat atau internet masih terbatas'] },
-    { n: 'Nama akun Instagram (mohon tidak di-private selama tahap seleksi)', t: 'text', ph: '@namaakun' },
-    { n: 'Alasan ingin menjadi Deal Maker', t: 'area', r: 1, ph: 'Isi dengan jujur dan jelas' },
-    { n: 'Syarat mendapat info tahapan berikutnya: apakah Antum bersedia menyimpan nomor kami?', t: 'select', r: 1, o: BERSEDIA_SAVE }
+    { n: 'Nama bank, nomor rekening, dan atas nama', t: 'area', r: 1, ph: 'Contoh: BSI, 1234567890, a.n. Nama Anda' },
+    { n: 'Kontak darurat: nama, hubungan, dan nomor', t: 'area', r: 1, ph: 'Contoh: Ahmad, ayah, 08123456789' },
+
+    { h: 'Bagian B. Data Magang' },
+    { n: 'Tanggal mulai magang', t: 'date', r: 1, mulaiHariIni: 1 },
+    { n: 'Dari mana Anda mengetahui lowongan ini?', t: 'select', r: 1, o: ['Instagram', 'TikTok', 'Facebook', 'Rekomendasi teman', 'Lainnya'] },
+    { n: 'Apakah Anda memiliki pengalaman di bidang penjualan, marketing, atau customer service?', t: 'select', r: 1, o: ['Ya', 'Tidak'] },
+    { n: 'Jika ya, jelaskan pengalaman tersebut', t: 'area', ph: 'Kosongkan jika tidak ada' },
+    { n: 'Apakah Anda bersedia bekerja pada jam 21.00 sampai 21.30 sebagai batas harian?', t: 'select', r: 1, o: ['Ya', 'Tidak'] },
+    { n: 'Apakah Anda bisa memantau WhatsApp pada pagi, siang, sore, dan malam hari?', t: 'select', r: 1, o: ['Ya', 'Tidak'] },
+
+    { h: 'Bagian C. Berkas (PDF, JPG, atau PNG, maksimal 5 MB per berkas)' },
+    { n: 'Upload CV terbaru', t: 'file', r: 1 },
+    { n: 'Upload salinan sertifikat hafalan Al-Qur\'an atau ijazah terakhir', t: 'file', r: 1 },
+    { n: 'Upload dokumen pendukung lain, misalnya sertifikat pelatihan', t: 'file' },
+
+    { h: 'Bagian D. Pernyataan Persetujuan (semua wajib dicentang)' },
+    { n: 'Saya telah membaca seluruh isi Perjanjian Magang Deal Maker dan memahaminya.', t: 'check', r: 1 },
+    { n: 'Saya bersedia mempelajari modul Mahkota dan Deal Maker, SOP Sales dan Closing, serta KPI Deal Maker setiap hari.', t: 'check', r: 1 },
+    { n: 'Saya bersedia memantau WhatsApp, melakukan follow-up lead, dan mengunggah transkrip chat setiap shift.', t: 'check', r: 1 },
+    { n: 'Saya bersedia mengisi logbook transkrip dan mengikuti latihan kuis simulasi sesuai ketentuan MTO.', t: 'check', r: 1 },
+    { n: 'Saya memahami target magang sebesar Rp17.000.000 per bulan. Magang selesai dan lanjut ke tahap Trial jika mencapai Rp8.500.000. Jika mencapai Rp17.000.000 selama magang, saya langsung menjadi Deal Maker tetap.', t: 'check', r: 1 },
+    { n: 'Saya memahami bahwa magang berlangsung paling lama 1 bulan, dan kompensasinya mengikuti ketentuan tertulis yang diberikan MTO.', t: 'check', r: 1 },
+    { n: 'Saya akan menjaga kerahasiaan data peserta, calon peserta, nomor WhatsApp bisnis, dan informasi bisnis MTO.', t: 'check', r: 1 },
+    { n: 'Saya memahami bahwa data pribadi saya, termasuk KTP, hanya digunakan untuk keperluan perjanjian dan administrasi.', t: 'check', r: 1 },
+    { n: 'Data yang saya isi adalah benar. Data palsu dapat menjadi alasan dihentikannya magang.', t: 'check', r: 1 },
+    { n: 'Saya memahami bahwa Trial hanya dapat dimulai setelah magang selesai dan interview HRD serta founder dilaksanakan.', t: 'check', r: 1 },
+
+    { h: 'Bagian E. Persetujuan' },
+    { n: 'Ketik kalimat berikut untuk menyetujui: "Saya menyetujui"', t: 'text', r: 1, setuju: 'Saya menyetujui' },
+    { n: 'Tanggal persetujuan', t: 'date', r: 1, auto: 1 }
   ];
 
   /* ---------- Isi tiap tampilan ---------- */
@@ -126,10 +151,12 @@
       catatan: CATATAN
     },
     deal_maker: {
-      judul: 'Formulir Deal Maker',
+      judul: 'Formulir Kesepakatan Magang Deal Maker',
       kolom: KOLOM_DEALMAKER,
-      intro: ['Deal Maker melayani calon peserta dan mengantar mereka sampai mendaftar. Skema kerja dan imbalan dijelaskan pada tahap seleksi.'],
-      catatan: CATATAN
+      intro: ['Mahkota Tahfidz Online (MTO). Ini adalah Tahap 1 dari 3: Perjanjian Magang.'],
+      catatan: ['Isi formulir dengan data yang benar. Dengan mengirimkan formulir, Anda menyatakan telah membaca dan menyetujui seluruh pernyataan di Bagian D dan persetujuan di Bagian E.',
+        'Data pribadi Anda, termasuk KTP, hanya dapat dilihat oleh Owner dan hanya dipakai untuk keperluan perjanjian dan administrasi.'],
+      folder: 'deal_maker'
     }
   };
 
@@ -246,21 +273,38 @@
     var form = el('form', 'low-form');
     form.noValidate = false;
     f.kolom.forEach(function (k, i) {
+      if (k.h) { form.appendChild(el('h3', 'low-bagian', k.h)); return; }
       var id = 'f' + i;
-      var wrap = el('div', 'low-field');
+      var wrap = el('div', k.t === 'check' ? 'low-field low-check' : 'low-field');
+      var inp;
+      if (k.t === 'check') {
+        inp = el('input'); inp.type = 'checkbox'; inp.value = 'Ya, setuju';
+        inp.id = id; inp.name = id; inp.required = !!k.r;
+        var lc = el('label', null, k.n); lc.setAttribute('for', id);
+        wrap.appendChild(inp); wrap.appendChild(lc);
+        form.appendChild(wrap);
+        return;
+      }
       var lab = el('label', null, k.n + (k.r ? ' *' : ' (opsional)'));
       lab.setAttribute('for', id);
       wrap.appendChild(lab);
-      var inp;
       if (k.t === 'area') { inp = el('textarea'); inp.rows = 4; inp.maxLength = 2000; }
       else if (k.t === 'select') {
         inp = el('select');
         var p0 = el('option', null, '-- Pilih --'); p0.value = ''; inp.appendChild(p0);
         k.o.forEach(function (o) { var op = el('option', null, o); op.value = o; inp.appendChild(op); });
+      } else if (k.t === 'file') {
+        inp = el('input'); inp.type = 'file'; inp.accept = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png';
+      } else if (k.t === 'date') {
+        inp = el('input'); inp.type = 'date';
+        var hariIni = new Date(); hariIni = new Date(hariIni.getTime() - hariIni.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        if (k.auto) { inp.value = hariIni; inp.readOnly = true; }
+        if (k.mulaiHariIni) inp.min = hariIni;
       } else {
-        inp = el('input'); inp.type = k.t; inp.maxLength = 300;
+        inp = el('input'); inp.type = k.t; inp.maxLength = k.ktp ? 16 : 300;
         if (k.t === 'number') { inp.min = 10; inp.max = 100; inp.inputMode = 'numeric'; }
         if (k.t === 'tel') inp.inputMode = 'tel';
+        if (k.ktp) { inp.inputMode = 'numeric'; inp.pattern = '[0-9]{16}'; inp.title = 'Nomor KTP 16 digit angka'; }
       }
       inp.id = id; inp.name = id; inp.required = !!k.r;
       if (k.ph && k.t !== 'select') inp.placeholder = k.ph;
@@ -303,23 +347,41 @@
     document.head.appendChild(s);
   }
 
+  var BATAS_BERKAS = 5 * 1024 * 1024;
+
   function kirim(form, f) {
     setPesan('');
     if (form.situs.value) return; // bot
-    var data = {}, nama = '', wa = '';
-    f.kolom.forEach(function (k, i) {
-      var v = (form['f' + i].value || '').trim();
-      data[k.n] = v;
+    var data = {}, nama = '', wa = '', waIdx = -1, berkas = [];
+    for (var i = 0; i < f.kolom.length; i++) {
+      var k = f.kolom[i];
+      if (k.h) continue;
+      var inp = form['f' + i];
+      if (k.t === 'file') {
+        var fl = inp.files && inp.files[0];
+        if (fl) {
+          if (fl.size > BATAS_BERKAS) { setPesan('Berkas "' + k.n + '" lebih dari 5 MB.', true); inp.focus(); return; }
+          if (!/\.(pdf|jpe?g|png)$/i.test(fl.name)) { setPesan('Berkas "' + k.n + '" harus PDF, JPG, atau PNG.', true); inp.focus(); return; }
+          berkas.push({ k: k, file: fl });
+        }
+        continue;
+      }
+      var v = k.t === 'check' ? (inp.checked ? inp.value : '') : (inp.value || '').trim();
+      if (k.ktp && !/^\d{16}$/.test(v)) { setPesan('Nomor KTP harus 16 digit angka.', true); inp.focus(); return; }
+      if (k.setuju && v.toLowerCase() !== k.setuju.toLowerCase()) { setPesan('Ketik persis: "' + k.setuju + '".', true); inp.focus(); return; }
+      data[k.n] = k.setuju ? k.setuju : v;
       if (k.key === 'nama') nama = v;
-      if (k.key === 'wa') wa = v;
-    });
+      if (k.key === 'wa') { wa = v; waIdx = i; }
+    }
     var digit = wa.replace(/\D/g, '');
-    if (digit.length < 9 || digit.length > 15) { setPesan('Nomor WhatsApp belum valid.', true); form.f2.focus(); return; }
+    if (digit.length < 9 || digit.length > 15) { setPesan('Nomor WhatsApp belum valid.', true); form['f' + waIdx].focus(); return; }
     Object.keys(jawabanPenyaring).forEach(function (q) { data['Penyaring: ' + q] = jawabanPenyaring[q]; });
     var btn = $('lowKirim');
     btn.disabled = true; btn.textContent = 'Mengirim...';
     function selesai() { btn.disabled = false; btn.textContent = 'Kirim Lamaran'; }
-    muatSupabase(function (c) {
+    function gagalUmum() { selesai(); setPesan('Lamaran belum terkirim. Mohon periksa isian dan koneksi, lalu coba lagi.', true); }
+
+    function kirimData(c) {
       c.rpc('kirim_lamaran', { p_jenis: jenisAktif, p_nama: nama, p_wa: digit, p_data: data }).then(function (r) {
         if (r.error) {
           selesai();
@@ -330,7 +392,26 @@
         riwayat = [];
         sekarang = gambarPilih;
         tampil('viewSukses');
-      });
+      }, gagalUmum);
+    }
+
+    muatSupabase(function (c) {
+      if (!berkas.length) return kirimData(c);
+      // Unggah berkas ke penyimpanan tertutup, lalu simpan jalurnya di data lamaran.
+      var folder = f.folder || jenisAktif;
+      var token = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+      var antre = berkas.slice();
+      (function lanjut() {
+        var b = antre.shift();
+        if (!b) return kirimData(c);
+        var ekstensi = (b.file.name.match(/\.(pdf|jpe?g|png)$/i) || ['', 'bin'])[1].toLowerCase();
+        var jalur = folder + '/' + token + '/' + (berkas.length - antre.length) + '.' + ekstensi;
+        c.storage.from('lamaran').upload(jalur, b.file, { contentType: b.file.type || undefined, upsert: false }).then(function (r) {
+          if (r.error) { selesai(); setPesan('Berkas "' + b.k.n + '" gagal diunggah. Coba lagi atau gunakan berkas lain.', true); return; }
+          data[b.k.n] = jalur;
+          lanjut();
+        }, gagalUmum);
+      })();
     }, function () { selesai(); setPesan('Tidak dapat terhubung. Periksa koneksi Anda lalu coba lagi.', true); });
   }
 
