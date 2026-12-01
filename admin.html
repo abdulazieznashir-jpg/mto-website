@@ -640,6 +640,8 @@
   .pk-panel-aksi { display: flex; align-items: center; gap: 8px; }
   .pk-detail { min-height: 44px; padding: 0 14px; border: 1px solid #E4DED2; border-radius: 999px; background: #FFF; color: #8A6D3B; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   .dg-aksi-kecil { min-height: 40px; padding: 0 10px; border: 1px solid #E4DED2; border-radius: 999px; background: #FFF; color: #8A6D3B; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .badge-du { display: inline-flex; align-items: center; gap: 5px; margin: 4px 0 0 8px; padding: 3px 10px; border-radius: 999px; background: #E6F4EA; color: #1E6B34; font-size: 12px; font-weight: 600; line-height: 1.3; vertical-align: middle; white-space: normal; }
+  .badge-du svg { width: 14px; height: 14px; flex: none; }
   .pk-tombol-sekunder { display: block; width: 100%; min-height: 44px; margin-top: 10px; border: 1px solid #E4DED2; border-radius: 999px; background: #FFF; color: #8A6D3B; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
   .pk-tombol-sekunder.is-tegas { background: #8A6D3B; border-color: #8A6D3B; color: #FFF; }
   .pk-info { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 0; }
@@ -2747,6 +2749,7 @@
     }
     var jumlahTampil = Math.min(PK_TAMPIL_BATAS, tampil.length);
     tampil.slice(0, PK_TAMPIL_BATAS).forEach(function (p) { wadah.appendChild(kartuPeserta(p)); });
+    tandaiDaftarUlang(tampil.slice(0, PK_TAMPIL_BATAS));
     var tombolLagi = document.getElementById('pkTampilkanLainnya');
     if (tombolLagi) {
       var sisaPeserta = tampil.length - jumlahTampil;
@@ -2756,6 +2759,7 @@
   }
   function kartuPeserta(p) {
     var item = pkEl('article', 'pk-kartu');
+    item.setAttribute('data-peserta-id', p.id);
     item.setAttribute('role', 'button');
     item.tabIndex = 0;
     item.addEventListener('click', function () { bukaPanelPeserta(p); });
@@ -3105,6 +3109,7 @@
       }
     });
     pasangRollback(potongan, body, kartu);
+    tandaiDaftarUlang(potongan);
 
     if (info) info.textContent = 'Menampilkan ' + (mulai + 1) + '–' + akhir + ' dari ' + total + ' murid';
     if (pager) {
@@ -3248,6 +3253,27 @@
     var keDm=pkEl('button','bd-edit-data','Rollback'); keDm.type='button';
     keDm.addEventListener('click',function(e){e.stopPropagation();kembalikanKeDm(p,keDm);});
     box.appendChild(detail);box.appendChild(edit);if(!tanpaRollback)box.appendChild(keDm);box.appendChild(hapus);return box;
+  }
+  /* Peserta daftar ulang ditandai ikon daur ulang. "Belum dapat guru" jika belum punya pengajar. */
+  var IKON_DAFTAR_ULANG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>';
+  function tandaiDaftarUlang(daftar) {
+    var ids = (daftar || []).map(function (q) { return Number(q.id); }).filter(Boolean);
+    if (!ids.length) return;
+    sb.rpc('admin_peserta_daftar_ulang', { p_ids: ids }).then(function (r) {
+      if (r.error || !Array.isArray(r.data)) return;
+      r.data.forEach(function (x) {
+        document.querySelectorAll('[data-peserta-id="' + x.id + '"]').forEach(function (el) {
+          if (el.querySelector('.badge-du')) return;
+          var tempat = el.querySelector('.bd-nama') || el.querySelector('.pk-meta') || el.querySelector('.adm-peserta-nama') || el.querySelector('td');
+          if (!tempat) return;
+          var b = document.createElement('span');
+          b.className = 'badge-du';
+          b.innerHTML = IKON_DAFTAR_ULANG;
+          b.appendChild(document.createTextNode(x.punya_guru ? 'Daftar ulang' : 'Daftar ulang · belum dapat guru'));
+          tempat.appendChild(b);
+        });
+      });
+    }).catch(function () {});
   }
   /* Rollback: tombol kembali ke tahap sebelumnya, sesuai tahap peserta */
   function tombolRollback(p, tahap) {
@@ -3664,6 +3690,7 @@
 
   function barisTunggu(p) {
     var art = pkEl('article', 'bd-peserta');
+    art.setAttribute('data-peserta-id', p.id);
     var inisial = pkEl('span', 'bd-inisial', String(p.nama || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(function (k) { return k.charAt(0).toUpperCase(); }).join(''));
     inisial.setAttribute('aria-hidden', 'true');
     var info = pkEl('div', 'bd-info');
@@ -3736,6 +3763,7 @@
     set('bdSudahGrup', total === null ? '—' : String(Math.max(total - jumlah, 0)));
     set('bdJudulJumlah', '(' + jumlah + ')');
     MENUNGGU.slice(0, BD_BATAS).forEach(function (p) { daftar.appendChild(barisTunggu(p)); });
+    tandaiDaftarUlang(MENUNGGU.slice(0, BD_BATAS));
     var kosong = document.getElementById('bdKosong');
     if (kosong) kosong.hidden = jumlah > 0;
     set('bdRingkas', jumlah > BD_BATAS ? 'Menampilkan ' + BD_BATAS + ' dari ' + jumlah + ' peserta' : '');
