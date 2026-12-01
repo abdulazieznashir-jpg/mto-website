@@ -56,7 +56,8 @@
     var btn = $('btnSimpanVerif');
     if (!tgl) { note('Pilih tanggal lahir Anda dengan lengkap dan benar.', true); return; }
     var usia = MTO_TGL.usia(tgl);
-    if (usia < 10 || usia > 100) { note('Usia harus antara 10 dan 100 tahun.', true); return; }
+    if (usia < 10) { note('Peserta di bawah 10 tahun didaftarkan oleh orang tua. Hubungi admin lewat WhatsApp untuk dibantu.', true); return; }
+    if (usia > 100) { note('Usia harus antara 10 dan 100 tahun.', true); return; }
     if (!jk) { note('Pilih jenis kelamin Anda.', true); return; }
 
     btn.disabled = true;
