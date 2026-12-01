@@ -55,6 +55,7 @@
   .jk-pilih span { display: inline; margin: 0; font-size: 15px; font-weight: 600; }
   .jk-pilih input { position: absolute; opacity: 0; pointer-events: none; margin: 0; }
   .jk-pilih:has(input:checked) { background: #fff; color: var(--text-primary, #1D1D1F); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .jk-opsi.tiga { grid-template-columns: repeat(3, 1fr); }
   .jk-pilih:has(input:focus-visible) { outline: 2px solid #1D1D1F; outline-offset: 2px; }
 
   /* Tanggal lahir: input date di iOS Safari sering melebar dan tingginya tidak sama dengan input lain */
@@ -84,10 +85,17 @@
       <div id="notice" class="notice" aria-live="polite"></div>
 
       <form id="formAuth" novalidate>
-        <label class="fld hidden" id="fldNama"><span>Nama lengkap</span>
+        <div class="fld hidden" id="fldUntuk" role="radiogroup" aria-labelledby="untukLabel">
+          <span id="untukLabel">Daftar untuk siapa?</span>
+          <div class="jk-opsi">
+            <label class="jk-pilih"><input type="radio" name="untuk" value="sendiri" checked> <span>Diri sendiri</span></label>
+            <label class="jk-pilih"><input type="radio" name="untuk" value="anak"> <span>Anak saya</span></label>
+          </div>
+        </div>
+        <label class="fld hidden" id="fldNama"><span id="lblNama">Nama lengkap</span>
           <input type="text" name="nama" autocomplete="name" placeholder="Nama sesuai pendaftaran">
         </label>
-        <label class="fld hidden" id="fldTgl"><span>Tanggal lahir</span>
+        <label class="fld hidden" id="fldTgl"><span id="lblTgl">Tanggal lahir</span>
           <input type="date" id="tglInput" name="tgl" autocomplete="bday">
         </label>
         <div class="fld hidden" id="fldJk" role="radiogroup" aria-labelledby="jkLabel">
@@ -97,7 +105,18 @@
             <label class="jk-pilih"><input type="radio" name="jk" value="L"> <span>Laki-laki</span></label>
           </div>
         </div>
-        <label class="fld"><span>Email</span>
+        <label class="fld hidden" id="fldWali"><span>Nama orang tua atau wali</span>
+          <input type="text" name="wali_nama" autocomplete="name" placeholder="Nama Ayah, Ibu, atau Wali">
+        </label>
+        <div class="fld hidden" id="fldHub" role="radiogroup" aria-labelledby="hubLabel">
+          <span id="hubLabel">Hubungan dengan anak</span>
+          <div class="jk-opsi tiga">
+            <label class="jk-pilih"><input type="radio" name="hub" value="ayah"> <span>Ayah</span></label>
+            <label class="jk-pilih"><input type="radio" name="hub" value="ibu"> <span>Ibu</span></label>
+            <label class="jk-pilih"><input type="radio" name="hub" value="wali"> <span>Wali</span></label>
+          </div>
+        </div>
+        <label class="fld"><span id="lblEmail">Email</span>
           <input type="email" name="email" autocomplete="email" inputmode="email" placeholder="nama@email.com" required>
         </label>
         <label class="fld"><span>Password</span>
@@ -151,6 +170,6 @@
 
 <script src="js/pw.js?v=9b8aff0"></script>
 <script src="js/tanggal-lahir.js?v=9b8aff0"></script>
-<script src="js/login.js?v=owner-admin-20261120"></script>
+<script src="js/login.js?v=anak-20261201"></script>
 </body>
 </html>

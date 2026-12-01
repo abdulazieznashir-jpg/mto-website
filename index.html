@@ -122,7 +122,54 @@
   .why-card h3 { font-size: 19px; margin-bottom: 8px; letter-spacing: -0.01em; }
   .why-card p { font-size: 15px; color: var(--text-secondary); line-height: 1.5; }
   /* TESTIMONI */
-  .testi-band { padding: 100px 0; }
+  .testi-band { padding: 72px 0; }
+  .testi-band .section-header .eyebrow { color: #FFC83D; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-shadow: 0 0 18px rgba(255,200,61,.35); }
+  .testi-band .testi-link { color: #FFC83D; font-size: 17px; font-weight: 600; }
+  .testi-band .testi-link:hover { color: #FFDA7A; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .pricing-note { margin: 20px 0 0; text-align: center; font-size: 15px; color: var(--text-secondary); }
+  .hero-via { margin: 0 auto 18px; }
+  .hero-via-label { margin: 0 0 10px; font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; color: #8a6a3f; }
+  .hero-via-list { display: flex; flex-wrap: nowrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .hero-via-list li { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px 6px 7px; border: 1px solid #E5D7BD; border-radius: 999px; background: rgba(255,254,251,.9); font-size: 13px; font-weight: 600; line-height: 1; color: var(--text-primary); white-space: nowrap; }
+  .hero-via-list svg { width: 18px; height: 18px; flex: none; }
+  @media (max-width: 380px) { .hero-via-list { gap: 4px; } .hero-via-list li { gap: 4px; padding: 6px 8px 6px 5px; } .hero-via-list svg { width: 16px; height: 16px; } }
+  .hero-price { max-width: 460px; margin: 0 auto 24px; padding: 18px 20px; border: 1px solid #E5D7BD; border-radius: 18px; background: rgba(255,254,251,.85); }
+  .hero-price-label { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a6a3f; }
+  .hero-price-main { margin: 0; font-size: 18px; color: var(--text-secondary); }
+  .hero-price-main s { opacity: .7; }
+  .hero-price-main strong { font-size: 34px; color: #72501D; font-weight: 800; letter-spacing: -.02em; }
+  .hero-price-main span { font-size: 15px; }
+  .hero-price-note { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+  .hero-daftar-btn { display: flex; justify-content: center; margin-bottom: 8px; }
+  @media (max-width: 640px) {
+    .testi-band { padding: 44px 0; }
+    .testi-band .section-header { margin-bottom: 24px !important; }
+    /* Skala tipografi mengikuti Apple HIG (iOS): Large Title 34, Body 17, Subhead 15, Footnote 13 */
+    .hero { padding: 24px 0 32px; }
+    .hero .hero-content .art-frame { margin: -14px auto -16px; }
+    .section.section:has(+ .tanya-section) { padding-bottom: 36px; }
+    .section.tanya-section { padding-top: 32px; }
+    .hero-price { padding: 14px 18px; margin-bottom: 18px; }
+    .hero-via { margin-bottom: 16px; }
+    .hero h1 { margin-bottom: 14px; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+    .hero .lead { font-size: 17px; line-height: 1.47; letter-spacing: -0.01em; max-width: 34ch; text-wrap: pretty; color: #5f5c55; }
+    .hero-price-label { font-size: 13px; }
+    .hero-price-main strong { line-height: 1.1; }
+    .hero-price-note { font-size: 15px; }
+    .hero-daftar-btn .btn { font-weight: 600; }
+    /* Angka kepercayaan: besar & bertumpuk agar terasa kuat di HP */
+    .trust-card .trust-header h2 { max-width: none; font-size: 21px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: #4a443a; }
+    .trust-header .trust-highlight { display: block; margin: 4px 0 2px; font-size: clamp(44px, 13vw, 54px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+    .trust-metric-label { font-size: 13px; }
+    .trust-country-list li { font-size: 13px; }
+    .trust-caption { font-size: 13px; }
+    .hero .lead { margin-bottom: 20px; }
+    .hero-cta { margin-bottom: 28px !important; }
+    .hero-features { gap: 20px; padding-top: 28px; }
+    .trust-section { padding: 28px 0; }
+  }
+  @media (max-width: 380px) { .hero h1 { font-size: 30px; } .hero-via-list { margin: 0 -8px; } }
   .testi-single {
     max-width: 640px; margin: 0 auto; text-align: center;
     background: white; color: var(--text-primary);
@@ -472,6 +519,19 @@
   html.embed .cek-check { font-weight: 400 !important; }
   html.embed .cek-verify { border: 1px solid #eadcc6; background: #fbf4e9; }
   html.embed .cek-full { min-height: 54px; border-radius: 14px; background: #8b6e4e; }
+  /* Tombol admin: hijau WhatsApp, tulisan putih, sama di semua langkah */
+  .btn-wa, a.btn.btn-wa, html.embed .cek-full.btn-wa, .flow-step a.step-admin-link { background: #0F8576; color: #fff; border: 1px solid #0F8576; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 9px; text-decoration: none; }
+  .btn-wa:hover:not(:disabled), a.btn.btn-wa:hover, html.embed .cek-full.btn-wa:hover:not(:disabled), .flow-step a.step-admin-link:hover { background: #0B6E62; color: #fff; border-color: #0B6E62; }
+  .btn-wa .wa-ico, .flow-step a.step-admin-link .wa-ico { width: 21px; height: 21px; flex: 0 0 21px; display: block; color: #fff; }
+  .btn-wa .wa-tel, .flow-step a.step-admin-link .wa-tel { fill: #0F8576; }
+  a.ask-btn.ask-btn-wa, .ask-btn.ask-btn-wa { background: #0F8576; color: #fff; }
+  .cek-data-ringkas { margin: 14px 0 6px; padding: 14px 16px; border: 1px solid #e8dfd1; border-radius: 14px; background: #fffdf9; font-size: 15px; line-height: 1.5; }
+  .cek-data-ringkas h4 { margin: 0 0 8px; font-size: 15px; }
+  .cek-data-ringkas dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+  .cek-data-ringkas dt { color: #756b5f; }
+  .cek-data-ringkas dd { margin: 0; font-weight: 600; word-break: break-word; }
+  .cek-data-ringkas .cek-data-aksi { margin-top: 10px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .cek-data-ringkas button { border: 0; background: none; padding: 0; font: inherit; font-size: 14px; font-weight: 600; color: #80602f; text-decoration: underline; cursor: pointer; }
   html.embed .cek-full:hover:not(:disabled) { background: #755a3d; }
   html.embed .cek-note, html.embed .flow-note { color: #756b5f; }
   @media (max-width: 640px) {
@@ -736,15 +796,24 @@
   <div class="hero-ornament"></div>
   <div class="container">
     <div class="hero-content">
-      <picture class="art-frame"><img src="bimbingan-hero-960.webp" alt="Ilustrasi muslimah belajar Al-Qur'an online dengan headset, laptop, dan pengajar di layar" width="960" height="960" fetchpriority="high" decoding="async"></picture>
-      <div class="hero-badge">
-        <span class="dot"></span>
-        Private 1-on-1 via Google Meet, WhatsApp &amp; Zoom
+      <picture class="art-frame"><img src="bimbingan-hero-960.webp" srcset="bimbingan-hero-480.webp 480w, bimbingan-hero-960.webp 960w" sizes="330px" alt="Ilustrasi muslimah belajar Al-Qur'an online dengan headset, laptop, dan pengajar di layar" width="960" height="960" fetchpriority="high" decoding="async"></picture>
+      <div class="hero-via">
+        <p class="hero-via-label">Private 1-on-1 via</p>
+        <ul class="hero-via-list">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M2 8a2 2 0 0 1 2-2h4v4H2z"/><path fill="#2684FC" d="M2 10h6v4H2z"/><path fill="#00AC47" d="M2 14h6v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/><path fill="#FFBA00" d="M8 6h6a1 1 0 0 1 1 1v3H8z"/><path fill="#2684FC" d="M8 10h7v4H8z"/><path fill="#00832D" d="M8 14h7v3a1 1 0 0 1-1 1H8z"/><path fill="#00AC47" d="M15 10.6 21.2 6.6v10.8L15 13.4z"/></svg>Google Meet</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M12 1.5a10.5 10.5 0 0 0-9 15.9L1.5 22.5l5.3-1.4A10.5 10.5 0 1 0 12 1.5z"/><path fill="#fff" d="M8.2 6.8c.3-.4.8-.4 1.1 0l1 1.6c.2.3.1.7-.1.9l-.6.6c.6 1.2 1.6 2.2 2.8 2.8l.6-.6c.2-.2.6-.3.9-.1l1.6 1c.4.3.4.8 0 1.2-.9 1-2.1 1.3-3.4.8-2.7-1-4.6-3-5.4-5.6-.4-1.2 0-2.1.5-2.6z"/></svg>WhatsApp</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#0B5CFF"/><rect x="4.5" y="8.5" width="9" height="7" rx="1.8" fill="#fff"/><path fill="#fff" d="M14.8 11.2 19.5 8.6v6.8l-4.7-2.6z"/></svg>Zoom</li>
+        </ul>
       </div>
       <h1 class="animate">Ingin hafal 30 Juz<br><span class="accent">dengan bimbingan terarah?</span></h1>
       <p class="lead animate" style="animation-delay: 0.1s">
-        Kami siapkan jalannya, mulai hari ini. Belajar dari dasar hingga mahir dan hafal 30 Juz, cukup dari rumah. Tanpa malu, tanpa bingung, agar Anda tidak hanya bisa dan hafal, tetapi juga istiqamah bersama Al-Qur'an.
+        Belajar dari dasar hingga hafal 30 Juz, cukup dari rumah. Tanpa malu, tanpa bingung, dan istiqamah bersama Al-Qur'an.
       </p>
+      <div class="hero-price animate" style="animation-delay: 0.15s">
+        <p class="hero-price-label">Investasi belajar Anda</p>
+        <p class="hero-price-main"><s>Rp350.000</s> <strong>Rp199.000</strong><span>/bulan</span></p>
+        <p class="hero-price-note">Private 1-on-1 bersama pengajar hafidz 30 Juz. Jadwal weekdays atau weekends.</p>
+      </div>
       <div class="hero-cta animate" style="animation-delay: 0.2s; margin-bottom: 60px; flex-direction: column; align-items: center; gap: 12px">
         <button type="button" id="cekOpen" class="btn btn-primary btn-lg">Cek Program yang Cocok (1 Menit)</button>
         <p class="cek-note" style="margin: 0 0 4px">Tiga pertanyaan singkat, lalu kami sarankan program yang sesuai.</p>
@@ -781,8 +850,7 @@
   <div class="container">
     <div class="trust-card">
       <header class="trust-header reveal">
-        <p class="trust-eyebrow">Bukti kepercayaan</p>
-        <h2 id="trust-title">Dipercaya oleh <span class="trust-highlight">16.000+</span> peserta</h2>
+        <h2 id="trust-title">Dipercaya oleh <span class="trust-highlight" data-count-to="16000" data-count-suffix="+" aria-label="16.000 lebih">16.000+</span> peserta</h2>
       </header>
 
       <div class="trust-metrics" aria-label="Pencapaian Mahkota Tahfizh Online">
@@ -831,7 +899,7 @@
 </section>
 
 <!-- APAKAH KAMU -->
-<section class="section">
+<section class="section tanya-section">
   <div class="container">
     <div class="about-grid">
       <div class="about-image about-image-art reveal">
@@ -941,18 +1009,6 @@
     </div>
     <div class="testi-grid">
       <div class="testi-single">
-        <p class="testi-quote">"Maasya Allah ini adalah tempat tahfidz online yg paling nyaman menurut saya. Selain ustadzahnya juga sudah terjamin kualitasnya bahkan sudah mempunyai sanad, program setor disesuaikan dengan kemampuan. Cocok untuk saya yg menghafal sambil bekerja"</p>
-        <div class="testi-name">Citra Atrina Sari</div>
-        <div class="testi-city">Depok</div>
-        <div class="testimonial-stars">★★★★★</div>
-      </div>
-      <div class="testi-single">
-        <p class="testi-quote">"Alhamdulillah saya sudah mengikuti program ini 6 periode, Alhamdulillah bisa memperbaiki kualitas bacaan Al-Qur'an saya dan menambah jumlah halan saya. Jazaakumullahu Khairan utk program MTO"</p>
-        <div class="testi-name">Anisa Rizki Rahmayani</div>
-        <div class="testi-city">Bogor</div>
-        <div class="testimonial-stars">★★★★★</div>
-      </div>
-      <div class="testi-single">
         <p class="testi-quote">"Alhamdulillah, setelah mengikuti program MTO selama dua bulan, saya bisa membaca Al-Qur'an dengan lebih baik dan kekuatan Hapalan Alquran saya juga lebih baik."</p>
         <div class="testi-name">Sarlina</div>
         <div class="testi-city">Bekasi</div>
@@ -968,12 +1024,6 @@
         <p class="testi-quote">"Alhamdulillah ustazahnya sangat mutqin dalam membimbing ana, jadi hafalan ana benar-benar mantap dari segi tajwid panjang pendek makharijul dst."</p>
         <div class="testi-name">Aanisah Hani Sharfina</div>
         <div class="testi-city">Batam</div>
-        <div class="testimonial-stars">★★★★★</div>
-      </div>
-      <div class="testi-single">
-        <p class="testi-quote">"Alhamdulillah merasa terbantu sekali untuk menjaga hafalan saya setelah mengikuti program ini.Tidak hanya itu, saya juga mendapat perbaikan bacaan agar bacaan saya jauh lebih baik lagi.Dan saya juga mendapatkan teman seperjuangan yang sama-sama berjuang untuk menjaga hafalannya. Dan itu adalah sebuah anugerah."</p>
-        <div class="testi-name">Afifah</div>
-        <div class="testi-city">Bogor</div>
         <div class="testimonial-stars">★★★★★</div>
       </div>
     </div>
@@ -1018,11 +1068,7 @@
 <!-- PAKET -->
 <section class="section section-alt">
   <div class="container">
-    <div class="section-header reveal">
-      <div class="eyebrow">Paket Belajar</div>
-      <h2>Pilih durasi yang Anda sanggupi setiap hari.</h2>
-      <p class="lead">Berlaku untuk Tahsin maupun Tahfidz, dengan jadwal weekdays atau weekends.</p>
-    </div>
+    <h2 class="sr-only">Paket Belajar</h2>
 
     <div class="pricing-grid">
       <div class="pricing-card reveal">
@@ -1088,6 +1134,7 @@
         <a href="#daftar" class="btn btn-secondary" data-daftar data-tier="platinum">Pilih Platinum</a>
       </div>
     </div>
+    <p class="pricing-note">Berlaku untuk Tahsin maupun Tahfidz.</p>
   </div>
 </section>
 
@@ -1230,12 +1277,10 @@
     <!-- Tahap 1 (pintu Daftar): program -->
     <div class="flow-step" data-step="program">
       <h3>Program apa yang ingin Anda ikuti?</h3>
-      <p>Pilih satu. Belum yakin? Jawab tiga pertanyaan singkat, lalu kami sarankan programnya.</p>
       <div class="flow-options">
         <button type="button" class="flow-option" data-pick="program" data-value="tahsin"><span class="flow-option-icon" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 10c7-2 13 0 19 4v25c-6-4-12-6-19-4zM43 10c-7-2-13 0-19 4v25c6-4 12-6 19-4z"/></svg></span><span class="flow-option-body"><span class="flow-option-title">Tahsin</span><span class="flow-option-desc">Memperbaiki bacaan: makhraj, sifat huruf, dan tajwid.</span></span></button>
         <button type="button" class="flow-option" data-pick="program" data-value="tahfidz"><span class="flow-option-icon" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 12c6-2 12 0 17 4v25c-5-4-11-6-17-4zM41 12c-6-2-12 0-17 4v25c5-4 11-6 17-4zM13 8h22"/></svg></span><span class="flow-option-body"><span class="flow-option-title">Tahfidz</span><span class="flow-option-desc">Setoran hafalan harian, baru maupun muroja'ah.</span></span></button>
       </div>
-      <button type="button" class="cek-link" data-go-cek>Belum yakin? Cek program yang cocok</button>
     </div>
 
     <div class="flow-step" data-step="jenisTahsin">
@@ -1342,6 +1387,7 @@
   if (!cek) return;
 
   var WA = '6285727533000';
+  var WA_SVG = '<svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5a10.5 10.5 0 0 0-9 15.9L1.5 22.5l5.3-1.4A10.5 10.5 0 1 0 12 1.5z"/><path class="wa-tel" d="M8.2 6.8c.3-.4.8-.4 1.1 0l1 1.6c.2.3.1.7-.1.9l-.6.6c.6 1.2 1.6 2.2 2.8 2.8l.6-.6c.2-.2.6-.3.9-.1l1.6 1c.4.3.4.8 0 1.2-.9 1-2.1 1.3-3.4.8-2.7-1-4.6-3-5.4-5.6-.4-1.2 0-2.1.5-2.6z"/></svg>';
   var LBL = { pratahsin: 'Tahsin · Pra Tahsin', reguler: 'Tahsin · Reguler', ziyadah: 'Tahfidz · Ziyadah', murojaah: "Tahfidz · Muroja'ah" };
   var KELAS = {
     silver:   { nama: 'Silver',   menit: 10, asli: 350000, list: 199000, paket: 175000 },
@@ -1873,9 +1919,25 @@
       '<li>Pengajar hafidz/hafidzah berpengalaman, dan e-sertifikat setelah program.</li>' +
       '</ul></div>';
 
-    var closing = '<div class="cek-amount" style="font-size:16px">Total: ' + rupiah(totalBayar()) + '</div>' +
-      '<button type="button" class="btn btn-primary btn-lg cek-full" data-act="data">Lanjut isi data</button>' +
-      '<a class="btn btn-secondary btn-lg cek-full" href="' + waLink("Assalamu'alaikum Admin Mahkota, saya ingin bertanya sebelum mendaftar.\n\n" + ringkas()) + '" data-ask target="_blank" rel="noopener">Tanya admin dulu</a>';
+    var waktuAdmin = waLink("Assalamu'alaikum Admin Mahkota, saya ingin bertanya mengenai pendaftaran.\n\n" + ringkas());
+    var bisaLangsung = !!(M && !S.lain && memberLengkap());
+    var punyaAkun = !!(M && !S.lain && memberDataDiri());
+    var labelLanjut = bisaLangsung ? 'Lanjut ke pembayaran' : (punyaAkun ? 'Lanjut: isi nomor WhatsApp' : 'Lanjut isi data');
+    var dataBox = '';
+    if (bisaLangsung) {
+      var wp = pecahWa(M.wa);
+      dataBox = '<div class="cek-data-ringkas"><h4>Data peserta</h4><dl>' +
+        '<dt>Nama</dt><dd>' + esc(M.nama) + '</dd>' +
+        '<dt>Tanggal lahir</dt><dd>' + esc(tglTampil(M.tgl)) + '</dd>' +
+        '<dt>WhatsApp</dt><dd>+' + esc(dialOf(wp.iso) + wp.nas) + '</dd>' +
+        '<dt>Email</dt><dd>' + esc(M.email) + '</dd></dl>' +
+        '<div class="cek-data-aksi"><button type="button" data-act="ubahdata">Ubah nomor WhatsApp</button>' +
+        '<button type="button" data-act="lain">Daftarkan peserta lain</button></div></div>';
+    }
+    var closing = '<div class="cek-amount" style="font-size:16px">Total: ' + rupiah(totalBayar()) + '</div>' + dataBox +
+      '<p class="cek-err" id="ringkasanErr"></p>' +
+      '<button type="button" class="btn btn-primary btn-lg cek-full" data-act="data">' + labelLanjut + '</button>' +
+      '<a class="btn btn-lg cek-full btn-wa" href="' + waktuAdmin + '" data-ask target="_blank" rel="noopener">' + WA_SVG + '<span>Chat Admin via WhatsApp</span></a>';
 
     document.getElementById('ringkasanBox').innerHTML = box + promoSection() + harga + edit + periodeBox(jadwal()) + trust + closing;
     startKodeTimer();
@@ -1890,6 +1952,26 @@
     var sel = NEG_SEMUA.map(function (o) {
       return '<option value="' + o[0] + '"' + ((S.kodeNeg || 'ID') === o[0] ? ' selected' : '') + '>' + flagOf(o[0]) + ' ' + o[1] + ' (+' + o[2] + ')</option>';
     }).join('');
+    if (M && !S.lain && !memberDataDiri()) pakaiMember();
+    if (M && !S.lain && memberDataDiri()) {
+      pakaiMember();
+      document.getElementById('dataForm').innerHTML =
+        '<div class="cek-data-ringkas" style="margin-top:0"><h4>Data peserta dari akun Anda</h4><dl>' +
+        '<dt>Nama</dt><dd>' + esc(S.nama || '-') + '</dd>' +
+        '<dt>Jenis kelamin</dt><dd>' + (S.jk === 'laki-laki' ? 'Laki-laki' : (S.jk === 'perempuan' ? 'Perempuan' : '-')) + '</dd>' +
+        '<dt>Tanggal lahir</dt><dd>' + esc(tglTampil(S.tgl) || '-') + '</dd>' +
+        '<dt>Email</dt><dd>' + esc(S.email || '-') + '</dd></dl>' +
+        '<div class="cek-data-aksi"><button type="button" data-act="lain">Daftarkan peserta lain</button></div></div>' +
+        '<div class="cek-wa"><span>Nomor WhatsApp</span><div class="cek-wa-row">' +
+          '<select name="kodeNeg" class="cek-input cek-kode" aria-label="Kode negara">' + sel + '</select>' +
+          '<input type="tel" name="wa" class="cek-input" inputmode="numeric" autocomplete="tel" placeholder="812xxxxxxxx" value="' + esc(waTampil(S.wa)) + '">' +
+        '</div></div>' +
+        '<label>Ulangi nomor WhatsApp<input type="tel" name="wa2" class="cek-input" inputmode="numeric" autocomplete="off" placeholder="Ketik ulang nomor yang sama" value="' + esc(waTampil(S.wa2)) + '"></label>' +
+        '<label class="cek-check"><input type="checkbox" name="cekConfirm"' + (S.confirm ? ' checked' : '') + '><span>Saya memastikan nomor WhatsApp di atas sudah benar dan aktif.</span></label>';
+      updateDataBtn();
+      updateVerify();
+      return;
+    }
     document.getElementById('dataForm').innerHTML =
       '<label>Nama peserta<input type="text" name="nama" class="cek-input" autocomplete="name" value="' + esc(S.nama || '') + '"></label>' +
       '<div class="cek-jk"><span id="cekJkLabel">Jenis kelamin</span><div class="cek-jk-opsi" role="radiogroup" aria-labelledby="cekJkLabel">' +
@@ -1974,6 +2056,71 @@
       });
     });
   }
+  /* ---------- peserta yang sudah masuk: data diri dipakai ulang ---------- */
+  var M = null; // data akun yang sedang masuk; null bila belum masuk
+  function pecahWa(full) {
+    var d = String(full || '').replace(/\D/g, ''), best = null;
+    if (!d) return null;
+    NEG_SEMUA.forEach(function (o) { if (d.indexOf(o[2]) === 0 && (!best || o[2].length > best[2].length)) best = o; });
+    if (!best) return null;
+    return { iso: best[0], nas: d.slice(best[2].length).replace(/^0+/, '') };
+  }
+  function memberLengkap() {
+    var w = M && pecahWa(M.wa);
+    return !!(M && M.nama && M.jk && M.tgl && M.email && w && w.nas.length >= 8);
+  }
+  // Akun punya nama, jenis kelamin, dan tanggal lahir: kolom itu tidak perlu diisi lagi.
+  function memberDataDiri() { return !!(M && M.nama && M.jk && M.tgl); }
+  function pakaiMember() {
+    if (!M) return;
+    S.nama = M.nama; S.jk = M.jk; S.tgl = M.tgl; S.email = M.email;
+    var w = pecahWa(M.wa);
+    if (w && !S.wa) { S.kodeNeg = w.iso; S.wa = w.nas; S.wa2 = w.nas; S.confirm = true; }
+  }
+  function muatMember() {
+    sbSiap(function (sb) {
+      sb.auth.getSession().then(function (r) {
+        var u = r && r.data && r.data.session && r.data.session.user;
+        if (!u || !u.email) return;
+        var meta = u.user_metadata || {}, mail = u.email.toLowerCase();
+        Promise.all([
+          sb.from('peserta').select('nama,tanggal_lahir,jenis_kelamin,wali_nama,wali_hubungan').eq('email', mail).maybeSingle(),
+          sb.rpc('pendaftaran_saya_lengkap')
+        ]).then(function (h) {
+          var p = (h[0] && h[0].data) || {}, d = (h[1] && h[1].data) || {};
+          var jk = p.jenis_kelamin || d.jenis_kelamin || meta.jk || '';
+          M = {
+            email: mail,
+            nama: String(p.nama || d.nama || meta.nama || '').trim(),
+            jk: jk === 'P' ? 'perempuan' : (jk === 'L' ? 'laki-laki' : ''),
+            tgl: p.tanggal_lahir || d.tanggal_lahir || meta.tgl || '',
+            wa: d.wa || ''
+          };
+          if (cek.classList.contains('open') && hist[hist.length - 1] === 'ringkasan') renderRingkasan();
+        }).catch(function () { /* tanpa data akun: form biasa */ });
+      }).catch(function () { /* abaikan */ });
+    });
+  }
+  function tglTampil(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+    return m ? m[3] + '/' + m[2] + '/' + m[1] : '';
+  }
+  // Simpan pendaftaran lalu buka halaman pembayaran. Dipakai tombol di langkah data dan di ringkasan.
+  function lanjutBayar(tampilErr, tombol) {
+    if (!dataValid()) return;
+    if (tombol) { tombol.disabled = true; tombol.dataset.label = tombol.textContent; tombol.textContent = 'Memproses…'; }
+    simpanPendaftaran(function (err) {
+      if (err) {
+        if (tombol) { tombol.disabled = false; tombol.textContent = tombol.dataset.label; }
+        tampilErr(err);
+        return;
+      }
+      if (window.mtoTrack) window.mtoTrack('CompleteRegistration', { content_name: 'Pendaftaran tersimpan' }, { phone: waFull(), email: S.email });
+      try { localStorage.setItem('mtoDaftar', JSON.stringify({ id: S.pid, email: S.email })); } catch (e) {}
+      window.location.href = 'pembayaran';
+    });
+  }
+
   function copy(text, btn) {
     if (!navigator.clipboard) return;
     if (!btn.dataset.label) btn.dataset.label = btn.textContent;
@@ -2040,18 +2187,27 @@
     if ((b = t.closest('[data-periode]'))) { S.periode = b.dataset.periode; renderRingkasan(); return; }
     if ((b = t.closest('[data-copy]'))) { copy(b.dataset.copy, b); return; }
     if ((b = t.closest('[data-act]'))) {
-      if (b.dataset.act === 'data') advance('ringkasan');
+      if (b.dataset.act === 'data') {
+        if (M && !S.lain) {
+          pakaiMember();
+          if (memberLengkap()) {
+            lanjutBayar(function (err) { var e = document.getElementById('ringkasanErr'); if (e) e.textContent = err; }, b);
+            return;
+          }
+        }
+        advance('ringkasan');
+      } else if (b.dataset.act === 'ubahdata') {
+        pakaiMember();
+        advance('ringkasan');
+      } else if (b.dataset.act === 'lain') {
+        S.lain = true; S.nama = ''; S.jk = ''; S.tgl = ''; S.pid = null;
+        if (hist[hist.length - 1] === 'data') renderData(); else advance('ringkasan');
+      }
       return;
     }
     if (t.closest('#rekomNext')) { advance('rekom'); return; }
     if (t.closest('#toBayar')) {
-      if (!dataValid()) return;
-      simpanPendaftaran(function (err) {
-        if (err) { document.getElementById('verifyBox').innerHTML = '<p class="cek-err">' + esc(err) + '</p>'; return; }
-        if (window.mtoTrack) window.mtoTrack('CompleteRegistration', { content_name: 'Pendaftaran tersimpan' }, { phone: waFull(), email: S.email });
-        try { localStorage.setItem('mtoDaftar', JSON.stringify({ id: S.pid, email: S.email })); } catch (e) {}
-        window.location.href = 'pembayaran';
-      });
+      lanjutBayar(function (err) { document.getElementById('verifyBox').innerHTML = '<p class="cek-err">' + esc(err) + '</p>'; }, null);
       return;
     }
   });
@@ -2085,6 +2241,7 @@
     updateVerify();
   });
   cek.addEventListener('submit', function (e) { e.preventDefault(); });
+  muatMember();
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && cek.classList.contains('open')) close();
   });
@@ -2143,6 +2300,31 @@
   setInterval(tick, 1000);
 })();
 </script>
+<script>
+/* Hitung naik 0 -> 16.000 saat bagian "Dipercaya oleh" terlihat saat di-scroll */
+(function () {
+  var el = document.querySelector('[data-count-to]');
+  if (!el) return;
+  var target = parseInt(el.getAttribute('data-count-to'), 10) || 0;
+  var suffix = el.getAttribute('data-count-suffix') || '';
+  var fmt = function (n) { try { return n.toLocaleString('id-ID'); } catch (e) { return String(n); } };
+  if (!('IntersectionObserver' in window) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  el.textContent = '0' + suffix;
+  var io = new IntersectionObserver(function (entries) {
+    if (!entries[0].isIntersecting) return;
+    io.disconnect();
+    var t0 = null, dur = 2200;
+    function tick(ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min((ts - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(target * e)) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }, { threshold: 0.6 });
+  io.observe(el);
+})();
+</script>
 <script src="js/main.js?v=20261119"></script>
 <script src="js/notifikasi.js?v=20261119"></script>
 <script>
@@ -2158,7 +2340,7 @@
       a.className = 'step-admin-link';
       a.href = 'https://wa.me/6285727533000';
       a.setAttribute('data-ask', '');
-      a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg><span>Tanya Admin</span>';
+      a.innerHTML = '<svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5a10.5 10.5 0 0 0-9 15.9L1.5 22.5l5.3-1.4A10.5 10.5 0 1 0 12 1.5z"/><path class="wa-tel" d="M8.2 6.8c.3-.4.8-.4 1.1 0l1 1.6c.2.3.1.7-.1.9l-.6.6c.6 1.2 1.6 2.2 2.8 2.8l.6-.6c.2-.2.6-.3.9-.1l1.6 1c.4.3.4.8 0 1.2-.9 1-2.1 1.3-3.4.8-2.7-1-4.6-3-5.4-5.6-.4-1.2 0-2.1.5-2.6z"/></svg><span>Chat Admin via WhatsApp</span>';
       step.appendChild(a);
     });
   }

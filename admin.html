@@ -3121,6 +3121,27 @@
     }
   }
 
+  function tambahInfoDaftarUlang(target, id, sebagaiDaftar) {
+    if (!target || !id) return;
+    var label = sebagaiDaftar ? null : pkEl('p','bd-detail-status','Memuat riwayat daftar ulang…');
+    var jumlah = null, total = null;
+    if (sebagaiDaftar) {
+      target.appendChild(sel('dt','Jumlah daftar ulang'));
+      jumlah = sel('dd','Memuat…'); target.appendChild(jumlah);
+      target.appendChild(sel('dt','Total durasi dibayar'));
+      total = sel('dd','Memuat…'); target.appendChild(total);
+    } else target.appendChild(label);
+    sb.rpc('admin_statistik_daftar_ulang',{p_id:Number(id)}).then(function(r){
+      if(r.error||!r.data) throw (r.error||new Error('Data riwayat tidak tersedia'));
+      var n=Number(r.data.jumlah_daftar_ulang||0), bln=Number(r.data.total_durasi_bulan||0);
+      if(sebagaiDaftar){jumlah.textContent=n+' kali';total.textContent=bln+' bulan';}
+      else label.textContent='Sudah daftar ulang '+n+' kali · total durasi '+bln+' bulan';
+    }).catch(function(){
+      if(sebagaiDaftar){jumlah.textContent='Belum dapat dimuat';total.textContent='Belum dapat dimuat';}
+      else label.textContent='Riwayat daftar ulang belum dapat dimuat.';
+    });
+  }
+
   function bukaDetail(m) {
     var panel = document.getElementById('muridDetail');
     var nama = document.getElementById('detailNama');
@@ -3143,6 +3164,7 @@
       daftar.appendChild(sel('dt', pair[0]));
       daftar.appendChild(sel('dd', pair[1]));
     });
+    tambahInfoDaftarUlang(daftar,m.id,true);
     var aksi = document.getElementById('detailAksi');
     if (aksi) {
       aksi.innerHTML = '';
@@ -3560,7 +3582,13 @@
         if (z.error || !z.data) {
           box.querySelectorAll('.du-opsi').forEach(function (b) { b.disabled = false; });
           var psn = String((z.error && z.error.message) || 'Invoice belum berhasil dibuat').replace(/\.?\s*$/, '.');
-          status.textContent = psn + ' Kalau ada data yang kurang, pencet Edit data dulu.';
+          if (/pendaftaran_admin_unik|duplicate key/i.test(psn)) {
+            status.textContent = 'Order daftar ulang belum berhasil karena sistem masih membaca data lama sebagai pendaftaran baru. Jangan tekan berulang; muat ulang setelah perbaikan sistem.';
+          } else if (/belum diisi|belum valid|wajib ditentukan/i.test(psn)) {
+            status.textContent = 'Data dasar perlu dilengkapi: ' + psn + ' Buka Edit data untuk bagian tersebut.';
+          } else {
+            status.textContent = psn;
+          }
           return;
         }
         var d = z.data; d.durasi = durasi; d.peserta = peserta; d.bank_pembayaran = bank; d.status = 'menunggu_bayar';
@@ -3677,6 +3705,7 @@
         grid.appendChild(dt); grid.appendChild(dd);
       });
       box.appendChild(grid);
+      tambahInfoDaftarUlang(box,x.id,false);
       var actionBar=document.createElement('div');actionBar.className='bd-edit-footer';
       var editBtn=pkEl('button','bd-edit-save','Edit data');editBtn.type='button';editBtn.addEventListener('click',function(){dlg.close();dlg.remove();bukaEditAfterSales(x,editBtn);});
       var deleteBtn=pkEl('button','bd-hapus-data','Hapus');deleteBtn.type='button';deleteBtn.addEventListener('click',function(){dlg.close();dlg.remove();hapusAfterSales(x,deleteBtn);});

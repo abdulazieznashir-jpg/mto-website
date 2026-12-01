@@ -35,6 +35,28 @@
   function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
   function pageUrl() { return window.location.origin + window.location.pathname; }
 
+  // Tujuan daftar: 'sendiri' atau 'anak' (orang tua mendaftarkan anaknya).
+  function untukDipilih() {
+    var el = document.querySelector('#formAuth input[name="untuk"]:checked');
+    return el ? el.value : 'sendiri';
+  }
+  function setUntuk() {
+    var anak = mode === 'daftar' && untukDipilih() === 'anak';
+    $('fldWali').classList.toggle('hidden', !anak);
+    $('fldHub').classList.toggle('hidden', !anak);
+    if (mode !== 'daftar') return;
+    $('lblNama').textContent = anak ? 'Nama lengkap anak' : 'Nama lengkap';
+    $('lblTgl').textContent = anak ? 'Tanggal lahir anak' : 'Tanggal lahir';
+    $('jkLabel').textContent = anak ? 'Jenis kelamin anak' : 'Jenis kelamin';
+    $('lblEmail').textContent = anak ? 'Email orang tua atau wali' : 'Email';
+    $('fldHint').textContent = anak
+      ? 'Akun dibuat dengan email orang tua. Password dipegang orang tua.'
+      : 'Gunakan password yang mudah Anda ingat dan jangan dibagikan.';
+    $('lgSub').textContent = anak
+      ? 'Orang tua membuat akun untuk mendaftarkan anak.'
+      : 'Buat akun dengan email dan password.';
+  }
+
   function setMode(m) {
     mode = m;
     var daftar = m === 'daftar';
@@ -44,12 +66,15 @@
     $('fldHint').classList.toggle('hidden', !daftar);
     $('fldTgl').classList.toggle('hidden', !daftar);
     $('fldJk').classList.toggle('hidden', !daftar);
+    $('fldUntuk').classList.toggle('hidden', !daftar);
     $('lupaWrap').classList.toggle('hidden', daftar);
     $('password').setAttribute('autocomplete', daftar ? 'new-password' : 'current-password');
     $('btnKirim').textContent = daftar ? 'Daftar' : 'Masuk';
     $('lgSub').textContent = daftar
       ? 'Buat akun dengan email dan password.'
       : 'Masuk dengan email dan password Anda.';
+    setUntuk();
+    if (!daftar) { $('lblEmail').textContent = 'Email'; }
     if (sb) note($('notice'), '');
   }
 
@@ -77,6 +102,7 @@
     var baris = { email: alamat, nama: meta.nama || '', status: 'terdaftar' };
     if (meta.tgl) { baris.tanggal_lahir = meta.tgl; baris.usia = window.MTO_TGL ? MTO_TGL.usia(meta.tgl) : null; }
     if (meta.jk) baris.jenis_kelamin = meta.jk;
+    if (meta.untuk === 'anak' && meta.wali_nama) { baris.wali_nama = String(meta.wali_nama).slice(0, 120); if (meta.wali_hub) baris.wali_hubungan = meta.wali_hub; }
     sb.from('peserta')
       .upsert(baris, { onConflict: 'email', ignoreDuplicates: true })
       .then(function () {
@@ -124,14 +150,24 @@
     var pass = f.password.value || '';
     var n = (f.nama ? f.nama.value : '').trim();
     if (!validEmail(alamat)) { note($('notice'), 'Tulis email yang benar.', true); return; }
-    if (mode === 'daftar' && !n) { note($('notice'), 'Tulis nama lengkap Anda.', true); return; }
+    if (mode === 'daftar' && !n) { note($('notice'), untukDipilih() === 'anak' ? 'Tulis nama lengkap anak.' : 'Tulis nama lengkap Anda.', true); return; }
     if (pass.length < 8) { note($('notice'), 'Password minimal 8 karakter.', true); return; }
     var tglIn = mode === 'daftar' ? ($('tglInput').value || '') : '';
     var usiaIn = tglIn ? MTO_TGL.usia(tglIn) : 0;
     var jkIn = mode === 'daftar' ? ((f.querySelector('input[name="jk"]:checked') || {}).value || '') : '';
-    if (mode === 'daftar' && !tglIn) { note($('notice'), 'Pilih tanggal lahir Anda dengan lengkap dan benar.', true); return; }
-    if (mode === 'daftar' && (usiaIn < 10 || usiaIn > 100)) { note($('notice'), 'Usia harus antara 10 dan 100 tahun.', true); return; }
-    if (mode === 'daftar' && !jkIn) { note($('notice'), 'Pilih jenis kelamin Anda.', true); return; }
+    if (mode === 'daftar' && !tglIn) { note($('notice'), untukDipilih() === 'anak' ? 'Pilih tanggal lahir anak dengan lengkap dan benar.' : 'Pilih tanggal lahir Anda dengan lengkap dan benar.', true); return; }
+    var untuk = mode === 'daftar' ? untukDipilih() : 'sendiri';
+    var waliNama = (f.wali_nama ? f.wali_nama.value : '').trim();
+    var hubIn = (f.querySelector('input[name="hub"]:checked') || {}).value || '';
+    if (mode === 'daftar' && untuk === 'anak') {
+      if (usiaIn < 4 || usiaIn > 17) { note($('notice'), 'Usia anak harus antara 4 dan 17 tahun. Untuk usia 18 tahun ke atas, pilih "Diri sendiri".', true); return; }
+    } else if (mode === 'daftar') {
+      if (usiaIn < 10) { note($('notice'), 'Anak di bawah 10 tahun didaftarkan oleh orang tua. Pilih "Anak saya" di atas.', true); return; }
+      if (usiaIn > 100) { note($('notice'), 'Usia harus antara 10 dan 100 tahun.', true); return; }
+    }
+    if (mode === 'daftar' && !jkIn) { note($('notice'), untuk === 'anak' ? 'Pilih jenis kelamin anak.' : 'Pilih jenis kelamin Anda.', true); return; }
+    if (mode === 'daftar' && untuk === 'anak' && !waliNama) { note($('notice'), 'Tulis nama orang tua atau wali.', true); return; }
+    if (mode === 'daftar' && untuk === 'anak' && !hubIn) { note($('notice'), 'Pilih hubungan Anda dengan anak: Ayah, Ibu, atau Wali.', true); return; }
     if (!sb) { note($('notice'), 'Layanan masuk belum tersedia.', true); return; }
 
     var ref = (new URLSearchParams(window.location.search).get('ref') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
@@ -144,7 +180,7 @@
       sb.auth.signUp({
         email: alamat,
         password: pass,
-        options: { data: Object.assign({ nama: n, tgl: tglIn, jk: jkIn }, ref ? { ref: ref } : {}), emailRedirectTo: pageUrl() }
+        options: { data: Object.assign({ nama: n, tgl: tglIn, jk: jkIn }, untuk === 'anak' ? { untuk: 'anak', wali_nama: waliNama, wali_hub: hubIn } : {}, ref ? { ref: ref } : {}), emailRedirectTo: pageUrl() }
       }).then(function (r) {
         setBusy(btn, false, label);
         if (r.error) { note($('notice'), msgErr(r.error), true); return; }
@@ -175,6 +211,7 @@
     $('tabDaftar').addEventListener('click', function () { setMode('daftar'); });
     $('tabMasuk').addEventListener('click', function () { setMode('masuk'); });
     $('formAuth').addEventListener('submit', kirim);
+    Array.prototype.forEach.call(document.querySelectorAll('#formAuth input[name="untuk"]'), function (r) { r.addEventListener('change', function () { setUntuk(); note($('notice'), ''); }); });
     $('btnMasukSekarang').addEventListener('click', function () {
       setMode('masuk');
       showView('viewAuth');
