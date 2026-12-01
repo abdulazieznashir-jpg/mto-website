@@ -519,6 +519,19 @@
   html.embed .cek-check { font-weight: 400 !important; }
   html.embed .cek-verify { border: 1px solid #eadcc6; background: #fbf4e9; }
   html.embed .cek-full { min-height: 54px; border-radius: 14px; background: #8b6e4e; }
+  /* Tombol admin: hijau WhatsApp, tulisan putih, sama di semua langkah */
+  .btn-wa, a.btn.btn-wa, html.embed .cek-full.btn-wa, .flow-step a.step-admin-link { background: #0F8576; color: #fff; border: 1px solid #0F8576; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 9px; text-decoration: none; }
+  .btn-wa:hover:not(:disabled), a.btn.btn-wa:hover, html.embed .cek-full.btn-wa:hover:not(:disabled), .flow-step a.step-admin-link:hover { background: #0B6E62; color: #fff; border-color: #0B6E62; }
+  .btn-wa .wa-ico, .flow-step a.step-admin-link .wa-ico { width: 21px; height: 21px; flex: 0 0 21px; display: block; color: #fff; }
+  .btn-wa .wa-tel, .flow-step a.step-admin-link .wa-tel { fill: #0F8576; }
+  a.ask-btn.ask-btn-wa, .ask-btn.ask-btn-wa { background: #0F8576; color: #fff; }
+  .cek-data-ringkas { margin: 14px 0 6px; padding: 14px 16px; border: 1px solid #e8dfd1; border-radius: 14px; background: #fffdf9; font-size: 15px; line-height: 1.5; }
+  .cek-data-ringkas h4 { margin: 0 0 8px; font-size: 15px; }
+  .cek-data-ringkas dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+  .cek-data-ringkas dt { color: #756b5f; }
+  .cek-data-ringkas dd { margin: 0; font-weight: 600; word-break: break-word; }
+  .cek-data-ringkas .cek-data-aksi { margin-top: 10px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .cek-data-ringkas button { border: 0; background: none; padding: 0; font: inherit; font-size: 14px; font-weight: 600; color: #80602f; text-decoration: underline; cursor: pointer; }
   html.embed .cek-full:hover:not(:disabled) { background: #755a3d; }
   html.embed .cek-note, html.embed .flow-note { color: #756b5f; }
   @media (max-width: 640px) {
@@ -1374,6 +1387,7 @@
   if (!cek) return;
 
   var WA = '6285727533000';
+  var WA_SVG = '<svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5a10.5 10.5 0 0 0-9 15.9L1.5 22.5l5.3-1.4A10.5 10.5 0 1 0 12 1.5z"/><path class="wa-tel" d="M8.2 6.8c.3-.4.8-.4 1.1 0l1 1.6c.2.3.1.7-.1.9l-.6.6c.6 1.2 1.6 2.2 2.8 2.8l.6-.6c.2-.2.6-.3.9-.1l1.6 1c.4.3.4.8 0 1.2-.9 1-2.1 1.3-3.4.8-2.7-1-4.6-3-5.4-5.6-.4-1.2 0-2.1.5-2.6z"/></svg>';
   var LBL = { pratahsin: 'Tahsin · Pra Tahsin', reguler: 'Tahsin · Reguler', ziyadah: 'Tahfidz · Ziyadah', murojaah: "Tahfidz · Muroja'ah" };
   var KELAS = {
     silver:   { nama: 'Silver',   menit: 10, asli: 350000, list: 199000, paket: 175000 },
@@ -1905,9 +1919,25 @@
       '<li>Pengajar hafidz/hafidzah berpengalaman, dan e-sertifikat setelah program.</li>' +
       '</ul></div>';
 
-    var closing = '<div class="cek-amount" style="font-size:16px">Total: ' + rupiah(totalBayar()) + '</div>' +
-      '<button type="button" class="btn btn-primary btn-lg cek-full" data-act="data">Lanjut isi data</button>' +
-      '<a class="btn btn-secondary btn-lg cek-full" href="' + waLink("Assalamu'alaikum Admin Mahkota, saya ingin bertanya sebelum mendaftar.\n\n" + ringkas()) + '" data-ask target="_blank" rel="noopener">Tanya admin dulu</a>';
+    var waktuAdmin = waLink("Assalamu'alaikum Admin Mahkota, saya ingin bertanya mengenai pendaftaran.\n\n" + ringkas());
+    var bisaLangsung = !!(M && !S.lain && memberLengkap());
+    var punyaAkun = !!(M && !S.lain && memberDataDiri());
+    var labelLanjut = bisaLangsung ? 'Lanjut ke pembayaran' : (punyaAkun ? 'Lanjut: isi nomor WhatsApp' : 'Lanjut isi data');
+    var dataBox = '';
+    if (bisaLangsung) {
+      var wp = pecahWa(M.wa);
+      dataBox = '<div class="cek-data-ringkas"><h4>Data peserta</h4><dl>' +
+        '<dt>Nama</dt><dd>' + esc(M.nama) + '</dd>' +
+        '<dt>Tanggal lahir</dt><dd>' + esc(tglTampil(M.tgl)) + '</dd>' +
+        '<dt>WhatsApp</dt><dd>+' + esc(dialOf(wp.iso) + wp.nas) + '</dd>' +
+        '<dt>Email</dt><dd>' + esc(M.email) + '</dd></dl>' +
+        '<div class="cek-data-aksi"><button type="button" data-act="ubahdata">Ubah nomor WhatsApp</button>' +
+        '<button type="button" data-act="lain">Daftarkan peserta lain</button></div></div>';
+    }
+    var closing = '<div class="cek-amount" style="font-size:16px">Total: ' + rupiah(totalBayar()) + '</div>' + dataBox +
+      '<p class="cek-err" id="ringkasanErr"></p>' +
+      '<button type="button" class="btn btn-primary btn-lg cek-full" data-act="data">' + labelLanjut + '</button>' +
+      '<a class="btn btn-lg cek-full btn-wa" href="' + waktuAdmin + '" data-ask target="_blank" rel="noopener">' + WA_SVG + '<span>Chat Admin via WhatsApp</span></a>';
 
     document.getElementById('ringkasanBox').innerHTML = box + promoSection() + harga + edit + periodeBox(jadwal()) + trust + closing;
     startKodeTimer();
@@ -1922,6 +1952,26 @@
     var sel = NEG_SEMUA.map(function (o) {
       return '<option value="' + o[0] + '"' + ((S.kodeNeg || 'ID') === o[0] ? ' selected' : '') + '>' + flagOf(o[0]) + ' ' + o[1] + ' (+' + o[2] + ')</option>';
     }).join('');
+    if (M && !S.lain && !memberDataDiri()) pakaiMember();
+    if (M && !S.lain && memberDataDiri()) {
+      pakaiMember();
+      document.getElementById('dataForm').innerHTML =
+        '<div class="cek-data-ringkas" style="margin-top:0"><h4>Data peserta dari akun Anda</h4><dl>' +
+        '<dt>Nama</dt><dd>' + esc(S.nama || '-') + '</dd>' +
+        '<dt>Jenis kelamin</dt><dd>' + (S.jk === 'laki-laki' ? 'Laki-laki' : (S.jk === 'perempuan' ? 'Perempuan' : '-')) + '</dd>' +
+        '<dt>Tanggal lahir</dt><dd>' + esc(tglTampil(S.tgl) || '-') + '</dd>' +
+        '<dt>Email</dt><dd>' + esc(S.email || '-') + '</dd></dl>' +
+        '<div class="cek-data-aksi"><button type="button" data-act="lain">Daftarkan peserta lain</button></div></div>' +
+        '<div class="cek-wa"><span>Nomor WhatsApp</span><div class="cek-wa-row">' +
+          '<select name="kodeNeg" class="cek-input cek-kode" aria-label="Kode negara">' + sel + '</select>' +
+          '<input type="tel" name="wa" class="cek-input" inputmode="numeric" autocomplete="tel" placeholder="812xxxxxxxx" value="' + esc(waTampil(S.wa)) + '">' +
+        '</div></div>' +
+        '<label>Ulangi nomor WhatsApp<input type="tel" name="wa2" class="cek-input" inputmode="numeric" autocomplete="off" placeholder="Ketik ulang nomor yang sama" value="' + esc(waTampil(S.wa2)) + '"></label>' +
+        '<label class="cek-check"><input type="checkbox" name="cekConfirm"' + (S.confirm ? ' checked' : '') + '><span>Saya memastikan nomor WhatsApp di atas sudah benar dan aktif.</span></label>';
+      updateDataBtn();
+      updateVerify();
+      return;
+    }
     document.getElementById('dataForm').innerHTML =
       '<label>Nama peserta<input type="text" name="nama" class="cek-input" autocomplete="name" value="' + esc(S.nama || '') + '"></label>' +
       '<div class="cek-jk"><span id="cekJkLabel">Jenis kelamin</span><div class="cek-jk-opsi" role="radiogroup" aria-labelledby="cekJkLabel">' +
@@ -2006,6 +2056,71 @@
       });
     });
   }
+  /* ---------- peserta yang sudah masuk: data diri dipakai ulang ---------- */
+  var M = null; // data akun yang sedang masuk; null bila belum masuk
+  function pecahWa(full) {
+    var d = String(full || '').replace(/\D/g, ''), best = null;
+    if (!d) return null;
+    NEG_SEMUA.forEach(function (o) { if (d.indexOf(o[2]) === 0 && (!best || o[2].length > best[2].length)) best = o; });
+    if (!best) return null;
+    return { iso: best[0], nas: d.slice(best[2].length).replace(/^0+/, '') };
+  }
+  function memberLengkap() {
+    var w = M && pecahWa(M.wa);
+    return !!(M && M.nama && M.jk && M.tgl && M.email && w && w.nas.length >= 8);
+  }
+  // Akun punya nama, jenis kelamin, dan tanggal lahir: kolom itu tidak perlu diisi lagi.
+  function memberDataDiri() { return !!(M && M.nama && M.jk && M.tgl); }
+  function pakaiMember() {
+    if (!M) return;
+    S.nama = M.nama; S.jk = M.jk; S.tgl = M.tgl; S.email = M.email;
+    var w = pecahWa(M.wa);
+    if (w && !S.wa) { S.kodeNeg = w.iso; S.wa = w.nas; S.wa2 = w.nas; S.confirm = true; }
+  }
+  function muatMember() {
+    sbSiap(function (sb) {
+      sb.auth.getSession().then(function (r) {
+        var u = r && r.data && r.data.session && r.data.session.user;
+        if (!u || !u.email) return;
+        var meta = u.user_metadata || {}, mail = u.email.toLowerCase();
+        Promise.all([
+          sb.from('peserta').select('nama,tanggal_lahir,jenis_kelamin,wali_nama,wali_hubungan').eq('email', mail).maybeSingle(),
+          sb.rpc('pendaftaran_saya_lengkap')
+        ]).then(function (h) {
+          var p = (h[0] && h[0].data) || {}, d = (h[1] && h[1].data) || {};
+          var jk = p.jenis_kelamin || d.jenis_kelamin || meta.jk || '';
+          M = {
+            email: mail,
+            nama: String(p.nama || d.nama || meta.nama || '').trim(),
+            jk: jk === 'P' ? 'perempuan' : (jk === 'L' ? 'laki-laki' : ''),
+            tgl: p.tanggal_lahir || d.tanggal_lahir || meta.tgl || '',
+            wa: d.wa || ''
+          };
+          if (cek.classList.contains('open') && hist[hist.length - 1] === 'ringkasan') renderRingkasan();
+        }).catch(function () { /* tanpa data akun: form biasa */ });
+      }).catch(function () { /* abaikan */ });
+    });
+  }
+  function tglTampil(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+    return m ? m[3] + '/' + m[2] + '/' + m[1] : '';
+  }
+  // Simpan pendaftaran lalu buka halaman pembayaran. Dipakai tombol di langkah data dan di ringkasan.
+  function lanjutBayar(tampilErr, tombol) {
+    if (!dataValid()) return;
+    if (tombol) { tombol.disabled = true; tombol.dataset.label = tombol.textContent; tombol.textContent = 'Memproses…'; }
+    simpanPendaftaran(function (err) {
+      if (err) {
+        if (tombol) { tombol.disabled = false; tombol.textContent = tombol.dataset.label; }
+        tampilErr(err);
+        return;
+      }
+      if (window.mtoTrack) window.mtoTrack('CompleteRegistration', { content_name: 'Pendaftaran tersimpan' }, { phone: waFull(), email: S.email });
+      try { localStorage.setItem('mtoDaftar', JSON.stringify({ id: S.pid, email: S.email })); } catch (e) {}
+      window.location.href = 'pembayaran';
+    });
+  }
+
   function copy(text, btn) {
     if (!navigator.clipboard) return;
     if (!btn.dataset.label) btn.dataset.label = btn.textContent;
@@ -2072,18 +2187,27 @@
     if ((b = t.closest('[data-periode]'))) { S.periode = b.dataset.periode; renderRingkasan(); return; }
     if ((b = t.closest('[data-copy]'))) { copy(b.dataset.copy, b); return; }
     if ((b = t.closest('[data-act]'))) {
-      if (b.dataset.act === 'data') advance('ringkasan');
+      if (b.dataset.act === 'data') {
+        if (M && !S.lain) {
+          pakaiMember();
+          if (memberLengkap()) {
+            lanjutBayar(function (err) { var e = document.getElementById('ringkasanErr'); if (e) e.textContent = err; }, b);
+            return;
+          }
+        }
+        advance('ringkasan');
+      } else if (b.dataset.act === 'ubahdata') {
+        pakaiMember();
+        advance('ringkasan');
+      } else if (b.dataset.act === 'lain') {
+        S.lain = true; S.nama = ''; S.jk = ''; S.tgl = ''; S.pid = null;
+        if (hist[hist.length - 1] === 'data') renderData(); else advance('ringkasan');
+      }
       return;
     }
     if (t.closest('#rekomNext')) { advance('rekom'); return; }
     if (t.closest('#toBayar')) {
-      if (!dataValid()) return;
-      simpanPendaftaran(function (err) {
-        if (err) { document.getElementById('verifyBox').innerHTML = '<p class="cek-err">' + esc(err) + '</p>'; return; }
-        if (window.mtoTrack) window.mtoTrack('CompleteRegistration', { content_name: 'Pendaftaran tersimpan' }, { phone: waFull(), email: S.email });
-        try { localStorage.setItem('mtoDaftar', JSON.stringify({ id: S.pid, email: S.email })); } catch (e) {}
-        window.location.href = 'pembayaran';
-      });
+      lanjutBayar(function (err) { document.getElementById('verifyBox').innerHTML = '<p class="cek-err">' + esc(err) + '</p>'; }, null);
       return;
     }
   });
@@ -2117,6 +2241,7 @@
     updateVerify();
   });
   cek.addEventListener('submit', function (e) { e.preventDefault(); });
+  muatMember();
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && cek.classList.contains('open')) close();
   });
@@ -2215,7 +2340,7 @@
       a.className = 'step-admin-link';
       a.href = 'https://wa.me/6285727533000';
       a.setAttribute('data-ask', '');
-      a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg><span>Tanya Admin</span>';
+      a.innerHTML = '<svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5a10.5 10.5 0 0 0-9 15.9L1.5 22.5l5.3-1.4A10.5 10.5 0 1 0 12 1.5z"/><path class="wa-tel" d="M8.2 6.8c.3-.4.8-.4 1.1 0l1 1.6c.2.3.1.7-.1.9l-.6.6c.6 1.2 1.6 2.2 2.8 2.8l.6-.6c.2-.2.6-.3.9-.1l1.6 1c.4.3.4.8 0 1.2-.9 1-2.1 1.3-3.4.8-2.7-1-4.6-3-5.4-5.6-.4-1.2 0-2.1.5-2.6z"/></svg><span>Chat Admin via WhatsApp</span>';
       step.appendChild(a);
     });
   }
