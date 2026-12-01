@@ -150,7 +150,7 @@
         '• Rapat: Rp100.000 per rapat, 2 kali sebulan (tetap).',
         '• Rekrutmen: Rp20.000 per pengajar yang lolos seleksi, tanpa batas jumlah.',
         '• Target minimal: 15 pengajar yang lolos seleksi per bulan. Jika kurang dari 15, imbalan rekrutmen dikurangi sesuai kekurangannya.',
-        '• Bonus: Rp50.000 sekali seumur pengajar, saat pengajar yang Anda rekrut mendapat 5 atau lebih pendaftar ulang (repeat order).',
+        '• Bonus: Rp50.000 sekali seumur pengajar, jika dalam 3 bulan sejak pengajar mulai mengajar, pengajar yang Anda rekrut mendapat 5 atau lebih pendaftar ulang (repeat order). Jika lebih dari 3 bulan, bonus tidak dihitung.',
         '• Pembayaran setiap tanggal 13.'
       ],
       catatan: CATATAN
