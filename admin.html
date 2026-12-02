@@ -464,6 +464,28 @@
   .nt-isi { font-size: 13px; color: #4A4740; word-break: break-word; overflow-wrap: anywhere; }
   .nt-waktu { font-size: 12px; color: #6E6E73; margin-top: 4px; }
   .nt-untuk { display: inline-block; margin-top: 4px; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #F3EEE2; color: #8A6A1F; font-size: 11px; font-weight: 600; }
+  .isu-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:12px 0 8px; flex-wrap:wrap; }
+  .isu-tab, .isu-saring { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+  .isu-tab { margin-bottom:0; }
+  .isu-tab button, .isu-saring button { border:1px solid #E4DFD3; background:#fff; border-radius:999px; padding:6px 12px; font-size:13px; cursor:pointer; color:#1D1D1F; }
+  .isu-tab button[aria-selected="true"], .isu-saring button[aria-pressed="true"] { background:#F6EEDC; border-color:#C9A24B; font-weight:600; }
+  .isu-tab b, .isu-saring b { margin-left:4px; font-weight:600; }
+  .isu-kartu { background:#fff; border:1px solid #E4DFD3; border-left:4px solid #C9A24B; border-radius:12px; padding:12px 14px; margin-bottom:10px; }
+  .isu-kartu.is-perlu { border-left-color:#C0392B; }
+  .isu-atas { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+  .isu-judul { font-weight:600; font-size:14px; margin:0; }
+  .isu-label { font-size:11px; border-radius:999px; padding:2px 8px; background:#F6EEDC; color:#8A6A1F; white-space:nowrap; }
+  .isu-kartu.is-perlu .isu-label { background:#FBE9E7; color:#C0392B; }
+  .isu-ent { font-size:13px; color:#6E6E73; margin:2px 0 6px; }
+  .isu-teks { font-size:13px; margin:4px 0; }
+  .isu-saran { font-size:13px; color:#1D6B3F; margin:4px 0; }
+  .isu-aksi { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .isu-aksi button { border:1px solid #E4DFD3; background:#fff; border-radius:8px; padding:6px 12px; font-size:13px; cursor:pointer; }
+  .isu-aksi .is-utama { background:#1D1D1F; color:#fff; border-color:#1D1D1F; }
+  .isu-aksi button.is-tegas { background:#C0392B; color:#fff; border-color:#C0392B; }
+  .isu-manual { margin-top:16px; font-size:13px; }
+  .isu-form { display:grid; gap:8px; margin-top:8px; }
+  .isu-form input, .isu-form select, .isu-form textarea { border:1px solid #E4DFD3; border-radius:8px; padding:8px; font:inherit; }
   .nt-kosong { text-align: center; color: #6E6E73; font-size: 13px; padding: 24px 0; }
   .hq-catatan { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #6E6E73; margin: 4px 2px 0; }
   .hq-ringkasan { display: grid; grid-template-columns: repeat(3, 1fr); background: #FFFFFF; border: 1px solid #EEE6D8; border-radius: 18px; padding: 14px 8px; margin-bottom: 12px; }
@@ -1525,6 +1547,7 @@
       <li><a href="#murid"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Peserta</a></li>
       <li><a href="#pengajar"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span>Halaqoh</a></li>
       <li><a href="#transkrip"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg></span>Transkrip</a></li>
+      <li id="navIsu"><a href="#masalah"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></span>Masalah<span class="adm-nav-lencana" data-lencana="isu" hidden></span></a></li>
       <li><a href="#notifikasi"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>Notifikasi</a></li>
       <li style="display:none"><a href="#jadwal"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 4v4M16 4v4"/></svg></span>Jadwal</a></li>
       <li style="display:none"><a href="#pertemuan"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg></span>Pertemuan</a></li>
@@ -2099,6 +2122,36 @@
         <p class="nt-kosong" id="ntKosong" hidden>Belum ada notifikasi.</p>
       </div>
     </section>
+    <section class="adm-view" data-view="masalah" hidden>
+      <div class="adm-murid-wrap nt-wrap">
+        <h1 class="adm-dash-judul">Masalah</h1>
+        <p class="adm-dash-sub">Data yang belum sesuai format sistem. Buka datanya, perbaiki, lalu tandai selesai.</p>
+        <div class="isu-bar">
+          <div class="isu-tab" role="tablist" id="isuTab">
+            <button type="button" role="tab" data-isu-status="terbuka" aria-selected="true">Terbuka <b id="isuHTerbuka">0</b></button>
+            <button type="button" role="tab" data-isu-status="selesai" aria-selected="false">Selesai <b id="isuHSelesai">0</b></button>
+            <button type="button" role="tab" data-isu-status="diabaikan" aria-selected="false">Diabaikan <b id="isuHAbai">0</b></button>
+          </div>
+          <button type="button" class="nt-semua" id="isuPeriksa">Periksa ulang</button>
+        </div>
+        <div class="isu-saring" id="isuSaring">
+          <button type="button" data-isu-saring="" aria-pressed="true">Semua</button>
+          <button type="button" data-isu-saring="perlu_diperbaiki" aria-pressed="false">Perlu diperbaiki <b id="isuHPerlu">0</b></button>
+          <button type="button" data-isu-saring="peringatan" aria-pressed="false">Peringatan <b id="isuHPeringatan">0</b></button>
+        </div>
+        <div id="isuDaftar"></div>
+        <p class="nt-kosong" id="isuKosong" hidden>Tidak ada masalah di sini.</p>
+        <details class="isu-manual"><summary>Catat masalah sendiri</summary>
+          <form id="isuForm" class="isu-form">
+            <select id="isuFEntitas"><option value="peserta">Peserta (isi ID peserta)</option><option value="pengajar">Pengajar (isi email)</option></select>
+            <input id="isuFRujukan" placeholder="ID peserta atau email pengajar" required>
+            <input id="isuFJudul" placeholder="Masalahnya apa" required>
+            <textarea id="isuFDetail" rows="2" placeholder="Rincian (opsional)"></textarea>
+            <button type="submit" class="nt-semua">Simpan masalah</button>
+          </form>
+        </details>
+      </div>
+    </section>
     <section class="adm-view" data-view="pengaturan" hidden>
       <div class="adm-murid-wrap">
         <h1 class="adm-dash-judul">Pengaturan</h1>
@@ -2171,6 +2224,7 @@
   <a href="#murid"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Peserta</a>
   <a href="#pengajar"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span>Halaqoh</a>
   <a href="#transkrip"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg></span>Transkrip</a>
+  <a href="#masalah" id="navIsuHp"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></span>Masalah<span class="adm-lencana-nav" data-lencana="isu" hidden>0</span></a>
   <a href="#notifikasi" id="navNotif"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>Notifikasi<span class="adm-lencana-nav" id="navNotifLencana" hidden>0</span></a>
   <a style="display:none" href="#jadwal"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 4v4M16 4v4"/></svg></span>Jadwal</a>
   <a style="display:none" href="#periode"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>Periode</a>
@@ -2308,10 +2362,11 @@
       dashboard: muatDashboard, pesertaBaru: muatPesertaBaru, menunggu: muatMenungguMasukGrup, notif: muatNotifikasiAdmin,
       murid: muatMurid, pembayaran: muatPembayaran, guru: muatGuru, belumGuru: muatBelumGuru, pengajar: muatPengajar,
       jadwal: muatJadwal, pertemuan: muatPertemuan, periode: muatPeriode, permintaan: muatPermintaan,
-      pengaturan: muatPengaturanJadwal, transkrip: muatUsulanTranskrip
+      pengaturan: muatPengaturanJadwal, transkrip: muatUsulanTranskrip, isu: muatIsu
     };
     var PRIORITAS = {
-      dashboard: ['dashboard', 'pesertaBaru', 'menunggu'],
+      dashboard: ['dashboard', 'pesertaBaru', 'menunggu', 'isu'],
+      masalah: ['isu'],
       murid: ['murid', 'pembayaran'],
       pengajar: ['pengajar', 'murid', 'guru'],
       jadwal: ['jadwal'], pertemuan: ['pertemuan'], periode: ['periode'], permintaan: ['permintaan'],
@@ -2336,6 +2391,114 @@
     console.error('Admin: bagian awal gagal dimuat, halaman tetap dibuka.', e);
   });
 
+  /* Masalah (isu): data yang tidak sesuai format dikumpulkan di sini, diperbaiki dengan membuka datanya. */
+  var ISU = { status: 'terbuka', saring: '', daftar: [], hitung: {} };
+  function isuLencana(n) {
+    document.querySelectorAll('[data-lencana="isu"]').forEach(function (el) { el.textContent = String(n); el.hidden = !(n > 0); });
+  }
+  function isuPesan(teks) {
+    var w = document.getElementById('isuDaftar'); if (!w) return;
+    w.textContent = ''; w.appendChild(pkEl('p', 'nt-kosong', teks));
+  }
+  function muatIsu() {
+    sb.rpc('admin_daftar_isu', { p_status: ISU.status }).then(function (r) {
+      if (r.error || !r.data) { isuPesan('Daftar masalah belum bisa dimuat.'); return; }
+      ISU.daftar = r.data.daftar || []; ISU.hitung = r.data.hitung || {};
+      isuLencana(Number(ISU.hitung.terbuka || 0));
+      gambarIsu();
+    }).catch(function () { isuPesan('Daftar masalah belum bisa dimuat.'); });
+  }
+  function isuUbah(id, status, tombol) {
+    if (tombol) tombol.disabled = true;
+    sb.rpc('admin_ubah_status_isu', { p_id: id, p_status: status, p_catatan: null }).then(function (r) {
+      if (tombol) tombol.disabled = false;
+      if (r.error) { bdToast(r.error.message || 'Gagal mengubah status masalah.', false); return; }
+      bdToast(status === 'selesai' ? 'Ditandai selesai.' : status === 'diabaikan' ? 'Masalah diabaikan.' : 'Masalah dibuka lagi.', true);
+      muatIsu();
+    }).catch(function () { if (tombol) tombol.disabled = false; bdToast('Gagal mengubah status masalah.', false); });
+  }
+  function isuTinjau(i, tombol) {
+    if (i.entitas === 'peserta') { bukaEditAfterSales({ id: i.rujukan }, tombol); return; }
+    window.location.hash = '#pengajar';
+    var coba = 0;
+    var tunggu = setInterval(function () {
+      coba++;
+      var g = (PENGAJAR || []).filter(function (x) { return String(x.email || '').toLowerCase() === String(i.rujukan).toLowerCase(); })[0];
+      if (g) { clearInterval(tunggu); bukaDetailPengajar(g); }
+      else if (coba > 20) { clearInterval(tunggu); bdToast('Data pengajar belum dimuat. Buka dari halaman Halaqoh.', false); }
+    }, 300);
+  }
+  function gambarIsu() {
+    var h = ISU.hitung || {};
+    function t(id, v) { var e = document.getElementById(id); if (e) e.textContent = String(v || 0); }
+    t('isuHTerbuka', h.terbuka); t('isuHSelesai', h.selesai); t('isuHAbai', h.diabaikan);
+    t('isuHPerlu', h.perlu_diperbaiki); t('isuHPeringatan', h.peringatan);
+    var wadah = document.getElementById('isuDaftar'); if (!wadah) return;
+    wadah.textContent = '';
+    var daftar = ISU.daftar.filter(function (i) { return !ISU.saring || i.tingkat === ISU.saring; });
+    var kosong = document.getElementById('isuKosong'); if (kosong) kosong.hidden = daftar.length > 0;
+    daftar.forEach(function (i) {
+      var k = pkEl('article', 'isu-kartu' + (i.tingkat === 'perlu_diperbaiki' ? ' is-perlu' : ''));
+      var atas = pkEl('div', 'isu-atas');
+      atas.appendChild(pkEl('p', 'isu-judul', i.judul));
+      atas.appendChild(pkEl('span', 'isu-label', i.tingkat === 'perlu_diperbaiki' ? 'Perlu diperbaiki' : 'Peringatan'));
+      k.appendChild(atas);
+      k.appendChild(pkEl('p', 'isu-ent', [i.entitas === 'peserta' ? 'Peserta' : 'Pengajar', i.nama_entitas || i.rujukan, i.info_entitas].filter(Boolean).join(' · ')));
+      if (i.detail) k.appendChild(pkEl('p', 'isu-teks', i.detail));
+      if (i.saran) k.appendChild(pkEl('p', 'isu-saran', 'Saran: ' + i.saran));
+      var aksi = pkEl('div', 'isu-aksi');
+      if (i.status === 'terbuka') {
+        var tj = pkEl('button', 'is-utama', 'Tinjau'); tj.type = 'button';
+        tj.addEventListener('click', function () { isuTinjau(i, tj); }); aksi.appendChild(tj);
+        var sl = pkEl('button', '', 'Tandai selesai'); sl.type = 'button';
+        sl.addEventListener('click', function () { tombolTegas(sl, 'Tandai selesai', 'Yakin selesai?', function () { isuUbah(i.id, 'selesai', sl); }); }); aksi.appendChild(sl);
+        var ab = pkEl('button', '', 'Abaikan'); ab.type = 'button';
+        ab.addEventListener('click', function () { tombolTegas(ab, 'Abaikan', 'Yakin abaikan?', function () { isuUbah(i.id, 'diabaikan', ab); }); }); aksi.appendChild(ab);
+      } else {
+        var bl = pkEl('button', '', 'Buka lagi'); bl.type = 'button';
+        bl.addEventListener('click', function () { isuUbah(i.id, 'terbuka', bl); }); aksi.appendChild(bl);
+      }
+      k.appendChild(aksi);
+      wadah.appendChild(k);
+    });
+  }
+  (function pasangIsu() {
+    var tab = document.getElementById('isuTab');
+    if (tab) tab.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-isu-status]'); if (!b) return;
+      ISU.status = b.getAttribute('data-isu-status');
+      tab.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+      muatIsu();
+    });
+    var sar = document.getElementById('isuSaring');
+    if (sar) sar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-isu-saring]'); if (!b) return;
+      ISU.saring = b.getAttribute('data-isu-saring');
+      sar.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      gambarIsu();
+    });
+    var per = document.getElementById('isuPeriksa');
+    if (per) per.addEventListener('click', function () {
+      per.disabled = true;
+      sb.rpc('admin_periksa_isu').then(function (r) {
+        per.disabled = false;
+        if (r.error) { bdToast(r.error.message || 'Pemeriksaan gagal.', false); return; }
+        var d = r.data || {};
+        bdToast('Diperiksa: ' + (d.baru || 0) + ' masalah baru, ' + (d.selesai_otomatis || 0) + ' selesai otomatis.', true);
+        muatIsu();
+      }).catch(function () { per.disabled = false; bdToast('Pemeriksaan gagal.', false); });
+    });
+    var form = document.getElementById('isuForm');
+    if (form) form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      sb.rpc('admin_buat_isu', { p_entitas: document.getElementById('isuFEntitas').value, p_rujukan: document.getElementById('isuFRujukan').value.trim(),
+        p_judul: document.getElementById('isuFJudul').value.trim(), p_detail: document.getElementById('isuFDetail').value.trim() || null, p_saran: null, p_tingkat: 'peringatan' })
+        .then(function (r) {
+          if (r.error) { bdToast(r.error.message || 'Gagal menyimpan masalah.', false); return; }
+          form.reset(); bdToast('Masalah dicatat.', true); muatIsu();
+        });
+    });
+  })();
   /* Murid: isi tabel desktop dari admin_daftar_murid. Teks dimasukkan lewat textContent (aman dari HTML). */
   function sel(tag, teks) {
     var el = document.createElement(tag);
@@ -2771,7 +2934,7 @@
     var atas = pkEl('div', 'pk-atas');
     atas.appendChild(pkEl('span', 'pk-nama', p.nama || '(tanpa nama)'));
     atas.appendChild(pkEl('span', 'pk-pill pk-pill-' + kelasKunci(p.kelas), kelasLabel(p.kelas)));
-    var meta = pkEl('div', 'pk-meta', [jkTeks(p), p.durasi ? 'Durasi ' + p.durasi + ' bulan' : ''].filter(Boolean).join(' · '));
+    var meta = pkEl('div', 'pk-meta', [jkTeks(p), p.durasi ? 'Durasi ' + (Number(p.durasi) === 36 ? '3 tahun' : p.durasi + ' bulan') : ''].filter(Boolean).join(' · '));
     var wt = waktuPeserta(p);
     var waktu = pkEl('div', wt ? 'pk-waktu' : 'pk-waktu pk-waktu-kosong', wt ? 'Waktu: ' + wt : 'Waktu belum diisi');
     var saran = pkEl('div', 'pk-saran');
@@ -3385,6 +3548,10 @@
     function norm(v) { return String(v === null || v === undefined ? '' : v).trim().toLowerCase(); }
     var a = { kelas: norm(awal.kelas), durasi: String(awal.durasi || ''), peserta: String(awal.peserta || ''), total: Number(awal.total) || 0 };
     function segarkan() {
+      var khusus = String(durEl.value) === '36';
+      totEl.readOnly = !khusus; totEl.tabIndex = khusus ? 0 : -1; totEl.style.background = khusus ? '' : '#F6F3EC';
+      if (cap) cap.textContent = khusus ? 'Total pembayaran (paket 3 tahun, isi manual)' : 'Total pembayaran (otomatis)';
+      if (khusus) { if (!totEl.value && a.total > 0) totEl.value = String(a.total); return; }
       var sama = norm(kelasEl.value) === a.kelas && String(durEl.value) === a.durasi && String(psEl.value || '') === a.peserta;
       if (sama && a.total > 0) { totEl.value = String(a.total); return; }
       var tarif = TARIF_TOTAL[norm(kelasEl.value)];
@@ -3430,7 +3597,7 @@
       add('Paket / kelas','kelas','select',String(x.kelas||'').toLowerCase(),[['','Pilih paket'],['silver','Silver'],['gold','Gold'],['platinum','Platinum']]);
       var g=String(x.jenis_kelamin||'').toLowerCase();g=g.charAt(0)==='p'?'P':(g.charAt(0)==='l'?'L':'');
       add('Jenis kelamin','jenis_kelamin','select',g,[['','Pilih'],['P','Perempuan'],['L','Laki-laki']]);
-      add('Durasi','durasi','select',x.durasi||1,[['1','1 bulan'],['3','3 bulan']]);
+      add('Durasi','durasi','select',x.durasi||1,[['1','1 bulan'],['3','3 bulan'],['36','3 tahun (36 bulan)']]);
       add('Kota','kota','text',x.kota);
       add('Hari belajar','hari_diminta','select',x.hari_diminta||'',[['','Pilih'],['weekday','Weekdays'],['weekend','Weekend']]);
       add('Jam mulai','jam_diminta','time',x.jam_diminta?String(x.jam_diminta).slice(0,5):'');
@@ -5642,7 +5809,7 @@
       if (pill) pill.textContent = data.length + " menunggu keputusan";
     });
   }
-  var RUTE = ['dashboard', 'dealmaker', 'followup', 'murid', 'pengajar', 'jadwal', 'pertemuan', 'periode', 'permintaan', 'pengaturan', 'transkrip', 'notifikasi'];
+  var RUTE = ['dashboard', 'dealmaker', 'followup', 'murid', 'pengajar', 'jadwal', 'pertemuan', 'periode', 'permintaan', 'pengaturan', 'transkrip', 'notifikasi', 'masalah'];
   var DM_RUTE = ['dealmaker', 'followup', 'transkrip', 'notifikasi'];
   /* Pengaman pengalihan hash: maksimal 3 pengalihan dalam 2 detik. Lewat batas itu pengalihan dihentikan
      agar halaman tidak berkedip tanpa henti dan tombol tetap bisa dipakai. */
