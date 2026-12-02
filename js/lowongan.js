@@ -207,7 +207,7 @@
   };
 
   /* ---------- Navigasi antar tampilan ---------- */
-  var tampilan = ['viewPilih', 'viewQuiz', 'viewForm', 'viewSukses'];
+  var tampilan = ['viewPilih', 'viewQuiz', 'viewForm', 'viewSukses', 'viewStatus'];
   var riwayat = [];      // tumpukan fungsi penggambar tampilan, untuk tombol Kembali
   var sekarang = null;
   var jawabanPenyaring = {};
@@ -421,6 +421,74 @@
   }
 
   /* ---------- Mulai ---------- */
+  /* ---------- Statistik publik (angka saja) ---------- */
+  var LABEL_STATUS = {
+    diproses: 'Sedang diproses', dicek: 'Sedang dicek', tahap2: 'Tahap 2',
+    interview: 'Interview', diterima: 'Diterima', tidak_lolos: 'Belum lolos'
+  };
+  function bulat(n) { return Number(n || 0).toLocaleString('id-ID'); }
+
+  function muatStatistik() {
+    muatSupabase(function (c) {
+      c.rpc('statistik_lamaran').then(function (r) {
+        if (r.error || !r.data) return;
+        var d = r.data, ps = d.per_status || {}, pp = d.per_posisi || {};
+        var proses = (ps.diproses || 0) + (ps.dicek || 0) + (ps.tahap2 || 0) + (ps.interview || 0);
+        $('statTotal').textContent = bulat(d.total);
+        $('statDiterima').textContent = bulat(ps.diterima || 0);
+        $('statProses').textContent = bulat(proses);
+        var rinci = $('statRinci'); rinci.textContent = '';
+        [['pengajar', 'Pengajar'], ['koordinator', 'Koordinator Pengajar'], ['deal_maker', 'Deal Maker']].forEach(function (x) {
+          var v = pp[x[0]] || { total: 0, diterima: 0 };
+          rinci.appendChild(el('div', null, x[1] + ': ' + bulat(v.total) + ' pendaftar, ' + bulat(v.diterima) + ' diterima'));
+        });
+        var w = d.diperbarui ? new Date(d.diperbarui) : new Date();
+        $('statWaktu').textContent = 'Diperbarui ' + w.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+        $('lowStatistik').hidden = false;
+      });
+    }, function () { /* statistik tidak wajib: kalau gagal, bagian ini disembunyikan */ });
+  }
+
+  /* ---------- Cek status pribadi ---------- */
+  function bukaCek() { pindah(function () { tampil('viewStatus'); $('cekPesan').textContent = ''; $('cekHasil').textContent = ''; }); }
+
+  function kirimCek(e) {
+    e.preventDefault();
+    var nama = $('cekNama').value.trim(), wa = $('cekWa').value.replace(/\D/g, '');
+    var pesan = $('cekPesan'), hasil = $('cekHasil'), btn = $('cekKirim');
+    pesan.textContent = ''; pesan.className = 'low-pesan'; hasil.textContent = '';
+    if (nama.length < 2) { pesan.textContent = 'Nama wajib diisi.'; pesan.className = 'low-pesan bad'; return; }
+    if (wa.length < 9 || wa.length > 15) { pesan.textContent = 'Nomor WhatsApp belum valid.'; pesan.className = 'low-pesan bad'; return; }
+    btn.disabled = true; btn.textContent = 'Memeriksa...';
+    function selesai() { btn.disabled = false; btn.textContent = 'Cek status'; }
+    muatSupabase(function (c) {
+      c.rpc('cek_status_lamaran', { p_wa: wa, p_nama: nama }).then(function (r) {
+        selesai();
+        if (r.error) {
+          var m = (r.error.message || '');
+          pesan.textContent = m.indexOf('Terlalu banyak') >= 0 ? m : 'Status belum bisa diperiksa. Coba lagi beberapa saat.';
+          pesan.className = 'low-pesan bad';
+          return;
+        }
+        var daftar = r.data || [];
+        if (!daftar.length) {
+          hasil.appendChild(el('div', 'low-hasil-kartu', 'Tidak ada lamaran dengan nama dan nomor WhatsApp tersebut. Periksa kembali isiannya, atau pastikan nomor yang dipakai saat mendaftar.'));
+          return;
+        }
+        daftar.forEach(function (x) {
+          var k = el('div', 'low-hasil-kartu');
+          k.appendChild(el('strong', null, x.posisi));
+          k.appendChild(el('span', null, 'Status: ' + (LABEL_STATUS[x.status] || x.status)));
+          if (x.tanggal) {
+            var t = new Date(x.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            k.appendChild(el('span', null, ' · dikirim ' + t));
+          }
+          hasil.appendChild(k);
+        });
+      });
+    }, function () { selesai(); pesan.textContent = 'Tidak dapat terhubung. Periksa koneksi Anda lalu coba lagi.'; pesan.className = 'low-pesan bad'; });
+  }
+
   function mulai() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-posisi]'), function (b) {
       b.addEventListener('click', function () { bukaPosisi(b.getAttribute('data-posisi')); });
@@ -428,6 +496,10 @@
     $('lowBack').addEventListener('click', kembali);
     $('lowPilihLagi').addEventListener('click', function () { riwayat = []; pindah(gambarPilih, true); });
     pindah(gambarPilih, true);
+    $('lowBukaCek').addEventListener('click', bukaCek);
+    $('formCek').addEventListener('submit', kirimCek);
+    muatStatistik();
+    setInterval(function () { if (!document.hidden) muatStatistik(); }, 30000);
     var h = (location.hash || '').replace('#', '');
     if (h === 'koordinator' || h === 'deal_maker' || h === 'pengajar') bukaPosisi(h);
   }

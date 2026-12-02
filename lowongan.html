@@ -40,6 +40,20 @@
   .low-check input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--primary-text); }
   .low-check label { font-weight: 400; margin: 0; line-height: 1.5; }
   .low-field input[type=file] { padding: 10px; }
+  .low-statistik { background: #fff; border-radius: var(--radius-lg); padding: 22px; margin: 0 0 24px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05); }
+  .low-stat-judul { font-weight: 600; font-size: 17px; margin-bottom: 14px; }
+  .low-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+  .low-stat-grid strong { display: block; font-size: 30px; color: var(--primary-text); line-height: 1.1; }
+  .low-stat-grid span { font-size: 14px; color: var(--text-secondary); }
+  .low-stat-rinci { margin-top: 16px; font-size: 15px; color: var(--text-secondary); line-height: 1.7; }
+  .low-stat-waktu { margin-top: 8px; font-size: 13px; color: var(--text-tertiary); }
+  .low-cek { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--primary-lighter); border-radius: var(--radius); padding: 18px; margin-top: 24px; }
+  .low-cek p { margin: 4px 0 0; color: var(--text-secondary); font-size: 15px; }
+  .low-hasil { margin-top: 18px; display: grid; gap: 12px; }
+  .low-hasil-kartu { background: #fff; border-radius: var(--radius); padding: 16px 18px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 6px 18px rgba(0,0,0,.05); }
+  .low-hasil-kartu strong { display: block; font-size: 17px; }
+  .low-hasil-kartu span { color: var(--text-secondary); font-size: 15px; }
+  @media (max-width: 480px) { .low-stat-grid strong { font-size: 24px; } }
   .low-sukses { text-align: center; background: #fff; border-radius: var(--radius-lg); padding: 36px 22px; }
   .low-sukses p { line-height: 1.6; font-size: 17px; }
 </style>
@@ -127,6 +141,18 @@
       <div class="eyebrow">Lowongan Kerja</div>
       <h1>Bergabung bersama Mahkota Tahfizh Online</h1>
       <p class="low-lead">Pilih posisi yang ingin Anda lamar, lalu isi formulirnya. Tim kami akan menghubungi kandidat yang lolos seleksi.</p>
+
+      <div class="low-statistik" id="lowStatistik" hidden>
+        <div class="low-stat-judul">Sudah berapa yang mendaftar?</div>
+        <div class="low-stat-grid">
+          <div><strong id="statTotal">0</strong><span>pendaftar</span></div>
+          <div><strong id="statDiterima">0</strong><span>diterima</span></div>
+          <div><strong id="statProses">0</strong><span>sedang diproses</span></div>
+        </div>
+        <div class="low-stat-rinci" id="statRinci"></div>
+        <div class="low-stat-waktu" id="statWaktu"></div>
+      </div>
+
       <div class="low-grid">
         <div class="low-card">
           <h3>Kerja sebagai Pengajar</h3>
@@ -144,6 +170,26 @@
           <button type="button" class="btn btn-primary" data-posisi="koordinator">Lamar sebagai Koordinator</button>
         </div>
       </div>
+      <div class="low-cek">
+        <div>
+          <strong>Sudah pernah mendaftar?</strong>
+          <p>Cek status lamaran Anda dengan nama dan nomor WhatsApp yang Anda pakai saat mendaftar.</p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="lowBukaCek">Cek status lamaran saya</button>
+      </div>
+    </div>
+
+    <div id="viewStatus" hidden>
+      <div class="eyebrow">Cek status lamaran</div>
+      <h2 class="low-h2">Lihat status lamaran Anda</h2>
+      <p class="low-lead">Masukkan nama lengkap dan nomor WhatsApp yang Anda pakai saat mendaftar. Hanya status Anda yang ditampilkan.</p>
+      <form class="low-form" id="formCek" novalidate>
+        <div class="low-field"><label for="cekNama">Nama lengkap *</label><input id="cekNama" name="nama" maxlength="160" autocomplete="name" required></div>
+        <div class="low-field"><label for="cekWa">Nomor WhatsApp *</label><input id="cekWa" name="wa" type="tel" inputmode="tel" maxlength="20" placeholder="Contoh: 08123456789" required></div>
+        <div class="low-pesan" id="cekPesan" role="alert"></div>
+        <button type="submit" class="btn btn-primary btn-lg" id="cekKirim">Cek status</button>
+      </form>
+      <div id="cekHasil" class="low-hasil"></div>
     </div>
 
     <div id="viewQuiz" hidden></div>

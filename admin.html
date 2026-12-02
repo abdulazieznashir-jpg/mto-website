@@ -1553,6 +1553,7 @@
           <div class="adm-switch-menu" id="admSwitchMenu" role="menu" hidden>
             <button type="button" role="menuitemradio" aria-checked="true" data-tampilan="owner">Owner</button>
             <button type="button" role="menuitemradio" aria-checked="false" data-tampilan="aftersales">Idris (AS)</button>
+            <button type="button" role="menuitem" data-tautan="hrd.html">HRD (pelamar)</button>
             <button type="button" role="menuitemradio" aria-checked="false" data-tampilan="dealmaker" data-pic="mahkota.to15@gmail.com">Rahadi (DM)</button>
             <button type="button" role="menuitemradio" aria-checked="false" data-tampilan="dealmaker" data-pic="nurushofwilcans@gmail.com">Nuru (DM)</button>
             <button type="button" role="menuitemradio" aria-checked="false" data-tampilan="dealmaker" data-pic="nafaaliffauziah@gmail.com">Nafa (DM)</button>
@@ -5732,8 +5733,9 @@
       tombol.setAttribute('aria-expanded', String(buka));
     });
     menu.addEventListener('click', function (e) {
-      var pilih = e.target.closest ? e.target.closest('[data-tampilan]') : null;
+      var pilih = e.target.closest ? e.target.closest('[data-tampilan],[data-tautan]') : null;
       if (!pilih) return;
+      if (pilih.getAttribute('data-tautan')) { window.location.href = pilih.getAttribute('data-tautan'); return; }
       var t = pilih.getAttribute('data-tampilan');
       if (window.MTO_ADMIN.peran !== 'owner') {
         /* Rahadi: pindah tampilan memuat ulang halaman supaya data dimuat sesuai peran yang dipilih */
