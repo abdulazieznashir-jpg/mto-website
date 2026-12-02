@@ -10,52 +10,114 @@
 <link rel="stylesheet" href="css/style.css?v=20261119">
 
 <style>
-  .low-page { padding: 140px 0 100px; }
-  .low-wrap { max-width: 760px; margin: 0 auto; }
-  .low-wrap h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 14px; text-wrap: balance; }
-  .low-lead { font-size: 18px; line-height: 1.6; color: var(--text-secondary); margin: 0 0 28px; }
-  .low-h2 { font-size: clamp(24px, 4vw, 32px); line-height: 1.2; margin: 0 0 18px; text-wrap: balance; }
-  .low-back { background: none; border: 0; font: inherit; color: var(--primary-text); cursor: pointer; padding: 6px 0; margin-bottom: 14px; font-weight: 600; }
-  .low-grid { display: grid; gap: 16px; }
-  .low-card { background: #fff; border-radius: var(--radius-lg); padding: 24px 22px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05); display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-  .low-card h3 { font-size: 21px; margin: 0; }
-  .low-card p { margin: 0 0 8px; color: var(--text-secondary); line-height: 1.55; font-size: 16px; }
-  .low-opsi { background: #fff; border-radius: var(--radius-lg); padding: 22px; margin-bottom: 16px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05); }
-  .low-opsi h3 { margin: 0 0 10px; font-size: 20px; }
-  .low-opsi p { margin: 0 0 10px; line-height: 1.6; font-size: 16px; }
-  .low-opsi .btn { margin-top: 8px; width: 100%; }
-  .low-intro, .low-catatan { background: var(--primary-lighter); border-radius: var(--radius); padding: 16px 18px; margin: 0 0 18px; }
-  .low-intro p, .low-catatan p { margin: 0 0 6px; line-height: 1.55; font-size: 15.5px; }
-  .low-catatan strong { display: block; margin-bottom: 6px; }
-  .low-form { display: grid; gap: 16px; }
-  .low-field label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
-  .low-field input, .low-field select, .low-field textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 13px 14px; border: 1.5px solid #d2d2d7; border-radius: 14px; background: #fff; color: var(--text-primary); }
-  .low-field input:focus, .low-field select:focus, .low-field textarea:focus { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
-  .low-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-  .low-pesan { font-size: 15px; line-height: 1.5; }
-  .low-pesan.bad { color: #b3261e; }
-  .low-form .btn { width: 100%; }
-  .low-bagian { font-size: 19px; margin: 14px 0 0; padding-top: 14px; border-top: 1px solid #e5e5ea; }
-  .low-check { display: flex; gap: 12px; align-items: flex-start; }
-  .low-check input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--primary-text); }
-  .low-check label { font-weight: 400; margin: 0; line-height: 1.5; }
-  .low-field input[type=file] { padding: 10px; }
-  .low-statistik { background: #fff; border-radius: var(--radius-lg); padding: 22px; margin: 0 0 24px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05); }
-  .low-stat-judul { font-weight: 600; font-size: 17px; margin-bottom: 14px; }
-  .low-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
-  .low-stat-grid strong { display: block; font-size: 30px; color: var(--primary-text); line-height: 1.1; }
-  .low-stat-grid span { font-size: 14px; color: var(--text-secondary); }
-  .low-stat-rinci { margin-top: 16px; font-size: 15px; color: var(--text-secondary); line-height: 1.7; }
-  .low-stat-waktu { margin-top: 8px; font-size: 13px; color: var(--text-tertiary); }
-  .low-cek { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--primary-lighter); border-radius: var(--radius); padding: 18px; margin-top: 24px; }
-  .low-cek p { margin: 4px 0 0; color: var(--text-secondary); font-size: 15px; }
+  /* Gaya halaman lowongan: bersih, lapang, huruf tegas (gaya Apple). Warna merek tetap. */
+  :root { --lw-bg: #F5F5F7; --lw-kartu: #FFFFFF; --lw-teks: #1D1D1F; --lw-teks2: #6E6E73; --lw-garis: #E5E5EA; --lw-merek: #8C6526; --lw-merek-lembut: #F7F1E8; --lw-bahaya: #C4352B; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lw-bg: #000; --lw-kartu: #1C1C1E; --lw-teks: #F5F5F7; --lw-teks2: #A1A1A6; --lw-garis: #38383A; --lw-merek: #D9B27A; --lw-merek-lembut: #2A2418; --lw-bahaya: #FF6961; } }
+  body.low-body { background: var(--lw-bg); color: var(--lw-teks); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .low-page { padding: 128px 0 96px; }
+  .low-wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .low-wrap .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--lw-merek); text-transform: none; margin-bottom: 8px; }
+  .low-wrap h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1.07; font-weight: 700; letter-spacing: -0.03em; margin: 0 0 14px; text-wrap: balance; }
+  .low-lead { font-size: 19px; line-height: 1.5; color: var(--lw-teks2); margin: 0 0 32px; letter-spacing: -0.01em; }
+  .low-h2 { font-size: clamp(26px, 4.5vw, 34px); line-height: 1.12; font-weight: 700; letter-spacing: -0.025em; margin: 0 0 12px; text-wrap: balance; }
+  .low-back { display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; font: inherit; font-size: 16px; color: var(--lw-merek); cursor: pointer; padding: 8px 0; margin-bottom: 8px; }
+  .low-back svg { width: 18px; height: 18px; }
+
+  /* Kartu dasar */
+  .low-kartu { background: var(--lw-kartu); border-radius: 22px; padding: 26px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .low-grid { display: grid; gap: 14px; }
+  .low-card { display: grid; grid-template-columns: 48px 1fr; gap: 6px 16px; align-items: start; }
+  .low-ikon { width: 48px; height: 48px; border-radius: 14px; background: var(--lw-merek-lembut); color: var(--lw-merek); display: grid; place-items: center; grid-row: span 3; }
+  .low-ikon svg { width: 24px; height: 24px; }
+  .low-card h3 { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; margin: 2px 0 0; }
+  .low-card p { margin: 0; color: var(--lw-teks2); font-size: 16px; line-height: 1.5; }
+  .low-card > *:not(.low-ikon) { grid-column: 2; }
+  .low-card .btn { justify-self: start; margin-top: 10px; }
+  .btn { border-radius: 980px; font-weight: 500; font-size: 16px; padding: 12px 22px; min-height: 44px; transition: transform .2s, opacity .2s, background .2s; }
+  .btn-primary { background: var(--lw-merek); color: #fff; }
+  .btn-primary:hover { background: #7A5920; opacity: 1; }
+  .btn-secondary { background: transparent; color: var(--lw-merek); border: 1.5px solid var(--lw-merek); }
+  .btn-lg { min-height: 52px; padding: 14px 28px; font-size: 17px; }
+
+  /* Statistik */
+  .low-statistik { margin: 0 0 20px; }
+  .low-stat-judul { font-size: 15px; font-weight: 600; color: var(--lw-teks2); margin-bottom: 14px; }
+  .low-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .low-stat { background: var(--lw-bg); border-radius: 16px; padding: 16px 14px; text-align: left; }
+  .low-stat svg { width: 20px; height: 20px; color: var(--lw-merek); margin-bottom: 10px; }
+  .low-stat strong { display: block; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+  .low-stat span { display: block; font-size: 14px; color: var(--lw-teks2); margin-top: 6px; }
+  .low-stat-rinci { margin-top: 16px; font-size: 15px; color: var(--lw-teks2); line-height: 1.6; }
+  .low-stat-rinci div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--lw-garis); }
+  .low-stat-rinci div:first-child { border-top: 0; }
+  .low-stat-waktu { margin-top: 10px; font-size: 13px; color: var(--lw-teks2); }
+
+  /* Cek status */
+  .low-cek { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 20px; }
+  .low-cek strong { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .low-cek p { margin: 4px 0 0; color: var(--lw-teks2); font-size: 15px; }
   .low-hasil { margin-top: 18px; display: grid; gap: 12px; }
-  .low-hasil-kartu { background: #fff; border-radius: var(--radius); padding: 16px 18px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 6px 18px rgba(0,0,0,.05); }
-  .low-hasil-kartu strong { display: block; font-size: 17px; }
-  .low-hasil-kartu span { color: var(--text-secondary); font-size: 15px; }
-  @media (max-width: 480px) { .low-stat-grid strong { font-size: 24px; } }
-  .low-sukses { text-align: center; background: #fff; border-radius: var(--radius-lg); padding: 36px 22px; }
-  .low-sukses p { line-height: 1.6; font-size: 17px; }
+  .low-hasil-kartu { background: var(--lw-kartu); border-radius: 18px; padding: 18px 20px; }
+  .low-hasil-kartu strong { display: block; font-size: 17px; font-weight: 600; }
+  .low-hasil-kartu span { color: var(--lw-teks2); font-size: 15px; }
+
+  /* Penanda langkah formulir */
+  .low-langkah { position: sticky; top: 72px; z-index: 5; background: color-mix(in srgb, var(--lw-bg) 88%, transparent); backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px); margin: 0 -16px 22px; padding: 12px 16px; }
+  .low-langkah-isi { display: flex; gap: 6px; }
+  .low-langkah-isi i { flex: 1; height: 4px; border-radius: 4px; background: var(--lw-garis); transition: background .3s; }
+  .low-langkah-isi i.aktif { background: var(--lw-merek); }
+  .low-langkah-teks { font-size: 13px; color: var(--lw-teks2); margin-top: 8px; }
+
+  /* Intro, catatan, dan bagian formulir */
+  .low-intro, .low-catatan { background: var(--lw-kartu); border-radius: 22px; padding: 22px 24px; margin: 0 0 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .low-intro p, .low-catatan p { margin: 0 0 8px; line-height: 1.55; font-size: 16px; color: var(--lw-teks2); }
+  .low-intro p:last-child, .low-catatan p:last-child { margin-bottom: 0; }
+  .low-catatan strong, .low-intro strong { display: block; margin-bottom: 8px; color: var(--lw-teks); font-size: 16px; font-weight: 600; }
+  .low-bagian { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin: 34px 0 12px; }
+  .low-bagian::before { content: attr(data-no); width: 30px; height: 30px; border-radius: 50%; background: var(--lw-merek); color: #fff; font-size: 14px; font-weight: 600; display: grid; place-items: center; flex: none; }
+  .low-form { display: grid; gap: 14px; }
+  .low-form > .low-bagian + .low-field { margin-top: 0; }
+  .low-field { background: var(--lw-kartu); border-radius: 18px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .low-field label { display: block; font-weight: 500; font-size: 15px; margin-bottom: 8px; color: var(--lw-teks); letter-spacing: -0.01em; }
+  .low-field input, .low-field select, .low-field textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 17px; padding: 12px 14px; border: 1px solid var(--lw-garis); border-radius: 12px; background: var(--lw-bg); color: var(--lw-teks); transition: border-color .2s, box-shadow .2s; }
+  .low-field input:focus, .low-field select:focus, .low-field textarea:focus { outline: none; border-color: var(--lw-merek); box-shadow: 0 0 0 4px color-mix(in srgb, var(--lw-merek) 22%, transparent); }
+  .low-field textarea { resize: vertical; min-height: 96px; }
+  .low-field input[type=file] { padding: 12px; font-size: 15px; color: var(--lw-teks2); }
+  .low-field input[type=file]::file-selector-button { font: inherit; font-size: 14px; border: 0; border-radius: 980px; padding: 8px 14px; background: var(--lw-merek-lembut); color: var(--lw-merek); margin-right: 12px; cursor: pointer; }
+  .low-check { display: flex; gap: 14px; align-items: flex-start; }
+  .low-check input { appearance: none; -webkit-appearance: none; width: 24px; height: 24px; margin: 1px 0 0; flex: none; border: 1.5px solid #C7C7CC; border-radius: 7px; background: var(--lw-bg); cursor: pointer; display: grid; place-items: center; }
+  .low-check input:checked { background: var(--lw-merek); border-color: var(--lw-merek); }
+  .low-check input:checked::after { content: ""; width: 6px; height: 11px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translate(-1px, -1px); }
+  .low-check label { font-weight: 400; margin: 0; line-height: 1.5; color: var(--lw-teks); font-size: 16px; cursor: pointer; }
+  .low-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .low-pesan { font-size: 15px; line-height: 1.5; color: var(--lw-teks2); }
+  .low-pesan.bad { color: var(--lw-bahaya); }
+  .low-pesan.ok { color: #248A3D; }
+  .low-form .btn-lg { width: 100%; margin-top: 10px; }
+
+  /* Pilihan jawaban penyaring */
+  .low-opsi { background: var(--lw-kartu); border-radius: 22px; padding: 24px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .low-opsi h3 { margin: 0 0 10px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  .low-opsi p { margin: 0 0 10px; line-height: 1.6; font-size: 16px; color: var(--lw-teks2); }
+  .low-opsi .btn { margin-top: 10px; width: 100%; }
+
+  /* Sukses */
+  .low-sukses { text-align: center; background: var(--lw-kartu); border-radius: 26px; padding: 44px 26px; }
+  .low-sukses .lw-ikon-besar { width: 72px; height: 72px; border-radius: 50%; background: var(--lw-merek-lembut); color: var(--lw-merek); display: grid; place-items: center; margin: 0 auto 18px; }
+  .low-sukses .lw-ikon-besar svg { width: 36px; height: 36px; }
+  .low-sukses p { line-height: 1.6; font-size: 17px; color: var(--lw-teks2); margin: 0 0 22px; }
+
+  @media (max-width: 560px) {
+    .low-page { padding-top: 110px; }
+    .low-lead { font-size: 17px; }
+    .low-stat-grid { grid-template-columns: 1fr; }
+    .low-stat { display: flex; align-items: center; gap: 14px; }
+    .low-stat svg { margin: 0; }
+    .low-stat strong { font-size: 26px; }
+    .low-stat span { margin: 0; }
+    .low-kartu, .low-opsi, .low-sukses { padding: 22px; }
+    .low-langkah { margin-left: -16px; margin-right: -16px; }
+  }
 </style>
 <!-- Meta Pixel: ganti PIXEL_ID dengan ID dari Meta Events Manager -->
 <script>
@@ -135,47 +197,50 @@
 <main id="konten">
 <section class="low-page">
   <div class="container"><div class="low-wrap">
-    <button type="button" class="low-back" id="lowBack" hidden>‹ Kembali</button>
+    <button type="button" class="low-back" id="lowBack" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Kembali</button>
 
     <div id="viewPilih">
       <div class="eyebrow">Lowongan Kerja</div>
       <h1>Bergabung bersama Mahkota Tahfizh Online</h1>
       <p class="low-lead">Pilih posisi yang ingin Anda lamar, lalu isi formulirnya. Tim kami akan menghubungi kandidat yang lolos seleksi.</p>
 
-      <div class="low-statistik" id="lowStatistik" hidden>
+      <div class="low-statistik low-kartu" id="lowStatistik" hidden>
         <div class="low-stat-judul">Sudah berapa yang mendaftar?</div>
         <div class="low-stat-grid">
-          <div><strong id="statTotal">0</strong><span>pendaftar</span></div>
-          <div><strong id="statDiterima">0</strong><span>diterima</span></div>
-          <div><strong id="statProses">0</strong><span>sedang diproses</span></div>
+          <div class="low-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5v-1a5.5 5.5 0 0 1 5.5-5.5h2a5.5 5.5 0 0 1 5.5 5.5v1"/><path d="M19 8v6M22 11h-6"/></svg><div><strong id="statTotal">0</strong><span>pendaftar</span></div></div>
+          <div class="low-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 12.2l2.7 2.7L16 9.5"/></svg><div><strong id="statDiterima">0</strong><span>diterima</span></div></div>
+          <div class="low-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5.2l3.4 2"/></svg><div><strong id="statProses">0</strong><span>sedang diproses</span></div></div>
         </div>
         <div class="low-stat-rinci" id="statRinci"></div>
         <div class="low-stat-waktu" id="statWaktu"></div>
       </div>
 
       <div class="low-grid">
-        <div class="low-card">
+        <div class="low-card low-kartu">
+          <span class="low-ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h6.5A3.5 3.5 0 0 1 12 8v12a3 3 0 0 0-3-3H2z"/><path d="M22 4.5h-6.5A3.5 3.5 0 0 0 12 8v12a3 3 0 0 1 3-3h7z"/></svg></span>
           <h3>Kerja sebagai Pengajar</h3>
           <p>Mengajar Tahsin dan Tahfidz Al-Qur'an 1-on-1 secara online bersama peserta dari berbagai daerah.</p>
           <button type="button" class="btn btn-primary" data-posisi="pengajar">Lamar sebagai Pengajar</button>
         </div>
-        <div class="low-card">
+        <div class="low-card low-kartu">
+          <span class="low-ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3.5 21l1.4-4.6A8.5 8.5 0 1 1 21 12z"/></svg></span>
           <h3>Kerja sebagai Deal Maker</h3>
           <p>Melayani calon peserta dan mengantar mereka sampai resmi mendaftar. Dimulai dengan magang, lewat Kesepakatan Magang Deal Maker.</p>
           <button type="button" class="btn btn-primary" data-posisi="deal_maker">Lamar sebagai Deal Maker</button>
         </div>
-        <div class="low-card">
+        <div class="low-card low-kartu">
+          <span class="low-ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5v-1a5.5 5.5 0 0 1 5.5-5.5h2a5.5 5.5 0 0 1 5.5 5.5v1"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M21.5 20.5v-1a5.5 5.5 0 0 0-3.6-5.2"/></svg></span>
           <h3>Kerja sebagai Koordinator Pengajar</h3>
           <p>Menyeleksi guru baru, mengedukasi mereka setelah diterima, dan memastikan proses pembelajaran berjalan baik. Akad freelance: rapat, rekrutmen, dan bonus sesuai skema di formulir.</p>
           <button type="button" class="btn btn-primary" data-posisi="koordinator">Lamar sebagai Koordinator</button>
         </div>
       </div>
-      <div class="low-cek">
+      <div class="low-cek low-kartu">
         <div>
           <strong>Sudah pernah mendaftar?</strong>
           <p>Cek status lamaran Anda dengan nama dan nomor WhatsApp yang Anda pakai saat mendaftar.</p>
         </div>
-        <button type="button" class="btn btn-secondary" id="lowBukaCek">Cek status lamaran saya</button>
+        <button type="button" class="btn btn-secondary" id="lowBukaCek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.2-4.2"/></svg>&nbsp;Cek status lamaran saya</button>
       </div>
     </div>
 
@@ -197,6 +262,7 @@
 
     <div id="viewSukses" hidden>
       <div class="low-sukses">
+        <div class="lw-ikon-besar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.5L9 17.5l-5-5"/></svg></div>
         <div class="eyebrow">Lamaran terkirim</div>
         <h2 class="low-h2">Jazakumullah khairan, <span id="suksesNama"></span></h2>
         <p>Lamaran Anda sudah kami terima. Kandidat yang lolos akan kami hubungi lewat WhatsApp. Jika dalam 7 hari belum ada kabar, mohon maaf Anda belum lolos untuk saat ini.</p>
