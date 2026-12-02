@@ -508,6 +508,20 @@
   .dgm-bentrok { outline: 2px solid #C0392B; background: #FBE9E7 !important; }
   .dgm-bentrok small { color: #C0392B !important; font-weight: 600; }
   @media (max-width: 699px) { .dgm-tab { display: flex; } .dgm-hari { display: none; } .dgm-hari.dgm-aktif { display: block; } .dgm-kisi { grid-template-columns: 1fr; } }
+  .dgm-atur { width: 100%; margin: 0 0 8px; border: 1px dashed #C9A24B; background: transparent; color: #8A6A1F; border-radius: 8px; padding: 6px; font-size: 12px; cursor: pointer; }
+  .dgm-editor { background: #fff; border: 1px solid #E4DFD3; border-radius: 10px; padding: 8px; margin-bottom: 8px; display: grid; gap: 8px; }
+  .dgm-rentang { display: grid; gap: 6px; }
+  .dgm-rentang-baris { display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: 4px; align-items: center; }
+  .dgm-rentang-baris > span { display: none; }
+  .dgm-rentang-baris .dgm-x { grid-column: 2; grid-row: 1 / span 2; }
+  .dgm-editor { min-width: 0; } .dgm-salin, .dgm-tip { overflow-wrap: anywhere; }
+  .dgm-rentang-baris input { flex: 1; min-width: 0; border: 1px solid #E4DFD3; border-radius: 6px; padding: 6px 4px; font: inherit; font-size: 13px; }
+  .dgm-x { border: 0; background: #F1EEE6; border-radius: 6px; width: 28px; height: 28px; cursor: pointer; }
+  .dgm-tambah { border: 0; background: none; color: #8A6A1F; text-align: left; padding: 0; cursor: pointer; font-size: 12px; }
+  .dgm-salin, .dgm-tip { font-size: 12px; color: #6E6E73; margin: 0; }
+  .dgm-aksi { display: flex; gap: 6px; }
+  .dgm-aksi button { border: 1px solid #E4DFD3; background: #fff; border-radius: 8px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  .dgm-aksi .is-utama { background: #1D1D1F; color: #fff; border-color: #1D1D1F; }
   .dgm-sepi { font-size: 12px; color: #6E6E73; margin: 0; }
   .nt-kosong { text-align: center; color: #6E6E73; font-size: 13px; padding: 24px 0; }
   .hq-catatan { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #6E6E73; margin: 4px 2px 0; }
@@ -4741,7 +4755,60 @@
     });
     return hasil;
   }
-  function dgMingguan(wadah, d) {
+  /* Editor jam kosong per hari (pola Calendly dan Acuity): daftar rentang jam, tambah atau hapus, bisa disalin ke hari lain. */
+  function dgEditorKosong(kolom, tombol, hari, rentangAda, emailGuru, d) {
+    var lama = kolom.querySelector('.dgm-editor');
+    if (lama) { lama.remove(); tombol.hidden = false; return; }
+    tombol.hidden = true;
+    var f = pkEl('form', 'dgm-editor');
+    var daftar = pkEl('div', 'dgm-rentang');
+    function baris(m, a) {
+      var r = pkEl('div', 'dgm-rentang-baris');
+      var i1 = document.createElement('input'); i1.type = 'time'; i1.step = 600; i1.value = m || ''; i1.required = true; i1.setAttribute('aria-label', 'Jam mulai');
+      var i2 = document.createElement('input'); i2.type = 'time'; i2.step = 600; i2.value = a || ''; i2.required = true; i2.setAttribute('aria-label', 'Jam selesai');
+      var x = pkEl('button', 'dgm-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Hapus rentang');
+      x.addEventListener('click', function () { r.remove(); });
+      r.appendChild(i1); r.appendChild(pkEl('span', '', '–')); r.appendChild(i2); r.appendChild(x);
+      daftar.appendChild(r);
+    }
+    rentangAda.forEach(function (r) { baris(r.mulai, r.selesai); });
+    f.appendChild(daftar);
+    var tambah = pkEl('button', 'dgm-tambah', '+ Tambah jam'); tambah.type = 'button';
+    tambah.addEventListener('click', function () { baris('', ''); });
+    f.appendChild(tambah);
+    var weekday = hari <= 5;
+    var salin = document.createElement('input'); salin.type = 'checkbox';
+    var lab = pkEl('label', 'dgm-salin'); lab.appendChild(salin);
+    lab.appendChild(document.createTextNode(weekday ? ' Samakan untuk Senin–Jumat' : ' Samakan untuk Sabtu dan Minggu'));
+    f.appendChild(lab);
+    f.appendChild(pkEl('p', 'dgm-tip', 'Kosongkan semua untuk menandai hari ini tidak bisa. Jam dibulatkan ke kelipatan 10 menit.'));
+    var aksi = pkEl('div', 'dgm-aksi');
+    var simpan = pkEl('button', 'is-utama', 'Simpan'); simpan.type = 'submit';
+    var batal = pkEl('button', '', 'Batal'); batal.type = 'button';
+    batal.addEventListener('click', function () { f.remove(); tombol.hidden = false; });
+    aksi.appendChild(simpan); aksi.appendChild(batal); f.appendChild(aksi);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var rentang = [].slice.call(daftar.querySelectorAll('.dgm-rentang-baris')).map(function (r) {
+        var v = r.querySelectorAll('input'); return { mulai: v[0].value, selesai: v[1].value };
+      });
+      for (var i = 0; i < rentang.length; i++) {
+        if (dgMenit(rentang[i].selesai) - dgMenit(rentang[i].mulai) < 10) { bdToast('Jam selesai harus setelah jam mulai (minimal 10 menit).', false); return; }
+      }
+      var target = salin.checked ? (weekday ? [1, 2, 3, 4, 5] : [6, 7]) : [hari];
+      simpan.disabled = true; simpan.textContent = 'Menyimpan…';
+      Promise.all(target.map(function (h) { return sb.rpc('admin_set_jam_kosong', { p_email: emailGuru, p_hari: h, p_rentang: rentang }); })).then(function (hs) {
+        var gagal = hs.filter(function (r) { return r.error; })[0];
+        if (gagal) { simpan.disabled = false; simpan.textContent = 'Simpan'; bdToast(gagal.error.message || 'Jam kosong belum tersimpan.', false); return; }
+        bdToast('Jam kosong tersimpan.', true);
+        muatPengajar();
+        bukaDetailPengajar({ email: emailGuru, nama: d.nama });
+      }).catch(function () { simpan.disabled = false; simpan.textContent = 'Simpan'; bdToast('Jam kosong belum tersimpan.', false); });
+    });
+    kolom.insertBefore(f, tombol.nextSibling);
+    var pertama = daftar.querySelector('input'); if (pertama) pertama.focus();
+  }
+  function dgMingguan(wadah, d, emailGuru) {
     var sesi = d.sesi || [], kosong = d.kosong || [];
     var adaKosong = kosong.length > 0;
     var info = pkEl('p', 'hq-catatan', adaKosong
@@ -4778,6 +4845,9 @@
       var kepala = pkEl('h4', 'dgm-judul', DG_HARI[h] + (h === hariIni ? ' · hari ini' : ''));
       kepala.appendChild(pkEl('small', '', sh.length ? sh.length + ' sesi' : 'kosong'));
       kolom.appendChild(kepala);
+      var tAtur = pkEl('button', 'dgm-atur', 'Atur jam kosong'); tAtur.type = 'button';
+      (function (hh, khh, kol, tb2) { tb2.addEventListener('click', function () { dgEditorKosong(kol, tb2, hh, khh, emailGuru, d); }); })(h, kh, kolom, tAtur);
+      kolom.appendChild(tAtur);
       var baris = sh.map(function (x) { return { jenis: 'sesi', mulai: x.mulai, selesai: x.selesai, o: x }; });
       kh.forEach(function (r) {
         dgKurangi([dgMenit(r.mulai), dgMenit(r.selesai)], sh).forEach(function (f) {
@@ -4928,7 +4998,7 @@
     tabs.appendChild(bJadwal);
     tabs.appendChild(bPeserta);
     var secJadwal = pkEl('div', 'dg-bagian');
-    dgMingguan(secJadwal, d);
+    dgMingguan(secJadwal, d, emailGuru);
     var secPeserta = pkEl('div', 'dg-bagian');
     secPeserta.hidden = true;
     if (perlu.length) {
