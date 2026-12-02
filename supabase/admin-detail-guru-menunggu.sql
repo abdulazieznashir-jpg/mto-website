@@ -1,4 +1,4 @@
--- Detail halaqoh: murid yang belum punya penugasan (menunggu jadwal) ikut tampil di tab Jadwal,
+-- Detail halaqoh (tambah 'sesi' per hari dan 'kosong' rentang jam kosong): murid yang belum punya penugasan (menunggu jadwal) ikut tampil di tab Jadwal,
 -- lengkap dengan hari dan jam yang diminta saat pendaftaran.
 
 create or replace function public.admin_detail_guru(p_email text)
@@ -34,6 +34,19 @@ begin
          where lower(t.pengajar_email) = lower(g.email)
          order by t.peserta_email, t.jam
     ) b),
+    'sesi', (select coalesce(json_agg(x order by x.hari, x.jam), '[]'::json) from (
+        select t.hari, to_char(t.jam, 'HH24:MI') as jam, t.menit, d.id as peserta_id, d.nama, d.kelas
+          from public.penugasan t
+          left join public.pendaftaran d on d.email = t.peserta_email
+         where lower(t.pengajar_email) = lower(g.email)
+    ) x),
+    'kosong', (select coalesce(json_agg(r order by r.hari, r.mulai), '[]'::json) from (
+        select hari, to_char(min(jam), 'HH24:MI') as mulai, to_char(max(jam) + interval '10 minutes', 'HH24:MI') as selesai
+          from (select j.hari, j.jam,
+                       (extract(epoch from j.jam)/600)::int - row_number() over (partition by j.hari order by j.jam) as grup
+                  from public.jadwal_kosong j where lower(j.pengajar_email) = lower(g.email)) z
+         group by hari, grup
+    ) r),
     'murid', (select coalesce(json_agg(m order by m.menunggu desc, m.nama), '[]'::json) from (
         select d.id, d.nama, d.kelas, d.durasi, d.jenis_kelamin, d.wa,
                (d.jeda_sejak is not null) as jeda,

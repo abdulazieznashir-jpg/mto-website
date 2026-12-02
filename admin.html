@@ -486,6 +486,19 @@
   .isu-manual { margin-top:16px; font-size:13px; }
   .isu-form { display:grid; gap:8px; margin-top:8px; }
   .isu-form input, .isu-form select, .isu-form textarea { border:1px solid #E4DFD3; border-radius:8px; padding:8px; font:inherit; }
+  .dg-rekap { font-size: 13px; color: #6E6E73; margin: 0 0 10px; }
+  .dgm-kisi { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; align-items: start; }
+  .dgm-hari { background: #FBFAF6; border: 1px solid #E4DFD3; border-radius: 12px; padding: 10px; min-width: 0; }
+  .dgm-judul { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 8px; font-size: 14px; }
+  .dgm-judul small { font-weight: 400; color: #6E6E73; font-size: 12px; }
+  .dgm-baris { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; row-gap: 0; border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; font-size: 12px; }
+  .dgm-jam { grid-row: span 2; font-variant-numeric: tabular-nums; color: #1D1D1F; font-weight: 600; align-self: center; }
+  .dgm-nama { font-size: 13px; overflow-wrap: anywhere; }
+  .dgm-baris small { color: #6E6E73; }
+  .dgm-silver { background: #EEF2F6; } .dgm-gold { background: #F6EEDC; } .dgm-platinum { background: #EDE8F6; }
+  .dgm-kosong { background: #E8F5EC; border: 1px dashed #8DC7A0; }
+  .dgm-kosong .dgm-nama { color: #1D6B3F; }
+  .dgm-sepi { font-size: 12px; color: #6E6E73; margin: 0; }
   .nt-kosong { text-align: center; color: #6E6E73; font-size: 13px; padding: 24px 0; }
   .hq-catatan { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #6E6E73; margin: 4px 2px 0; }
   .hq-ringkasan { display: grid; grid-template-columns: repeat(3, 1fr); background: #FFFFFF; border: 1px solid #EEE6D8; border-radius: 18px; padding: 14px 8px; margin-bottom: 12px; }
@@ -4701,6 +4714,84 @@
     barisCelah(kursor, AKHIR);
     wadah.appendChild(kisi);
   }
+  /* Jadwal mingguan sesuai jadwal asli pengajar: satu kolom per hari, sesi memakai jam persisnya (tidak dipaksa kelipatan 10 menit),
+     jam kosong ditampilkan hanya bila pengajar memang punya data jam kosong. Lebar menyesuaikan: kolom di layar lebar, bertumpuk di HP. */
+  var DG_HARI = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+  function dgRentang(a, b) { return dgJam(a).replace(':', '.') + '–' + dgJam(b).replace(':', '.'); }
+  function dgKurangi(rentang, sesi) {
+    var hasil = [[rentang[0], rentang[1]]];
+    sesi.forEach(function (x) {
+      var baru = [];
+      hasil.forEach(function (r) {
+        if (x.selesai <= r[0] || x.mulai >= r[1]) { baru.push(r); return; }
+        if (x.mulai > r[0]) baru.push([r[0], x.mulai]);
+        if (x.selesai < r[1]) baru.push([x.selesai, r[1]]);
+      });
+      hasil = baru;
+    });
+    return hasil;
+  }
+  function dgMingguan(wadah, d) {
+    var sesi = d.sesi || [], kosong = d.kosong || [];
+    var adaKosong = kosong.length > 0;
+    var info = pkEl('p', 'hq-catatan', adaKosong
+      ? 'Jadwal asli per hari. Hijau = jam kosong pengajar yang masih bisa diisi murid.'
+      : 'Jadwal asli per hari. Jam kosong pengajar ini belum diisi, jadi pencocokan otomatis belum memakai pengajar ini.');
+    wadah.appendChild(info);
+    var total = sesi.reduce(function (n, x) { return n + (Number(x.menit) || 0); }, 0);
+    wadah.appendChild(pkEl('p', 'dg-rekap', sesi.length + ' sesi per minggu · ' + total + ' menit mengajar'));
+    var kisi = pkEl('div', 'dgm-kisi');
+    var tampil = 0;
+    for (var h = 1; h <= 7; h++) {
+      var sh = sesi.filter(function (x) { return Number(x.hari) === h; }).map(function (x) {
+        var a = dgMenit(x.jam), m = Number(x.menit) || 10;
+        return { mulai: a, selesai: a + m, menit: m, nama: x.nama || '—', kelas: m >= 30 ? 'platinum' : (m >= 20 ? 'gold' : 'silver'), id: x.peserta_id };
+      });
+      var kh = kosong.filter(function (x) { return Number(x.hari) === h; });
+      if (!sh.length && !kh.length && h > 5) continue;
+      tampil++;
+      var kolom = pkEl('section', 'dgm-hari');
+      var kepala = pkEl('h4', 'dgm-judul', DG_HARI[h]);
+      kepala.appendChild(pkEl('small', '', sh.length ? sh.length + ' sesi' : 'kosong'));
+      kolom.appendChild(kepala);
+      var baris = sh.map(function (x) { return { jenis: 'sesi', mulai: x.mulai, selesai: x.selesai, o: x }; });
+      kh.forEach(function (r) {
+        dgKurangi([dgMenit(r.mulai), dgMenit(r.selesai)], sh).forEach(function (f) {
+          if (f[1] - f[0] >= 10) baris.push({ jenis: 'kosong', mulai: f[0], selesai: f[1] });
+        });
+      });
+      baris.sort(function (a, b) { return a.mulai - b.mulai; });
+      if (!baris.length) kolom.appendChild(pkEl('p', 'dgm-sepi', 'Tidak ada sesi'));
+      baris.forEach(function (b) {
+        var el = pkEl('div', 'dgm-baris ' + (b.jenis === 'sesi' ? 'dgm-sesi dgm-' + b.o.kelas : 'dgm-kosong'));
+        el.appendChild(pkEl('span', 'dgm-jam', dgRentang(b.mulai, b.selesai)));
+        if (b.jenis === 'sesi') {
+          el.appendChild(pkEl('b', 'dgm-nama', rapikanNama(b.o.nama)));
+          el.appendChild(pkEl('small', '', (KELAS_NAMA[b.o.kelas] || b.o.kelas) + ' · ' + b.o.menit + ' mnt'));
+        } else {
+          el.appendChild(pkEl('b', 'dgm-nama', 'Kosong'));
+          el.appendChild(pkEl('small', '', (b.selesai - b.mulai) + ' mnt'));
+        }
+        kolom.appendChild(el);
+      });
+      kisi.appendChild(kolom);
+    }
+    if (!tampil) kisi.appendChild(pkEl('p', 'dgm-sepi', 'Belum ada sesi maupun jam kosong.'));
+    wadah.appendChild(kisi);
+    /* Murid yang masih menunggu jadwal */
+    var tunggu = (d.murid || []).filter(function (m) { return m.menunggu; });
+    if (tunggu.length) {
+      var kt = pkEl('div', 'dg-perlu');
+      kt.appendChild(pkEl('h4', 'dg-judul', 'Menunggu jadwal (' + tunggu.length + ')'));
+      tunggu.forEach(function (m) {
+        var b = pkEl('div', 'dg-perlu-baris');
+        b.appendChild(pkEl('span', 'dg-murid-nama', rapikanNama(m.nama)));
+        b.appendChild(pkEl('small', '', dgDiminta(m)));
+        kt.appendChild(b);
+      });
+      wadah.appendChild(kt);
+    }
+  }
   function linkWaDaftarUlang(m, sisa) {
     var nomor = String(m.wa || '').replace(/\D/g, '');
     if (nomor.indexOf('0') === 0) nomor = '62' + nomor.slice(1);
@@ -4801,8 +4892,7 @@
     tabs.appendChild(bJadwal);
     tabs.appendChild(bPeserta);
     var secJadwal = pkEl('div', 'dg-bagian');
-    dgJadwalBlok(secJadwal, blok, 'Sen – Jum (15:00 – 22:00)', 'weekday');
-    dgJadwalBlok(secJadwal, blok, 'Sab – Min (15:00 – 22:00)', 'weekend');
+    dgMingguan(secJadwal, d);
     var secPeserta = pkEl('div', 'dg-bagian');
     secPeserta.hidden = true;
     if (perlu.length) {
