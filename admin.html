@@ -498,6 +498,16 @@
   .dgm-silver { background: #EEF2F6; } .dgm-gold { background: #F6EEDC; } .dgm-platinum { background: #EDE8F6; }
   .dgm-kosong { background: #E8F5EC; border: 1px dashed #8DC7A0; }
   .dgm-kosong .dgm-nama { color: #1D6B3F; }
+  .dgm-tab { display: none; gap: 6px; margin-bottom: 10px; }
+  .dgm-tab-btn { flex: 1; border: 1px solid #E4DFD3; background: #fff; border-radius: 10px; padding: 6px 0; font-size: 13px; cursor: pointer; color: #1D1D1F; }
+  .dgm-tab-btn small { display: block; color: #6E6E73; font-size: 11px; }
+  .dgm-tab-btn[aria-selected="true"] { background: #F6EEDC; border-color: #C9A24B; font-weight: 600; }
+  .dgm-hariini { border-color: #C9A24B; box-shadow: 0 0 0 1px #C9A24B inset; }
+  button.dgm-baris { width: 100%; text-align: left; border: 0; font-family: inherit; font-size: 12px; cursor: pointer; }
+  button.dgm-baris:focus-visible { outline: 2px solid #8A6A1F; outline-offset: 1px; }
+  .dgm-bentrok { outline: 2px solid #C0392B; background: #FBE9E7 !important; }
+  .dgm-bentrok small { color: #C0392B !important; font-weight: 600; }
+  @media (max-width: 699px) { .dgm-tab { display: flex; } .dgm-hari { display: none; } .dgm-hari.dgm-aktif { display: block; } .dgm-kisi { grid-template-columns: 1fr; } }
   .dgm-sepi { font-size: 12px; color: #6E6E73; margin: 0; }
   .nt-kosong { text-align: center; color: #6E6E73; font-size: 13px; padding: 24px 0; }
   .hq-catatan { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #6E6E73; margin: 4px 2px 0; }
@@ -4741,17 +4751,31 @@
     var total = sesi.reduce(function (n, x) { return n + (Number(x.menit) || 0); }, 0);
     wadah.appendChild(pkEl('p', 'dg-rekap', sesi.length + ' sesi per minggu · ' + total + ' menit mengajar'));
     var kisi = pkEl('div', 'dgm-kisi');
+    var tabHari = pkEl('div', 'dgm-tab'); tabHari.setAttribute('role', 'tablist');
+    var hariIni = (new Date().getDay() + 6) % 7 + 1;
+    var kolomHari = {}, tombolHari = {};
+    function pilihHari(h) {
+      Object.keys(kolomHari).forEach(function (k) {
+        kolomHari[k].classList.toggle('dgm-aktif', Number(k) === h);
+        tombolHari[k].setAttribute('aria-selected', String(Number(k) === h));
+      });
+    }
     var tampil = 0;
     for (var h = 1; h <= 7; h++) {
       var sh = sesi.filter(function (x) { return Number(x.hari) === h; }).map(function (x) {
         var a = dgMenit(x.jam), m = Number(x.menit) || 10;
-        return { mulai: a, selesai: a + m, menit: m, nama: x.nama || '—', kelas: m >= 30 ? 'platinum' : (m >= 20 ? 'gold' : 'silver'), id: x.peserta_id };
+        return { mulai: a, selesai: a + m, menit: m, nama: x.nama || '—', kelas: ['silver', 'gold', 'platinum'].indexOf(String(x.kelas || '').toLowerCase()) >= 0 ? String(x.kelas).toLowerCase() : (m >= 30 ? 'platinum' : (m >= 20 ? 'gold' : 'silver')), id: x.peserta_id };
       });
       var kh = kosong.filter(function (x) { return Number(x.hari) === h; });
       if (!sh.length && !kh.length && h > 5) continue;
       tampil++;
-      var kolom = pkEl('section', 'dgm-hari');
-      var kepala = pkEl('h4', 'dgm-judul', DG_HARI[h]);
+      var kolom = pkEl('section', 'dgm-hari' + (h === hariIni ? ' dgm-hariini' : ''));
+      kolomHari[h] = kolom;
+      var tb = pkEl('button', 'dgm-tab-btn', DG_HARI[h].slice(0, 3)); tb.type = 'button'; tb.setAttribute('role', 'tab');
+      tb.appendChild(pkEl('small', '', sh.length ? String(sh.length) : '–'));
+      (function (hh) { tb.addEventListener('click', function () { pilihHari(hh); }); })(h);
+      tombolHari[h] = tb; tabHari.appendChild(tb);
+      var kepala = pkEl('h4', 'dgm-judul', DG_HARI[h] + (h === hariIni ? ' · hari ini' : ''));
       kepala.appendChild(pkEl('small', '', sh.length ? sh.length + ' sesi' : 'kosong'));
       kolom.appendChild(kepala);
       var baris = sh.map(function (x) { return { jenis: 'sesi', mulai: x.mulai, selesai: x.selesai, o: x }; });
@@ -4762,12 +4786,20 @@
       });
       baris.sort(function (a, b) { return a.mulai - b.mulai; });
       if (!baris.length) kolom.appendChild(pkEl('p', 'dgm-sepi', 'Tidak ada sesi'));
+      var akhirSebelum = -1, namaSebelum = '';
       baris.forEach(function (b) {
-        var el = pkEl('div', 'dgm-baris ' + (b.jenis === 'sesi' ? 'dgm-sesi dgm-' + b.o.kelas : 'dgm-kosong'));
+        var bentrok = b.jenis === 'sesi' && b.mulai < akhirSebelum;
+        var el = pkEl(b.jenis === 'sesi' && b.o.id ? 'button' : 'div', 'dgm-baris ' + (b.jenis === 'sesi' ? 'dgm-sesi dgm-' + b.o.kelas : 'dgm-kosong') + (bentrok ? ' dgm-bentrok' : ''));
+        if (el.tagName === 'BUTTON') {
+          el.type = 'button';
+          el.setAttribute('aria-label', 'Buka detail ' + rapikanNama(b.o.nama));
+          (function (o, e) { e.addEventListener('click', function () { bukaDetailAfterSales({ id: o.id }, e); }); })(b.o, el);
+        }
+        if (b.jenis === 'sesi') { if (b.selesai > akhirSebelum) { akhirSebelum = b.selesai; } }
         el.appendChild(pkEl('span', 'dgm-jam', dgRentang(b.mulai, b.selesai)));
         if (b.jenis === 'sesi') {
           el.appendChild(pkEl('b', 'dgm-nama', rapikanNama(b.o.nama)));
-          el.appendChild(pkEl('small', '', (KELAS_NAMA[b.o.kelas] || b.o.kelas) + ' · ' + b.o.menit + ' mnt'));
+          el.appendChild(pkEl('small', '', (KELAS_NAMA[b.o.kelas] || b.o.kelas) + ' · ' + b.o.menit + ' mnt' + (bentrok ? ' · BENTROK' : '')));
         } else {
           el.appendChild(pkEl('b', 'dgm-nama', 'Kosong'));
           el.appendChild(pkEl('small', '', (b.selesai - b.mulai) + ' mnt'));
@@ -4777,6 +4809,10 @@
       kisi.appendChild(kolom);
     }
     if (!tampil) kisi.appendChild(pkEl('p', 'dgm-sepi', 'Belum ada sesi maupun jam kosong.'));
+    else {
+      pilihHari(kolomHari[hariIni] ? hariIni : Number(Object.keys(kolomHari)[0]));
+      wadah.appendChild(tabHari);
+    }
     wadah.appendChild(kisi);
     /* Murid yang masih menunggu jadwal */
     var tunggu = (d.murid || []).filter(function (m) { return m.menunggu; });
