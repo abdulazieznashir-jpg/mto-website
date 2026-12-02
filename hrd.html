@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel HRD — Mahkota Tahfizh Online</title>
+<link rel="stylesheet" href="css/style.css?v=20261119">
+<style>
+  body { background: #F5F5F7; }
+  .hrd { max-width: 1100px; margin: 0 auto; padding: 96px 16px 60px; }
+  .hrd h1 { font-size: 26px; margin: 0 0 6px; }
+  .hrd .sub { color: var(--text-secondary); margin: 0 0 20px; font-size: 15px; }
+  .hrd .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .hrd select, .hrd input[type=search] { font: inherit; font-size: 15px; padding: 10px 12px; border: 1.5px solid #d2d2d7; border-radius: 12px; background: #fff; }
+  .hrd .ringkas { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .hrd .chip { background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 14px; }
+  .hrd table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 16px; overflow: hidden; font-size: 14.5px; }
+  .hrd th, .hrd td { padding: 11px 12px; border-bottom: 1px solid #ececf0; text-align: left; vertical-align: top; }
+  .hrd th { background: #FAFAFB; font-weight: 600; color: var(--text-secondary); }
+  .hrd tr.klik { cursor: pointer; }
+  .hrd tr.klik:hover { background: #FBF8F3; }
+  .hrd .wrap { overflow-x: auto; border-radius: 16px; }
+  .hrd .panel { background: #fff; border-radius: 16px; padding: 18px; margin-top: 18px; }
+  .hrd .panel dl { display: grid; grid-template-columns: minmax(140px, 240px) 1fr; gap: 8px 16px; margin: 0; font-size: 14.5px; }
+  .hrd .panel dt { color: var(--text-secondary); }
+  .hrd .panel dd { margin: 0; word-break: break-word; white-space: pre-wrap; }
+  .hrd .pesan { margin: 12px 0; font-size: 15px; }
+  .hrd .pesan.bad { color: #b3261e; }
+  .hrd .masuk a { color: var(--primary-text); font-weight: 600; }
+  @media (max-width: 640px) { .hrd th:nth-child(4), .hrd td:nth-child(4) { display: none; } .hrd .panel dl { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="nav" id="nav">
+  <div class="nav-container">
+    <a href="index.html" class="nav-logo"><span>Mahkota Tahfizh</span></a>
+    <div class="nav-cta"><a href="admin.html" class="nav-masuk">Kembali ke admin</a></div>
+  </div>
+</nav>
+
+<main class="hrd" id="konten">
+  <h1>Panel HRD</h1>
+  <p class="sub">Daftar pelamar lowongan. Data ini hanya tampil untuk akun HRD. Jangan dibagikan ke luar.</p>
+
+  <div id="hrdMasuk" class="masuk pesan" hidden>
+    Anda belum masuk. <a href="login.html">Masuk dengan akun HRD</a>, lalu buka halaman ini lagi.
+  </div>
+  <div id="hrdTidakBerhak" class="pesan bad" hidden>
+    Akun ini tidak punya akses HRD. Masuk dengan akun yang sudah diberi akses.
+  </div>
+  <div id="hrdPesan" class="pesan" role="alert"></div>
+
+  <div id="hrdIsi" hidden>
+    <div class="bar">
+      <select id="filterPosisi" aria-label="Filter posisi">
+        <option value="">Semua posisi</option>
+        <option value="pengajar">Pengajar (keduanya)</option>
+        <option value="koordinator">Koordinator Pengajar</option>
+        <option value="deal_maker">Deal Maker</option>
+      </select>
+      <select id="filterStatus" aria-label="Filter status">
+        <option value="">Semua status</option>
+        <option value="diproses">Sedang diproses</option>
+        <option value="dicek">Sedang dicek</option>
+        <option value="tahap2">Tahap 2</option>
+        <option value="interview">Interview</option>
+        <option value="diterima">Diterima</option>
+        <option value="tidak_lolos">Belum lolos</option>
+      </select>
+      <input type="search" id="cariNama" placeholder="Cari nama atau nomor" aria-label="Cari">
+    </div>
+    <div class="ringkas" id="ringkas"></div>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>Nama</th><th>WhatsApp</th><th>Posisi</th><th>Dikirim</th><th>Status</th></tr></thead>
+        <tbody id="hrdBody"></tbody>
+      </table>
+    </div>
+    <div class="panel" id="hrdDetail" hidden>
+      <div class="bar" style="justify-content:space-between">
+        <strong id="detailJudul"></strong>
+        <label>Ubah status
+          <select id="detailStatus"></select>
+        </label>
+      </div>
+      <dl id="detailIsi"></dl>
+    </div>
+  </div>
+</main>
+
+<script src="js/hrd.js?v=20261202"></script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lowongan Kerja — Mahkota Tahfizh Online</title>
+<meta name="description" content="Bergabung bersama Mahkota Tahfizh Online sebagai Pengajar, Deal Maker, atau Koordinator Pengajar. Isi formulir lamaran secara online.">
+<meta name="author" content="Mahkota Tahfizh Online">
+<link rel="canonical" href="https://mahkotatahfizh.com/lowongan.html">
+<link rel="stylesheet" href="css/style.css?v=20261119">
+
+<style>
+  .low-page { padding: 140px 0 100px; }
+  .low-wrap { max-width: 760px; margin: 0 auto; }
+  .low-wrap h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 14px; text-wrap: balance; }
+  .low-lead { font-size: 18px; line-height: 1.6; color: var(--text-secondary); margin: 0 0 28px; }
+  .low-h2 { font-size: clamp(24px, 4vw, 32px); line-height: 1.2; margin: 0 0 18px; text-wrap: balance; }
+  .low-back { background: none; border: 0; font: inherit; color: var(--primary-text); cursor: pointer; padding: 6px 0; margin-bottom: 14px; font-weight: 600; }
+  .low-grid { display: grid; gap: 16px; }
+  .low-card { background: #fff; border-radius: var(--radius-lg); padding: 24px 22px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05); display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .low-card h3 { font-size: 21px; margin: 0; }
+  .low-card p { margin: 0 0 8px; color: var(--text-secondary); line-height: 1.55; font-size: 16px; }
+  .low-opsi { background: #fff; border-radius: var(--radius-lg); padding: 22px; margin-bottom: 16px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05); }
+  .low-opsi h3 { margin: 0 0 10px; font-size: 20px; }
+  .low-opsi p { margin: 0 0 10px; line-height: 1.6; font-size: 16px; }
+  .low-opsi .btn { margin-top: 8px; width: 100%; }
+  .low-intro, .low-catatan { background: var(--primary-lighter); border-radius: var(--radius); padding: 16px 18px; margin: 0 0 18px; }
+  .low-intro p, .low-catatan p { margin: 0 0 6px; line-height: 1.55; font-size: 15.5px; }
+  .low-catatan strong { display: block; margin-bottom: 6px; }
+  .low-form { display: grid; gap: 16px; }
+  .low-field label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+  .low-field input, .low-field select, .low-field textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 13px 14px; border: 1.5px solid #d2d2d7; border-radius: 14px; background: #fff; color: var(--text-primary); }
+  .low-field input:focus, .low-field select:focus, .low-field textarea:focus { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
+  .low-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .low-pesan { font-size: 15px; line-height: 1.5; }
+  .low-pesan.bad { color: #b3261e; }
+  .low-form .btn { width: 100%; }
+  .low-bagian { font-size: 19px; margin: 14px 0 0; padding-top: 14px; border-top: 1px solid #e5e5ea; }
+  .low-check { display: flex; gap: 12px; align-items: flex-start; }
+  .low-check input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--primary-text); }
+  .low-check label { font-weight: 400; margin: 0; line-height: 1.5; }
+  .low-field input[type=file] { padding: 10px; }
+  .low-statistik { background: #fff; border-radius: var(--radius-lg); padding: 22px; margin: 0 0 24px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05); }
+  .low-stat-judul { font-weight: 600; font-size: 17px; margin-bottom: 14px; }
+  .low-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+  .low-stat-grid strong { display: block; font-size: 30px; color: var(--primary-text); line-height: 1.1; }
+  .low-stat-grid span { font-size: 14px; color: var(--text-secondary); }
+  .low-stat-rinci { margin-top: 16px; font-size: 15px; color: var(--text-secondary); line-height: 1.7; }
+  .low-stat-waktu { margin-top: 8px; font-size: 13px; color: var(--text-tertiary); }
+  .low-cek { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--primary-lighter); border-radius: var(--radius); padding: 18px; margin-top: 24px; }
+  .low-cek p { margin: 4px 0 0; color: var(--text-secondary); font-size: 15px; }
+  .low-hasil { margin-top: 18px; display: grid; gap: 12px; }
+  .low-hasil-kartu { background: #fff; border-radius: var(--radius); padding: 16px 18px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 6px 18px rgba(0,0,0,.05); }
+  .low-hasil-kartu strong { display: block; font-size: 17px; }
+  .low-hasil-kartu span { color: var(--text-secondary); font-size: 15px; }
+  @media (max-width: 480px) { .low-stat-grid strong { font-size: 24px; } }
+  .low-sukses { text-align: center; background: #fff; border-radius: var(--radius-lg); padding: 36px 22px; }
+  .low-sukses p { line-height: 1.6; font-size: 17px; }
+</style>
+<!-- Meta Pixel: ganti PIXEL_ID dengan ID dari Meta Events Manager -->
+<script>
+  (function () {
+    var PIXEL_ID = '124403919300787';
+    if (!PIXEL_ID || PIXEL_ID === 'PIXEL_ID') return;
+    !function (f, b, e, v, n, t, s) {
+      if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = [];
+      t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
+    }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    window.fbq('init', '124403919300787');
+    window.fbq('track', 'PageView');
+
+    // Lead: saat pendaftar menekan tombol WhatsApp dari alur daftar
+    // Contact: saat tautan WhatsApp lain diklik
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href*="wa.me"]');
+      if (!a || !window.fbq) return;
+      window.fbq('track', 'Lead');
+      window.fbq('track', 'Contact');
+    });
+  })();
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=124403919300787&ev=PageView&noscript=1" alt=""/></noscript>
+  <link rel="stylesheet" href="css/premium-ui.css?v=20261127">
+</head>
+<body class="low-body">
+<a href="#konten" class="skip-link">Lewati ke konten utama</a>
+
+<!-- NAVIGATION -->
+<nav class="nav" id="nav">
+  <div class="nav-container">
+    <a href="index.html" class="nav-logo">
+      <svg class="nav-logo-icon" viewBox="0 0 32 32" fill="currentColor">
+        <path d="M16 3L4 10v4l12-7 12 7v-4L16 3zm0 8L6 17v11h5v-7h10v7h5V17L16 11z"/>
+      </svg>
+      Mahkota Tahfizh
+    </a>
+    <ul class="nav-menu">
+      <li><a href="tentang">Tentang</a></li>
+      <li><a href="index.html#program">Program</a></li>
+      <li><a href="testimoni">Testimoni</a></li>
+      <li><a href="index.html#faq">FAQ</a></li>
+      <li><a href="blog">Blog</a></li>
+      <li><a href="lowongan">Lowongan Kerja</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="login" class="nav-masuk">Masuk</a>
+      <a href="index.html#daftar" class="btn btn-primary">Daftar Sekarang</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <ul>
+    <li><a href="tentang">Tentang Kami</a></li>
+    <li><a href="index.html#program">Program</a></li>
+    <li><a href="testimoni">Testimoni</a></li>
+    <li><a href="index.html#faq">FAQ</a></li>
+    <li><a href="blog">Blog</a></li>
+      <li><a href="lowongan">Lowongan Kerja</a></li>
+    <li><a href="login">Masuk</a></li>
+  </ul>
+  <div class="mobile-menu-cta">
+    <a href="index.html#daftar" class="btn btn-primary btn-lg">Daftar Sekarang</a>
+    <a href="index.html?ask=1" class="btn btn-secondary btn-lg">Chat WhatsApp</a>
+  </div>
+</div>
+
+
+<main id="konten">
+<section class="low-page">
+  <div class="container"><div class="low-wrap">
+    <button type="button" class="low-back" id="lowBack" hidden>‹ Kembali</button>
+
+    <div id="viewPilih">
+      <div class="eyebrow">Lowongan Kerja</div>
+      <h1>Bergabung bersama Mahkota Tahfizh Online</h1>
+      <p class="low-lead">Pilih posisi yang ingin Anda lamar, lalu isi formulirnya. Tim kami akan menghubungi kandidat yang lolos seleksi.</p>
+
+      <div class="low-statistik" id="lowStatistik" hidden>
+        <div class="low-stat-judul">Sudah berapa yang mendaftar?</div>
+        <div class="low-stat-grid">
+          <div><strong id="statTotal">0</strong><span>pendaftar</span></div>
+          <div><strong id="statDiterima">0</strong><span>diterima</span></div>
+          <div><strong id="statProses">0</strong><span>sedang diproses</span></div>
+        </div>
+        <div class="low-stat-rinci" id="statRinci"></div>
+        <div class="low-stat-waktu" id="statWaktu"></div>
+      </div>
+
+      <div class="low-grid">
+        <div class="low-card">
+          <h3>Kerja sebagai Pengajar</h3>
+          <p>Mengajar Tahsin dan Tahfidz Al-Qur'an 1-on-1 secara online bersama peserta dari berbagai daerah.</p>
+          <button type="button" class="btn btn-primary" data-posisi="pengajar">Lamar sebagai Pengajar</button>
+        </div>
+        <div class="low-card">
+          <h3>Kerja sebagai Deal Maker</h3>
+          <p>Melayani calon peserta dan mengantar mereka sampai resmi mendaftar. Dimulai dengan magang, lewat Kesepakatan Magang Deal Maker.</p>
+          <button type="button" class="btn btn-primary" data-posisi="deal_maker">Lamar sebagai Deal Maker</button>
+        </div>
+        <div class="low-card">
+          <h3>Kerja sebagai Koordinator Pengajar</h3>
+          <p>Menyeleksi guru baru, mengedukasi mereka setelah diterima, dan memastikan proses pembelajaran berjalan baik. Akad freelance: rapat, rekrutmen, dan bonus sesuai skema di formulir.</p>
+          <button type="button" class="btn btn-primary" data-posisi="koordinator">Lamar sebagai Koordinator</button>
+        </div>
+      </div>
+      <div class="low-cek">
+        <div>
+          <strong>Sudah pernah mendaftar?</strong>
+          <p>Cek status lamaran Anda dengan nama dan nomor WhatsApp yang Anda pakai saat mendaftar.</p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="lowBukaCek">Cek status lamaran saya</button>
+      </div>
+    </div>
+
+    <div id="viewStatus" hidden>
+      <div class="eyebrow">Cek status lamaran</div>
+      <h2 class="low-h2">Lihat status lamaran Anda</h2>
+      <p class="low-lead">Masukkan nama lengkap dan nomor WhatsApp yang Anda pakai saat mendaftar. Hanya status Anda yang ditampilkan.</p>
+      <form class="low-form" id="formCek" novalidate>
+        <div class="low-field"><label for="cekNama">Nama lengkap *</label><input id="cekNama" name="nama" maxlength="160" autocomplete="name" required></div>
+        <div class="low-field"><label for="cekWa">Nomor WhatsApp *</label><input id="cekWa" name="wa" type="tel" inputmode="tel" maxlength="20" placeholder="Contoh: 08123456789" required></div>
+        <div class="low-pesan" id="cekPesan" role="alert"></div>
+        <button type="submit" class="btn btn-primary btn-lg" id="cekKirim">Cek status</button>
+      </form>
+      <div id="cekHasil" class="low-hasil"></div>
+    </div>
+
+    <div id="viewQuiz" hidden></div>
+    <div id="viewForm" hidden></div>
+
+    <div id="viewSukses" hidden>
+      <div class="low-sukses">
+        <div class="eyebrow">Lamaran terkirim</div>
+        <h2 class="low-h2">Jazakumullah khairan, <span id="suksesNama"></span></h2>
+        <p>Lamaran Anda sudah kami terima. Kandidat yang lolos akan kami hubungi lewat WhatsApp. Jika dalam 7 hari belum ada kabar, mohon maaf Anda belum lolos untuk saat ini.</p>
+        <button type="button" class="btn btn-secondary" id="lowPilihLagi">Kembali ke daftar lowongan</button>
+      </div>
+    </div>
+  </div></div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <h4>Mahkota Tahfizh Online</h4>
+        <p>Private Tahsin dan Tahfidz Al-Qur'an 1-on-1 bersama pengajar hafidz 30 Juz.</p>
+        <p style="margin-top:-8px;">Jl. Panggeran XII No. 06/43, Triharjo, Kec. Sleman, Kab. Sleman, Daerah Istimewa Yogyakarta 55514</p>
+        <div class="footer-social">
+          <a href="index.html#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37zM17.5 6.5h.01"/></svg></a>
+          <a href="index.html#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></a>
+          <a href="index.html#" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22.54 6.42a2.78 2.78 0 00-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 00-1.94 2A29 29 0 001 11.75a29 29 0 00.46 5.33A2.78 2.78 0 003.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 001.94-2 29 29 0 00.46-5.25 29 29 0 00-.46-5.33z"/><path d="M9.75 15.02l5.75-3.27-5.75-3.27v6.54z"/></svg></a>
+          <a href="index.html#" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005.8 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1.84-.1z"/></svg></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Program</h5>
+        <ul>
+          <li><a href="index.html#daftar" data-program="tahsin">Tahsin</a></li>
+          <li><a href="index.html#daftar" data-program="tahfidz" data-jenis="ziyadah">Tahfidz Ziyadah</a></li>
+          <li><a href="index.html#daftar" data-program="tahfidz" data-jenis="murojaah">Tahfidz Muroja'ah</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Perusahaan</h5>
+        <ul>
+          <li><a href="tentang">Tentang Kami</a></li>
+          <li><a href="blog">Blog</a></li>
+      <li><a href="lowongan">Lowongan Kerja</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Bantuan</h5>
+        <ul>
+          <li><a href="index.html#faq">FAQ</a></li>
+          <li><a href="index.html?ask=1">Chat WhatsApp</a></li>
+          <li><a href="kebijakan-privasi">Kebijakan Privasi</a></li>
+          <li><a href="syarat-ketentuan">Syarat &amp; Ketentuan</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 Mahkota Tahfizh Online. Semua hak dilindungi.</div>
+      <div>Dibuat dengan hati di Sleman, Yogyakarta 🇮🇩</div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js?v=20261119"></script>
+<script src="js/lowongan.js?v=20261201"></script>
+</body>
+</html>
