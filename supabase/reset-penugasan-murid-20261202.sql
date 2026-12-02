@@ -1,0 +1,22 @@
+-- Reset data menuju data asli (2 Des 2026). SUDAH DIJALANKAN di database, jangan dijalankan ulang tanpa sengaja.
+--
+-- Yang dilakukan:
+--  1. Semua penugasan guru-murid dikosongkan (106 baris, 23 murid).
+--  2. pendaftaran.pengampu_nama dan masuk_grup_at dikosongkan untuk semua peserta berstatus diterima yang tidak di tempat sampah.
+--     Hasilnya 57 murid muncul di beranda After Sales sebagai "Peserta Menunggu Masuk Grup".
+--  3. peserta.pengampu ikut kosong (sinkron otomatis dari penugasan), termasuk akun uji Admin Mahkota (dikosongkan manual).
+--
+-- Tidak diubah: jadwal_kosong (jadwal tersedia guru), pertemuan (4 catatan hadir), gelombang, periode, tanggal halaqah, link grup,
+-- pendaftaran yang ada di tempat sampah.
+--
+-- Cadangan (RLS aktif, tidak bisa dibaca dari website):
+--   cadangan_penugasan_20261202            : salinan penuh tabel penugasan
+--   cadangan_pendaftaran_grup_20261202     : id, email, nama, pengampu_nama, masuk_grup_at, link_grup semua pendaftaran diterima
+--   cadangan_peserta_pengampu_20261202     : email dan pengampu semua peserta
+--
+-- Cara mengembalikan (jalankan di SQL Editor bila perlu):
+--   insert into public.penugasan select * from public.cadangan_penugasan_20261202;
+--   update public.pendaftaran p set pengampu_nama = c.pengampu_nama, masuk_grup_at = c.masuk_grup_at
+--     from public.cadangan_pendaftaran_grup_20261202 c where c.id = p.id;
+--   update public.peserta p set pengampu = c.pengampu
+--     from public.cadangan_peserta_pengampu_20261202 c where lower(c.email) = lower(p.email);
