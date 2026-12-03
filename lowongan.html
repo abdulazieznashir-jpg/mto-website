@@ -13,6 +13,9 @@
   /* Gaya halaman lowongan: bersih, lapang, huruf tegas (gaya Apple). Warna merek tetap. */
   :root { --lw-bg: #F5F5F7; --lw-kartu: #FFFFFF; --lw-teks: #1D1D1F; --lw-teks2: #6E6E73; --lw-garis: #E5E5EA; --lw-merek: #8C6526; --lw-merek-lembut: #F7F1E8; --lw-bahaya: #C4352B; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lw-bg: #000; --lw-kartu: #1C1C1E; --lw-teks: #F5F5F7; --lw-teks2: #A1A1A6; --lw-garis: #38383A; --lw-merek: #D9B27A; --lw-merek-lembut: #2A2418; --lw-bahaya: #FF6961; } }
+  /* Judul memakai warna halaman ini (style.css memberi warna gelap tetap, tak terbaca di mode gelap) */
+  .low-body h1, .low-body h2, .low-body h3 { color: var(--lw-teks); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .low-opsi.terpilih .low-opsi-tanda, :root:not([data-theme="light"]) .low-bagian::before { color: #1C1C1E; } }
   body.low-body { background: var(--lw-bg); color: var(--lw-teks); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   .low-page { padding: 128px 0 96px; }
   .low-wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
