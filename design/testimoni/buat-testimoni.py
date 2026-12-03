@@ -9,13 +9,18 @@ Aturan penyaringan (privasi dan mutu):
 - Domisili HANYA dipakai bila berupa kota/kabupaten/provinsi. Bila memuat nama jalan, RT/RW, nomor, blok,
   perumahan, dan sejenisnya, domisili dibuang (tidak pernah ditampilkan).
 - Testimoni yang memuat nomor telepon, tautan, atau @akun dibuang.
+- Kalimat keluhan/saran/"belum ada kritik" dibuang (lihat KELUHAN), termasuk dari kolom doa.
 - Isi testimoni TIDAK diubah, hanya dirapikan spasinya. Nama ditulis ulang dengan huruf kapital awal kata
   bila aslinya semua huruf besar/kecil.
 """
 import csv, json, re, sys, os, random, collections
 
 csv.field_size_limit(10 ** 7)
-KELUHAN = re.compile(r"\b(saran|kurang|sayang(nya)?|tolong|mohon|kendala|kecewa|lambat|telat|sulit|susah|masalah|keluhan|komplain|tapi|namun|andai|seandainya|kalau boleh)\b", re.I)
+# kalimat keluhan, saran, atau "belum ada kritik" (kolom doa di sebagian formulir dipakai peserta untuk kritik/saran)
+KELUHAN = re.compile(r"\b(kritik\w*|saran|tolong|mohon|kendalanya|kecewa|telat|terlambat|lambat|sebaiknya|sanksi)\b|kendala saya|jangan set|"
+                     r"kurang (tepat|cocok|maksimal|konsentrasi|sabar|bisa memposisikan|pas)|hanya (saja|sj)\b|cuma (terkadang|masih)|"
+                     r"masih (kurang|sering)|tidak membacakan|tdk membacakan|ganti jam|kacau|perhatikan lagi|mungkin ada baiknya|"
+                     r"agar ditentukan|kalau boleh|sudah baik|sudah bagus|udah baik|dah puas|untuk waktu kbm", re.I)
 KONTAK = re.compile(r"(\+?62|\b08)\d{7,}|https?://|www\.|@\w+", re.I)
 ALAMAT = re.compile(r"\b(cluster|klaster|residence|regency|griya|graha|villa|vila|sektor|kavling|toko|smp|sma|sd|smk|mi|mts|ma|sekolah|kampus|universitas|jl|jalan|jln|gg|gang|rt|rw|no|nomor|blok|perum|perumahan|komplek|kompleks|komp|desa|dusun|dsn|ds|kel|kelurahan|kec|kecamatan|rumah|apartemen|apt|asrama|pondok|ponpes|pesantren|kost|kos|lantai|lt)\b\.?", re.I)
 KATA_BAIK = ("alhamdulillah", "bermanfaat", "membantu", "semangat", "tajwid", "ustadzah", "ustadz", "ustazah", "sabar", "mudah",
@@ -61,7 +66,7 @@ def main(path):
     for r in baris:
         teks = rapi_spasi(r["testimoni"])
         nama = kapital(r["nama"])
-        if len(teks) < 12 or len(nama) < 3 or KONTAK.search(teks) or re.search(r"[\d@]", nama):
+        if len(teks) < 12 or len(nama) < 3 or KONTAK.search(teks) or KELUHAN.search(teks) or re.search(r"[\d@]", nama):
             continue
         kunci = re.sub(r"\W+", "", teks.lower())
         if kunci in lihat:

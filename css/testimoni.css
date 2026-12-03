@@ -1,33 +1,32 @@
-/* Testimoni peserta: pita bergulir di halaman utama/iklan, dinding lengkap di /testimoni.
-   Data dari data/testimoni-pilihan.json dan data/testimoni.json (js/testimoni.js). */
+/* Testimoni peserta: 6 pilihan di halaman utama/iklan, dinding lengkap di /testimoni.
+   Data dinding dari data/testimoni.json (js/testimoni.js). */
 
-/* ---------- kartu ---------- */
+/* ---------- kartu dinding: gaya sama dengan kartu testimoni lama di beranda (.testi-single) ---------- */
 .tk {
-  position: relative; display: flex; flex-direction: column; gap: 14px;
-  background: #FFFDF7; color: #1D1D1F; text-align: left;
-  border: 1px solid rgba(201, 147, 34, .45); border-radius: 20px; padding: 22px 22px 18px;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, .18);
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  background: #fff; color: #1D1D1F; text-align: center;
+  border-radius: 20px; padding: 28px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .14);
 }
-.tk-bintang { color: #D99A1C; letter-spacing: 2px; font-size: 13px; line-height: 1; }
 .tk-isi {
-  margin: 0; font-size: 16.5px; line-height: 1.5; letter-spacing: -.01em; color: #26231D;
-  overflow-wrap: anywhere; hyphens: auto;
+  order: 2; margin: 0 0 6px; font-size: 18px; line-height: 1.45; letter-spacing: -.01em; color: #1D1D1F;
+  overflow-wrap: anywhere;
 }
-.tk-isi::before { content: "\201C"; } .tk-isi::after { content: "\201D"; }
-.tk-pemberi { margin-top: auto; display: flex; flex-direction: column; gap: 1px; padding-top: 4px; border-top: 1px solid rgba(201, 147, 34, .22); }
-.tk-nama { font-weight: 650; font-size: 15px; color: #1D1D1F; overflow-wrap: anywhere; }
-.tk-kota { font-size: 13.5px; color: #7A6B52; }
+.tk-isi::before { content: "\""; } .tk-isi::after { content: "\""; }
 .tk-label {
-  align-self: flex-start; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+  order: 1; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
   color: #8A6427; background: #F7ECD3; border-radius: 999px; padding: 3px 10px;
 }
+.tk-pemberi { order: 4; display: flex; flex-direction: column; gap: 2px; }
+.tk-nama { font-weight: 600; font-size: 16px; color: #1D1D1F; overflow-wrap: anywhere; }
+.tk-kota { font-size: 14px; color: #86868B; }
+.tk-bintang { order: 5; color: #E0A526; letter-spacing: 2px; font-size: 14px; line-height: 1; }
 
-/* ---------- grid 6 testimoni terbaik (halaman utama dan halaman iklan) ---------- */
-.testi-enam { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-.testi-enam .tk { margin: 0; }
+/* ---------- 6 testimoni pilihan (beranda dan halaman iklan) memakai .testi-grid/.testi-single bawaan halaman ---------- */
+@media (max-width: 640px) { .testi-grid-enam .testi-single:nth-child(n+5) { display: none; } }   /* di HP cukup 4 */
 .testi-hitung {
   display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 8px 14px;
-  margin: 34px 16px 18px; color: rgba(255, 255, 255, .86); font-size: 16px; text-align: center;
+  margin: 14px 16px 18px; color: rgba(255, 255, 255, .86); font-size: 16px; text-align: center;
 }
 .testi-hitung strong { font-size: clamp(34px, 7vw, 52px); line-height: 1; color: #FFC83D; letter-spacing: -.03em; font-weight: 750; }
 .testi-cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
@@ -40,10 +39,7 @@
 .testi-cta-lain { background: transparent; color: #FFC83D; border: 1.5px solid rgba(255, 200, 61, .7); }
 .testi-cta-lain:hover { background: rgba(255, 200, 61, .12); color: #FFD766; opacity: 1; }
 .testi-cta a:focus-visible { outline: 3px solid rgba(255, 200, 61, .6); outline-offset: 3px; }
-@media (max-width: 960px) { .testi-enam { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) {
-  .testi-enam { grid-template-columns: 1fr; gap: 14px; }
-  .testi-enam .tk:nth-child(n+5) { display: none; }   /* di HP cukup 4 yang paling kuat */
   .testi-cta a { width: 100%; }
 }
 
@@ -70,8 +66,7 @@
 .dinding-kosong { text-align: center; color: rgba(255, 255, 255, .8); padding: 30px 0; }
 @media (max-width: 640px) {
   .dinding-grid { columns: 1; }
-  .tk { padding: 18px 18px 15px; }
-  .tk-isi { font-size: 16px; }
+  .tk { padding: 24px 22px; }
 }
 
 
@@ -90,6 +85,7 @@
 .tk-sorot { background: #FBE8B0; color: inherit; border-radius: 4px; padding: 0 2px; }
 
 /* doa digabung di kartu yang sama dengan kesan */
-.tk-doa { border-top: 1px dashed rgba(201, 147, 34, .4); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+
+.tk-doa { order: 3; align-self: stretch; border-top: 1px dashed rgba(201, 147, 34, .4); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
 .tk-doa-judul { font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #8A6427; }
 .tk-doa-isi { margin: 0; font-size: 15.5px; line-height: 1.5; color: #3A3225; font-style: italic; overflow-wrap: anywhere; }
