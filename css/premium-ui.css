@@ -1180,23 +1180,23 @@ html.registration-active .flow-step[data-step="data"] .cek-form { margin-top: 20
    - .flow-hero--judul  : kotak judul langkah (garis kartus + ujung kanan bersulur)
    - kartu Program/Jenis: ujung kiri bersulur + garis memanjang, ujung kanan memudar */
 #cek .flow-top {
-  position: relative; height: 88px; min-height: 0; margin: 0 auto 12px; padding: 0;
-  display: flex; align-items: center; justify-content: center;
-  background: url("../img/ornamen/pita-kepala.webp") center / auto 100% no-repeat;
+  /* Pita kepala ditampilkan utuh (ujung membulat), tinggi mengikuti lebar layar */
+  position: relative; width: 100%; max-width: 600px; height: auto; min-height: 0; aspect-ratio: 2173 / 370;
+  margin: 0 auto 14px; padding: 0; display: flex; align-items: center; justify-content: center;
+  background: url("../img/ornamen/pita-kepala.webp") center / contain no-repeat;
 }
 #cek .flow-top::before { content: none; }
 #cek .flow-top { background-color: transparent; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-#cek .flow-brand { gap: 8px; font-size: 15px; line-height: 1.12; letter-spacing: -.01em; color: #2A2116; }
-#cek .flow-brand svg { width: 34px; height: 34px; }
-#cek .flow-brand span { display: block; max-width: 128px; white-space: normal; }
+#cek .flow-brand { gap: clamp(6px, 1.6vw, 9px); font-size: clamp(12.5px, 3.4vw, 16px); line-height: 1.1; letter-spacing: -.01em; color: #2A2116; }
+#cek .flow-brand span { display: block; max-width: 7.6em; white-space: normal; }
 #cek .flow-back, #cek .flow-close {
   position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
-  width: 38px; height: 38px; display: grid; place-items: center;
+  width: clamp(30px, 8.4vw, 38px); height: clamp(30px, 8.4vw, 38px); display: grid; place-items: center;
   border-radius: 50%; border: 1px solid #D9B25C; background: #FFFCF4; color: #5A4214;
   box-shadow: 0 3px 10px rgba(110, 76, 18, .18);
 }
-#cek .flow-back { left: 2px; } #cek .flow-close { right: 2px; }
-#cek .flow-back svg, #cek .flow-close svg { width: 18px; height: 18px; }
+#cek .flow-back { left: 1.2%; } #cek .flow-close { right: 1.2%; }
+#cek .flow-back svg, #cek .flow-close svg { width: 16px; height: 16px; }
 
 #cek .flow-hero.flow-hero--judul {
   --h: 104px;
@@ -1273,10 +1273,10 @@ html.registration-active .flow-step[data-step="data"] .cek-form { margin-top: 20
 #cek [data-step^="jenis"] .flow-option:focus-visible { outline: 2px solid #B07D22; outline-offset: 2px; }
 
 @media (min-width: 720px) {
-  #cek .flow-top { height: 96px; }
   #cek [data-step="program"] .flow-option, #cek [data-step^="jenis"] .flow-option { --h: 124px; }
   #cek [data-step="program"] .flow-option-desc, #cek [data-step^="jenis"] .flow-option-desc { font-size: 14px; -webkit-line-clamp: 2; }
   #cek .flow-hero.flow-hero--judul { --h: 120px; }
   #cek .flow-hero--judul .flow-hero-copy { left: 26px; }
 }
 .flow-brand .flow-brand-logo { display: block; width: auto; height: 34px; flex: none; }
+#cek .flow-brand .flow-brand-logo { height: clamp(26px, 7.4vw, 36px); }
