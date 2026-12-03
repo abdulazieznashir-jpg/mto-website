@@ -1172,3 +1172,37 @@ html.registration-active .duration-total {
 
 /* Form data remains balanced after removing the duplicate section heading. */
 html.registration-active .flow-step[data-step="data"] .cek-form { margin-top: 20px; }
+
+/* ===== Kepala alur pendaftaran: kartus ornamen emas (ornamen-kartus.webp) =====
+   Nama langkah/program tampil di dalam kartus. Ujung pita memudar ke latar.
+   Di HP tinggi pita dikunci 92px sehingga sisi kiri-kanan terpotong, kartus tetap utuh di tengah. */
+#cek .flow-hero.flow-hero--kartus {
+  display: block; position: relative; isolation: isolate; overflow: hidden;
+  width: 100%; max-width: 640px; min-height: 92px; aspect-ratio: 1280 / 260;
+  margin: 2px auto 18px; padding: 0; border-radius: 0; background: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+}
+#cek .flow-hero--kartus::after, #cek .flow-hero--kartus .flow-hero-art { display: none; }
+#cek .flow-hero--kartus .kartus-pita {
+  position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center; pointer-events: none; user-select: none;
+}
+#cek .flow-hero--kartus .flow-hero-copy {
+  position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 54%; max-width: none; display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+#cek .flow-hero--kartus .flow-hero-kicker {
+  margin: 0 0 3px; color: #9A6B22; font: 600 11px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+  letter-spacing: .16em;
+}
+#cek .flow-hero--kartus .flow-hero-copy strong {
+  display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: #4A2F10; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, sans-serif;
+  font-size: clamp(19px, 4.6vw, 30px); font-weight: 650; line-height: 1.12; letter-spacing: -.02em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .65);
+}
+@media (max-width: 480px) {
+  #cek .flow-hero--kartus .flow-hero-copy { width: 236px; }
+  #cek .flow-hero--kartus .flow-hero-kicker { font-size: 10px; margin-bottom: 2px; }
+}
