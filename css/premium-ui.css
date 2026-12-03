@@ -1178,7 +1178,7 @@ html.registration-active .flow-step[data-step="data"] .cek-form { margin-top: 20
    diskalakan menurut tinggi elemen (background-size: auto 100%).
    - .flow-top          : pita kepala, logo + nama di dalam kartus
    - .flow-hero--judul  : kotak judul langkah (bingkai-judul-2.webp utuh, judul di tengah area dalam)
-   - kartu Program/Jenis: ujung kiri bersulur + garis memanjang, ujung kanan memudar */
+   - kartu pilihan      : bentuk asli dengan garis emas ganda (tanpa ornamen) */
 #cek .flow-top {
   /* Pita kepala ditampilkan utuh (ujung membulat), tinggi mengikuti lebar layar */
   position: relative; width: 100%; max-width: 600px; height: auto; min-height: 0; aspect-ratio: 2173 / 370;
@@ -1219,53 +1219,30 @@ html.registration-active .flow-step[data-step="data"] .cek-form { margin-top: 20
   font-size: clamp(19px, 5.4vw, 32px); font-weight: 700; line-height: 1.1; letter-spacing: -.025em;
 }
 
-/* Kartu pilihan Program & Jenis: bingkai 3 bagian (img/ornamen/opsi-*.webp)
-   kiri = ornamen bunga + lekuk, tengah = garis lurus diulang, kanan = ujung membulat.
-   Rasio terhadap tinggi bahan (589px): kiri 760, kanan 251, teks mulai 640, sisa dalam kanan 76. */
-#cek [data-step="program"] .flow-option,
-#cek [data-step^="jenis"] .flow-option {
-  --h: 112px;
-  position: relative; isolation: isolate; height: var(--h); min-height: 0;
-  display: flex; align-items: center; gap: 0;
-  padding: 0 calc(var(--h) * 76 / 589 + 10px) 0 calc(var(--h) * 640 / 589 + 8px);
-  border: 0; border-radius: 0; box-shadow: none; text-align: left; background-color: transparent;
-  background-image: url("../img/ornamen/opsi-kiri.webp?v=20261203b"), url("../img/ornamen/opsi-kanan.webp?v=20261203b");
-  background-position: left center, right center; background-size: auto 100%, auto 100%; background-repeat: no-repeat, no-repeat;
-  transition: filter .2s ease, transform .2s ease;
+/* Semua kartu pilihan di alur pendaftaran: bentuk asli + garis emas ganda
+   (garis luar emas bergradasi 3px, garis dalam tipis), setebal bingkai judul. */
+#cek .flow-option {
+  border: 3px solid transparent;
+  border-radius: 20px;
+  background:
+    linear-gradient(#FFFDF7, #FFFDF7) padding-box,
+    linear-gradient(135deg, #F6D67A 0%, #C99322 38%, #F2CE6A 62%, #B67C17 100%) border-box;
+  box-shadow: inset 0 0 0 2px #FFFDF7, inset 0 0 0 3.2px rgba(201, 147, 34, .55), 0 4px 12px rgba(120, 82, 18, .08);
+  transition: box-shadow .2s ease, transform .2s ease;
 }
-#cek [data-step="program"] .flow-option::before,
-#cek [data-step^="jenis"] .flow-option::before {      /* garis lurus di antara ujung kiri dan kanan */
-  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0;
-  left: calc(var(--h) * 760 / 589 - 1px); right: calc(var(--h) * 251 / 589 - 1px);
-  background: url("../img/ornamen/opsi-tengah.webp?v=20261203b") left center / auto 100% repeat-x;
+#cek .flow-option:hover {
+  background:
+    linear-gradient(#FFFBF0, #FFFBF0) padding-box,
+    linear-gradient(135deg, #F6D67A 0%, #C99322 38%, #F2CE6A 62%, #B67C17 100%) border-box;
+  box-shadow: inset 0 0 0 2px #FFFBF0, inset 0 0 0 3.2px rgba(201, 147, 34, .6), 0 8px 18px rgba(150, 100, 20, .16);
 }
-#cek [data-step="program"] .flow-option-icon,
-#cek [data-step^="jenis"] .flow-option-icon { display: none; }
-#cek [data-step="program"] .flow-option-body,
-#cek [data-step^="jenis"] .flow-option-body { position: relative; z-index: 1; min-width: 0; }
-#cek [data-step="program"] .flow-option-title,
-#cek [data-step^="jenis"] .flow-option-title {
-  color: #17140F; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
-  font-size: 19px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2;
+#cek .flow-option[aria-pressed="true"], #cek .flow-option.selected, #cek .flow-option.is-selected, #cek .flow-option.suggested {
+  background:
+    linear-gradient(#FFF5DC, #FFF5DC) padding-box,
+    linear-gradient(135deg, #F8DC80 0%, #B88213 38%, #F0C95C 62%, #A56E0E 100%) border-box;
+  box-shadow: inset 0 0 0 2px #FFF5DC, inset 0 0 0 3.2px rgba(184, 130, 19, .7), 0 0 0 3px rgba(214, 160, 40, .18), 0 8px 18px rgba(150, 100, 20, .18);
 }
-#cek [data-step="program"] .flow-option-desc,
-#cek [data-step^="jenis"] .flow-option-desc {
-  margin-top: 2px; color: #5C564C; font-size: 13.5px; line-height: 1.32;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-}
-#cek [data-step="program"] .flow-option:hover,
-#cek [data-step^="jenis"] .flow-option:hover { background-color: transparent; filter: drop-shadow(0 6px 10px rgba(150, 100, 20, .2)); }
-#cek [data-step="program"] .flow-option[aria-pressed="true"], #cek [data-step="program"] .flow-option.selected,
-#cek [data-step^="jenis"] .flow-option[aria-pressed="true"], #cek [data-step^="jenis"] .flow-option.selected,
-#cek [data-step^="jenis"] .flow-option.suggested { background-color: transparent; filter: drop-shadow(0 6px 14px rgba(150, 100, 20, .32)); }
-#cek [data-step="program"] .flow-option:active,
-#cek [data-step^="jenis"] .flow-option:active { transform: scale(.99); }
-#cek [data-step="program"] .flow-option:focus-visible,
-#cek [data-step^="jenis"] .flow-option:focus-visible { outline: none; filter: drop-shadow(0 0 6px rgba(214, 160, 40, .75)); }
-
-@media (min-width: 720px) {
-  #cek [data-step="program"] .flow-option, #cek [data-step^="jenis"] .flow-option { --h: 116px; }
-  #cek [data-step="program"] .flow-option-desc, #cek [data-step^="jenis"] .flow-option-desc { font-size: 14px; -webkit-line-clamp: 2; }
-}
+#cek .flow-option:active { transform: scale(.99); }
+#cek .flow-option:focus-visible { outline: none; box-shadow: inset 0 0 0 2px #FFFDF7, inset 0 0 0 3.2px rgba(201, 147, 34, .7), 0 0 0 4px rgba(214, 160, 40, .35); }
 .flow-brand .flow-brand-logo { display: block; width: auto; height: 34px; flex: none; }
 #cek .flow-brand .flow-brand-logo { height: clamp(26px, 7.4vw, 36px); }
