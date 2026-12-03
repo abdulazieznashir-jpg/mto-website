@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ornamen Mushaf — Contoh Komponen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TOKEN WARNA — diturunkan dari halaman mushaf cetakan Madinah
+   (ornamen biru muda di atas kertas krem, tinta hitam).
+   ============================================================ */
+:root {
+  --paper:      #F4EEDB;  /* kertas di luar bingkai */
+  --panel:      #FBF8EC;  /* kertas di dalam bingkai */
+  --orn-light:  #A9D3EF;  /* isian pita & sulur paling muda */
+  --orn:        #4E9FD6;  /* garis utama ornamen */
+  --orn-deep:   #1F72B4;  /* titik, mata sulur, aksen */
+  --ink-blue:   #1A4E7A;  /* teks biru yang aman dibaca (kontras AA di atas krem) */
+  --ink:        #1C1A16;  /* tinta teks utama */
+  --ink-soft:   #5E5A50;  /* teks sekunder */
+  --line: 1.4px;          /* tebal garis tipis ornamen */
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: Inter, system-ui, sans-serif; line-height: 1.6; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 32px 16px 64px; }
+.label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-blue); margin: 40px 0 10px; }
+.label span { font-weight: 400; color: var(--ink-soft); text-transform: none; letter-spacing: 0; margin-left: 6px; }
+
+/* ============================================================
+   1. BINGKAI MUSHAF — garis ganda + pita sulur di antaranya
+   ============================================================ */
+.mushaf-frame {
+  position: relative;
+  padding: 26px;                              /* tebal pita sulur */
+  border: var(--line) solid var(--orn);
+  outline: var(--line) solid var(--orn);
+  outline-offset: 4px;                        /* garis luar kedua */
+  background-color: var(--panel);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='26' viewBox='0 0 44 26'%3E%3Cg fill='none' stroke='%234E9FD6' stroke-width='1.2'%3E%3Cpath d='M0 13 C 7 3, 15 3, 22 13 S 37 23, 44 13'/%3E%3Cpath d='M9 6.5 q 4 -4.5 8 -1.5 q -3 4 -8 1.5z' fill='%23A9D3EF'/%3E%3Cpath d='M31 19.5 q 4 4.5 8 1.5 q -3 -4 -8 -1.5z' fill='%23A9D3EF'/%3E%3C/g%3E%3Ccircle cx='22' cy='13' r='1.9' fill='%231F72B4'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  border-radius: 2px;
+}
+.mushaf-frame > .isi {
+  position: relative;
+  background: var(--panel);
+  border: var(--line) solid var(--orn);
+  outline: var(--line) solid var(--orn);
+  outline-offset: -5px;
+  padding: 32px 28px;
+}
+/* simpul di empat sudut bingkai */
+.sudut { position: absolute; width: 40px; height: 40px; }
+.sudut.tl { top: -8px; left: -8px; } .sudut.tr { top: -8px; right: -8px; transform: scaleX(-1); }
+.sudut.bl { bottom: -8px; left: -8px; transform: scaleY(-1); } .sudut.br { bottom: -8px; right: -8px; transform: scale(-1); }
+
+/* ============================================================
+   2. TAB KEPALA HALAMAN — seperti label "Juz" & nama surah
+   ============================================================ */
+.tab-bar { display: flex; gap: 14px; justify-content: space-between; margin-bottom: 18px; }
+.tab {
+  position: relative; flex: 1; min-height: 52px;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 14px 26px 8px; font-weight: 600; color: var(--ink);
+}
+.tab svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tab span { position: relative; }
+
+/* ============================================================
+   3. PANEL JUDUL — seperti kepala nama surah
+   ============================================================ */
+.panel-judul {
+  position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch;
+  border: var(--line) solid var(--orn); outline: var(--line) solid var(--orn); outline-offset: 3px;
+  min-height: 104px; margin: 8px 0 26px; background: var(--panel);
+}
+.panel-judul .anyaman {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%234E9FD6' stroke-width='1.1'%3E%3Cpath d='M0 20 Q 10 6 20 20 T 40 20'/%3E%3Cpath d='M0 20 Q 10 34 20 20 T 40 20'/%3E%3Cpath d='M20 0 Q 6 10 20 20 T 20 40'/%3E%3Cpath d='M20 0 Q 34 10 20 20 T 20 40'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='2.6' fill='%231F72B4'/%3E%3Ccircle cx='0' cy='0' r='2' fill='%231F72B4'/%3E%3Ccircle cx='40' cy='0' r='2' fill='%231F72B4'/%3E%3Ccircle cx='0' cy='40' r='2' fill='%231F72B4'/%3E%3Ccircle cx='40' cy='40' r='2' fill='%231F72B4'/%3E%3C/svg%3E");
+  background-size: 38px 38px; background-position: center; opacity: .95;
+}
+.panel-judul .kartus { position: relative; padding: 18px 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 280px; }
+.panel-judul .kartus svg { position: absolute; inset: 6px 0; width: 100%; height: calc(100% - 12px); }
+.panel-judul h2 { position: relative; margin: 0; font-size: clamp(20px, 3vw, 28px); line-height: 1.2; color: var(--ink); letter-spacing: -0.01em; text-align: center; }
+.panel-judul .ar { position: relative; font-family: Amiri, serif; font-size: 17px; color: var(--ink-blue); line-height: 1.5; margin-bottom: 0; }
+
+/* ============================================================
+   4. MEDALI NOMOR — seperti tanda akhir ayat
+   ============================================================ */
+.medali { width: 54px; height: 54px; display: inline-grid; place-items: center; position: relative; flex: none; }
+.medali svg { position: absolute; inset: 0; }
+.medali b { position: relative; font-size: 18px; color: var(--ink-blue); }
+
+/* ============================================================
+   5. PEMISAH BAGIAN — pita sulur di antara dua garis
+   ============================================================ */
+.pemisah { height: 24px; margin: 30px 0; border-top: var(--line) solid var(--orn); border-bottom: var(--line) solid var(--orn);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22' viewBox='0 0 44 22'%3E%3Cg fill='none' stroke='%234E9FD6' stroke-width='1.2'%3E%3Cpath d='M0 11 C 7 2, 15 2, 22 11 S 37 20, 44 11'/%3E%3Cpath d='M9 5.5 q 4 -4 8 -1.2 q -3 3.6 -8 1.2z' fill='%23A9D3EF'/%3E%3Cpath d='M31 16.5 q 4 4 8 1.2 q -3 -3.6 -8 -1.2z' fill='%23A9D3EF'/%3E%3C/g%3E%3Ccircle cx='22' cy='11' r='1.8' fill='%231F72B4'/%3E%3C/svg%3E");
+  background-repeat: repeat-x; background-position: center; }
+
+/* ============================================================
+   6. KARTU & TOMBOL
+   ============================================================ */
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.kartu { position: relative; background: var(--panel); border: var(--line) solid var(--orn); outline: var(--line) solid var(--orn); outline-offset: 3px; padding: 24px 20px 20px; }
+.kartu h3 { margin: 12px 0 6px; font-size: 18px; }
+.kartu p { margin: 0; color: var(--ink-soft); font-size: 15px; }
+.kartu .titik { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--orn-deep); }
+.kartu .t1 { top: -4px; left: -4px; } .kartu .t2 { top: -4px; right: -4px; } .kartu .t3 { bottom: -4px; left: -4px; } .kartu .t4 { bottom: -4px; right: -4px; }
+.tombol {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 34px; border: 0; cursor: pointer;
+  background: var(--ink-blue); color: #fff; font: 600 16px Inter, sans-serif;
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+}
+.tombol.garis { background: transparent; color: var(--ink-blue); box-shadow: inset 0 0 0 1.5px var(--ink-blue); clip-path: none; border-radius: 999px; }
+.hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: center; }
+.hero h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 12px; }
+.hero p { color: var(--ink-soft); font-size: 18px; margin: 0 0 22px; }
+.hero .roset { width: 100%; max-width: 320px; justify-self: center; }
+.langkah { display: grid; gap: 14px; }
+.langkah div { display: flex; align-items: center; gap: 14px; }
+.catatan { font-size: 14px; color: var(--ink-soft); margin-top: 6px; }
+.palet { display: flex; flex-wrap: wrap; gap: 10px; }
+.palet div { width: 130px; font-size: 12px; }
+.palet i { display: block; height: 54px; border: 1px solid rgba(0,0,0,.08); margin-bottom: 4px; }
+
+/* HP: ornamen disederhanakan supaya tidak sesak */
+@media (max-width: 720px) {
+  .mushaf-frame { padding: 12px; outline-offset: 3px; }
+  .mushaf-frame > .isi { padding: 22px 16px; }
+  .sudut { width: 26px; height: 26px; top: -6px; }
+  .tab-bar { flex-direction: column; gap: 8px; }
+  .panel-judul { grid-template-columns: 22px 1fr 22px; }
+  .panel-judul .kartus { min-width: 0; padding: 0 30px; }
+  .grid, .hero { grid-template-columns: 1fr; }
+  .hero .roset { max-width: 220px; order: -1; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="label">Contoh halaman <span>— semua komponen di bawah dipakai bersama dalam satu bingkai</span></p>
+
+  <div class="mushaf-frame" id="contoh">
+    <svg class="sudut tl" viewBox="0 0 40 40"><g fill="none" stroke="#1F72B4" stroke-width="1.3"><path d="M4 20 C4 10 10 4 20 4"/><path d="M10 20 C10 14 14 10 20 10"/><circle cx="20" cy="20" r="5" fill="#A9D3EF"/></g><circle cx="20" cy="20" r="2" fill="#1F72B4"/></svg>
+    <svg class="sudut tr" viewBox="0 0 40 40"><g fill="none" stroke="#1F72B4" stroke-width="1.3"><path d="M4 20 C4 10 10 4 20 4"/><path d="M10 20 C10 14 14 10 20 10"/><circle cx="20" cy="20" r="5" fill="#A9D3EF"/></g><circle cx="20" cy="20" r="2" fill="#1F72B4"/></svg>
+    <svg class="sudut bl" viewBox="0 0 40 40"><g fill="none" stroke="#1F72B4" stroke-width="1.3"><path d="M4 20 C4 10 10 4 20 4"/><path d="M10 20 C10 14 14 10 20 10"/><circle cx="20" cy="20" r="5" fill="#A9D3EF"/></g><circle cx="20" cy="20" r="2" fill="#1F72B4"/></svg>
+    <svg class="sudut br" viewBox="0 0 40 40"><g fill="none" stroke="#1F72B4" stroke-width="1.3"><path d="M4 20 C4 10 10 4 20 4"/><path d="M10 20 C10 14 14 10 20 10"/><circle cx="20" cy="20" r="5" fill="#A9D3EF"/></g><circle cx="20" cy="20" r="2" fill="#1F72B4"/></svg>
+
+    <div class="isi">
+      <!-- 2. Tab kepala halaman -->
+      <div class="tab-bar">
+        <div class="tab"><svg data-tab></svg><span>Mahkota Tahfizh Online</span></div>
+        <div class="tab"><svg data-tab></svg><span>Private 1-on-1 · Tahsin &amp; Tahfidz</span></div>
+      </div>
+
+      <!-- Hero -->
+      <div class="hero">
+        <div>
+          <h1>Hafal Al-Qur'an dengan bimbingan guru hafidz 30 Juz</h1>
+          <p>Belajar privat 1-on-1 lewat WhatsApp Call. Jadwal weekdays atau weekends, mulai Rp199.000 per bulan.</p>
+          <button class="tombol">Daftar Sekarang</button>
+          <button class="tombol garis" style="margin-left:8px">Chat Admin</button>
+        </div>
+        <svg class="roset" id="roset" viewBox="0 0 200 200" aria-hidden="true"></svg>
+      </div>
+
+      <div class="pemisah" role="presentation"></div>
+
+      <!-- 3. Panel judul -->
+      <div class="panel-judul">
+        <div class="anyaman"></div>
+        <div class="kartus"><svg data-kartus viewBox="0 0 300 60" preserveAspectRatio="none"></svg><div class="ar">بَرْنَامَج</div><h2>Program Belajar</h2></div>
+        <div class="anyaman"></div>
+      </div>
+
+      <div class="grid">
+        <div class="kartu"><i class="titik t1"></i><i class="titik t2"></i><i class="titik t3"></i><i class="titik t4"></i>
+          <span class="medali"><svg data-medali viewBox="0 0 54 54"></svg><b>1</b></span>
+          <h3>Pra Tahsin</h3><p>Belajar membaca dari nol, metode talaqqi bertahap.</p></div>
+        <div class="kartu"><i class="titik t1"></i><i class="titik t2"></i><i class="titik t3"></i><i class="titik t4"></i>
+          <span class="medali"><svg data-medali viewBox="0 0 54 54"></svg><b>2</b></span>
+          <h3>Tahsin</h3><p>Perbaikan makhraj dan tajwid langsung dari mushaf.</p></div>
+        <div class="kartu"><i class="titik t1"></i><i class="titik t2"></i><i class="titik t3"></i><i class="titik t4"></i>
+          <span class="medali"><svg data-medali viewBox="0 0 54 54"></svg><b>3</b></span>
+          <h3>Tahfidz</h3><p>Ziyadah dan muroja'ah dengan setoran rutin ke guru.</p></div>
+      </div>
+
+      <div class="panel-judul" style="margin-top:34px">
+        <div class="anyaman"></div>
+        <div class="kartus"><svg data-kartus viewBox="0 0 300 60" preserveAspectRatio="none"></svg><div class="ar">خُطُوَات</div><h2>Cara Mendaftar</h2></div>
+        <div class="anyaman"></div>
+      </div>
+      <div class="langkah">
+        <div><span class="medali"><svg data-medali viewBox="0 0 54 54"></svg><b>١</b></span><span>Pilih program dan paket belajar.</span></div>
+        <div><span class="medali"><svg data-medali viewBox="0 0 54 54"></svg><b>٢</b></span><span>Isi data diri dan transfer.</span></div>
+        <div><span class="medali"><svg data-medali viewBox="0 0 54 54"></svg><b>٣</b></span><span>Masuk grup kelas dan mulai belajar bersama guru.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="label">Palet warna <span>— biru muda hanya untuk ornamen; teks memakai tinta atau biru tua</span></p>
+  <div class="palet">
+    <div><i style="background:#F4EEDB"></i>--paper #F4EEDB</div>
+    <div><i style="background:#FBF8EC"></i>--panel #FBF8EC</div>
+    <div><i style="background:#A9D3EF"></i>--orn-light #A9D3EF</div>
+    <div><i style="background:#4E9FD6"></i>--orn #4E9FD6</div>
+    <div><i style="background:#1F72B4"></i>--orn-deep #1F72B4</div>
+    <div><i style="background:#1A4E7A"></i>--ink-blue #1A4E7A</div>
+    <div><i style="background:#1C1A16"></i>--ink #1C1A16</div>
+  </div>
+  <p class="catatan">Warna diambil dari foto mushaf lalu dikalibrasi ke warna cetak (foto agak redup). Cocokkan lagi dengan mushaf aslinya sebelum final.</p>
+</div>
+
+<script>
+/* Bentuk-bentuk ornamen dibuat dengan SVG supaya tajam di semua layar dan ringan dimuat. */
+var NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+
+/* Tab kepala: bahu melengkung di kiri-kanan, garis ganda */
+document.querySelectorAll('svg[data-tab]').forEach(function (s) {
+  s.setAttribute('viewBox', '0 0 400 52'); s.setAttribute('preserveAspectRatio', 'none');
+  var d = function (o) { return 'M' + o + ' 52 L' + o + ' ' + (22 + o) + ' Q' + o + ' ' + (12 + o) + ' ' + (10 + o) + ' ' + (12 + o) + ' L' + (22 + o) + ' ' + (12 + o) + ' Q' + (30 + o) + ' ' + o + ' ' + (42 + o) + ' ' + o + ' L' + (358 - o) + ' ' + o + ' Q' + (370 - o) + ' ' + o + ' ' + (378 - o) + ' ' + (12 + o) + ' L' + (390 - o) + ' ' + (12 + o) + ' Q' + (400 - o) + ' ' + (12 + o) + ' ' + (400 - o) + ' ' + (22 + o) + ' L' + (400 - o) + ' 52'; };
+  el('path', { d: d(1), fill: '#FBF8EC', stroke: '#4E9FD6', 'stroke-width': 1.4, 'vector-effect': 'non-scaling-stroke' }, s);
+  el('path', { d: d(5), fill: 'none', stroke: '#4E9FD6', 'stroke-width': 1.2, 'vector-effect': 'non-scaling-stroke' }, s);
+});
+
+/* Kartus judul: ujung runcing berlekuk seperti bingkai nama surah */
+document.querySelectorAll('svg[data-kartus]').forEach(function (s) {
+  var d = function (i) { return 'M' + (14 + i) + ' 30 L' + (34 + i) + ' ' + (4 + i) + ' L' + (266 - i) + ' ' + (4 + i) + ' L' + (286 - i) + ' 30 L' + (266 - i) + ' ' + (56 - i) + ' L' + (34 + i) + ' ' + (56 - i) + ' Z'; };
+  el('path', { d: d(0), fill: '#FBF8EC', stroke: '#4E9FD6', 'stroke-width': 1.4, 'vector-effect': 'non-scaling-stroke' }, s);
+  el('path', { d: d(4), fill: 'none', stroke: '#4E9FD6', 'stroke-width': 1.1, 'vector-effect': 'non-scaling-stroke' }, s);
+  el('circle', { cx: 8, cy: 30, r: 2.4, fill: '#1F72B4' }, s); el('circle', { cx: 292, cy: 30, r: 2.4, fill: '#1F72B4' }, s);
+});
+
+/* Medali nomor: lingkaran bergerigi (12 lengkung) + lingkaran dalam, seperti tanda ayat */
+document.querySelectorAll('svg[data-medali]').forEach(function (s) {
+  var cx = 27, cy = 27, R = 23, n = 12, d = '';
+  for (var i = 0; i <= n; i++) {
+    var a = (i / n) * Math.PI * 2, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+    d += (i === 0 ? 'M' : 'A3.4 3.4 0 0 1 ') + x.toFixed(2) + ' ' + y.toFixed(2) + ' ';
+  }
+  el('path', { d: d, fill: '#EAF4FB', stroke: '#4E9FD6', 'stroke-width': 1.3 }, s);
+  el('circle', { cx: cx, cy: cy, r: 16.5, fill: '#FBF8EC', stroke: '#4E9FD6', 'stroke-width': 1.1 }, s);
+});
+
+/* Roset besar untuk hero: 8 lengkung bertumpuk + titik, gaya ornamen yang sama */
+(function () {
+  var s = document.getElementById('roset'); if (!s) return;
+  var g = el('g', { fill: 'none', stroke: '#4E9FD6', 'stroke-width': 1.3 }, s);
+  for (var i = 0; i < 16; i++) {
+    var a = i * 22.5;
+    el('ellipse', { cx: 100, cy: 58, rx: 14, ry: 40, transform: 'rotate(' + a + ' 100 100)', fill: i % 2 ? 'none' : 'rgba(169,211,239,.35)' }, g);
+  }
+  el('circle', { cx: 100, cy: 100, r: 92 }, g); el('circle', { cx: 100, cy: 100, r: 86 }, g);
+  el('circle', { cx: 100, cy: 100, r: 26, fill: '#FBF8EC' }, g); el('circle', { cx: 100, cy: 100, r: 20 }, g);
+  for (var j = 0; j < 16; j++) { var t = j * Math.PI / 8; el('circle', { cx: 100 + 89 * Math.cos(t), cy: 100 + 89 * Math.sin(t), r: 2.2, fill: '#1F72B4', stroke: 'none' }, s); }
+  el('circle', { cx: 100, cy: 100, r: 4, fill: '#1F72B4', stroke: 'none' }, s);
+})();
+</script>
+</body>
+</html>
