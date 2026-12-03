@@ -1177,7 +1177,7 @@ html.registration-active .flow-step[data-step="data"] .cek-form { margin-top: 20
    Semua teks tetap teks HTML. Ukuran mengikuti website: setiap potongan ornamen
    diskalakan menurut tinggi elemen (background-size: auto 100%).
    - .flow-top          : pita kepala, logo + nama di dalam kartus
-   - .flow-hero--judul  : kotak judul langkah (bingkai-judul.webp utuh, teks di area dalam)
+   - .flow-hero--judul  : kotak judul langkah (bingkai-judul-2.webp utuh, judul di tengah area dalam)
    - kartu Program/Jenis: ujung kiri bersulur + garis memanjang, ujung kanan memudar */
 #cek .flow-top {
   /* Pita kepala ditampilkan utuh (ujung membulat), tinggi mengikuti lebar layar */
@@ -1195,30 +1195,28 @@ html.registration-active .flow-step[data-step="data"] .cek-form { margin-top: 20
   border-radius: 50%; border: 1px solid #D9B25C; background: #FFFCF4; color: #5A4214;
   box-shadow: 0 3px 10px rgba(110, 76, 18, .18);
 }
-#cek .flow-back { left: 1.2%; } #cek .flow-close { right: 1.2%; }
+/* tombol tepat di tengah lingkaran ujung pita (pusat ujung = 7,2% lebar pita) */
+#cek .flow-back { left: calc(7.2% - clamp(30px, 8.4vw, 38px) / 2); } #cek .flow-close { right: calc(7.2% - clamp(30px, 8.4vw, 38px) / 2); }
 #cek .flow-back svg, #cek .flow-close svg { width: 16px; height: 16px; }
 
 #cek .flow-hero.flow-hero--judul {
   /* Bingkai judul utuh (img/ornamen/bingkai-judul.webp): teks di area dalam sebelah kiri */
   position: relative; display: block; isolation: isolate; overflow: visible;
-  width: 100%; max-width: 600px; height: auto; min-height: 0; aspect-ratio: 2175 / 494;
+  width: 100%; max-width: 600px; height: auto; min-height: 0; aspect-ratio: 2167 / 431;
   margin: 0 auto 18px; padding: 0; border-radius: 0;
-  background: url("../img/ornamen/bingkai-judul.webp?v=20261203b") center / contain no-repeat;
+  background: url("../img/ornamen/bingkai-judul-2.webp") center / contain no-repeat;
 }
 #cek .flow-hero--judul::before, #cek .flow-hero--judul::after { content: none; }
 #cek .flow-hero--judul .flow-hero-art { display: none; }
 #cek .flow-hero--judul .flow-hero-copy {
-  position: absolute; z-index: 2; left: 6%; right: 36%; top: 50%; transform: translateY(-50%);
-  max-width: none; display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+  position: absolute; z-index: 2; left: 4%; right: 32%; top: 50%; transform: translateY(-50%);
+  max-width: none; display: flex; flex-direction: column; align-items: center; text-align: center;
 }
-#cek .flow-hero--judul .flow-hero-kicker {
-  margin: 0 0 4px; color: #9A6B22; letter-spacing: .16em;
-  font: 600 clamp(10px, 2.7vw, 12px)/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
-}
+#cek .flow-hero--judul .flow-hero-kicker { display: none; }
 #cek .flow-hero--judul .flow-hero-copy strong {
   display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   color: #17140F; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, sans-serif;
-  font-size: clamp(18px, 5.2vw, 32px); font-weight: 700; line-height: 1.1; letter-spacing: -.025em;
+  font-size: clamp(19px, 5.4vw, 32px); font-weight: 700; line-height: 1.1; letter-spacing: -.025em;
 }
 
 /* Kartu pilihan Program & Jenis: bingkai 3 bagian (img/ornamen/opsi-*.webp)
