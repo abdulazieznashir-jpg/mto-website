@@ -35,6 +35,8 @@ def kapital(s):
     s = rapi_spasi(s)
     if s.isupper() or s.islower():
         s = " ".join(w[:1].upper() + w[1:].lower() for w in s.split(" "))
+    else:   # campuran (mis. "Arika Al fadiyah"): cukup huruf pertama tiap kata dibesarkan
+        s = " ".join(w[:1].upper() + w[1:] for w in s.split(" "))
     return s
 
 
@@ -58,6 +60,54 @@ def program(kolom, file):
     if "tahsin" in k:
         return "tahsin"
     return "umum"
+
+# Urutan tampil: testimoni yang dibaca dan dipilih manual (hasil nyata, cerita sebelum-sesudah, beragam latar peserta) tampil
+# paling atas; sisanya diurutkan dengan skor mutu di bawah; kartu yang hanya berisi doa di paling akhir.
+KURASI = [("Nur Millenia", "Awalnya saya ragu"), ("Arika", "1 juz dalam 1 bulan"), ("Reykha", "punya bayi"),
+          ("Kharisma", "pede saat mengajar"), ("Evy Mukriani", "bekerja full time"), ("Annur Rahmah", "dua kali"),
+          ("Selfiah", "anggap sudah benar"), ("Nayla Soraya", "8 surat"), ("Ernawati", "menginspirasi"),
+          ("Hijrah Amir", "canggung"), ("Ega Anggra", "sering tertunda"), ("Fanny Fatiya", "tidak ada yg tidak mungkin"),
+          ("Wardatul", "pesantren"), ("Syifani", "sambung ayat"), ("Zulfa Rizki", "sesibuk apapun"), ("Ulfa Rosyidah", "flexible"),
+          ("Zalfa Khansa", "kuliah"), ("Nafeeza", "anak saya"), ("Rahmiy", "terorganisir"), ("Andita", "daripada sebelumnya"),
+          ("Ersha", "mengimplementasikan"), ("Fakhri", "se konsisten"), ("Salsabila Anindya", "Beruntung banget"),
+          ("Afifah", "anugerah"), ("Nur Melisa", "bekerja"), ("Aanisah", "mutqin dalam membimbing"),
+          ("Ismi Sulistiyawati", "dulu sy tdk mengerti"), ("Shofarida", "periode 8"), ("Aman Pratama", "30 juz")]
+
+HASIL=r"\d+ ?(juz|surat|surah|bulan|halaman)|hafal \d|khatam|lancar|mutqin|terorganisir|tajwid|makhraj|makharij|makhroj|tartil|pede|percaya diri|lebih baik|membaik|bertambah|nambah|target"
+CERITA=r"awalnya|sebelumnya|sebelum ikut|dulu|tadinya|ternyata|akhirnya|selama ini|setelah \w+ (bulan|bln)|setelah mengikuti|sejak"
+PERSONA=r"ibu rumah tangga|\birt\b|bekerja|kerja|kuliah|sekolah|punya bayi|anak|kesibukan|sibuk|full time|mengajar|guru"
+KUALITAS=r"ustadz\w* \w* ?(sabar|baik|ramah|teliti|telaten|mutqin|berkompeten)|sabar|teliti|telaten|fleksibel|flexible"
+SINGKAT=re.compile(r"\b(sy|yg|dgn|dg|bnyk|aq|dn|jd|jg|utk|tdk|sll|blm|krn|karna|bs|lbh|bgt|trus|kmrn)\b|\d(bln|hr)",re.I)
+def skor(x):
+    t=x.get('t','')
+    if not t: return -100+len(x.get('d',''))/100
+    s=0
+    s+=3*min(2,len(re.findall(HASIL,t,re.I)))
+    s+=3*min(1,len(re.findall(CERITA,t,re.I)))
+    s+=2.5*min(1,len(re.findall(PERSONA,t,re.I)))
+    s+=1.5*min(1,len(re.findall(KUALITAS,t,re.I)))
+    L=len(t)
+    s+= 2 if 90<=L<=260 else (0 if 60<=L<=340 else -4)
+    s-=1.2*len(SINGKAT.findall(t))
+    s-=2*len(re.findall(r"[\U0001F300-\U0001FAFF]",t))
+    if re.search(r"^(kesan|pesan|kesannya)",t,re.I): s-=2
+    if re.search(r"semoga|aamiin|amin\b",t,re.I): s-=1
+    if not x['k']: s-=1.5
+    if t.lower()==t: s-=1
+    return s
+
+
+def urutkan(semua):
+    pilihan = []
+    for nama, potongan in KURASI:
+        for x in semua:
+            if x not in pilihan and x["n"].lower().startswith(nama.lower()) and potongan.lower() in x.get("t", "").lower():
+                pilihan.append(x)
+                break
+        else:
+            print("PERINGATAN: kurasi tidak ditemukan:", nama)
+    sisa = sorted((x for x in semua if x not in pilihan), key=lambda x: -skor(x))
+    return pilihan + sisa
 
 
 def main(path):
@@ -88,8 +138,7 @@ def main(path):
         if not o["d"]:
             del o["d"]
         semua.append(o)
-    # urutan tetap acak-tetap (seed) agar hasil sama setiap dijalankan
-    random.Random(7).shuffle(semua)
+    semua = urutkan(semua)
 
     os.makedirs("data", exist_ok=True)
     tulis = lambda nama, isi: open(nama, "w", encoding="utf-8").write(json.dumps(isi, ensure_ascii=False, separators=(",", ":")))
