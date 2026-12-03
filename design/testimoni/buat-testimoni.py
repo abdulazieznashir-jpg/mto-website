@@ -37,7 +37,7 @@ def bersihkan_domisili(d):
     d = rapi_spasi(d)
     if not d or re.search(r"\d", d) or ALAMAT.search(d):
         return ""
-    bagian = [kapital(b) for b in d.split(",") if b.strip()][:3]
+    bagian = [kapital(b) for b in d.split(",") if b.strip()][:2]
     hasil = ", ".join(bagian)
     return hasil if 2 <= len(hasil) <= 40 else ""
 
