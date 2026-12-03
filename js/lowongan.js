@@ -275,10 +275,42 @@
     f.catatan.forEach(function (p) { cat.appendChild(el('p', null, p)); });
     box.appendChild(cat);
 
+    var bagianList = f.kolom.filter(function (k) { return k.h; });
     var form = el('form', 'low-form');
+    if (bagianList.length > 1) {
+      var langkah = el('div', 'low-langkah');
+      var isi = el('div', 'low-langkah-isi');
+      bagianList.forEach(function () { isi.appendChild(el('i')); });
+      var teks = el('div', 'low-langkah-teks', '');
+      langkah.appendChild(isi); langkah.appendChild(teks);
+      box.appendChild(langkah);
+      var nama = bagianList.map(function (k) { return k.h.replace(/^Bagian \w\.\s*/, '').replace(/\s*\(.*\)$/, ''); });
+      var tampilLangkah = function (i) {
+        Array.prototype.forEach.call(isi.children, function (c, j) { c.className = j <= i ? 'aktif' : ''; });
+        teks.textContent = 'Bagian ' + (i + 1) + ' dari ' + bagianList.length + ': ' + nama[i];
+      };
+      tampilLangkah(0);
+      form.addEventListener('focusin', function (e) {
+        var kolom = e.target.closest ? e.target.closest('.low-field, .low-check') : null;
+        if (!kolom) return;
+        var kids = Array.prototype.slice.call(form.children), pos = kids.indexOf(kolom), idx = -1;
+        for (var i = 0; i <= pos; i++) {
+          if (kids[i].classList && kids[i].classList.contains('low-bagian')) idx = kids[i].getAttribute('data-no').charCodeAt(0) - 65;
+        }
+        if (idx >= 0 && idx < bagianList.length) tampilLangkah(idx);
+      });
+    }
     form.noValidate = false;
     f.kolom.forEach(function (k, i) {
-      if (k.h) { form.appendChild(el('h3', 'low-bagian', k.h)); return; }
+      if (k.h) {
+        var huruf = (k.h.match(/Bagian (\w)\./) || [, ''])[1];
+        var judulBagian = k.h.replace(/^Bagian \w\.\s*/, '').replace(/\s*\(.*\)$/, '');
+        var hb = el('h3', 'low-bagian', judulBagian);
+        hb.setAttribute('data-no', huruf);
+        hb.id = 'bagian' + huruf;
+        form.appendChild(hb);
+        return;
+      }
       var id = 'f' + i;
       var wrap = el('div', k.t === 'check' ? 'low-field low-check' : 'low-field');
       var inp;

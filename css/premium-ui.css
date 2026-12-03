@@ -1172,3 +1172,111 @@ html.registration-active .duration-total {
 
 /* Form data remains balanced after removing the duplicate section heading. */
 html.registration-active .flow-step[data-step="data"] .cek-form { margin-top: 20px; }
+
+/* ===== Alur pendaftaran bergaya ornamen emas (bahan: img/ornamen/*.webp) =====
+   Semua teks tetap teks HTML. Ukuran mengikuti website: setiap potongan ornamen
+   diskalakan menurut tinggi elemen (background-size: auto 100%).
+   - .flow-top          : pita kepala, logo + nama di dalam kartus
+   - .flow-hero--judul  : kotak judul langkah (garis kartus + ujung kanan bersulur)
+   - kartu Program/Jenis: ujung kiri bersulur + garis memanjang, ujung kanan memudar */
+#cek .flow-top {
+  position: relative; height: 88px; min-height: 0; margin: 0 auto 12px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: url("../img/ornamen/pita-kepala.webp") center / auto 100% no-repeat;
+}
+#cek .flow-top::before { content: none; }
+#cek .flow-top { background-color: transparent; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+#cek .flow-brand { gap: 8px; font-size: 15px; line-height: 1.12; letter-spacing: -.01em; color: #2A2116; }
+#cek .flow-brand svg { width: 34px; height: 34px; }
+#cek .flow-brand span { display: block; max-width: 128px; white-space: normal; }
+#cek .flow-back, #cek .flow-close {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
+  width: 38px; height: 38px; display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid #D9B25C; background: #FFFCF4; color: #5A4214;
+  box-shadow: 0 3px 10px rgba(110, 76, 18, .18);
+}
+#cek .flow-back { left: 2px; } #cek .flow-close { right: 2px; }
+#cek .flow-back svg, #cek .flow-close svg { width: 18px; height: 18px; }
+
+#cek .flow-hero.flow-hero--judul {
+  --h: 104px;
+  position: relative; display: block; isolation: isolate; overflow: visible;
+  height: var(--h); min-height: 0; margin: 0 0 18px; padding: 0; border-radius: 0; background: none;
+}
+#cek .flow-hero--judul::before, #cek .flow-hero--judul::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 0; pointer-events: none; }
+#cek .flow-hero--judul::before {      /* garis kartus memanjang dari kiri */
+  left: 0; right: calc(var(--h) * 313 / 272 - 1px); height: auto; border-radius: 0; transform: none;
+  background: url("../img/ornamen/rel-tengah.webp") left center / auto 100% repeat-x;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22px); mask-image: linear-gradient(90deg, transparent 0, #000 22px);
+}
+#cek .flow-hero--judul::after {       /* lekuk kartus + sulur di kanan */
+  right: 0; left: auto; bottom: 0; width: calc(var(--h) * 313 / 272); height: auto; border-radius: 0; transform: none;
+  background: url("../img/ornamen/ujung-kanan.webp") right center / auto 100% no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent 100%); mask-image: linear-gradient(90deg, #000 72%, transparent 100%);
+}
+#cek .flow-hero--judul .flow-hero-art { display: none; }
+#cek .flow-hero--judul .flow-hero-copy {
+  position: absolute; z-index: 2; left: 18px; top: 50%; transform: translateY(-50%);
+  right: calc(var(--h) * 313 / 272 * .55); max-width: none; align-items: flex-start; text-align: left;
+}
+#cek .flow-hero--judul .flow-hero-kicker {
+  margin: 0 0 4px; color: #9A6B22; letter-spacing: .16em;
+  font: 600 11px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+}
+#cek .flow-hero--judul .flow-hero-copy strong {
+  display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: #17140F; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, sans-serif;
+  font-size: clamp(22px, 6vw, 32px); font-weight: 700; line-height: 1.1; letter-spacing: -.025em;
+}
+
+/* Kartu pilihan Program & Jenis */
+#cek [data-step="program"] .flow-option,
+#cek [data-step^="jenis"] .flow-option {
+  --h: 138px;
+  position: relative; isolation: isolate; height: var(--h); min-height: 0;
+  display: flex; align-items: center; gap: 0;
+  padding: 0 26px 0 calc(var(--h) * 207 / 272 + 4px);
+  border: 0; border-radius: 0; box-shadow: none; text-align: left;
+  background: url("../img/ornamen/ujung-kiri.webp") left center / auto 100% no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px); mask-image: linear-gradient(90deg, transparent 0, #000 16px);
+  transition: filter .2s ease, transform .2s ease;
+}
+#cek [data-step="program"] .flow-option::before,
+#cek [data-step^="jenis"] .flow-option::before {      /* garis kartus memanjang ke kanan, ujungnya memudar */
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0;
+  left: calc(var(--h) * 207 / 272 - 1px); right: 0;
+  background: url("../img/ornamen/rel-tengah.webp") left center / auto 100% repeat-x;
+  -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent 100%); mask-image: linear-gradient(90deg, #000 78%, transparent 100%);
+}
+#cek [data-step="program"] .flow-option-icon,
+#cek [data-step^="jenis"] .flow-option-icon { display: none; }
+#cek [data-step="program"] .flow-option-body,
+#cek [data-step^="jenis"] .flow-option-body { position: relative; z-index: 1; }
+#cek [data-step="program"] .flow-option-title,
+#cek [data-step^="jenis"] .flow-option-title {
+  color: #17140F; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 20px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2;
+}
+#cek [data-step="program"] .flow-option-desc,
+#cek [data-step^="jenis"] .flow-option-desc {
+  margin-top: 3px; color: #5C564C; font-size: 13.5px; line-height: 1.34;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+#cek [data-step="program"] .flow-option:hover,
+#cek [data-step^="jenis"] .flow-option:hover { background-color: transparent; filter: drop-shadow(0 6px 10px rgba(150, 100, 20, .18)); }
+#cek [data-step="program"] .flow-option[aria-pressed="true"], #cek [data-step="program"] .flow-option.selected,
+#cek [data-step^="jenis"] .flow-option[aria-pressed="true"], #cek [data-step^="jenis"] .flow-option.selected,
+#cek [data-step^="jenis"] .flow-option.suggested { background-color: transparent; filter: drop-shadow(0 6px 12px rgba(150, 100, 20, .28)); }
+#cek [data-step="program"] .flow-option:active,
+#cek [data-step^="jenis"] .flow-option:active { transform: scale(.99); }
+#cek [data-step="program"] .flow-option:focus-visible,
+#cek [data-step^="jenis"] .flow-option:focus-visible { outline: 2px solid #B07D22; outline-offset: 2px; }
+
+@media (min-width: 720px) {
+  #cek .flow-top { height: 96px; }
+  #cek [data-step="program"] .flow-option, #cek [data-step^="jenis"] .flow-option { --h: 124px; }
+  #cek [data-step="program"] .flow-option-desc, #cek [data-step^="jenis"] .flow-option-desc { font-size: 14px; -webkit-line-clamp: 2; }
+  #cek .flow-hero.flow-hero--judul { --h: 120px; }
+  #cek .flow-hero--judul .flow-hero-copy { left: 26px; }
+}
+.flow-brand .flow-brand-logo { display: block; width: auto; height: 34px; flex: none; }
