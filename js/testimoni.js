@@ -30,32 +30,32 @@
     return e;
   }
 
-  function kartu(x, tampilLabel, sorot) {
-    var k = el('figure', 'tk');
-    k.style.margin = '0';
-    k.appendChild(el('div', 'tk-bintang', '★★★★★'));
-    if (tampilLabel && LABEL[x.p]) k.appendChild(el('span', 'tk-label', LABEL[x.p]));
-    if (x.t) {
-      var q = el('blockquote', 'tk-isi');
-      q.style.margin = '0';
-      var m = sorot ? sorot.exec(x.t) : null;
-      if (m && m[0]) {
-        q.appendChild(document.createTextNode(x.t.slice(0, m.index)));
-        q.appendChild(el('mark', 'tk-sorot', m[0]));
-        q.appendChild(document.createTextNode(x.t.slice(m.index + m[0].length)));
-      } else q.textContent = x.t;
-      k.appendChild(q);
-    }
-    if (x.d) {
-      var dd = el('div', 'tk-doa');
-      dd.appendChild(el('span', 'tk-doa-judul', 'Doa untuk program'));
-      dd.appendChild(el('p', 'tk-doa-isi', x.d));
+  /* Kartu dinding memakai susunan dan kelas yang sama dengan kartu testimoni di beranda:
+     kutipan, (doa), nama, kota, bintang. Kartu yang hanya berisi doa menampilkan doanya sebagai kutipan. */
+  function isiKutipan(p, teks, sorot) {
+    var m = sorot ? sorot.exec(teks) : null;
+    p.appendChild(document.createTextNode('"'));
+    if (m && m[0]) {
+      p.appendChild(document.createTextNode(teks.slice(0, m.index)));
+      p.appendChild(el('mark', 'tk-sorot', m[0]));
+      p.appendChild(document.createTextNode(teks.slice(m.index + m[0].length)));
+    } else p.appendChild(document.createTextNode(teks));
+    p.appendChild(document.createTextNode('"'));
+  }
+  function kartu(x, sorot) {
+    var k = el('div', 'testi-single');
+    var q = el('p', 'testi-quote');
+    isiKutipan(q, x.t || x.d, x.t ? sorot : null);
+    k.appendChild(q);
+    if (x.t && x.d) {
+      var dd = el('p', 'testi-doa');
+      dd.appendChild(el('span', 'testi-doa-judul', 'Doanya: '));
+      dd.appendChild(document.createTextNode(x.d));
       k.appendChild(dd);
     }
-    var pem = el('figcaption', 'tk-pemberi');
-    pem.appendChild(el('span', 'tk-nama', x.n));
-    if (x.k) pem.appendChild(el('span', 'tk-kota', x.k));
-    k.appendChild(pem);
+    k.appendChild(el('div', 'testi-name', x.n));
+    if (x.k) k.appendChild(el('div', 'testi-city', x.k));
+    k.appendChild(el('div', 'testimonial-stars', '★★★★★'));
     return k;
   }
 
@@ -139,7 +139,7 @@
         var akhir = Math.min(hasil.length, tampil + UKURAN);
         var frag = document.createDocumentFragment();
         var sorot = temaAktif ? TEMA.filter(function (t) { return t.id === temaAktif; })[0].re : null;
-        for (var i = tampil; i < akhir; i++) frag.appendChild(kartu(hasil[i], filter === 'semua', sorot));
+        for (var i = tampil; i < akhir; i++) frag.appendChild(kartu(hasil[i], sorot));
         grid.appendChild(frag);
         tampil = akhir;
         if (!hasil.length) { var kosong = el('p', 'dinding-kosong', 'Tidak ada testimoni yang cocok. Coba lepas filter atau pakai kata lain.'); grid.appendChild(kosong); }

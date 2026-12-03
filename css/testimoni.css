@@ -1,26 +1,17 @@
 /* Testimoni peserta: 6 pilihan di halaman utama/iklan, dinding lengkap di /testimoni.
    Data dinding dari data/testimoni.json (js/testimoni.js). */
 
-/* ---------- kartu dinding: gaya sama dengan kartu testimoni lama di beranda (.testi-single) ---------- */
-.tk {
-  position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px;
-  background: #fff; color: #1D1D1F; text-align: center;
-  border-radius: 20px; padding: 28px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, .14);
+/* ---------- kartu dinding: sama persis dengan kartu testimoni di beranda (index.html .testi-grid .testi-single) ---------- */
+.dinding-grid .testi-single {
+  display: block; margin: 0; padding: 28px; text-align: center;
+  background: #fff; color: var(--text-primary, #1D1D1F); border-radius: var(--radius-lg, 22px); box-shadow: var(--shadow-md, 0 4px 16px rgba(0,0,0,.12));
 }
-.tk-isi {
-  order: 2; margin: 0 0 6px; font-size: 18px; line-height: 1.45; letter-spacing: -.01em; color: #1D1D1F;
-  overflow-wrap: anywhere;
-}
-.tk-isi::before { content: "\""; } .tk-isi::after { content: "\""; }
-.tk-label {
-  order: 1; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
-  color: #8A6427; background: #F7ECD3; border-radius: 999px; padding: 3px 10px;
-}
-.tk-pemberi { order: 4; display: flex; flex-direction: column; gap: 2px; }
-.tk-nama { font-weight: 600; font-size: 16px; color: #1D1D1F; overflow-wrap: anywhere; }
-.tk-kota { font-size: 14px; color: #86868B; }
-.tk-bintang { order: 5; color: #E0A526; letter-spacing: 2px; font-size: 14px; line-height: 1; }
+.dinding-grid .testi-quote { font-size: 18px; line-height: 1.45; letter-spacing: -0.01em; margin: 0 0 24px; overflow-wrap: anywhere; }
+.dinding-grid .testi-name { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+.dinding-grid .testi-city { font-size: 14px; color: var(--text-tertiary, #86868B); }
+.dinding-grid .testimonial-stars { color: #E0A526; letter-spacing: 2px; margin-top: 12px; font-size: 14px; }
+.testi-doa { font-size: 16px; line-height: 1.5; color: var(--text-secondary, #515154); margin: -10px 0 22px; overflow-wrap: anywhere; }
+.testi-doa-judul { font-weight: 600; color: #8A6427; }
 
 /* ---------- 6 testimoni pilihan (beranda dan halaman iklan) memakai .testi-grid/.testi-single bawaan halaman ---------- */
 @media (max-width: 640px) { .testi-grid-enam .testi-single:nth-child(n+5) { display: none; } }   /* di HP cukup 4 */
@@ -60,13 +51,11 @@
 .dinding-chip button[aria-pressed="true"] { background: #FFC83D; color: #2A2116; border-color: #FFC83D; }
 .dinding-chip button:focus-visible { outline: 3px solid rgba(255, 200, 61, .6); outline-offset: 2px; }
 .dinding-info { text-align: center; color: rgba(255, 255, 255, .72); font-size: 14.5px; margin: 0 0 18px; min-height: 1.4em; }
-.dinding-grid { columns: 3 300px; column-gap: 18px; }
-.dinding-grid .tk { break-inside: avoid; margin: 0 0 18px; box-shadow: 0 6px 16px rgba(0, 0, 0, .16); }
+.dinding-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; align-items: start; }   /* urutan baris: terbaik di baris paling atas */
 .dinding-lebih { display: flex; justify-content: center; margin-top: 10px; }
 .dinding-kosong { text-align: center; color: rgba(255, 255, 255, .8); padding: 30px 0; }
 @media (max-width: 640px) {
-  .dinding-grid { columns: 1; }
-  .tk { padding: 24px 22px; }
+  .dinding-grid { grid-template-columns: 1fr; }
 }
 
 
@@ -84,8 +73,15 @@
 .dinding-tema button:focus-visible { outline: 3px solid rgba(255, 200, 61, .6); outline-offset: 2px; }
 .tk-sorot { background: #FBE8B0; color: inherit; border-radius: 4px; padding: 0 2px; }
 
-/* doa digabung di kartu yang sama dengan kesan */
 
-.tk-doa { order: 3; align-self: stretch; border-top: 1px dashed rgba(201, 147, 34, .4); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
-.tk-doa-judul { font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #8A6427; }
-.tk-doa-isi { margin: 0; font-size: 15.5px; line-height: 1.5; color: #3A3225; font-style: italic; overflow-wrap: anywhere; }
+/* HP: tombol program dan tema dalam satu baris yang bisa digeser (seperti filter ulasan di App Store / Play Store),
+   supaya testimoni langsung terlihat tanpa harus menggulir melewati belasan tombol */
+@media (max-width: 640px) {
+  .dinding-chip, .dinding-tema {
+    flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain;
+    margin: 0 -22px; padding: 2px 22px 6px; scroll-padding: 0 22px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .dinding-chip::-webkit-scrollbar, .dinding-tema::-webkit-scrollbar { display: none; }
+  .dinding-chip button, .dinding-tema button { flex: 0 0 auto; white-space: nowrap; }
+  .dinding-tema-judul { text-align: left; }
+}
