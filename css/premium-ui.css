@@ -1279,3 +1279,4 @@ html.registration-active .flow-step[data-step="data"] .cek-form { margin-top: 20
   #cek .flow-hero.flow-hero--judul { --h: 120px; }
   #cek .flow-hero--judul .flow-hero-copy { left: 26px; }
 }
+.flow-brand .flow-brand-logo { display: block; width: auto; height: 34px; flex: none; }
