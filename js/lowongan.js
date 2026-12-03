@@ -185,7 +185,7 @@
       },
       {
         kepala: 'Musik itu haram',
-        ringkas: 'Sebagian ulama berpendapat musik haram berdasarkan dalil-dalil tertentu.',
+        ringkas: 'Jumhur (mayoritas) ulama berpendapat musik haram berdasarkan dalil-dalil tertentu.',
         buka: 'Lihat dalil',
         isi: ['• Dalil Al-Qur\'an: surah Luqman ayat 6 tentang "lahw al-hadith" (perkataan yang melalaikan), yang oleh sebagian ulama ditafsirkan sebagai larangan terhadap musik.',
           '• Hadis: Nabi ﷺ bersabda, "Akan ada dari umatku suatu kaum yang menghalalkan zina, sutra, khamr, dan alat musik." (HR. Bukhari). Ulama yang melarang musik menafsirkan "alat musik" di sini sebagai larangan.'],
