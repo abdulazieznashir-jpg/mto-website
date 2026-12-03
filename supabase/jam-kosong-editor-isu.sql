@@ -1,4 +1,6 @@
 -- Editor jam kosong per hari + pembaruan pemeriksa isu.
+-- 3 Des 2026: jam kosong disimpan dari jam mulai aslinya (07.15 tetap 07.15, tidak dibulatkan), slot 10 menit dihitung dari jam itu.
+-- Aturan isu 'jadwal_tidak_kelipatan_10' (jam kosong pengajar) juga dihapus dari isu_terdeteksi().
 -- Perubahan pemeriksa (isu_terdeteksi): aturan "jam bukan kelipatan 10" untuk peserta dan sesi dihapus
 -- (jadwal asli pengajar tidak dipaksa ke kisi 10 menit); ditambah aturan 'paket_hampir_habis'
 -- (paket berakhir <= 14 hari atau baru habis <= 30 hari, belum ada daftar ulang dengan email yang sama).
@@ -29,8 +31,6 @@ begin
   for r in select * from json_array_elements(coalesce(p_rentang, '[]'::json)) loop
     a := public.menit_dari((r->>'mulai')::time);
     b := public.menit_dari((r->>'selesai')::time);
-    a := ceil(a / 10.0)::int * 10;
-    b := floor(b / 10.0)::int * 10;
     m := a;
     while m + 10 <= b loop
       insert into public.jadwal_kosong (pengajar_email, hari, jam)

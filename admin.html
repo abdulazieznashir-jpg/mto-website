@@ -4764,8 +4764,8 @@
     var daftar = pkEl('div', 'dgm-rentang');
     function baris(m, a) {
       var r = pkEl('div', 'dgm-rentang-baris');
-      var i1 = document.createElement('input'); i1.type = 'time'; i1.step = 600; i1.value = m || ''; i1.required = true; i1.setAttribute('aria-label', 'Jam mulai');
-      var i2 = document.createElement('input'); i2.type = 'time'; i2.step = 600; i2.value = a || ''; i2.required = true; i2.setAttribute('aria-label', 'Jam selesai');
+      var i1 = document.createElement('input'); i1.type = 'time'; i1.step = 60; i1.value = m || ''; i1.required = true; i1.setAttribute('aria-label', 'Jam mulai');
+      var i2 = document.createElement('input'); i2.type = 'time'; i2.step = 60; i2.value = a || ''; i2.required = true; i2.setAttribute('aria-label', 'Jam selesai');
       var x = pkEl('button', 'dgm-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Hapus rentang');
       x.addEventListener('click', function () { r.remove(); });
       r.appendChild(i1); r.appendChild(pkEl('span', '', '–')); r.appendChild(i2); r.appendChild(x);
@@ -4781,7 +4781,7 @@
     var lab = pkEl('label', 'dgm-salin'); lab.appendChild(salin);
     lab.appendChild(document.createTextNode(weekday ? ' Samakan untuk Senin–Jumat' : ' Samakan untuk Sabtu dan Minggu'));
     f.appendChild(lab);
-    f.appendChild(pkEl('p', 'dgm-tip', 'Kosongkan semua untuk menandai hari ini tidak bisa. Jam dibulatkan ke kelipatan 10 menit.'));
+    f.appendChild(pkEl('p', 'dgm-tip', 'Kosongkan semua untuk menandai hari ini tidak bisa. Jam disimpan persis seperti yang ditulis.'));
     var aksi = pkEl('div', 'dgm-aksi');
     var simpan = pkEl('button', 'is-utama', 'Simpan'); simpan.type = 'submit';
     var batal = pkEl('button', '', 'Batal'); batal.type = 'button';
