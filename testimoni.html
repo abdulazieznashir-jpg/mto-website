@@ -42,6 +42,7 @@
 </script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=124403919300787&ev=PageView&noscript=1" alt=""/></noscript>
   <link rel="stylesheet" href="css/premium-ui.css?v=20261127">
+<link rel="stylesheet" href="css/testimoni.css?v=20261204b">
 </head>
 <body class="testi-page">
 <a href="#konten" class="skip-link">Lewati ke konten utama</a>
@@ -97,7 +98,8 @@
       <div class="eyebrow">Kesan Peserta</div>
       <h1 style="color: white;">Pengalaman peserta Mahkota Tahfizh Online.</h1>
     </div>
-    <div class="testi-grid">
+    <div class="testi-fallback">
+      <div class="testi-grid">
       <div class="testi-single reveal">
         <p class="testi-quote">"Alhamdulillah bisa sedikit-sedikit memperbaiki bacaan sesuai dengan kaidah dan hukum tajwid yang berlaku"</p>
         <div class="testi-name">Aning Widyastuti</div>
@@ -309,6 +311,16 @@
         <div class="testimonial-stars">★★★★★</div>
       </div>
     </div>
+    </div>
+    <div class="testi-dinding" data-testi-dinding="data/testimoni.json" hidden>
+      <div class="dinding-alat">
+        <input type="search" class="dinding-cari" placeholder="Cari kata, nama, atau kota…" aria-label="Cari testimoni" autocomplete="off">
+        <div class="dinding-chip" role="group" aria-label="Filter berdasarkan program"></div>
+      </div>
+      <p class="dinding-info" aria-live="polite"></p>
+      <div class="dinding-grid"></div>
+      <div class="dinding-lebih"><button type="button">Tampilkan lebih banyak</button></div>
+    </div>
     <div style="text-align: center; margin-top: 40px;">
       <a href="index.html" class="btn-ghost testi-link">Kembali ke beranda</a>
     </div>
@@ -364,5 +376,6 @@
 </footer>
 
 <script src="js/main.js?v=20261119"></script>
+<script src="js/testimoni.js?v=20261204b" defer></script>
 </body>
 </html>
