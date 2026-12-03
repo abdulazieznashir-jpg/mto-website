@@ -10,9 +10,6 @@
 .dinding-grid .testi-name { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
 .dinding-grid .testi-city { font-size: 14px; color: var(--text-tertiary, #86868B); }
 .dinding-grid .testimonial-stars { color: #E0A526; letter-spacing: 2px; margin-top: 12px; font-size: 14px; }
-.testi-meta { display: flex; flex-direction: column; align-items: center; gap: 1px; margin-top: 8px; font-size: 13px; line-height: 1.4; color: var(--text-tertiary, #86868B); }
-.testi-meta span { overflow-wrap: anywhere; }
-.testi-lama { color: #8A6427; font-weight: 600; }
 .testi-doa { font-size: 16px; line-height: 1.5; color: var(--text-secondary, #515154); margin: -10px 0 22px; overflow-wrap: anywhere; }
 .testi-doa-judul { font-weight: 600; color: #8A6427; }
 
