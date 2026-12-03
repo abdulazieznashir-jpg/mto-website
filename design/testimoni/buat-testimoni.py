@@ -17,7 +17,7 @@ import csv, json, re, sys, os, random, collections
 csv.field_size_limit(10 ** 7)
 KELUHAN = re.compile(r"\b(saran|kurang|sayang(nya)?|tolong|mohon|kendala|kecewa|lambat|telat|sulit|susah|masalah|keluhan|komplain|tapi|namun|andai|seandainya|kalau boleh)\b", re.I)
 KONTAK = re.compile(r"(\+?62|\b08)\d{7,}|https?://|www\.|@\w+", re.I)
-ALAMAT = re.compile(r"\b(jl|jalan|jln|gg|gang|rt|rw|no|nomor|blok|perum|perumahan|komplek|kompleks|komp|desa|dusun|dsn|ds|kel|kelurahan|kec|kecamatan|rumah|apartemen|apt|asrama|pondok|ponpes|pesantren|kost|kos|lantai|lt)\b\.?", re.I)
+ALAMAT = re.compile(r"\b(cluster|klaster|residence|regency|griya|graha|villa|vila|sektor|kavling|toko|smp|sma|sd|smk|mi|mts|ma|sekolah|kampus|universitas|jl|jalan|jln|gg|gang|rt|rw|no|nomor|blok|perum|perumahan|komplek|kompleks|komp|desa|dusun|dsn|ds|kel|kelurahan|kec|kecamatan|rumah|apartemen|apt|asrama|pondok|ponpes|pesantren|kost|kos|lantai|lt)\b\.?", re.I)
 KATA_BAIK = ("alhamdulillah", "bermanfaat", "membantu", "semangat", "tajwid", "ustadzah", "ustadz", "ustazah", "sabar", "mudah",
              "fleksibel", "hafalan", "bacaan", "makhraj", "muroja", "ziyadah", "tahsin", "terima kasih", "jazakumullah", "barakallah", "senang", "nyaman", "ramah")
 
