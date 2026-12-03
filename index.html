@@ -744,6 +744,7 @@
   @media(max-width:540px) { html.registration-active .flow { padding: max(14px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom)); } html.registration-active [data-step="program"] .flow-options, html.registration-active [data-step^="jenis"] .flow-options { grid-template-columns:1fr; } .journey-progress { padding-left:4px; padding-right:4px; } .journey-progress small { font-size:9px; } .journey-banner { min-height:100px; } }
 </style>
   <link rel="stylesheet" href="css/premium-ui.css?v=20261203-9">
+<link rel="stylesheet" href="css/testimoni.css?v=20261204">
 </head>
 <body>
 <a href="#konten" class="skip-link">Lewati ke konten utama</a>
@@ -1008,7 +1009,8 @@
       <div class="eyebrow">Kesan Peserta</div>
       <h2 style="color: white;">Ini kata mereka yang sudah bergabung.</h2>
     </div>
-    <div class="testi-grid">
+    <div class="testi-fallback">
+      <div class="testi-grid">
       <div class="testi-single">
         <p class="testi-quote">"Alhamdulillah, setelah mengikuti program MTO selama dua bulan, saya bisa membaca Al-Qur'an dengan lebih baik dan kekuatan Hapalan Alquran saya juga lebih baik."</p>
         <div class="testi-name">Sarlina</div>
@@ -1028,8 +1030,14 @@
         <div class="testimonial-stars">★★★★★</div>
       </div>
     </div>
+    </div>
+    <div class="testi-marquee" data-testi-marquee="data/testimoni-pilihan.json" data-total="2500" hidden>
+      <div class="testi-hitung" data-testi-hitung></div>
+      <div class="testi-baris" data-arah="kiri"></div>
+      <div class="testi-baris" data-arah="kanan"></div>
+    </div>
     <div style="text-align: center; margin-top: 32px;">
-      <a href="testimoni" class="btn-ghost testi-link">Lihat ratusan testimoni lainnya</a>
+      <a href="testimoni" class="btn-ghost testi-link">Lihat semua 2.500+ testimoni</a>
     </div>
   </div>
 </section>
@@ -2541,5 +2549,6 @@
   document.head.appendChild(s);
 })();
 </script>
+<script src="js/testimoni.js?v=20261204" defer></script>
 </body>
 </html>
