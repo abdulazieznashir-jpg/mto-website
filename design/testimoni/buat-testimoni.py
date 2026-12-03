@@ -3,14 +3,12 @@
 
 Pemakaian:  python3 -I design/testimoni/buat-testimoni.py  <berkas.csv>
 Keluaran :  data/testimoni.json          (semua testimoni yang lolos saring, untuk halaman /testimoni)
-            data/testimoni-pilihan.json  (sekitar 48 pilihan, untuk pita di halaman utama dan halaman iklan)
+
 
 Aturan penyaringan (privasi dan mutu):
 - Domisili HANYA dipakai bila berupa kota/kabupaten/provinsi. Bila memuat nama jalan, RT/RW, nomor, blok,
   perumahan, dan sejenisnya, domisili dibuang (tidak pernah ditampilkan).
 - Testimoni yang memuat nomor telepon, tautan, atau @akun dibuang.
-- Testimoni berisi kritik/saran/keluhan tidak masuk daftar pilihan (tetap boleh ada di halaman lengkap
-  hanya jika tidak bernada keluhan).
 - Isi testimoni TIDAK diubah, hanya dirapikan spasinya. Nama ditulis ulang dengan huruf kapital awal kata
   bila aslinya semua huruf besar/kecil.
 """
@@ -73,34 +71,13 @@ def main(path):
     # urutan tetap acak-tetap (seed) agar hasil sama setiap dijalankan
     random.Random(7).shuffle(semua)
 
-    # pilihan untuk halaman utama: kesan yang jelas, 70-230 huruf, tanpa nada keluhan, satu orang satu kali
-    def skor(x):
-        t = x["t"].lower()
-        s = sum(1 for k in KATA_BAIK if k in t)
-        return s + (1 if x["k"] else 0) + (1 if 90 <= len(x["t"]) <= 200 else 0)
-    kandidat = [x for x in semua if x["p"] != "doa" and 70 <= len(x["t"]) <= 230 and not KELUHAN.search(x["t"])]
-    kandidat.sort(key=skor, reverse=True)
-    pilihan, nama_dipakai, per_program = [], set(), collections.Counter()
-    batas = {"tahsin": 14, "ziyadah": 14, "muroja'ah": 14, "umum": 14}
-    for x in kandidat:
-        kn = x["n"].lower()
-        if kn in nama_dipakai or per_program[x["p"]] >= batas.get(x["p"], 10):
-            continue
-        pilihan.append(x); nama_dipakai.add(kn); per_program[x["p"]] += 1
-        if len(pilihan) >= 48:
-            break
-    random.Random(11).shuffle(pilihan)
-
     os.makedirs("data", exist_ok=True)
     tulis = lambda nama, isi: open(nama, "w", encoding="utf-8").write(json.dumps(isi, ensure_ascii=False, separators=(",", ":")))
     tulis("data/testimoni.json", semua)
-    tulis("data/testimoni-pilihan.json", pilihan)
-    print("CSV:", len(baris), "| lolos saring:", len(semua), "| pilihan:", len(pilihan))
-    print("per program (semua):", dict(collections.Counter(x["p"] for x in semua)))
-    print("per program (pilihan):", dict(per_program))
+    print("CSV:", len(baris), "| lolos saring:", len(semua))
+    print("per program:", dict(collections.Counter(x["p"] for x in semua)))
     print("domisili dibuang (alamat/terlalu panjang):", sum(1 for x in semua if not x["k"]))
-    for nama in ("data/testimoni.json", "data/testimoni-pilihan.json"):
-        print(nama, os.path.getsize(nama) // 1024, "KB")
+    print("data/testimoni.json", os.path.getsize("data/testimoni.json") // 1024, "KB")
 
 
 if __name__ == "__main__":
