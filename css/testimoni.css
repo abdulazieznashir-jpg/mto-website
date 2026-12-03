@@ -88,3 +88,8 @@
 .dinding-tema button:disabled { opacity: .35; cursor: default; }
 .dinding-tema button:focus-visible { outline: 3px solid rgba(255, 200, 61, .6); outline-offset: 2px; }
 .tk-sorot { background: #FBE8B0; color: inherit; border-radius: 4px; padding: 0 2px; }
+
+/* doa digabung di kartu yang sama dengan kesan */
+.tk-doa { border-top: 1px dashed rgba(201, 147, 34, .4); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+.tk-doa-judul { font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #8A6427; }
+.tk-doa-isi { margin: 0; font-size: 15.5px; line-height: 1.5; color: #3A3225; font-style: italic; overflow-wrap: anywhere; }

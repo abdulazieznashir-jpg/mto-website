@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mengubah CSV testimoni peserta menjadi dua berkas JSON untuk website.
+"""Mengubah CSV testimoni peserta menjadi berkas JSON untuk website.
 
 Pemakaian:  python3 -I design/testimoni/buat-testimoni.py  <berkas.csv>
 Keluaran :  data/testimoni.json          (semua testimoni yang lolos saring, untuk halaman /testimoni)
@@ -57,7 +57,7 @@ def program(kolom, file):
 
 def main(path):
     baris = list(csv.DictReader(open(path, encoding="utf-8-sig", newline="")))
-    semua, lihat = [], set()
+    orang, lihat = {}, set()      # kesan dan doa dari orang yang sama (nama + berkas) digabung jadi satu kartu
     for r in baris:
         teks = rapi_spasi(r["testimoni"])
         nama = kapital(r["nama"])
@@ -67,7 +67,22 @@ def main(path):
         if kunci in lihat:
             continue
         lihat.add(kunci)
-        semua.append({"n": nama, "k": bersihkan_domisili(r["domisili"]), "t": teks, "p": program(r["kolom"], r["file"])})
+        doa = "doa" in r["kolom"].lower()
+        kk = (nama.lower(), r["file"])
+        o = orang.setdefault(kk, {"n": nama, "k": "", "t": "", "d": "", "p": "umum"})
+        o["k"] = o["k"] or bersihkan_domisili(r["domisili"])
+        if doa:
+            o["d"] = (o["d"] + " " + teks).strip()
+        else:
+            o["t"] = (o["t"] + " " + teks).strip()
+            o["p"] = program(r["kolom"], r["file"])
+    semua = []
+    for o in orang.values():
+        if not o["t"]:
+            o["p"] = "doa"        # hanya menulis doa
+        if not o["d"]:
+            del o["d"]
+        semua.append(o)
     # urutan tetap acak-tetap (seed) agar hasil sama setiap dijalankan
     random.Random(7).shuffle(semua)
 

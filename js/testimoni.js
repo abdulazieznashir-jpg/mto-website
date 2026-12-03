@@ -6,9 +6,10 @@
 (function () {
   var LABEL = { tahsin: 'Tahsin', ziyadah: 'Ziyadah', "muroja'ah": "Muroja'ah", doa: 'Doa & harapan', umum: 'Kesan umum' };
 
-  /* Tema yang paling sering disebut peserta. Pola disusun dari analisis frekuensi kata di 1.943 testimoni
-     (tidak termasuk "doa"). Setiap tema memuat variasi ejaan yang dipakai peserta. */
+  /* Tema yang paling sering disebut peserta. Pola disusun dari analisis frekuensi kata di ribuan testimoni.
+     "Doa untuk program" menampilkan siapa saja yang menulis doa (doa digabung dengan kesan dari orang yang sama). Setiap tema memuat variasi ejaan yang dipakai peserta. */
   var TEMA = [
+    { id: 'doa',       label: 'Doa untuk program',       re: null },
     { id: 'semangat',  label: 'Semangat & termotivasi',  re: /semangat|termotivasi|motivasi|bersemangat|memotivasi/i },
     { id: 'manfaat',   label: 'Bermanfaat & membantu',   re: /bermanfaat|membantu|terbantu|berfaedah|sangat berguna/i },
     { id: 'istiqomah', label: 'Istiqomah & rutin',       re: /istiqomah|istiqamah|konsisten|rutin|teratur|disiplin|terjadwal/i },
@@ -34,15 +35,23 @@
     k.style.margin = '0';
     k.appendChild(el('div', 'tk-bintang', '★★★★★'));
     if (tampilLabel && LABEL[x.p]) k.appendChild(el('span', 'tk-label', LABEL[x.p]));
-    var q = el('blockquote', 'tk-isi');
-    q.style.margin = '0';
-    var m = sorot ? sorot.exec(x.t) : null;
-    if (m && m[0]) {
-      q.appendChild(document.createTextNode(x.t.slice(0, m.index)));
-      q.appendChild(el('mark', 'tk-sorot', m[0]));
-      q.appendChild(document.createTextNode(x.t.slice(m.index + m[0].length)));
-    } else q.textContent = x.t;
-    k.appendChild(q);
+    if (x.t) {
+      var q = el('blockquote', 'tk-isi');
+      q.style.margin = '0';
+      var m = sorot ? sorot.exec(x.t) : null;
+      if (m && m[0]) {
+        q.appendChild(document.createTextNode(x.t.slice(0, m.index)));
+        q.appendChild(el('mark', 'tk-sorot', m[0]));
+        q.appendChild(document.createTextNode(x.t.slice(m.index + m[0].length)));
+      } else q.textContent = x.t;
+      k.appendChild(q);
+    }
+    if (x.d) {
+      var dd = el('div', 'tk-doa');
+      dd.appendChild(el('span', 'tk-doa-judul', 'Doa untuk program'));
+      dd.appendChild(el('p', 'tk-doa-isi', x.d));
+      k.appendChild(dd);
+    }
     var pem = el('figcaption', 'tk-pemberi');
     pem.appendChild(el('span', 'tk-nama', x.n));
     if (x.k) pem.appendChild(el('span', 'tk-kota', x.k));
@@ -70,7 +79,7 @@
       var cari = root.querySelector('.dinding-cari');
       var chip = root.querySelector('.dinding-chip');
       var cadangan = root.parentNode.querySelector('.testi-fallback');
-      var urutan = ['semua', 'tahsin', 'ziyadah', "muroja'ah", 'doa', 'umum'];
+      var urutan = ['semua', 'tahsin', 'ziyadah', "muroja'ah", 'umum'];
       var cacah = { semua: data.length };
       data.forEach(function (x) { cacah[x.p] = (cacah[x.p] || 0) + 1; });
       var filter = 'semua', temaAktif = '', kata = '', tampil = 0, hasil = [];
@@ -80,7 +89,7 @@
       var judulTema = el('div', 'dinding-tema-judul', 'Yang paling sering disebut peserta:');
       alat.appendChild(judulTema); alat.appendChild(kotakTema);
       // tiap testimoni diberi penanda tema sekali saja (bitmask) supaya penyaringan dan penghitungan cepat
-      data.forEach(function (x) { x.m = 0; if (x.p !== 'doa') TEMA.forEach(function (t, i) { if (t.re.test(x.t)) x.m |= (1 << i); }); });
+      data.forEach(function (x) { x.m = 0; TEMA.forEach(function (t, i) { if (t.re ? (x.t && t.re.test(x.t)) : !!x.d) x.m |= (1 << i); }); });
       var tombolTema = {};
       TEMA.forEach(function (t, i) {
         var b = el('button', null, t.label);
@@ -88,7 +97,7 @@
         tombolTema[t.id] = { el: b, bit: 1 << i };
         kotakTema.appendChild(b);
       });
-      function cocokKata(x, q) { return !q || (x.t + ' ' + x.n + ' ' + x.k).toLowerCase().indexOf(q) >= 0; }
+      function cocokKata(x, q) { return !q || ((x.t || '') + ' ' + (x.d || '') + ' ' + x.n + ' ' + x.k).toLowerCase().indexOf(q) >= 0; }
       function hitungTema() {
         var q = kata.trim().toLowerCase(), cacahT = {};
         TEMA.forEach(function (t) { cacahT[t.id] = 0; });
@@ -103,8 +112,6 @@
           tb.el.disabled = !cacahT[t.id] && temaAktif !== t.id;
           kotakTema.appendChild(tb.el);
         });
-        var sembunyi = filter === 'doa';
-        kotakTema.hidden = sembunyi; judulTema.hidden = sembunyi;
       }
 
       chip.textContent = '';
@@ -117,7 +124,7 @@
 
       function saring() {
         var q = kata.trim().toLowerCase();
-        var bit = temaAktif && filter !== 'doa' ? tombolTema[temaAktif].bit : 0;
+        var bit = temaAktif ? tombolTema[temaAktif].bit : 0;
         hasil = data.filter(function (x) {
           if (filter !== 'semua' && x.p !== filter) return false;
           if (bit && !(x.m & bit)) return false;
@@ -131,7 +138,7 @@
       function tambah() {
         var akhir = Math.min(hasil.length, tampil + UKURAN);
         var frag = document.createDocumentFragment();
-        var sorot = temaAktif && filter !== 'doa' ? TEMA.filter(function (t) { return t.id === temaAktif; })[0].re : null;
+        var sorot = temaAktif ? TEMA.filter(function (t) { return t.id === temaAktif; })[0].re : null;
         for (var i = tampil; i < akhir; i++) frag.appendChild(kartu(hasil[i], filter === 'semua', sorot));
         grid.appendChild(frag);
         tampil = akhir;
