@@ -1219,30 +1219,31 @@ html.registration-active .flow-step[data-step="data"] .cek-form { margin-top: 20
   font-size: clamp(19px, 5.4vw, 32px); font-weight: 700; line-height: 1.1; letter-spacing: -.025em;
 }
 
-/* Semua kartu pilihan di alur pendaftaran: bentuk asli + garis emas ganda
-   (garis luar emas bergradasi 3px, garis dalam tipis), setebal bingkai judul. */
-#cek .flow-option {
+/* Semua kartu pilihan di alur pendaftaran (.flow-option dan .journey-day):
+   garis emas ganda dengan ketebalan IDENTIK di keempat sisi dan di semua keadaan.
+   - garis luar : 3px emas (border), gradasi hanya kiri-kanan sehingga atas = bawah
+   - celah krem : 2px, garis dalam tipis 1.2px
+   Keadaan hover/dipilih hanya mengubah warna & bayangan luar, bukan tebal garis. */
+#cek .flow-option, #cek .journey-day {
+  --emas: linear-gradient(90deg, #C99322 0%, #F0C95C 50%, #C99322 100%);
+  --isi: #FFFDF7;
   border: 3px solid transparent;
   border-radius: 20px;
-  background:
-    linear-gradient(#FFFDF7, #FFFDF7) padding-box,
-    linear-gradient(135deg, #F6D67A 0%, #C99322 38%, #F2CE6A 62%, #B67C17 100%) border-box;
-  box-shadow: inset 0 0 0 2px #FFFDF7, inset 0 0 0 3.2px rgba(201, 147, 34, .55), 0 4px 12px rgba(120, 82, 18, .08);
+  background: linear-gradient(var(--isi), var(--isi)) padding-box, var(--emas) border-box;
+  box-shadow: inset 0 0 0 2px var(--isi), inset 0 0 0 3.2px rgba(201, 147, 34, .6), 0 4px 12px rgba(120, 82, 18, .08);
   transition: box-shadow .2s ease, transform .2s ease;
 }
-#cek .flow-option:hover {
-  background:
-    linear-gradient(#FFFBF0, #FFFBF0) padding-box,
-    linear-gradient(135deg, #F6D67A 0%, #C99322 38%, #F2CE6A 62%, #B67C17 100%) border-box;
-  box-shadow: inset 0 0 0 2px #FFFBF0, inset 0 0 0 3.2px rgba(201, 147, 34, .6), 0 8px 18px rgba(150, 100, 20, .16);
+#cek .flow-option:hover, #cek .journey-day:hover {
+  --isi: #FFFBF0;
+  box-shadow: inset 0 0 0 2px var(--isi), inset 0 0 0 3.2px rgba(201, 147, 34, .6), 0 8px 18px rgba(150, 100, 20, .16);
 }
-#cek .flow-option[aria-pressed="true"], #cek .flow-option.selected, #cek .flow-option.is-selected, #cek .flow-option.suggested {
-  background:
-    linear-gradient(#FFF5DC, #FFF5DC) padding-box,
-    linear-gradient(135deg, #F8DC80 0%, #B88213 38%, #F0C95C 62%, #A56E0E 100%) border-box;
-  box-shadow: inset 0 0 0 2px #FFF5DC, inset 0 0 0 3.2px rgba(184, 130, 19, .7), 0 0 0 3px rgba(214, 160, 40, .18), 0 8px 18px rgba(150, 100, 20, .18);
+#cek .flow-option[aria-pressed="true"], #cek .flow-option.selected, #cek .flow-option.is-selected, #cek .flow-option.suggested,
+#cek .journey-day[aria-pressed="true"], #cek .journey-day.selected {
+  --emas: linear-gradient(90deg, #B88213 0%, #E8BA46 50%, #B88213 100%);
+  --isi: #FFF5DC;
+  box-shadow: inset 0 0 0 2px var(--isi), inset 0 0 0 3.2px rgba(184, 130, 19, .7), 0 0 0 3px rgba(214, 160, 40, .18), 0 8px 18px rgba(150, 100, 20, .18);
 }
-#cek .flow-option:active { transform: scale(.99); }
-#cek .flow-option:focus-visible { outline: none; box-shadow: inset 0 0 0 2px #FFFDF7, inset 0 0 0 3.2px rgba(201, 147, 34, .7), 0 0 0 4px rgba(214, 160, 40, .35); }
+#cek .flow-option:active, #cek .journey-day:active { transform: scale(.99); }
+#cek .flow-option:focus-visible, #cek .journey-day:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--isi), inset 0 0 0 3.2px rgba(201, 147, 34, .7), 0 0 0 4px rgba(214, 160, 40, .35); }
 .flow-brand .flow-brand-logo { display: block; width: auto; height: 34px; flex: none; }
 #cek .flow-brand .flow-brand-logo { height: clamp(26px, 7.4vw, 36px); }
