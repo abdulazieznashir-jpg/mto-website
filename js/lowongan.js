@@ -165,13 +165,17 @@
     }
   };
 
+  // ringkas = kalimat pembuka (selalu tampil); isi = rincian yang dibuka lewat tombol "buka".
+  // Teks diambil apa adanya dari versi sebelumnya; hanya dipecah, tidak diubah.
   var Q1 = {
     judul: 'Pertanyaan 1 dari 2',
     tanya: 'Manakah yang menurut Anda lebih tepat terkait hukum musik?',
     opsi: [
       {
         kepala: 'Musik itu mubah atau diperbolehkan',
-        isi: ['Musik mubah (boleh) selama tidak bertentangan dengan hukum syara\'. Hukumnya bisa berubah menjadi haram bila ada faktor eksternal yang membawa keburukan, misalnya:',
+        ringkas: 'Musik mubah (boleh) selama tidak bertentangan dengan hukum syara\'.',
+        buka: 'Lihat penjelasan',
+        isi: ['Hukumnya bisa berubah menjadi haram bila ada faktor eksternal yang membawa keburukan, misalnya:',
           '• Musik yang merangsang birahi atau syahwat',
           '• Musik dengan lirik yang mengandung kemungkaran',
           '• Musik yang disertai hal buruk seperti mabuk-mabukan',
@@ -181,8 +185,9 @@
       },
       {
         kepala: 'Musik itu haram',
-        isi: ['Sebagian ulama berpendapat musik haram berdasarkan dalil-dalil tertentu:',
-          '• Dalil Al-Qur\'an: surah Luqman ayat 6 tentang "lahw al-hadith" (perkataan yang melalaikan), yang oleh sebagian ulama ditafsirkan sebagai larangan terhadap musik.',
+        ringkas: 'Sebagian ulama berpendapat musik haram berdasarkan dalil-dalil tertentu.',
+        buka: 'Lihat dalil',
+        isi: ['• Dalil Al-Qur\'an: surah Luqman ayat 6 tentang "lahw al-hadith" (perkataan yang melalaikan), yang oleh sebagian ulama ditafsirkan sebagai larangan terhadap musik.',
           '• Hadis: Nabi ﷺ bersabda, "Akan ada dari umatku suatu kaum yang menghalalkan zina, sutra, khamr, dan alat musik." (HR. Bukhari). Ulama yang melarang musik menafsirkan "alat musik" di sini sebagai larangan.'],
         jawab: 'Musik itu haram', ke: 'q2'
       }
@@ -195,12 +200,12 @@
     opsi: [
       {
         kepala: 'Mengambil ilmu dari semua ustadz',
-        isi: ['Mengambil ilmu agama dari semua ustadz dengan kaidah "ambil yang baik, buang yang buruk": menerapkan yang baik dan meninggalkan ajaran yang buruk.'],
+        ringkas: 'Mengambil ilmu agama dari semua ustadz dengan kaidah "ambil yang baik, buang yang buruk": menerapkan yang baik dan meninggalkan ajaran yang buruk.',
         jawab: 'Mengambil ilmu agama dari semua ustadz (ambil baiknya, buang buruknya)', ke: 'pengajar_2'
       },
       {
         kepala: 'Selektif dalam memilih guru',
-        isi: ['Selektif dalam memilih guru, yaitu hanya mengambil ilmu dari ustadz yang membawakan dalil dari Al-Qur\'an dan As-Sunnah sesuai pemahaman para salafus shalih.'],
+        ringkas: 'Selektif dalam memilih guru, yaitu hanya mengambil ilmu dari ustadz yang membawakan dalil dari Al-Qur\'an dan As-Sunnah sesuai pemahaman para salafus shalih.',
         jawab: 'Selektif dalam memilih guru (dalil Al-Qur\'an dan As-Sunnah sesuai pemahaman salafus shalih)', ke: 'pengajar_1'
       }
     ]
@@ -236,24 +241,100 @@
   function gambarPilih() { jawabanPenyaring = {}; tampil('viewPilih'); }
 
   /* ---------- Pertanyaan penyaring ---------- */
+  // Kartu pilihan: seluruh kartu bisa diketuk, satu tombol "Lanjut" di bawah.
+  var IKON_CEKLIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var IKON_PANAH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
   function tampilQuiz(q) {
     var box = $('viewQuiz');
     box.textContent = '';
+    var nomor = q === Q2 ? 2 : 1;
+
+    var langkah = el('div', 'low-langkah low-langkah-kuis');
+    langkah.setAttribute('role', 'progressbar');
+    langkah.setAttribute('aria-valuemin', '1');
+    langkah.setAttribute('aria-valuemax', '2');
+    langkah.setAttribute('aria-valuenow', String(nomor));
+    langkah.setAttribute('aria-label', q.judul);
+    var isiBar = el('div', 'low-langkah-isi');
+    [1, 2].forEach(function (n) { isiBar.appendChild(el('i', n <= nomor ? 'aktif' : '')); });
+    langkah.appendChild(isiBar);
+    box.appendChild(langkah);
+
     box.appendChild(el('div', 'eyebrow', q.judul));
-    box.appendChild(el('h2', 'low-h2', q.tanya));
-    q.opsi.forEach(function (o) {
-      var kartu = el('div', 'low-opsi');
-      kartu.appendChild(el('h3', null, o.kepala));
-      o.isi.forEach(function (p) { kartu.appendChild(el('p', null, p)); });
-      var b = el('button', 'btn btn-primary', 'Saya setuju dengan pendapat ini');
-      b.type = 'button';
-      b.addEventListener('click', function () {
-        jawabanPenyaring[q.tanya] = o.jawab;
-        if (o.ke === 'q2') pindah(function () { tampilQuiz(Q2); tampil('viewQuiz'); });
-        else pindah(function () { bukaForm(o.ke); });
-      });
-      kartu.appendChild(b);
-      box.appendChild(kartu);
+    var judulId = 'kuisTanya' + nomor;
+    var h2 = el('h2', 'low-h2', q.tanya);
+    h2.id = judulId;
+    box.appendChild(h2);
+
+    var grup = el('div', 'low-opsi-grup');
+    grup.setAttribute('role', 'radiogroup');
+    grup.setAttribute('aria-labelledby', judulId);
+    box.appendChild(grup);
+
+    var lanjut = el('button', 'btn btn-primary btn-lg', 'Lanjut');
+    lanjut.type = 'button';
+    lanjut.disabled = true;
+    var pilihan = null;
+    var sebelumnya = jawabanPenyaring[q.tanya];
+
+    function pilih(o, kartu) {
+      pilihan = o;
+      Array.prototype.forEach.call(grup.children, function (k) { k.classList.toggle('terpilih', k === kartu); });
+      lanjut.disabled = false;
+    }
+
+    q.opsi.forEach(function (o, i) {
+      var kartu = el('label', 'low-opsi');
+      var radio = el('input');
+      radio.type = 'radio'; radio.name = 'kuis' + nomor; radio.value = String(i);
+      radio.className = 'low-opsi-radio';
+      kartu.appendChild(radio);
+      kartu.appendChild(el('span', 'low-opsi-tanda')).innerHTML = IKON_CEKLIS; // ikon tetap (konstanta), bukan input pengguna
+
+      var badan = el('div', 'low-opsi-badan');
+      badan.appendChild(el('h3', null, o.kepala));
+      badan.appendChild(el('p', 'low-opsi-ringkas', o.ringkas));
+
+      if (o.isi && o.isi.length) {
+        var panel = el('div', 'low-opsi-rinci');
+        panel.id = 'rinci' + nomor + '_' + i;
+        panel.hidden = true;
+        o.isi.forEach(function (p) { panel.appendChild(el('p', null, p)); });
+        var tombol = el('button', 'low-opsi-buka');
+        tombol.type = 'button';
+        tombol.setAttribute('aria-expanded', 'false');
+        tombol.setAttribute('aria-controls', panel.id);
+        var tulisan = el('span', null, o.buka || 'Lihat selengkapnya');
+        tombol.appendChild(tulisan);
+        tombol.insertAdjacentHTML('beforeend', IKON_PANAH);
+        tombol.addEventListener('click', function () {
+          var buka = panel.hidden;
+          panel.hidden = !buka;
+          tombol.setAttribute('aria-expanded', String(buka));
+          tombol.classList.toggle('terbuka', buka);
+          tulisan.textContent = buka ? 'Sembunyikan' : (o.buka || 'Lihat selengkapnya');
+        });
+        badan.appendChild(tombol);
+        badan.appendChild(panel);
+      }
+      kartu.appendChild(badan);
+      radio.addEventListener('change', function () { if (radio.checked) pilih(o, kartu); });
+      grup.appendChild(kartu);
+      if (sebelumnya && sebelumnya === o.jawab) { radio.checked = true; pilih(o, kartu); }
+    });
+
+    var bar = el('div', 'low-lanjut');
+    bar.appendChild(lanjut);
+    box.appendChild(bar);
+
+    lanjut.addEventListener('click', function () {
+      if (!pilihan) return;
+      var o = pilihan;
+      jawabanPenyaring[q.tanya] = o.jawab;
+      if (q === Q1 && o.ke !== 'q2') delete jawabanPenyaring[Q2.tanya]; // jangan bawa jawaban Q2 lama
+      if (o.ke === 'q2') pindah(function () { tampilQuiz(Q2); tampil('viewQuiz'); });
+      else pindah(function () { bukaForm(o.ke); });
     });
   }
 

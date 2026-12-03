@@ -95,11 +95,29 @@
   .low-pesan.ok { color: #248A3D; }
   .low-form .btn-lg { width: 100%; margin-top: 10px; }
 
-  /* Pilihan jawaban penyaring */
-  .low-opsi { background: var(--lw-kartu); border-radius: 22px; padding: 24px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
-  .low-opsi h3 { margin: 0 0 10px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  /* Pilihan jawaban penyaring: kartu pilihan yang bisa diketuk */
+  .low-langkah-kuis { top: 64px; margin-bottom: 14px; }
+  .low-opsi-grup { display: grid; gap: 14px; }
+  .low-opsi { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 14px; align-items: start; background: var(--lw-kartu); border: 2px solid transparent; border-radius: 22px; padding: 20px; box-shadow: 0 1px 2px rgba(0,0,0,.04); cursor: pointer; transition: border-color .2s, background .2s, box-shadow .2s; -webkit-tap-highlight-color: transparent; }
+  .low-opsi:hover { border-color: color-mix(in srgb, var(--lw-merek) 35%, transparent); }
+  .low-opsi.terpilih { border-color: var(--lw-merek); background: var(--lw-merek-lembut); box-shadow: 0 2px 10px color-mix(in srgb, var(--lw-merek) 16%, transparent); }
+  .low-opsi:has(.low-opsi-radio:focus-visible) { outline: 3px solid color-mix(in srgb, var(--lw-merek) 45%, transparent); outline-offset: 2px; }
+  .low-opsi-radio { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .low-opsi-tanda { width: 26px; height: 26px; margin-top: 1px; border-radius: 50%; border: 2px solid #C7C7CC; display: grid; place-items: center; color: transparent; background: var(--lw-kartu); transition: background .2s, border-color .2s, color .2s; }
+  .low-opsi-tanda svg { width: 15px; height: 15px; }
+  .low-opsi.terpilih .low-opsi-tanda { background: var(--lw-merek); border-color: var(--lw-merek); color: #fff; }
+  .low-opsi-badan { min-width: 0; }
+  .low-opsi h3 { margin: 0 0 6px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
   .low-opsi p { margin: 0 0 10px; line-height: 1.6; font-size: 16px; color: var(--lw-teks2); }
-  .low-opsi .btn { margin-top: 10px; width: 100%; }
+  .low-opsi .low-opsi-ringkas { margin-bottom: 8px; }
+  .low-opsi-buka { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 8px 0; min-height: 44px; font: inherit; font-size: 15px; font-weight: 600; color: var(--lw-merek); cursor: pointer; }
+  .low-opsi-buka svg { width: 16px; height: 16px; transition: transform .2s; }
+  .low-opsi-buka.terbuka svg { transform: rotate(180deg); }
+  .low-opsi-rinci { border-top: 1px solid var(--lw-garis); margin-top: 4px; padding-top: 12px; }
+  .low-opsi-rinci p:last-child { margin-bottom: 0; }
+  .low-lanjut { position: sticky; bottom: 0; z-index: 4; margin: 18px -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--lw-bg) 88%, transparent); backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px); }
+  .low-lanjut .btn { width: 100%; }
+  .low-lanjut .btn:disabled { background: #C7C7CC; color: #fff; cursor: not-allowed; opacity: 1; }
 
   /* Sukses */
   .low-sukses { text-align: center; background: var(--lw-kartu); border-radius: 26px; padding: 44px 26px; }
@@ -115,7 +133,10 @@
     .low-stat svg { margin: 0; }
     .low-stat strong { font-size: 26px; }
     .low-stat span { margin: 0; }
-    .low-kartu, .low-opsi, .low-sukses { padding: 22px; }
+    .low-kartu, .low-sukses { padding: 22px; }
+    .low-opsi { padding: 18px; gap: 12px; }
+    .low-page:has(#viewQuiz:not([hidden])) { padding-top: 84px; }
+    .low-opsi h3 { font-size: 19px; }
     .low-langkah { margin-left: -16px; margin-right: -16px; }
   }
 </style>
@@ -319,6 +340,6 @@
 </footer>
 
 <script src="js/main.js?v=20261119"></script>
-<script src="js/lowongan.js?v=20261201"></script>
+<script src="js/lowongan.js?v=20261203"></script>
 </body>
 </html>
