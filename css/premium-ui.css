@@ -1183,7 +1183,7 @@ html.registration-active .flow-step[data-step="data"] .cek-form { margin-top: 20
   /* Pita kepala ditampilkan utuh (ujung membulat), tinggi mengikuti lebar layar */
   position: relative; width: 100%; max-width: 600px; height: auto; min-height: 0; aspect-ratio: 2173 / 370;
   margin: 0 auto 14px; padding: 0; display: flex; align-items: center; justify-content: center;
-  background: url("../img/ornamen/pita-kepala.webp") center / contain no-repeat;
+  background: url("../img/ornamen/pita-kepala.webp?v=20261203b") center / contain no-repeat;
 }
 #cek .flow-top::before { content: none; }
 #cek .flow-top { background-color: transparent; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -1203,7 +1203,7 @@ html.registration-active .flow-step[data-step="data"] .cek-form { margin-top: 20
   position: relative; display: block; isolation: isolate; overflow: visible;
   width: 100%; max-width: 600px; height: auto; min-height: 0; aspect-ratio: 2175 / 494;
   margin: 0 auto 18px; padding: 0; border-radius: 0;
-  background: url("../img/ornamen/bingkai-judul.webp") center / contain no-repeat;
+  background: url("../img/ornamen/bingkai-judul.webp?v=20261203b") center / contain no-repeat;
 }
 #cek .flow-hero--judul::before, #cek .flow-hero--judul::after { content: none; }
 #cek .flow-hero--judul .flow-hero-art { display: none; }
@@ -1231,7 +1231,7 @@ html.registration-active .flow-step[data-step="data"] .cek-form { margin-top: 20
   display: flex; align-items: center; gap: 0;
   padding: 0 calc(var(--h) * 76 / 589 + 10px) 0 calc(var(--h) * 640 / 589 + 8px);
   border: 0; border-radius: 0; box-shadow: none; text-align: left; background-color: transparent;
-  background-image: url("../img/ornamen/opsi-kiri.webp"), url("../img/ornamen/opsi-kanan.webp");
+  background-image: url("../img/ornamen/opsi-kiri.webp?v=20261203b"), url("../img/ornamen/opsi-kanan.webp?v=20261203b");
   background-position: left center, right center; background-size: auto 100%, auto 100%; background-repeat: no-repeat, no-repeat;
   transition: filter .2s ease, transform .2s ease;
 }
@@ -1239,7 +1239,7 @@ html.registration-active .flow-step[data-step="data"] .cek-form { margin-top: 20
 #cek [data-step^="jenis"] .flow-option::before {      /* garis lurus di antara ujung kiri dan kanan */
   content: ""; position: absolute; z-index: -1; top: 0; bottom: 0;
   left: calc(var(--h) * 760 / 589 - 1px); right: calc(var(--h) * 251 / 589 - 1px);
-  background: url("../img/ornamen/opsi-tengah.webp") left center / auto 100% repeat-x;
+  background: url("../img/ornamen/opsi-tengah.webp?v=20261203b") left center / auto 100% repeat-x;
 }
 #cek [data-step="program"] .flow-option-icon,
 #cek [data-step^="jenis"] .flow-option-icon { display: none; }
