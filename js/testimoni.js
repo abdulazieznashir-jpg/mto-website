@@ -55,13 +55,6 @@
     }
     k.appendChild(el('div', 'testi-name', x.n));
     if (x.k) k.appendChild(el('div', 'testi-city', x.k));
-    // kelas yang diikuti dan lama bergabung (dari nama berkas rekap; hanya tampil bila tercatat)
-    if (x.kl || x.b) {
-      var meta = el('div', 'testi-meta');
-      if (x.kl) x.kl.split(' · ').forEach(function (bag) { meta.appendChild(el('span', null, bag)); });
-      if (x.b) meta.appendChild(el('span', 'testi-lama', x.b + ' bulan bersama MTO'));
-      k.appendChild(meta);
-    }
     k.appendChild(el('div', 'testimonial-stars', '★★★★★'));
     return k;
   }

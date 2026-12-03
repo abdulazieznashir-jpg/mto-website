@@ -110,33 +110,6 @@ def urutkan(semua):
     return pilihan + sisa
 
 
-def info_berkas(file):
-    """Dari nama berkas rekap: (periode, nama kelas, nama pengajar). Periode = bulan ke-berapa program berjalan
-    (satu periode = satu bulan). Nilai yang tidak tercantum di nama berkas menjadi None/""."""
-    m = re.search(r"\(P(\d+)\)|Mahkota #P?(\d+) _", file)
-    periode = int(m.group(1) or m.group(2)) if m else None
-    f = file.lower()
-    if "pra tahsin" in f: kelas = "Pra Tahsin"
-    elif "private" in f: kelas = "Privat"
-    elif "muroja" in f: kelas = "Muroja'ah"
-    elif "tahsin" in f: kelas = "Tahsin"
-    elif "ziyadah" in f or "akhwat" in f: kelas = "Ziyadah"
-    elif "mahkota.to" in f or "ikhwan" in f: kelas = "Tahfidz"
-    else: kelas = ""
-    g = re.search(r"\b(Ustadzah|Ust\.)\s+(.+?)\.xlsx$", file)
-    guru = ""
-    if g:
-        nama = re.sub(r"(?<=[a-z])_(?=[a-z])", "'", g.group(2))          # Sab_ul -> Sab'ul, Muthi_ah -> Muthi'ah
-        nama = re.sub(r"\s*(\(\w*\d*\)?|\+ ?\d+|_)\s*", " ", nama)
-        nama = re.sub(r"\s+", " ", nama).strip(" ,")
-        guru = ("Ustadzah " if g.group(1) == "Ustadzah" else "Ustadz ") + nama
-    return periode, kelas, guru
-
-
-def kunci_nama(nama):
-    return re.sub(r"[^a-z]+", " ", nama.lower()).strip()
-
-
 def main(path):
     baris = list(csv.DictReader(open(path, encoding="utf-8-sig", newline="")))
     orang, lihat = {}, set()      # kesan dan doa dari orang yang sama (nama + berkas) digabung jadi satu kartu
@@ -158,22 +131,9 @@ def main(path):
         else:
             o["t"] = (o["t"] + " " + teks).strip()
             o["p"] = program(r["kolom"], r["file"])
-    # Lama bergabung: periode berkas ini dikurangi periode paling awal orang yang sama (nama lengkap, minimal 2 kata)
-    # di seluruh rekap, ditambah 1. Hanya dihitung bila keduanya tercantum; ini batas bawah (rekap lama bisa tidak lengkap).
-    awal = {}
-    for r in baris:
-        p = info_berkas(r["file"])[0]
-        kn = kunci_nama(r["nama"])
-        if p and len(kn.split()) >= 2:
-            awal[kn] = min(awal.get(kn, p), p)
     semua = []
     for o in orang.values():
-        periode, kelas, guru = info_berkas(o.pop("_f"))
-        if kelas:
-            o["kl"] = "Kelas " + kelas + (" · " + guru if guru else "")
-        kn = kunci_nama(o["n"])
-        if periode and kn in awal and periode - awal[kn] + 1 >= 2:
-            o["b"] = periode - awal[kn] + 1
+        o.pop("_f")
         if not o["t"]:
             o["p"] = "doa"        # hanya menulis doa
         if not o["d"]:
