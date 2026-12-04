@@ -85,6 +85,10 @@
   .pm-langkah li.sorot + li { border-top: 0; }
   .pm-lunas-judul { font-size: 18px; font-weight: 700; color: #1F5130; text-transform: none; letter-spacing: 0; margin: 0 0 6px; }
   .pm-lunas-ikon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #1F7A3A; color: #fff; font-size: 15px; font-weight: 700; margin-right: 8px; vertical-align: middle; }
+  .pm-oto { border-color: #8B6E4E; }
+  .pm-oto-judul { font-size: 17px; font-weight: 600; color: #1D1D1F; margin: 0 0 4px; }
+  .pm-oto-uji { display: inline-block; font-size: 12px; font-weight: 600; color: #8A5A00; background: #FFF4D6; border-radius: 6px; padding: 2px 8px; margin-bottom: 8px; }
+  .pm-atau { text-align: center; font-size: 13px; color: #86868B; margin: 4px 0 14px; }
   .pm-hint-tombol { font-size: 13px; color: #86868B; text-align: center; margin: 0 0 8px; }
   .pm-pesan.galat { color: #C62828; background: #FFF5F5; border: 1px solid #F0C4C4; border-radius: 12px; padding: 10px 12px; }
   .pm-nominal[hidden] { display: none; }
@@ -141,6 +145,15 @@
       <p>Hubungi admin untuk dibukakan kembali.</p>
       <a class="pm-wa-batas" id="waHabis" target="_blank" rel="noopener" data-teks="Assalamu%27alaikum%2C%20saya%20ingin%20menanyakan%20pendaftaran%20MTO.">Hubungi admin lewat WhatsApp</a>
     </section>
+
+    <!-- Keadaan 1: bayar otomatis lewat Midtrans (tampil hanya jika akun Midtrans sudah aktif) -->
+    <section class="pm-kartu pm-oto" id="otoBox" hidden>
+      <span class="pm-oto-uji" id="otoUji" hidden>Mode uji coba: tidak ada uang sungguhan</span>
+      <p class="pm-oto-judul">Bayar otomatis, langsung terkonfirmasi</p>
+      <p class="pm-kecil" style="margin-top:0">QRIS (semua e-wallet &amp; m-banking), GoPay, ShopeePay, atau Virtual Account BCA, BNI, BRI, Mandiri, Permata, CIMB. Tanpa kirim bukti transfer.</p>
+      <button type="button" class="pm-btn emas" id="btnOto">Bayar sekarang</button>
+    </section>
+    <p class="pm-atau" id="otoAtau" hidden>atau transfer manual ke rekening di bawah</p>
 
     <!-- Keadaan 1: belum unggah bukti -->
     <section class="pm-kartu pm-nominal" id="nominalBox" hidden>
@@ -201,9 +214,9 @@
   (function () {
     var PIXEL_ID = '124403919300787';
     var antrean = [];
-    window.mtoTrack = function (ev, params) {
-      if (window.fbq) window.fbq('track', ev, params || {});
-      else antrean.push([ev, params || {}]);
+    window.mtoTrack = function (ev, params, opsi) {
+      if (window.fbq) window.fbq('track', ev, params || {}, opsi || {});
+      else antrean.push([ev, params || {}, opsi || {}]);
     };
     function muatPixel() {
       !function (f, b, e, v, n, t, s) {
@@ -213,7 +226,7 @@
       }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
       window.fbq('init', PIXEL_ID);
       window.fbq('track', 'PageView');
-      antrean.forEach(function (a) { window.fbq('track', a[0], a[1]); });
+      antrean.forEach(function (a) { window.fbq('track', a[0], a[1], a[2]); });
       antrean = [];
     }
     if (document.readyState === 'complete') muatPixel();
@@ -377,6 +390,8 @@
     $('rekBox').hidden = !belum;
     $('buktiBox').hidden = !belum;
     $('stickyBox').hidden = !belum;
+    $('otoBox').hidden = !(belum && otoAktif);
+    $('otoAtau').hidden = !(belum && otoAktif);
     if (belum) {
       renderNominal(d);
       $('tglBatas').innerHTML = '<strong>' + tgl(d.batas_bayar) + '</strong>';
@@ -389,11 +404,11 @@
     renderLangkah(d, k);
     jalankanTimer();
     if (PURCHASE_AKTIF && k === 'lunas' && window.mtoTrack) {
-      var kunci = 'mtoPurchase:' + (simpan && simpan.id);
+      var kunci = 'mtoPurchase:' + (d.id || (simpan && simpan.id));
       var sudah = false;
       try { sudah = localStorage.getItem(kunci) === '1'; } catch (e) { sudah = false; }
       if (!sudah) {
-        window.mtoTrack('Purchase', { value: Number(d.total) || 0, currency: 'IDR', content_name: String(d.kelas || '') });
+        window.mtoTrack('Purchase', { value: Number(d.total) || 0, currency: 'IDR', content_name: String(d.kelas || '') }, { eventID: 'purchase-' + d.id });
         try { localStorage.setItem(kunci, '1'); } catch (e) { /* penyimpanan tidak tersedia: event bisa terkirim lagi */ }
       }
     }
@@ -410,6 +425,62 @@
       pesan('Koneksi terputus saat memuat pembayaran. Periksa internet lalu tekan Muat ulang.',true);
       if(cb)cb(null);
     });
+  }
+
+  // ===== Pembayaran otomatis (Midtrans) =====
+  var URL_OTO = URL_SB + '/functions/v1/midtrans-buat';
+  var qs = new URLSearchParams(location.search);
+  var modeUji = qs.get('uji') === '1';
+  var otoAktif = false;
+  function kue(nama) { var m = document.cookie.match(new RegExp('(?:^|; )' + nama + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; }
+  function panggilOto(isi) {
+    return fetch(URL_OTO, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY_SB }, body: JSON.stringify(isi) })
+      .then(function (r) { return r.json().catch(function () { return {}; }); });
+  }
+  function cekOto() {
+    panggilOto({ cek: true }).then(function (r) {
+      otoAktif = !!(r && (r.aktif || (r.sandbox && modeUji)));
+      $('otoUji').hidden = !(r && !r.aktif && r.sandbox);
+      if (data) tampil(data);
+    }).catch(function () { otoAktif = false; });
+  }
+  var sedangOto = false;
+  function bayarOto() {
+    if (sedangOto) return;
+    sedangOto = true;
+    var b = $('btnOto');
+    b.disabled = true; b.textContent = 'Membuka halaman pembayaran…';
+    var isi = daftarUlang ? { token: tokenPembayaran } : { id: simpan.id, email: simpan.email };
+    isi.fbp = kue('_fbp'); isi.fbc = kue('_fbc');
+    panggilOto(isi).then(function (r) {
+      if (r && r.redirect_url) { location.href = r.redirect_url; return; }
+      var alasan = {
+        sudah_dibayar: 'Pembayaran untuk pendaftaran ini sudah diproses.',
+        kedaluwarsa: 'Waktu pembayaran sudah habis. Hubungi admin untuk dibukakan kembali.'
+      }[r && r.error] || 'Pembayaran otomatis sedang tidak bisa dibuka. Silakan transfer manual di bawah, atau coba lagi sebentar lagi.';
+      pesan(alasan, true);
+      if (r && r.error === 'sudah_dibayar') muat();
+      sedangOto = false; b.disabled = false; b.textContent = 'Bayar sekarang';
+    }).catch(function () {
+      pesan('Koneksi terputus. Coba lagi, atau transfer manual di bawah.', true);
+      sedangOto = false; b.disabled = false; b.textContent = 'Bayar sekarang';
+    });
+  }
+  // Kembali dari halaman Midtrans: cek status berkala sampai pembayaran terkonfirmasi (maks. ±2 menit).
+  function pantauSetelahBayar() {
+    if (!qs.get('order_id') && !qs.get('transaction_status')) return;
+    var ke = 0;
+    pesan('Memeriksa pembayaran Anda…');
+    (function ulang() {
+      muat(function (d) {
+        if (d && keadaan(d) !== 'belum') { pesan(''); return; }
+        if (++ke >= 30) {
+          pesan('Pembayaran belum kami terima. Jika memilih Virtual Account atau QRIS, selesaikan pembayaran sesuai instruksi; halaman ini akan terkonfirmasi setelah pembayaran masuk. Tekan "Bayar sekarang" untuk membuka instruksinya lagi.');
+          return;
+        }
+        setTimeout(ulang, 4000);
+      });
+    })();
   }
 
   function namaBersih(n) { return String(n).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80); }
@@ -487,6 +558,8 @@
       }
     });
     $('btnBukti').addEventListener('click', kirimBukti);
+    $('btnOto').addEventListener('click', bayarOto);
+    cekOto();
     $('fileBukti').addEventListener('change', function () {
       var ada = this.files.length > 0;
       $('btnBukti').disabled = !ada;
@@ -514,7 +587,7 @@
       sb.auth.getSession().then(function (r) {
         $('akunBox').hidden = !!(r.data && r.data.session);
       });
-      muat();
+      if (qs.get('order_id') || qs.get('transaction_status')) pantauSetelahBayar(); else muat();
     };
     s.onerror = function () { pesan('Layanan pembayaran gagal dimuat. Periksa koneksi lalu muat ulang halaman.',true); $('btnBukti').disabled=true; };
     document.head.appendChild(s);
