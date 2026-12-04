@@ -675,6 +675,43 @@
   })();
 </script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=124403919300787&ev=PageView&noscript=1" alt=""/></noscript>
+<script>
+  // Pengukuran per bagian: bagian mana yang benar-benar dilihat pengunjung (tanpa data pribadi).
+  // Satu baris per bagian per kunjungan, disimpan di tabel lp_lihat lewat fungsi catat_lihat.
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!('IntersectionObserver' in window) || !window.fetch) return;
+    var sesi = '', dariIklan = /[?&](fbclid|utm_source)=/.test(location.search);
+    try {
+      sesi = sessionStorage.getItem('mtoSesi') || '';
+      if (!sesi) { sesi = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); sessionStorage.setItem('mtoSesi', sesi); }
+      if (dariIklan) sessionStorage.setItem('mtoIklan', '1'); else dariIklan = sessionStorage.getItem('mtoIklan') === '1';
+    } catch (e) { sesi = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); }
+    var halaman = (location.pathname.replace(/^\/|\.html$|\/$/g, '') || 'beranda').replace(/[^a-z0-9-]/gi, '').toLowerCase().slice(0, 60) || 'beranda';
+    var hp = window.matchMedia('(max-width: 768px)').matches;
+    function nama(s) {
+      if (s.tagName === 'FOOTER') return 'akhir-halaman';
+      if (s.id) return s.id.toLowerCase();
+      if (s.classList.contains('trust-section')) return 'bukti';
+      if (s.classList.contains('testi-band')) return 'testimoni';
+      if (s.querySelector('.pricing-grid')) return 'harga';
+      return '';
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target);
+        var b = nama(en.target);
+        if (!b) return;
+        fetch('https://bvltmjurkgnzmwtgdaic.supabase.co/rest/v1/rpc/catat_lihat', {
+          method: 'POST', keepalive: true,
+          headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g' },
+          body: JSON.stringify({ p_sesi: sesi, p_halaman: halaman, p_bagian: b, p_dari_iklan: dariIklan, p_hp: hp })
+        }).catch(function () {});
+      });
+    }, { rootMargin: '-40% 0px -40% 0px' });
+    document.querySelectorAll('main > section, footer.footer').forEach(function (s) { io.observe(s); });
+  });
+</script>
 <style>
   .art-frame { display: block; width: min(100%, 330px); aspect-ratio: 1 / 1; margin: 0 auto; }
   .art-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -1325,7 +1362,7 @@
       </div>
       <div class="faq-item">
         <button class="faq-question">Apakah ada sertifikat?<svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
-        <div class="faq-answer"><div class="faq-answer-inner">Ada sertifikat keikutsertaan, dan bagi peserta program hafalan ada sertifikat capaian target.</div></div>
+        <div class="faq-answer"><div class="faq-answer-inner">Ada. E-sertifikat diberikan kepada peserta yang mengikuti program secara tuntas dari awal hingga akhir periode.</div></div>
       </div>
       <div class="faq-item">
         <button class="faq-question">Bagaimana jika setelah ikut ternyata tidak cocok?<svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
