@@ -145,6 +145,35 @@
   .hero-price-sesi { margin: 8px 0 0; font-size: 16px; line-height: 1.45; color: #2A2116; }
   .hero-price-sesi strong { color: #72501D; font-weight: 750; }
   .hero-daftar-btn { display: flex; justify-content: center; margin-bottom: 8px; }
+  /* bukti sosial di layar pertama */
+  .hero-bukti { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; margin: -4px auto 14px; font-size: 15px; line-height: 1.35; color: #5f5c55; }
+  .hero-bukti strong { color: #2A2116; font-weight: 700; }
+  .hero h1 .nowrap { white-space: nowrap; }
+  .hero-bintang { color: #E0A526; letter-spacing: 1px; font-size: 15px; }
+  /* tombol daftar yang menempel di bawah layar HP setelah tombol di header terlewati */
+  .cta-lekat { display: none; }
+  @media (max-width: 768px) {
+    .cta-lekat { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(255, 253, 248, .96); border-top: 1px solid #E5D7BD; box-shadow: 0 -6px 20px rgba(0, 0, 0, .08);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transform: translateY(110%); transition: transform .25s ease; }
+    .cta-lekat.tampil { transform: none; }
+    .cta-lekat-isi { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 560px; margin: 0 auto; }
+    .cta-lekat-harga { display: flex; flex-direction: column; white-space: nowrap; font-size: 13px; line-height: 1.3; color: #5f5c55; }
+    .cta-lekat-harga strong { font-size: 18px; color: #72501D; font-weight: 800; letter-spacing: -.01em; }
+    .cta-lekat-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px;
+      background: #8B5E1F; color: #fff; font-size: 16px; font-weight: 650; text-decoration: none; }
+    .cta-lekat-btn:active { transform: scale(.98); }
+    /* layar pertama HP: gambar lebih kecil agar judul, bukti, harga, dan tombol daftar naik */
+    .hero .hero-content .art-frame { width: min(100%, 150px); margin: -8px auto 2px; }
+    .hero h1 { font-size: 30px; margin-bottom: 10px; }
+    .hero-bukti { font-size: 14px; margin-bottom: 10px; }
+    .hero-bukti .hb-negara { display: none; }
+    .hero .lead { margin-bottom: 14px; }
+    .hero-price-note { display: none; }
+    .hero-via-bawah { margin: 18px auto 0; }
+    .hero-via-label { font-size: 14px; margin-bottom: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cta-lekat { transition: none; } }
   @media (max-width: 640px) {
     .testi-band { padding: 44px 0; }
     .testi-band .section-header { margin-bottom: 24px !important; }
@@ -805,17 +834,10 @@
   <div class="container">
     <div class="hero-content">
       <picture class="art-frame"><img src="bimbingan-hero-960.webp" srcset="bimbingan-hero-480.webp 480w, bimbingan-hero-960.webp 960w" sizes="330px" alt="Ilustrasi muslimah belajar Al-Qur'an online dengan headset, laptop, dan pengajar di layar" width="960" height="960" fetchpriority="high" decoding="async"></picture>
-      <div class="hero-via">
-        <p class="hero-via-label">Private 1-on-1 via</p>
-        <ul class="hero-via-list">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M2 8a2 2 0 0 1 2-2h4v4H2z"/><path fill="#2684FC" d="M2 10h6v4H2z"/><path fill="#00AC47" d="M2 14h6v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/><path fill="#FFBA00" d="M8 6h6a1 1 0 0 1 1 1v3H8z"/><path fill="#2684FC" d="M8 10h7v4H8z"/><path fill="#00832D" d="M8 14h7v3a1 1 0 0 1-1 1H8z"/><path fill="#00AC47" d="M15 10.6 21.2 6.6v10.8L15 13.4z"/></svg>Google Meet</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M12 1.5a10.5 10.5 0 0 0-9 15.9L1.5 22.5l5.3-1.4A10.5 10.5 0 1 0 12 1.5z"/><path fill="#fff" d="M8.2 6.8c.3-.4.8-.4 1.1 0l1 1.6c.2.3.1.7-.1.9l-.6.6c.6 1.2 1.6 2.2 2.8 2.8l.6-.6c.2-.2.6-.3.9-.1l1.6 1c.4.3.4.8 0 1.2-.9 1-2.1 1.3-3.4.8-2.7-1-4.6-3-5.4-5.6-.4-1.2 0-2.1.5-2.6z"/></svg>WhatsApp</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#0B5CFF"/><rect x="4.5" y="8.5" width="9" height="7" rx="1.8" fill="#fff"/><path fill="#fff" d="M14.8 11.2 19.5 8.6v6.8l-4.7-2.6z"/></svg>Zoom</li>
-        </ul>
-      </div>
-      <h1 class="animate">Ingin hafal 30 Juz<br><span class="accent">dengan bimbingan terarah?</span></h1>
+      <h1 class="animate">Setor hafalan dari rumah,<br><span class="accent">langsung dikoreksi pengajar hafidz 30&nbsp;Juz.</span></h1>
+      <p class="hero-bukti animate" style="animation-delay: 0.05s"><span class="hero-bintang" aria-hidden="true">★★★★★</span><span><strong>16.000+ peserta</strong> · 2.500+ testimoni<span class="hb-negara"> · 20 negara</span></span></p>
       <p class="lead animate" style="animation-delay: 0.1s">
-        Belajar dari dasar hingga hafal 30 Juz, cukup dari rumah. Tanpa malu, tanpa bingung, dan istiqamah bersama Al-Qur'an.
+        Private 1-on-1, tanpa malu dan tanpa bingung. Mulai dari dasar hingga istiqamah menuju 30 Juz.
       </p>
       <div class="hero-price animate" style="animation-delay: 0.15s">
         <p class="hero-price-label">Investasi belajar Anda</p>
@@ -825,6 +847,14 @@
       </div>
       <div class="hero-daftar-btn animate" style="animation-delay: 0.2s">
         <a href="#daftar" class="btn btn-primary btn-lg" data-daftar>Daftar Sekarang &amp; Mulai Belajar</a>
+      </div>
+      <div class="hero-via hero-via-bawah">
+        <p class="hero-via-label">Private 1-on-1 via</p>
+        <ul class="hero-via-list">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M2 8a2 2 0 0 1 2-2h4v4H2z"/><path fill="#2684FC" d="M2 10h6v4H2z"/><path fill="#00AC47" d="M2 14h6v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/><path fill="#FFBA00" d="M8 6h6a1 1 0 0 1 1 1v3H8z"/><path fill="#2684FC" d="M8 10h7v4H8z"/><path fill="#00832D" d="M8 14h7v3a1 1 0 0 1-1 1H8z"/><path fill="#00AC47" d="M15 10.6 21.2 6.6v10.8L15 13.4z"/></svg>Google Meet</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M12 1.5a10.5 10.5 0 0 0-9 15.9L1.5 22.5l5.3-1.4A10.5 10.5 0 1 0 12 1.5z"/><path fill="#fff" d="M8.2 6.8c.3-.4.8-.4 1.1 0l1 1.6c.2.3.1.7-.1.9l-.6.6c.6 1.2 1.6 2.2 2.8 2.8l.6-.6c.2-.2.6-.3.9-.1l1.6 1c.4.3.4.8 0 1.2-.9 1-2.1 1.3-3.4.8-2.7-1-4.6-3-5.4-5.6-.4-1.2 0-2.1.5-2.6z"/></svg>WhatsApp</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#0B5CFF"/><rect x="4.5" y="8.5" width="9" height="7" rx="1.8" fill="#fff"/><path fill="#fff" d="M14.8 11.2 19.5 8.6v6.8l-4.7-2.6z"/></svg>Zoom</li>
+        </ul>
       </div>
     </div>
   </div>
@@ -1216,6 +1246,12 @@
 </section>
 
 </main>
+<div class="cta-lekat" aria-hidden="true">
+  <div class="cta-lekat-isi">
+    <span class="cta-lekat-harga"><strong>Rp199rb/bulan</strong><span>15× pertemuan · ±Rp13rb/sesi</span></span>
+    <a href="#daftar" class="cta-lekat-btn" data-daftar tabindex="-1">Daftar Sekarang</a>
+  </div>
+</div>
 <!-- FOOTER -->
 <footer class="footer">
   <div class="container">
@@ -2254,6 +2290,32 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && cek.classList.contains('open')) close();
   });
+})();
+</script>
+<script>
+/* Tombol daftar menempel: muncul setelah tombol di header terlewati, hilang lagi di bagian pendaftaran dan footer */
+(function () {
+  var bar = document.querySelector('.cta-lekat');
+  var hero = document.querySelector('.hero .hero-daftar-btn, .hero .hero-cta');
+  if (!bar || !hero || !('IntersectionObserver' in window)) return;
+  var lewatHero = false, adaPenutup = false;
+  function atur() {
+    var tampil = lewatHero && !adaPenutup;
+    bar.classList.toggle('tampil', tampil);
+    bar.setAttribute('aria-hidden', String(!tampil));
+    bar.querySelector('a').tabIndex = tampil ? 0 : -1;
+  }
+  var tunggu = false;
+  function cekHero() { tunggu = false; lewatHero = hero.getBoundingClientRect().bottom < 0; atur(); }
+  window.addEventListener('scroll', function () { if (!tunggu) { tunggu = true; requestAnimationFrame(cekHero); } }, { passive: true });
+  cekHero();
+  var penutup = document.querySelectorAll('#daftar, footer');
+  var terlihat = new Set();
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (x) { if (x.isIntersecting) terlihat.add(x.target); else terlihat.delete(x.target); });
+    adaPenutup = terlihat.size > 0; atur();
+  });
+  penutup.forEach(function (el) { io.observe(el); });
 })();
 </script>
 
