@@ -714,3 +714,37 @@ img.nav-logo-icon { width: auto; height: 32px; object-fit: contain; flex: none; 
   .cara-no { flex: 0 0 38px; width: 38px; height: 38px; font-size: 17px; margin: 0; }
   .cara-item h3 { font-size: 17px; margin-bottom: 4px; }
 }
+
+/* ===== Hero: baris garansi di bawah tombol ===== */
+.hero-garansi { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 0; font-size: 14px; font-weight: 600; color: var(--primary-text); }
+.hero-garansi svg { width: 16px; height: 16px; flex: 0 0 16px; }
+
+/* ===== Kenapa Mahkota: masalah langsung dijawab ===== */
+.alasan-kepala { display: grid; grid-template-columns: 220px 1fr; gap: 32px; align-items: center; max-width: 880px; margin: 0 auto 36px; }
+.alasan-kepala .section-header { text-align: left; margin: 0; }
+.alasan-gambar img { width: 100%; height: auto; display: block; }
+.alasan-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; max-width: 980px; margin: 0 auto; }
+.alasan-item { background: white; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-sm); }
+.alasan-masalah { margin: 0 0 10px; font-style: italic; font-size: 15px; color: var(--text-tertiary); }
+.alasan-item h3 { margin: 0 0 6px; font-size: 19px; line-height: 1.35; color: var(--primary-text); }
+.alasan-item p:last-child { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-secondary); }
+.alasan-item a { color: var(--primary-text); font-weight: 600; }
+
+/* ===== Pilih program ringkas ===== */
+.program-ringkas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; max-width: 860px; margin: 0 auto; }
+.program-ringkas-item { background: white; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 26px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-sm); }
+.program-ringkas-item h3 { margin: 0; font-size: 21px; }
+.program-ringkas-item p { margin: 0 0 6px; flex: 1; font-size: 15px; line-height: 1.6; color: var(--text-secondary); }
+.program-ringkas-item .btn { align-self: flex-start; }
+
+@media (max-width: 768px) {
+  .alasan-kepala { grid-template-columns: 96px 1fr; gap: 16px; margin-bottom: 22px; }
+  .alasan-kepala .section-header h2 { font-size: 24px; }
+  .alasan-kepala .section-header .lead { font-size: 15px; }
+  .alasan-grid, .program-ringkas { grid-template-columns: 1fr; gap: 12px; }
+  .alasan-item { padding: 18px; }
+  .alasan-item h3 { font-size: 17px; }
+  .program-ringkas-item { padding: 20px; }
+  .program-ringkas-item .btn { align-self: stretch; text-align: center; }
+}
+@media (max-width: 768px) { .hero-garansi { margin-top: 6px; font-size: 13px; } }
