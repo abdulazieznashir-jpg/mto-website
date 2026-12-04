@@ -700,3 +700,17 @@ img.nav-logo-icon { width: auto; height: 32px; object-fit: contain; flex: none; 
   .garansi-grid { grid-template-columns: 1fr; gap: 12px; }
   .garansi-item { padding: 16px; }
 }
+
+/* ===== Cara belajar (4 langkah) ===== */
+.cara-list { list-style: none; margin: 0 auto; padding: 0; max-width: 1080px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.cara-item { position: relative; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 28px 24px; box-shadow: var(--shadow-sm); }
+.cara-no { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--primary-light); color: var(--primary-text); font-weight: 700; font-size: 19px; margin-bottom: 16px; }
+.cara-item h3 { margin: 0 0 8px; font-size: 19px; line-height: 1.3; color: var(--text-primary); }
+.cara-item p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-secondary); }
+@media (max-width: 1024px) { .cara-list { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 768px) {
+  .cara-list { grid-template-columns: 1fr; gap: 12px; }
+  .cara-item { display: flex; gap: 14px; align-items: flex-start; padding: 18px; }
+  .cara-no { flex: 0 0 38px; width: 38px; height: 38px; font-size: 17px; margin: 0; }
+  .cara-item h3 { font-size: 17px; margin-bottom: 4px; }
+}
