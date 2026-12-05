@@ -141,6 +141,11 @@
   .hero-price-main s { opacity: .7; }
   .hero-price-main strong { font-size: 34px; color: #72501D; font-weight: 800; letter-spacing: -.02em; }
   .hero-price-main span { font-size: 15px; }
+  /* Harga coret sejajar dengan harga promo, satu baris di HP */
+  .hero-price-main { white-space: nowrap; }
+  @media (max-width: 420px) { .hero-price-main { font-size: 15px; } .hero-price-main strong { font-size: 30px; } .hero-price-main span { font-size: 13px; } }
+  @media (max-width: 400px) { .hero-price-main { font-size: 14px; letter-spacing: -.01em; } .hero-price-main strong { font-size: 27px; } .hero-price-main span { font-size: 12px; } .hero-price { padding-left: 14px; padding-right: 14px; } }
+  @media (max-width: 370px) { .hero-price-main { font-size: 13px; } .hero-price-main strong { font-size: 24px; } .hero-price-main span { font-size: 11px; } }
   .hero-price-note { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
   .hero-price-sesi { margin: 8px 0 0; font-size: 16px; line-height: 1.45; color: #2A2116; }
   .hero-price-sesi strong { color: #72501D; font-weight: 750; }
@@ -887,9 +892,8 @@
         Private 1-on-1, tanpa malu dan tanpa bingung. Untuk Anda maupun ananda, mulai usia 4&nbsp;tahun.
       </p>
       <div class="hero-price animate" style="animation-delay: 0.15s">
-        <p class="hero-price-label">Investasi belajar Anda</p>
         <p class="hero-price-main"><s>Rp350.000</s> <strong>Rp199.000</strong><span>/bulan</span></p>
-        <p class="hero-price-sesi"><strong>15× setoran per bulan</strong>. Hanya ±Rp13 ribu per pertemuan.</p>
+        <p class="hero-price-sesi"><strong>15× pertemuan per bulan</strong>. Hanya ±Rp13 ribu per pertemuan.</p>
         <p class="hero-price-note">Private 1-on-1 bersama pengajar hafizh 30 Juz, 10 menit per pertemuan. Pilih weekend: 8×/bulan.</p>
       </div>
       <div class="hero-daftar-btn animate" style="animation-delay: 0.2s">
