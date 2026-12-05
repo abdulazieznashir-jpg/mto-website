@@ -624,6 +624,15 @@
   .trust-negara-ringkas { margin: 8px auto 0; max-width: 34ch; text-align: center; font-size: 15px; line-height: 1.6; color: var(--text-secondary); }
   .trust-negara-ringkas span { font-size: 20px; letter-spacing: 2px; }
   .nowrap { white-space: nowrap; }
+  /* Screenshot WhatsApp asli: bukti paling dipercaya, tampil sebelum testimoni teks */
+  .wa-bukti { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start; margin: 0 0 16px; }
+  .wa-kartu { margin: 0; background: #fff; border-radius: var(--radius-lg); padding: 18px 18px 16px; color: var(--text-primary); }
+  .wa-kartu-judul { font-size: 17px; font-weight: 700; line-height: 1.35; margin: 0 0 4px; }
+  .wa-kartu-siapa { font-size: 13px; color: var(--text-tertiary); margin: 0 0 12px; display: flex; align-items: center; gap: 6px; }
+  .wa-kartu-siapa svg { width: 14px; height: 14px; color: #25D366; flex: none; }
+  .wa-kartu img { display: block; width: 100%; height: auto; border-radius: 12px; }
+  .wa-catatan { text-align: center; font-size: 13px; color: rgba(255,255,255,.65); margin: 0 0 36px; }
+  @media (max-width: 900px) { .wa-bukti { grid-template-columns: 1fr; max-width: 520px; margin-left: auto; margin-right: auto; } }
 </style>
 
 <!-- Meta Pixel: ganti PIXEL_ID dengan ID dari Meta Events Manager -->
@@ -998,6 +1007,24 @@
       <div class="eyebrow">Kesan Peserta</div>
       <h2 style="color: white;">Ini kata mereka yang sudah bergabung.</h2>
     </div>
+    <div class="wa-bukti">
+      <figure class="wa-kartu reveal">
+        <p class="wa-kartu-judul">&ldquo;Hampir 1 tahun, ustadzahnya telaten dan sabar.&rdquo;</p>
+        <p class="wa-kartu-siapa"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Peserta program hafalan</p>
+        <img src="images/testimoni/wa-peserta-hafalan.jpg" width="720" height="548" loading="lazy" decoding="async" alt="Chat WhatsApp peserta: bersyukur dipertemukan dengan MTO hampir 1 tahun, ustadzah telaten, sabar, dan detail mencatat perkembangan, meski belum pernah bertemu ikatan itu terasa hingga sekarang.">
+      </figure>
+      <figure class="wa-kartu reveal">
+        <p class="wa-kartu-judul">&ldquo;Ditawari berhenti, anaknya nggak mau.&rdquo;</p>
+        <p class="wa-kartu-siapa"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Wali murid</p>
+        <img src="images/testimoni/wa-wali-murid.jpg" width="720" height="423" loading="lazy" decoding="async" alt="Chat WhatsApp wali murid: ananda nyaman dengan ustadznya yang ngemong dan sabar, ditawari ganti pengajar atau berhenti tidak mau, semangat lanjut les.">
+      </figure>
+      <figure class="wa-kartu reveal">
+        <p class="wa-kartu-judul">&ldquo;Beliau sabar dan sering memberi motivasi.&rdquo;</p>
+        <p class="wa-kartu-siapa"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Peserta program hafalan</p>
+        <img src="images/testimoni/wa-peserta-murojaah.jpg" width="720" height="323" loading="lazy" decoding="async" alt="Chat WhatsApp peserta: nyaman belajar dengan ustadzah, beliau sabar membimbing dan sering memberi motivasi untuk semangat menghafal dan murojaah.">
+      </figure>
+    </div>
+    <p class="wa-catatan">Screenshot chat WhatsApp asli dari peserta. Nama pengajar disamarkan untuk menjaga privasi.</p>
     <div class="testi-grid testi-grid-enam">
       <div class="testi-single">
         <p class="testi-quote">"Awalnya saya ragu karena kebnyakan kelas online itu tidak efektif tetapi setelah sy daftar dan mengikuti kelas nya slama 1 bulan maa syaa Allaah sangat efektif sekali dn alhamdulillaah sy sudah hafal 1 juz🥰🙏🏻"</p>
