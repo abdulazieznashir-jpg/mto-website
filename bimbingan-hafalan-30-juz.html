@@ -641,11 +641,15 @@
   .wa-catatan { text-align: center; font-size: 13px; color: rgba(255,255,255,.65); margin: 0 0 36px; }
   @media (max-width: 900px) { .wa-bukti { grid-template-columns: 1fr; max-width: 520px; margin-left: auto; margin-right: auto; } }
   /* Video suasana kelas: diputar hanya saat diklik, supaya halaman tetap ringan */
-  .kelas-video { max-width: 380px; margin: 36px auto 0; text-align: center; }
+  .kelas-video-wrap { max-width: 800px; margin: 36px auto 0; text-align: center; }
   .kelas-video-judul { font-size: 18px; font-weight: 700; margin: 0 0 4px; color: var(--text-primary); }
   .kelas-video-ket { font-size: 14px; color: var(--text-tertiary); margin: 0 0 14px; }
-  .kelas-video video { display: block; width: 100%; height: auto; aspect-ratio: 400 / 570; border-radius: 20px; background: #1d1d1f; box-shadow: 0 10px 30px rgba(0,0,0,.12); }
-  .kelas-video-catatan { font-size: 12px; color: var(--text-tertiary); margin: 10px 0 0; }
+  .kelas-video-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .kelas-video { margin: 0; }
+  .kelas-video video { display: block; width: 100%; height: auto; aspect-ratio: 400 / 570; border-radius: 18px; background: #1d1d1f; box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+  .kelas-video figcaption { font-size: 13px; color: var(--text-secondary, #555); margin-top: 8px; line-height: 1.4; }
+  .kelas-video-catatan { font-size: 12px; color: var(--text-tertiary); margin: 12px 0 0; }
+  @media (max-width: 560px) { .kelas-video-grid { gap: 10px; } .kelas-video video { border-radius: 14px; } .kelas-video figcaption { font-size: 12px; } }
 </style>
 
 <!-- Meta Pixel: ganti PIXEL_ID dengan ID dari Meta Events Manager -->
@@ -1059,15 +1063,26 @@
         <div><h3>Setoran private 1-on-1</h3><p>Satu peserta, satu pengajar, lewat WhatsApp call, Google Meet, atau Zoom. Bacaan dan hafalan Anda disimak, lalu langsung dikoreksi saat itu juga.</p></div>
       </li>
     </ol>
-    <figure class="kelas-video reveal">
-      <p class="kelas-video-judul">Begini suasana setoran private-nya.</p>
-      <p class="kelas-video-ket">Dokumentasi kelas lewat video call HP · 1 menit</p>
-      <video controls playsinline preload="none" poster="video/kelas-ustadzah-nilna.jpg" width="400" height="570" aria-label="Video dokumentasi kelas: ustadzah membimbing peserta lewat video call">
-        <source src="https://cdn.jsdelivr.net/gh/abdulazieznashir-jpg/mto-website@9ba82e64c1f78b6310da7fee823418a7f5b1061d/video/kelas-ustadzah-nilna.webm" type="video/webm">
-        <source src="https://cdn.jsdelivr.net/gh/abdulazieznashir-jpg/mto-website@9ba82e64c1f78b6310da7fee823418a7f5b1061d/video/kelas-ustadzah-nilna.mp4" type="video/mp4">
-      </video>
+    <div class="kelas-video-wrap reveal">
+      <p class="kelas-video-judul">Begini suasana belajarnya.</p>
+      <p class="kelas-video-ket">Dokumentasi kelas asli, cukup lewat HP.</p>
+      <div class="kelas-video-grid">
+        <figure class="kelas-video">
+          <video controls playsinline preload="none" poster="video/kelas-ustadzah-nilna.jpg" width="400" height="570" aria-label="Video dokumentasi: setoran private lewat video call">
+            <source src="https://cdn.jsdelivr.net/gh/abdulazieznashir-jpg/mto-website@9ba82e64c1f78b6310da7fee823418a7f5b1061d/video/kelas-ustadzah-nilna.webm" type="video/webm">
+            <source src="https://cdn.jsdelivr.net/gh/abdulazieznashir-jpg/mto-website@9ba82e64c1f78b6310da7fee823418a7f5b1061d/video/kelas-ustadzah-nilna.mp4" type="video/mp4">
+          </video>
+          <figcaption>Setoran private lewat video call · 1 menit</figcaption>
+        </figure>
+        <figure class="kelas-video">
+          <video controls playsinline preload="none" poster="video/kelas-ustadzah-ainun.jpg" width="400" height="570" aria-label="Video dokumentasi: materi makhraj huruf dengan gambar letak lidah">
+            <source src="https://cdn.jsdelivr.net/gh/abdulazieznashir-jpg/mto-website@bb644a36c2927d2f40d13f991d9b1a37426b3926/video/kelas-ustadzah-ainun.mp4" type="video/mp4">
+          </video>
+          <figcaption>Materi makhraj dengan gambar letak lidah · 1 menit</figcaption>
+        </figure>
+      </div>
       <p class="kelas-video-catatan">Wajah pengajar disamarkan untuk menjaga privasi.</p>
-    </figure>
+    </div>
   </div>
 </section>
 
