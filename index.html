@@ -24,7 +24,7 @@
 <meta name="twitter:description" content="Private Tahsin & Tahfidz 1-on-1 bersama pengajar hafidz 30 Juz.">
 
 <link rel="canonical" href="https://mahkotatahfizh.com">
-<link rel="stylesheet" href="css/style.css?v=20261205j">
+<link rel="stylesheet" href="css/style.css?v=20261205k">
 
 <!-- Schema Markup: EducationalOrganization -->
 <script type="application/ld+json">
@@ -200,7 +200,16 @@
     .hero-features { gap: 20px; padding-top: 28px; }
     .trust-section { padding: 28px 0; }
   }
-  @media (max-width: 380px) { .hero h1 { font-size: 30px; } .hero-via-list { margin: 0 -8px; } }
+  .hero-price .hero-garansi { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid #E5D7BD; }
+  /* HP: judul 4 baris tanpa kata menggantung; garansi sudah di dalam kotak harga */
+  @media (max-width: 560px) { .hero h1 { font-size: 28px; line-height: 1.18; } .hero .hero-content .art-frame { margin-bottom: 0; } }
+  @media (max-width: 420px) { .hero h1 { font-size: 26px; } }
+  @media (max-width: 380px) { .hero h1 { font-size: 26px; } .hero-via-list { margin: 0 -8px; } }
+  /* Tablet kecil: gambar dan judul lebih besar, bukan ukuran HP */
+  @media (min-width: 561px) and (max-width: 768px) {
+    .hero .hero-content .art-frame { width: min(100%, 260px); margin: 0 auto 12px; }
+    .hero h1 { font-size: 40px; }
+  }
   .testi-single {
     max-width: 640px; margin: 0 auto; text-align: center;
     background: white; color: var(--text-primary);
@@ -877,10 +886,10 @@
         <p class="hero-price-main"><s>Rp350.000</s> <strong>Rp199.000</strong><span>/bulan</span></p>
         <p class="hero-price-sesi"><strong>15× pertemuan per bulan</strong>, langsung dikoreksi. Hanya ±Rp13 ribu per pertemuan.</p>
         <p class="hero-price-note">Private 1-on-1 bersama pengajar hafidz 30 Juz, 10 menit per pertemuan. Pilih weekend: 8×/bulan.</p>
+        <p class="hero-garansi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Garansi 7 hari uang kembali 100%</p>
       </div>
       <div class="hero-cta animate" style="animation-delay: 0.2s; margin-bottom: 60px; flex-direction: column; align-items: center; gap: 12px">
         <a href="#daftar" class="btn btn-primary btn-lg" data-daftar>Daftar Sekarang</a>
-        <p class="hero-garansi" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Garansi 7 hari uang kembali 100%</p>
       </div>
       <div class="hero-via hero-via-bawah">
         <p class="hero-via-label">Private 1-on-1 via</p>
