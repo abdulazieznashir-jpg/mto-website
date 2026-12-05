@@ -24,7 +24,7 @@
 <meta name="twitter:description" content="Private Tahsin & Tahfidz 1-on-1 bersama pengajar hafidz 30 Juz.">
 
 <link rel="canonical" href="https://mahkotatahfizh.com">
-<link rel="stylesheet" href="css/style.css?v=20261205i">
+<link rel="stylesheet" href="css/style.css?v=20261205j">
 
 <!-- Schema Markup: EducationalOrganization -->
 <script type="application/ld+json">
@@ -879,9 +879,7 @@
         <p class="hero-price-note">Private 1-on-1 bersama pengajar hafidz 30 Juz, 10 menit per pertemuan. Pilih weekend: 8×/bulan.</p>
       </div>
       <div class="hero-cta animate" style="animation-delay: 0.2s; margin-bottom: 60px; flex-direction: column; align-items: center; gap: 12px">
-        <button type="button" id="cekOpen" class="btn btn-primary btn-lg">Cek Program yang Cocok (1 Menit)</button>
-        <p class="cek-note" style="margin: 0 0 4px">Tiga pertanyaan singkat, lalu kami sarankan program yang sesuai.</p>
-        <a href="#daftar" class="btn btn-secondary btn-lg" data-daftar>Daftar Sekarang</a>
+        <a href="#daftar" class="btn btn-primary btn-lg" data-daftar>Daftar Sekarang</a>
         <p class="hero-garansi" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Garansi 7 hari uang kembali 100%</p>
       </div>
       <div class="hero-via hero-via-bawah">
@@ -891,28 +889,6 @@
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M12 1.5a10.5 10.5 0 0 0-9 15.9L1.5 22.5l5.3-1.4A10.5 10.5 0 1 0 12 1.5z"/><path fill="#fff" d="M8.2 6.8c.3-.4.8-.4 1.1 0l1 1.6c.2.3.1.7-.1.9l-.6.6c.6 1.2 1.6 2.2 2.8 2.8l.6-.6c.2-.2.6-.3.9-.1l1.6 1c.4.3.4.8 0 1.2-.9 1-2.1 1.3-3.4.8-2.7-1-4.6-3-5.4-5.6-.4-1.2 0-2.1.5-2.6z"/></svg>WhatsApp</li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#0B5CFF"/><rect x="4.5" y="8.5" width="9" height="7" rx="1.8" fill="#fff"/><path fill="#fff" d="M14.8 11.2 19.5 8.6v6.8l-4.7-2.6z"/></svg>Zoom</li>
         </ul>
-      </div>
-      <div class="hero-features">
-        <div class="hero-feature">
-          <svg class="hero-feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-          <div class="hero-feature-value">Private 1-on-1</div>
-          <div class="hero-feature-label">Satu guru untuk satu peserta</div>
-        </div>
-        <div class="hero-feature">
-          <svg class="hero-feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 7l-7 5 7 5V7zM14 5H3a2 2 0 00-2 2v10a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2z"/></svg>
-          <div class="hero-feature-value">Meet, WhatsApp, Zoom</div>
-          <div class="hero-feature-label">Pakai aplikasi yang Anda punya</div>
-        </div>
-        <div class="hero-feature">
-          <svg class="hero-feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6z"/></svg>
-          <div class="hero-feature-value">Pengajar Hafidz 30 Juz</div>
-          <div class="hero-feature-label">Berpengalaman &amp; bersertifikat</div>
-        </div>
-        <div class="hero-feature">
-          <svg class="hero-feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 8v4l3 3M12 2a10 10 0 100 20 10 10 0 000-20z"/></svg>
-          <div class="hero-feature-value">Jadwal Fleksibel</div>
-          <div class="hero-feature-label">Terjadwal, bisa dinegosiasikan</div>
-        </div>
       </div>
     </div>
   </div>
@@ -2285,7 +2261,8 @@
       tier: qs.get('tier') || null
     });
   } catch (err) { /* abaikan */ }
-  document.getElementById('cekOpen').addEventListener('click', function () { openFlow({ mode: 'cek' }); });
+  var cekOpen = document.getElementById('cekOpen');
+  if (cekOpen) cekOpen.addEventListener('click', function () { openFlow({ mode: 'cek' }); });
   document.getElementById('cekClose').addEventListener('click', close);
   backBtn.addEventListener('click', back);
   document.getElementById('jamNext').addEventListener('click', function () {
