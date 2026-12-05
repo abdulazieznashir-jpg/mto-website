@@ -164,7 +164,7 @@
       background: #8B5E1F; color: #fff; font-size: 16px; font-weight: 650; text-decoration: none; }
     .cta-lekat-btn:active { transform: scale(.98); }
     /* layar pertama HP: gambar lebih kecil agar judul, bukti, harga, dan tombol daftar naik */
-    .hero .hero-content .art-frame { width: min(100%, 116px); margin: -8px auto 2px; }
+    .hero .hero-content .art-frame { width: min(100%, 150px); margin: -8px auto 2px; }
     .hero h1 { font-size: 30px; margin-bottom: 10px; }
     .hero-bukti { font-size: 14px; margin-bottom: 10px; }
     .hero-bukti .hb-negara { display: none; }
@@ -207,6 +207,11 @@
   @media (min-width: 1025px) { .hero h1 { font-size: clamp(44px, 4.6vw, 58px); line-height: 1.1; text-wrap: balance; } }
   @media (max-width: 420px) { .hero h1 { font-size: 26px; } .hero h1 .accent { font-size: .86em; white-space: normal; } }
   @media (max-width: 380px) { .hero h1 { font-size: 26px; } .hero-via-list { margin: 0 -8px; } }
+  /* Tablet kecil: gambar dan judul lebih besar, bukan ukuran HP */
+  @media (min-width: 561px) and (max-width: 768px) {
+    .hero .hero-content .art-frame { width: min(100%, 260px); margin: 0 auto 12px; }
+    .hero h1 { font-size: 40px; }
+  }
   .testi-single {
     max-width: 640px; margin: 0 auto; text-align: center;
     background: white; color: var(--text-primary);
