@@ -633,6 +633,12 @@
   .wa-kartu img { display: block; width: 100%; height: auto; border-radius: 12px; }
   .wa-catatan { text-align: center; font-size: 13px; color: rgba(255,255,255,.65); margin: 0 0 36px; }
   @media (max-width: 900px) { .wa-bukti { grid-template-columns: 1fr; max-width: 520px; margin-left: auto; margin-right: auto; } }
+  /* Video suasana kelas: diputar hanya saat diklik, supaya halaman tetap ringan */
+  .kelas-video { max-width: 380px; margin: 36px auto 0; text-align: center; }
+  .kelas-video-judul { font-size: 18px; font-weight: 700; margin: 0 0 4px; color: var(--text-primary); }
+  .kelas-video-ket { font-size: 14px; color: var(--text-tertiary); margin: 0 0 14px; }
+  .kelas-video video { display: block; width: 100%; height: auto; aspect-ratio: 400 / 570; border-radius: 20px; background: #1d1d1f; box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+  .kelas-video-catatan { font-size: 12px; color: var(--text-tertiary); margin: 10px 0 0; }
 </style>
 
 <!-- Meta Pixel: ganti PIXEL_ID dengan ID dari Meta Events Manager -->
@@ -1119,6 +1125,14 @@
         <div><h3>Setoran private 1-on-1</h3><p>Satu peserta, satu pengajar, lewat WhatsApp call, Google Meet, atau Zoom. Bacaan dan hafalan Anda disimak, lalu langsung dikoreksi saat itu juga.</p></div>
       </li>
     </ol>
+    <figure class="kelas-video reveal">
+      <p class="kelas-video-judul">Begini suasana setoran private-nya.</p>
+      <p class="kelas-video-ket">Dokumentasi kelas lewat video call HP · 1 menit</p>
+      <video controls playsinline preload="none" poster="video/kelas-ustadzah-nilna.jpg" width="400" height="570" aria-label="Video dokumentasi kelas: ustadzah membimbing peserta lewat video call">
+        <source src="video/kelas-ustadzah-nilna.mp4" type="video/mp4">
+      </video>
+      <p class="kelas-video-catatan">Wajah pengajar disamarkan untuk menjaga privasi.</p>
+    </figure>
   </div>
 </section>
 
