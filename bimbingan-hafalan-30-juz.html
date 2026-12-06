@@ -856,6 +856,14 @@
   .journey-package-name { grid-column:1/-1; font-size:28px; font-weight:800; color:#bd8c2c; text-transform:uppercase; }
   .journey-package .flow-option-body { grid-column:1; }.journey-package .flow-option-price { grid-column:2; grid-row:2; align-self:center; text-align:right; }
   @media(max-width:540px) { html.registration-active .flow { padding: max(14px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom)); } html.registration-active [data-step="program"] .flow-options, html.registration-active [data-step^="jenis"] .flow-options { grid-template-columns:1fr; } .journey-progress { padding-left:4px; padding-right:4px; } .journey-progress small { font-size:9px; } .journey-banner { min-height:100px; } }
+  /* Target 30 Juz ±2 tahun */
+  .target-grid { list-style: none; margin: 0 auto; padding: 0; max-width: 880px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .target-item { background: var(--bg-white); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 22px 20px; text-align: center; }
+  .target-angka { display: block; font-size: 30px; font-weight: 700; color: var(--primary-text); line-height: 1.15; }
+  .target-ket { display: block; margin-top: 6px; font-size: 15px; color: var(--text-secondary); }
+  .target-catatan { max-width: 720px; margin: 22px auto 0; text-align: center; font-size: 15px; color: var(--text-secondary); }
+  .target-catatan strong { color: var(--text-primary); }
+  @media (max-width: 640px) { .target-grid { grid-template-columns: 1fr; gap: 10px; } .target-item { padding: 16px; } .target-angka { font-size: 26px; } }
 </style>
   <link rel="stylesheet" href="css/premium-ui.css?v=20261203-9">
 <link rel="stylesheet" href="css/testimoni.css?v=20261205e">
@@ -908,7 +916,7 @@
   <div class="container">
     <div class="hero-content">
       <picture class="art-frame"><img src="bimbingan-hero-960.webp" srcset="bimbingan-hero-480.webp 480w, bimbingan-hero-960.webp 960w" sizes="330px" alt="Ilustrasi muslimah belajar Al-Qur'an online dengan headset, laptop, dan pengajar di layar" width="960" height="960" fetchpriority="high" decoding="async"></picture>
-      <h1 class="animate">Belajar dan menghafal <span class="nowrap">Al-Qur'an</span> dari rumah,<br><span class="accent">langsung dibimbing pengajar hafizh dan hafizhah 30&nbsp;Juz.</span></h1>
+      <h1 class="animate">Hafal 30&nbsp;Juz tanpa harus mondok,<br><span class="accent">dibimbing dari rumah oleh pengajar hafizh dan hafizhah 30&nbsp;Juz.</span></h1>
       <p class="hero-bukti animate" style="animation-delay: 0.05s"><span class="hero-bintang" aria-hidden="true">★★★★★</span><span><strong>16.000+ peserta</strong> · 2.500+ testimoni<span class="hb-negara"> · 20 negara</span></span></p>
       <p class="lead animate" style="animation-delay: 0.1s">
         Private 1-on-1, tanpa malu dan tanpa bingung. Untuk Anda maupun ananda, mulai usia 4&nbsp;tahun.
@@ -1083,6 +1091,23 @@
       </div>
       <p class="kelas-video-catatan">Wajah pengajar disamarkan untuk menjaga privasi.</p>
     </div>
+  </div>
+</section>
+
+<!-- TARGET 30 JUZ: melanjutkan janji iklan "cukup 2 tahun" -->
+<section class="section" id="target">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="eyebrow">Target 30 Juz</div>
+      <h2>Bagaimana 30 Juz bisa selesai dalam ±2 tahun?</h2>
+      <p class="lead">Tidak perlu mondok. Kuncinya setoran rutin yang disimak pengajar.</p>
+    </div>
+    <ul class="target-grid reveal">
+      <li class="target-item"><span class="target-angka">±604</span><span class="target-ket">halaman mushaf untuk 30 Juz</span></li>
+      <li class="target-item"><span class="target-angka">±25</span><span class="target-ket">halaman per bulan, jika ditempuh dalam 24 bulan</span></li>
+      <li class="target-item"><span class="target-angka">±2</span><span class="target-ket">halaman per setoran, dengan 15× setoran sebulan (weekdays)</span></li>
+    </ul>
+    <p class="target-catatan reveal">Hafalan disiapkan di rumah, lalu disetorkan dan dikoreksi pengajar. Jika memilih weekend (8× sebulan), targetnya sekitar 3 halaman per setoran. Silver 10 menit cukup untuk setoran dan koreksi; pilih Gold atau Platinum jika ingin waktu lebih lapang untuk murojaah. <strong>Kecepatan setiap orang berbeda</strong>, jadi ini target yang bisa dikejar dengan setoran rutin, bukan jaminan. Belum lancar membaca? Mulai dari Kelas Tahsin dulu.</p>
   </div>
 </section>
 
