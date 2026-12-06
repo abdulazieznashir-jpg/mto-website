@@ -142,7 +142,7 @@
 
   var FORM = {
     pengajar_1: { judul: 'Formulir Pendaftaran Pengajar', kolom: kolomPengajar(true), catatan: CATATAN, intro: INTRO_PENGAJAR },
-    pengajar_2: { judul: 'Formulir Pendaftaran Pengajar', kolom: kolomPengajar(false), catatan: CATATAN, intro: INTRO_PENGAJAR },
+    pengajar_2: { judul: 'Formulir Pendaftaran Pengajar', kolom: kolomPengajar(false), catatan: CATATAN },
     koordinator: {
       judul: 'Formulir Koordinator Pengajar',
       kolom: KOLOM_KOORDINATOR,
