@@ -129,6 +129,11 @@
   ];
 
   /* ---------- Isi tiap tampilan ---------- */
+  var INTRO_PENGAJAR = [
+    'Kami menyeleksi pengajar dengan ketat, karena setiap peserta berhak mendapat bimbingan yang sungguh-sungguh. Tidak semua pelamar akan lolos seleksi.',
+    'Sebelum mengisi formulir, pastikan Anda siap mengikuti SOP pengajar Mahkota, termasuk hadir minimal 15 menit sebelum kelas pertama, ketentuan penampilan, dan komitmen pada periode kontrak yang disepakati.'
+  ];
+
   var CATATAN = [
     'Agar informasi seleksi dari kami tidak terlewat, mohon simpan nomor ' + NOMOR_REKRUTMEN + ' dengan nama "Rekrutmen Mahkota Tahfizh Online". Ini agar pesan kami tidak masuk spam atau terblokir WhatsApp.',
     'Kandidat yang lolos ke tahap berikutnya akan kami hubungi langsung lewat nomor tersebut.',
@@ -136,8 +141,8 @@
   ];
 
   var FORM = {
-    pengajar_1: { judul: 'Formulir Pendaftaran Pengajar', kolom: kolomPengajar(true), catatan: CATATAN },
-    pengajar_2: { judul: 'Formulir Pendaftaran Pengajar', kolom: kolomPengajar(false), catatan: CATATAN },
+    pengajar_1: { judul: 'Formulir Pendaftaran Pengajar', kolom: kolomPengajar(true), catatan: CATATAN, intro: INTRO_PENGAJAR },
+    pengajar_2: { judul: 'Formulir Pendaftaran Pengajar', kolom: kolomPengajar(false), catatan: CATATAN, intro: INTRO_PENGAJAR },
     koordinator: {
       judul: 'Formulir Koordinator Pengajar',
       kolom: KOLOM_KOORDINATOR,
