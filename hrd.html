@@ -28,6 +28,18 @@
   .hrd .pesan { margin: 12px 0; font-size: 15px; }
   .hrd .pesan.bad { color: #b3261e; }
   .hrd .masuk a { color: var(--primary-text); font-weight: 600; }
+  .hrd .chip.redup { background: transparent; color: var(--text-secondary); padding-left: 4px; }
+  .hrd .urut { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .hrd .urut::after { content: attr(data-arah); margin-left: 4px; }
+  .hrd .urut:hover, .hrd .urut:focus-visible { color: var(--text-primary, #1d1d1f); }
+  .hrd a.wa { color: #0b7a3f; text-decoration: none; font-weight: 500; }
+  .hrd a.wa:hover { text-decoration: underline; }
+  .hrd .status { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 500; white-space: nowrap; background: #f0f0f3; color: #3a3a3c; }
+  .hrd .s-diproses { background: #FFF4D6; color: #7A5600; }
+  .hrd .s-dicek { background: #E5F0FF; color: #0B4FA8; }
+  .hrd .s-tahap2, .hrd .s-interview { background: #EFE7FB; color: #5B2E9E; }
+  .hrd .s-diterima { background: #E3F5EA; color: #11683A; }
+  .hrd .s-tidak_lolos { background: #FDE8E7; color: #A2271E; }
   @media (max-width: 640px) { .hrd th:nth-child(4), .hrd td:nth-child(4) { display: none; } .hrd .panel dl { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -75,7 +87,7 @@
     <div class="ringkas" id="ringkas"></div>
     <div class="wrap">
       <table>
-        <thead><tr><th>Nama</th><th>WhatsApp</th><th>Posisi</th><th>Dikirim</th><th>Status</th></tr></thead>
+        <thead><tr><th><button type="button" class="urut" data-urut="nama">Nama</button></th><th>WhatsApp</th><th>Posisi</th><th><button type="button" class="urut" data-urut="dibuat_at">Dikirim</button></th><th><button type="button" class="urut" data-urut="status">Status</button></th></tr></thead>
         <tbody id="hrdBody"></tbody>
       </table>
     </div>
@@ -91,6 +103,6 @@
   </div>
 </main>
 
-<script src="js/hrd.js?v=20261206"></script>
+<script src="js/hrd.js?v=20261206b"></script>
 </body>
 </html>
