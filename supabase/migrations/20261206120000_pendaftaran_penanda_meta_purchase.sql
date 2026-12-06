@@ -28,7 +28,7 @@ begin
 '  -- Penanda iklan Meta untuk event Purchase saat admin konfirmasi lunas
   update public.pendaftaran set
     meta_fbp = coalesce(case when p->>''fbp'' ~ ''^fb\.[0-9]\.[0-9]+\.[0-9]+$'' then p->>''fbp'' end, meta_fbp),
-    meta_fbc = coalesce(case when p->>''fbc'' ~ ''^fb\.[0-9]\.[0-9]+\..{1,300}$'' then p->>''fbc'' end, meta_fbc),
+    meta_fbc = coalesce(case when p->>''fbc'' ~ ''^fb\.[0-9]\.[0-9]+\..+$'' and length(p->>''fbc'') <= 400 then p->>''fbc'' end, meta_fbc),
     meta_ua = coalesce(nullif(left(coalesce(nullif(current_setting(''request.headers'', true), '''')::json->>''user-agent'', ''''), 500), ''''), meta_ua)
   where id = r.id;
 

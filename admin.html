@@ -2550,6 +2550,7 @@
   var HALAMAN_UKURAN = 20;
   var halamanAktif = 1;
 
+  var PESAN_BAYAR = ''; // hasil konfirmasi terakhir, ditampilkan setelah daftar dimuat ulang
   function muatPembayaran() {
     var info = document.getElementById('bayarInfo');
     if (!info) return;
@@ -2589,8 +2590,10 @@
               sb.functions.invoke('admin-lunas', { body: { id: id } }).then(function (res) {
                 var d = res && res.data;
                 if (res.error || !d || !d.ok) { info.textContent = 'Konfirmasi belum berhasil. Coba lagi.'; return; }
+                PESAN_BAYAR = d.purchase === 'gagal'
+                  ? n + ' lunas tersimpan, tetapi sinyal Purchase ke Meta belum terkirim.'
+                  : n + ' lunas tersimpan dan sinyal Purchase sudah dikirim ke Meta.';
                 muatPembayaran();
-                if (d.purchase === 'gagal') info.textContent = 'Lunas tersimpan, tetapi sinyal Purchase ke Meta belum terkirim.';
               }).catch(function () { info.textContent = 'Konfirmasi belum berhasil. Coba lagi.'; });
             };
           })(d.id, d.nama || 'pendaftar'));
@@ -2602,7 +2605,8 @@
       if (!nSudah) { var k2 = document.createElement('li'); k2.textContent = 'Belum ada yang lunas. Konfirmasi lunas dari daftar Belum lunas.'; sudah.appendChild(k2); }
       document.getElementById('bayarJumlahBelum').textContent = String(nBelum);
       document.getElementById('bayarJumlahSudah').textContent = String(nSudah);
-      info.textContent = 'Sudah lunas berarti pembayaran sudah dikonfirmasi admin.';
+      info.textContent = PESAN_BAYAR || 'Sudah lunas berarti pembayaran sudah dikonfirmasi admin.';
+      PESAN_BAYAR = '';
       if (MURID.length) { hitungTabMurid(); tampilMurid(); }
     }).catch(function () { info.textContent = 'Daftar pembayaran belum bisa dimuat.'; });
   }
