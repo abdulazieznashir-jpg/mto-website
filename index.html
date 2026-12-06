@@ -656,8 +656,15 @@
     function idUnik() { return 'mto' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
     function cookie(n) { var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; }
     function fbcDariUrl() {
-      try { var c = new URLSearchParams(location.search).get('fbclid'); return c ? 'fb.1.' + Date.now() + '.' + c : ''; } catch (e) { return ''; }
+      try {
+        var c = new URLSearchParams(location.search).get('fbclid');
+        if (c) { var v = 'fb.1.' + Date.now() + '.' + c; try { sessionStorage.setItem('mtoFbc', v); } catch (e) {} return v; }
+        try { return sessionStorage.getItem('mtoFbc') || ''; } catch (e) { return ''; }
+      } catch (e) { return ''; }
     }
+    fbcDariUrl(); // simpan fbclid dari iklan sebelum URL berubah (formulir daftar)
+    // Penanda iklan untuk disimpan bersama pendaftaran (event Purchase saat admin konfirmasi lunas)
+    window.mtoPenanda = function () { return { fbp: cookie('_fbp'), fbc: cookie('_fbc') || fbcDariUrl() }; };
     function kirimServer(ev, eid, p, user) {
       try {
         fetch('https://bvltmjurkgnzmwtgdaic.supabase.co/functions/v1/meta-capi', {
@@ -2197,6 +2204,7 @@
     if (S.pid) return cb(null);
     sbSiap(function (sb) {
       sb.rpc('daftar_pendaftaran', { p: {
+        fbp: window.mtoPenanda ? window.mtoPenanda().fbp : '', fbc: window.mtoPenanda ? window.mtoPenanda().fbc : '',
         email: S.email, nama: S.nama, jk: S.jk, tgl: S.tgl || null, kota: null,
         program: LBL[S.jenis], wa: waFull(), kelas: S.kelas, durasi: S.durasi, peserta: S.peserta,
         total: totalBayar(), ringkasan: ringkas(), hari: S.hari, jam: S.jam,

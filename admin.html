@@ -2385,9 +2385,12 @@
           tombol.addEventListener('click', (function (id, n) {
             return function () {
               if (!window.confirm('Tandai ' + n + ' sebagai lunas? Tindakan ini mengubah data pendaftar.')) return;
-              sb.rpc('admin_konfirmasi_lunas', { p_id: id }).then(function (res) {
-                if (res.error) { info.textContent = 'Konfirmasi belum berhasil. Coba lagi.'; return; }
+              // Lewat edge function admin-lunas: konfirmasi lunas + kirim event Purchase ke Meta (sekali saja).
+              sb.functions.invoke('admin-lunas', { body: { id: id } }).then(function (res) {
+                var d = res && res.data;
+                if (res.error || !d || !d.ok) { info.textContent = 'Konfirmasi belum berhasil. Coba lagi.'; return; }
                 muatPembayaran();
+                if (d.purchase === 'gagal') info.textContent = 'Lunas tersimpan, tetapi sinyal Purchase ke Meta belum terkirim.';
               }).catch(function () { info.textContent = 'Konfirmasi belum berhasil. Coba lagi.'; });
             };
           })(d.id, d.nama || 'pendaftar'));
