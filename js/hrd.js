@@ -8,7 +8,7 @@
   var SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';
 
   var $ = function (id) { return document.getElementById(id); };
-  var LABEL_JENIS = { pengajar_1: 'Pengajar', pengajar_2: 'Pengajar', koordinator: 'Koordinator Pengajar', deal_maker: 'Deal Maker' };
+  var LABEL_JENIS = { pengajar_1: 'Pengajar · Formulir 1', pengajar_2: 'Pengajar · Formulir 2', koordinator: 'Koordinator Pengajar', deal_maker: 'Deal Maker' };
   var LABEL_STATUS = { diproses: 'Sedang diproses', dicek: 'Sedang dicek', tahap2: 'Tahap 2', interview: 'Interview', diterima: 'Diterima', tidak_lolos: 'Belum lolos' };
   var semua = [], sb = null;
 
@@ -48,11 +48,6 @@
     var q = $('cariNama').value.trim().toLowerCase().replace(/\D/g, '');
     var qt = $('cariNama').value.trim().toLowerCase();
     var body = $('hrdBody'); body.textContent = '';
-    var hitung = {};
-    semua.forEach(function (x) { hitung[x.status] = (hitung[x.status] || 0) + 1; });
-    var ringkas = $('ringkas'); ringkas.textContent = '';
-    ringkas.appendChild(chip('Total ' + semua.length));
-    Object.keys(LABEL_STATUS).forEach(function (k) { if (hitung[k]) ringkas.appendChild(chip(LABEL_STATUS[k] + ': ' + hitung[k])); });
 
     var hasil = semua.filter(function (x) {
       if (!posisiCocok(x, fp)) return false;
@@ -64,6 +59,15 @@
       }
       return true;
     });
+
+    // Angka ringkasan mengikuti filter yang sedang dipakai.
+    var hitung = {};
+    hasil.forEach(function (x) { hitung[x.status] = (hitung[x.status] || 0) + 1; });
+    var ringkas = $('ringkas'); ringkas.textContent = '';
+    var difilter = !!(fp || fs || qt);
+    ringkas.appendChild(chip(difilter ? 'Ditampilkan ' + hasil.length + ' dari ' + semua.length : 'Total ' + semua.length));
+    Object.keys(LABEL_STATUS).forEach(function (k) { if (hitung[k]) ringkas.appendChild(chip(LABEL_STATUS[k] + ': ' + hitung[k])); });
+
     if (!hasil.length) { var tr0 = el('tr'); var td0 = el('td', null, 'Tidak ada data yang cocok.'); td0.colSpan = 5; tr0.appendChild(td0); body.appendChild(tr0); }
     hasil.forEach(function (x) {
       var tr = el('tr', 'klik');
@@ -95,7 +99,12 @@
     Object.keys(LABEL_STATUS).forEach(function (k) {
       var o = el('option', null, LABEL_STATUS[k]); o.value = k; if (k === x.status) o.selected = true; sel.appendChild(o);
     });
-    sel.onchange = function () { ubahStatus(x, sel.value, sel); };
+    sel.onchange = function () {
+      // Pelamar bisa melihat statusnya sendiri, jadi setiap perubahan dikonfirmasi dulu.
+      var ok = window.confirm('Ubah status ' + x.nama + ' menjadi "' + LABEL_STATUS[sel.value] + '"?\n\nPelamar bisa langsung melihat status ini di halaman lowongan.');
+      if (!ok) { sel.value = x.status; return; }
+      ubahStatus(x, sel.value, sel);
+    };
     var dl = $('detailIsi'); dl.textContent = '';
     function baris(k, v) { dl.appendChild(el('dt', null, k)); dl.appendChild(el('dd', null, v == null || v === '' ? '-' : String(v))); }
     baris('Nama', x.nama);
