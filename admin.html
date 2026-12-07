@@ -866,6 +866,29 @@
   .ob-titik.ok { background: #1E7A3C; }
   .ob-titik.abu { background: #A1A1A6; }
   .ob-tim small { display: block; color: #6E6E73; font-size: 12px; }
+  .ob-target { margin-top: 12px; }
+  .ob-progres { margin-top: 10px; }
+  .ob-progres-atas { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #4A4740; margin-bottom: 6px; }
+  .ob-progres-atas b { color: #1D1D1F; }
+  .ob-batang { position: relative; height: 10px; background: #F1EEE8; border-radius: 999px; overflow: hidden; }
+  .ob-batang i { position: absolute; left: 0; top: 0; bottom: 0; background: #A9801F; border-radius: 999px; }
+  .ob-batang i.ok { background: #1E7A3C; }
+  .ob-batang em { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #1D1D1F; opacity: .35; }
+  .ob-laju { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: #1D1D1F; }
+  .ob-laju.telat { color: #B42318; }
+  .ob-laju.aman { color: #1E7A3C; }
+  .ob-tautan { background: none; border: 0; padding: 0; color: #8A6100; font-weight: 700; font-size: 13px; text-decoration: underline; cursor: pointer; min-height: 32px; }
+  .ob-kosong-target { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #FBF4E4; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #4A4740; }
+  .ob-tombol { min-height: 44px; border: 0; background: #A9801F; color: #FFFFFF; border-radius: 12px; padding: 0 16px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .ob-tombol-dua { min-height: 44px; border: 1px solid #DCD3C3; background: #FFFFFF; color: #4A4740; border-radius: 12px; padding: 0 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .ob-target-form { margin-top: 12px; padding: 12px; border: 1px solid #EEE6D8; border-radius: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .ob-target-form[hidden] { display: none; }
+  .ob-target-form .ob-sub { margin: 0; }
+  .ob-target-form label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #4A4740; }
+  .ob-target-form input { min-height: 44px; border: 1px solid #DCD3C3; border-radius: 12px; padding: 0 12px; font-size: 16px; font-family: inherit; color: #1D1D1F; background: #FFFFFF; }
+  .ob-target-aksi { display: flex; gap: 8px; justify-content: flex-end; }
+  .ob-target-pesan { margin: 0; font-size: 12px; color: #B42318; min-height: 0; }
+  .ob-target-pesan:empty { display: none; }
   .ob-aman { display: flex; gap: 10px; align-items: center; background: #E9F6EE; color: #1E7A3C; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 600; }
   @media (max-width: 420px) { .ob-uang { grid-template-columns: 1fr; } .ob-kotak, .ob-iklan { grid-template-columns: 1fr 1fr; } }
   /* Tampilan HP */
@@ -1679,6 +1702,14 @@
             <div><span class="ob-label">Omset lunas bulan ini</span><b class="ob-besar" id="obOmset">—</b><small id="obOmsetBanding"></small></div>
             <div><span class="ob-label">Closing bulan ini</span><b class="ob-besar" id="obClosing">—</b><small id="obClosingBanding"></small></div>
           </div>
+          <div class="ob-target" id="obTarget"></div>
+          <form class="ob-target-form" id="obTargetForm" hidden>
+            <p class="ob-sub" id="obTargetJudul">Target bulan ini</p>
+            <label>Target omset (Rp)<input type="text" inputmode="numeric" id="obTargetOmset" placeholder="Contoh: 30.000.000" autocomplete="off" required></label>
+            <label>Target closing (opsional)<input type="text" inputmode="numeric" id="obTargetClosing" placeholder="Contoh: 80" autocomplete="off"></label>
+            <p class="ob-target-pesan" id="obTargetPesan" role="status"></p>
+            <div class="ob-target-aksi"><button type="button" class="ob-tombol-dua" id="obTargetBatal">Batal</button><button type="submit" class="ob-tombol" id="obTargetSimpan">Simpan target</button></div>
+          </form>
           <p class="ob-catatan" id="obUangCatatan"></p>
         </section>
         <section class="bd-kartu ob-kartu" aria-labelledby="obJudulTumbuh">
@@ -5855,9 +5886,9 @@
     var cat = [];
     cat.push('Bulan lalu penuh: ' + obRp(lalu.omset) + ' dari ' + (lalu.closing || 0) + ' closing.');
     if (u.closing_terakhir) cat.push('Closing terakhir yang tercatat: ' + obTgl(u.closing_terakhir) + '.');
-    if (u.target == null) cat.push('Target omset belum diatur.');
     cat.push('Sumber: log closing Deal Maker ditambah pembayaran lunas di website yang belum tercatat di log.');
     document.getElementById('obUangCatatan').textContent = cat.join(' ');
+    renderTarget(d);
 
     /* 3. Pertumbuhan */
     var kb = document.getElementById('obKanal'); kb.textContent = '';
@@ -5908,6 +5939,69 @@
     else baris('', 'Absensi pengajar belum dipakai di aplikasi', ab.terakhir ? 'Pencatatan terakhir ' + obTgl(ab.terakhir) + '. ' + ab.pengajar_aktif + ' pengajar aktif.' : ab.pengajar_aktif + ' pengajar aktif.');
     if (d.respon_admin == null) baris('abu', 'Kecepatan balas admin belum terukur', 'Butuh transkrip chat yang diperbarui otomatis.');
   }
+  /* Target bulanan: progres, laju (proyeksi bila kecepatan sama), dan kebutuhan per hari. Semua dari angka asli. */
+  var OB_DATA = null;
+  function obAngka(v) { var n = parseInt(String(v || '').replace(/\D/g, ''), 10); return isNaN(n) ? null : n; }
+  function obBatang(label, kini, target, teks, persenWaktu) {
+    var pct = target ? Math.min(100, Math.round(kini / target * 100)) : 0;
+    var w = obEl('div', 'ob-progres'), atas = obEl('div', 'ob-progres-atas');
+    var kiri = obEl('span', '', label + ': '); kiri.appendChild(obEl('b', '', teks(kini) + ' / ' + teks(target)));
+    atas.appendChild(kiri); atas.appendChild(obEl('span', '', pct + '%')); w.appendChild(atas);
+    var bt = obEl('div', 'ob-batang'), isi = obEl('i', kini / target >= persenWaktu ? 'ok' : ''); isi.style.width = pct + '%'; bt.appendChild(isi);
+    var tanda = obEl('em'); tanda.style.left = 'calc(' + Math.round(persenWaktu * 100) + '% - 1px)'; tanda.title = 'Posisi hari ini'; bt.appendChild(tanda);
+    w.appendChild(bt); return w;
+  }
+  function renderTarget(d) {
+    OB_DATA = d;
+    var u = d.uang || {}, tg = u.target, ini = u.bulan_ini || {}, wadah = document.getElementById('obTarget');
+    wadah.textContent = '';
+    if (!tg) {
+      var k = obEl('div', 'ob-kosong-target'); k.appendChild(obEl('span', '', 'Target bulan ini belum diatur.'));
+      var b = obEl('button', 'ob-tautan', 'Atur target'); b.type = 'button'; b.addEventListener('click', bukaFormTarget); k.appendChild(b);
+      wadah.appendChild(k); return;
+    }
+    var waktu = d.hari_ke / d.hari_dalam_bulan, sisaHari = d.hari_dalam_bulan - d.hari_ke;
+    var omset = Number(ini.omset) || 0, closing = Number(ini.closing) || 0;
+    wadah.appendChild(obBatang('Omset', omset, Number(tg.omset), obRp, waktu));
+    if (tg.closing) wadah.appendChild(obBatang('Closing', closing, Number(tg.closing), function (x) { return String(x); }, waktu));
+    var proyeksi = Math.round(omset / d.hari_ke * d.hari_dalam_bulan);
+    var kurang = Math.max(0, Number(tg.omset) - omset);
+    var aman = proyeksi >= Number(tg.omset);
+    var teks = omset === 0
+      ? 'Belum ada omset tercatat bulan ini. Untuk mencapai target perlu rata-rata ' + obRp(Math.ceil(kurang / Math.max(1, sisaHari + 1))) + ' per hari.'
+      : (aman ? 'Sesuai jalur. ' : 'Di bawah jalur. ') + 'Kalau kecepatannya tetap seperti sekarang, akhir bulan sekitar ' + obRp(proyeksi) + '.'
+        + (kurang > 0 ? ' Kurang ' + obRp(kurang) + ', perlu rata-rata ' + obRp(Math.ceil(kurang / Math.max(1, sisaHari + 1))) + ' per hari sampai akhir bulan.' : ' Target sudah tercapai.');
+    wadah.appendChild(obEl('p', 'ob-catatan', 'Garis tipis pada batang = posisi yang seharusnya dicapai hari ini (hari ke-' + d.hari_ke + ').'));
+    wadah.appendChild(obEl('p', 'ob-laju ' + (aman && omset > 0 ? 'aman' : 'telat'), teks));
+    var ubah = obEl('button', 'ob-tautan', 'Ubah target'); ubah.type = 'button'; ubah.addEventListener('click', bukaFormTarget); wadah.appendChild(ubah);
+  }
+  function bukaFormTarget() {
+    var f = document.getElementById('obTargetForm'), tg = OB_DATA && OB_DATA.uang && OB_DATA.uang.target;
+    var namaBulan = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date(OB_DATA.hari_ini + 'T12:00:00+07:00'));
+    document.getElementById('obTargetJudul').textContent = 'Target ' + namaBulan;
+    document.getElementById('obTargetOmset').value = tg ? Number(tg.omset).toLocaleString('id-ID') : '';
+    document.getElementById('obTargetClosing').value = tg && tg.closing ? String(tg.closing) : '';
+    document.getElementById('obTargetPesan').textContent = '';
+    f.hidden = false; document.getElementById('obTargetOmset').focus();
+  }
+  (function pasangFormTarget() {
+    var f = document.getElementById('obTargetForm'); if (!f) return;
+    var inOmset = document.getElementById('obTargetOmset');
+    inOmset.addEventListener('input', function () { var n = obAngka(inOmset.value); inOmset.value = n ? n.toLocaleString('id-ID') : ''; });
+    document.getElementById('obTargetBatal').addEventListener('click', function () { f.hidden = true; });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var pesan = document.getElementById('obTargetPesan'), tombol = document.getElementById('obTargetSimpan');
+      var omset = obAngka(inOmset.value), closing = obAngka(document.getElementById('obTargetClosing').value);
+      if (!omset || omset < 100000) { pesan.textContent = 'Isi target omset dalam rupiah, misalnya 30.000.000.'; return; }
+      tombol.disabled = true; tombol.textContent = 'Menyimpan…';
+      sb.rpc('owner_atur_target', { p_bulan: OB_DATA.hari_ini, p_omset: omset, p_closing: closing || null }).then(function (r) {
+        tombol.disabled = false; tombol.textContent = 'Simpan target';
+        if (r.error) { pesan.textContent = 'Gagal menyimpan: ' + (r.error.message || 'coba lagi.'); return; }
+        f.hidden = true; muatOwnerBeranda();
+      }, function () { tombol.disabled = false; tombol.textContent = 'Simpan target'; pesan.textContent = 'Gagal menyimpan. Periksa koneksi lalu coba lagi.'; });
+    });
+  })();
   function muatOwnerBeranda() {
     if (!window.MTO_ADMIN || window.MTO_ADMIN.peran !== 'owner') return;
     sb.rpc('owner_beranda').then(function (r) {
