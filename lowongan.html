@@ -60,6 +60,7 @@
   .low-hasil-kartu { background: var(--lw-kartu); border-radius: 18px; padding: 18px 20px; }
   .low-hasil-kartu strong { display: block; font-size: 17px; font-weight: 600; }
   .low-hasil-kartu span { color: var(--lw-teks2); font-size: 15px; }
+  .low-hasil-kartu .low-wa-akhir { display: block; margin: 2px 0 4px; }
   .low-tahap2 { margin-top: 14px; padding: 16px 18px; border-radius: 14px; background: #EAF6EC; border: 1px solid #BFE3C6; }
   .low-tahap2 strong { color: #1E6B32; }
   .low-tahap2 p { margin: 4px 0 12px; color: var(--lw-teks2); font-size: 15px; line-height: 1.5; }
@@ -256,10 +257,9 @@
     <div id="viewStatus" hidden>
       <div class="eyebrow">Cek status lamaran</div>
       <h2 class="low-h2">Lihat status lamaran Anda</h2>
-      <p class="low-lead">Masukkan nama lengkap dan nomor WhatsApp yang Anda pakai saat mendaftar. Hanya status Anda yang ditampilkan.</p>
+      <p class="low-lead">Masukkan nomor WhatsApp yang Anda pakai saat mendaftar. Format apa pun bisa: 0812..., 62812..., atau +62 812....</p>
       <form class="low-form" id="formCek" novalidate>
-        <div class="low-field"><label for="cekNama">Nama lengkap *</label><input id="cekNama" name="nama" maxlength="160" autocomplete="name" required></div>
-        <div class="low-field"><label for="cekWa">Nomor WhatsApp *</label><input id="cekWa" name="wa" type="tel" inputmode="tel" maxlength="20" placeholder="Contoh: 08123456789" required></div>
+        <div class="low-field"><label for="cekWa">Nomor WhatsApp *</label><input id="cekWa" name="wa" type="tel" inputmode="tel" maxlength="20" placeholder="Contoh: 0812-3456-7890" autocomplete="tel" required></div>
         <div class="low-pesan" id="cekPesan" role="alert"></div>
         <button type="submit" class="btn btn-primary btn-lg" id="cekKirim">Cek status</button>
       </form>

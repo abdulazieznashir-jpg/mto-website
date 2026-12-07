@@ -151,7 +151,7 @@
     'Opsional: sertifikat sanad Al-Qur\'an, sanad matan, bahasa Arab, bahasa Inggris, prestasi/dauroh/pelatihan'
   ];
   var KOLOM_TAHAP2 = [
-    { n: 'Nama', t: 'text', r: 1, key: 'nama', kunci: 1 },
+    { n: 'Nama', t: 'text', r: 1, key: 'nama', ph: 'Nama lengkap' },
     { n: 'No Handphone/WhatsApp', t: 'tel', r: 1, key: 'wa', kunci: 1 },
     { n: 'Email', t: 'email', r: 1, ph: 'nama@email.com' },
     { n: 'Tempat, tanggal lahir', t: 'text', r: 1, ph: 'Contoh: Yogyakarta, 12 Maret 1998' },
@@ -507,7 +507,8 @@
   var isiAwal = {};
 
   function pesanWaBerkas(form) {
-    var nama = (isiAwal.nama || '').trim();
+    var kol = form ? form.querySelector('input[type=text]') : null;
+    var nama = ((kol && kol.value) || isiAwal.nama || '').trim();
     return 'Assalamu\'alaikum, saya ' + (nama || '...') + ', pelamar Pengajar yang lolos ke Tahap 2. Berikut saya kirimkan berkas Tahap 2:\n' +
       BERKAS_TAHAP2.map(function (b, i) { return (i + 1) + '. ' + b; }).join('\n');
   }
@@ -521,6 +522,7 @@
     var a = el('a', 'btn btn-secondary low-berkas-wa', 'Kirim berkas via WhatsApp');
     a.href = 'https://wa.me/' + WA_REKRUTMEN + '?text=' + encodeURIComponent(pesanWaBerkas(form));
     a.target = '_blank'; a.rel = 'noopener';
+    a.addEventListener('click', function () { a.href = 'https://wa.me/' + WA_REKRUTMEN + '?text=' + encodeURIComponent(pesanWaBerkas(form)); });
     box.appendChild(a);
     return box;
   }
@@ -531,6 +533,7 @@
     s.appendChild(el('h2', 'low-h2', 'Jazakumullah khairan, ' + nama));
     s.appendChild(el('p', null, 'Formulir Tahap 2 Anda sudah kami terima. Jangan lupa kirim berkas dan rekaman audio ke admin rekrutmen lewat WhatsApp ' + NOMOR_REKRUTMEN + '.'));
     var a = el('a', 'btn btn-primary', 'Kirim berkas via WhatsApp');
+    isiAwal.nama = nama;
     a.href = 'https://wa.me/' + WA_REKRUTMEN + '?text=' + encodeURIComponent(pesanWaBerkas());
     a.target = '_blank'; a.rel = 'noopener';
     s.appendChild(a);
@@ -573,15 +576,15 @@
 
   function kirimCek(e) {
     e.preventDefault();
-    var nama = $('cekNama').value.trim(), wa = $('cekWa').value.replace(/\D/g, '');
+    var wa = $('cekWa').value.replace(/\D/g, '');
+    if (wa.indexOf('62') === 0) wa = '0' + wa.slice(2); else if (wa.charAt(0) === '8') wa = '0' + wa;
     var pesan = $('cekPesan'), hasil = $('cekHasil'), btn = $('cekKirim');
     pesan.textContent = ''; pesan.className = 'low-pesan'; hasil.textContent = '';
-    if (nama.length < 2) { pesan.textContent = 'Nama wajib diisi.'; pesan.className = 'low-pesan bad'; return; }
-    if (wa.length < 9 || wa.length > 15) { pesan.textContent = 'Nomor WhatsApp belum valid.'; pesan.className = 'low-pesan bad'; return; }
+    if (wa.length < 10 || wa.length > 15) { pesan.textContent = 'Nomor WhatsApp belum valid. Contoh: 0812-3456-7890'; pesan.className = 'low-pesan bad'; return; }
     btn.disabled = true; btn.textContent = 'Memeriksa...';
     function selesai() { btn.disabled = false; btn.textContent = 'Cek status'; }
     muatSupabase(function (c) {
-      c.rpc('cek_status_lamaran', { p_wa: wa, p_nama: nama }).then(function (r) {
+      c.rpc('cek_status_lamaran_wa', { p_wa: wa }).then(function (r) {
         selesai();
         if (r.error) {
           var m = (r.error.message || '');
@@ -591,12 +594,13 @@
         }
         var daftar = r.data || [];
         if (!daftar.length) {
-          hasil.appendChild(el('div', 'low-hasil-kartu', 'Tidak ada lamaran dengan nama dan nomor WhatsApp tersebut. Periksa kembali isiannya, atau pastikan nomor yang dipakai saat mendaftar.'));
+          hasil.appendChild(el('div', 'low-hasil-kartu', 'Tidak ada lamaran dengan nomor WhatsApp tersebut. Pastikan nomor sama dengan yang dipakai saat mendaftar.'));
           return;
         }
         daftar.forEach(function (x) {
           var k = el('div', 'low-hasil-kartu');
           k.appendChild(el('strong', null, x.posisi));
+          if (x.wa_akhir) k.appendChild(el('span', 'low-wa-akhir', 'Nomor terdaftar berakhiran ' + x.wa_akhir));
           k.appendChild(el('span', null, 'Status: ' + (LABEL_STATUS[x.status] || x.status)));
           if (x.tanggal) {
             var t = new Date(x.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -611,7 +615,7 @@
             var b2 = el('button', 'btn btn-primary', x.tahap2_terisi ? 'Isi ulang Formulir Tahap 2' : 'Isi Formulir Tahap 2');
             b2.type = 'button';
             b2.addEventListener('click', function () {
-              isiAwal = { nama: nama, wa: $('cekWa').value.trim() };
+              isiAwal = { wa: wa };
               pindah(function () { bukaForm('pengajar_tahap2'); });
             });
             t2.appendChild(b2);
