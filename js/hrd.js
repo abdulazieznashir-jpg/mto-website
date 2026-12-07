@@ -152,7 +152,9 @@
       tr.appendChild(tdWa);
       tr.appendChild(el('td', null, LABEL_JENIS[x.jenis] || x.jenis));
       tr.appendChild(el('td', null, tgl(x.dibuat_at)));
-      var tdSt = el('td'); tdSt.appendChild(badgeStatus(x.status)); tr.appendChild(tdSt);
+      var tdSt = el('td'); tdSt.appendChild(badgeStatus(x.status));
+      if (x.tahap2_at) tdSt.appendChild(el('span', 'tanda-t2', 'Formulir Tahap 2 terisi'));
+      tr.appendChild(tdSt);
       tr.addEventListener('click', function () { buka(x); });
       tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') buka(x); });
       body.appendChild(tr);
@@ -194,6 +196,13 @@
     var kuis = ringkasKuis(x.data);
     if (kuis) baris('Jawaban kuis', kuis);
     Object.keys(x.data || {}).forEach(function (k) { baris(labelIsian(k), x.data[k]); });
+    if (x.tahap2) {
+      var hd = el('dt', 'judul-t2', 'Formulir Tahap 2 · dikirim ' + tgl(x.tahap2_at));
+      dl.appendChild(hd); dl.appendChild(el('dd', 'judul-t2', 'Berkas dan rekaman dikirim pelamar lewat WhatsApp admin rekrutmen.'));
+      Object.keys(x.tahap2).forEach(function (k) { baris(k, x.tahap2[k]); });
+    } else if (x.status === 'tahap2') {
+      baris('Formulir Tahap 2', 'Belum diisi');
+    }
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 

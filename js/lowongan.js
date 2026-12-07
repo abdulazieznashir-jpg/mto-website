@@ -140,7 +140,40 @@
     'Jika dalam 7 hari setelah mendaftar belum ada kabar dari kami, mohon maaf Anda dinyatakan belum lolos untuk saat ini.'
   ];
 
+  /* Formulir Tahap 2 Pengajar: hanya bisa dibuka dari Cek Status oleh pelamar berstatus Tahap 2.
+     Berkas tidak diunggah di sini, tetapi dikirim ke admin rekrutmen lewat WhatsApp. */
+  var WA_REKRUTMEN = '6285727533000';
+  var BERKAS_TAHAP2 = [
+    'CV terbaru',
+    'Sertifikat hafalan Al-Qur\'an atau transkrip nilai ijazah terakhir',
+    'Audio bacaan Al-Qur\'an Surat Maryam ayat 1-10',
+    'Audio penjelasan cara membaca dan hukum tajwid Surat Maryam ayat 1-5 (anggap seperti sedang mengajar)',
+    'Opsional: sertifikat sanad Al-Qur\'an, sanad matan, bahasa Arab, bahasa Inggris, prestasi/dauroh/pelatihan'
+  ];
+  var KOLOM_TAHAP2 = [
+    { n: 'Nama', t: 'text', r: 1, key: 'nama', ph: 'Nama lengkap' },
+    { n: 'No Handphone/WhatsApp', t: 'tel', r: 1, key: 'wa', kunci: 1 },
+    { n: 'Email', t: 'email', r: 1, ph: 'nama@email.com' },
+    { n: 'Tempat, tanggal lahir', t: 'text', r: 1, ph: 'Contoh: Yogyakarta, 12 Maret 1998' },
+    { n: 'Domisili', t: 'text', r: 1, ph: 'Kota/kabupaten tempat tinggal saat ini' },
+    { n: 'Kesiapan jadwal mengajar', t: 'select', r: 1, ket: 'Jadwal KBM peserta MTO: Senin-Jum\'at (Weekday) atau Sabtu & Ahad (Weekend), dengan jam yang sama setiap pertemuan.',
+      o: ['Siap Weekday (Senin-Jum\'at)', 'Siap Weekend (Sabtu & Ahad)', 'Siap keduanya', 'Belum bisa jam yang sama setiap pertemuan'] },
+    { n: 'Detail waktu yang siap digunakan untuk mengajar', t: 'area', r: 1, ph: 'Contoh: Weekday 16.00-20.00 WIB, Weekend 08.00-11.00 WIB' },
+    { n: 'Target preferensi usia peserta', t: 'select', r: 1, o: [
+      'Anak-anak (5 - 12 tahun)', 'Remaja (13 - 17 tahun)', 'Dewasa (18 - 25 tahun)',
+      'Matang (26 tahun ke atas)', 'Semua usia, insyaaAllah saya bisa'
+    ] },
+    { n: 'Kisaran mukafaah per bulan yang diharapkan', t: 'text', r: 1, ph: 'Sesuai waktu dan kemampuan yang Anda berikan' },
+    { t: 'berkas' },
+    { n: 'Saya akan mengirim berkas dan rekaman di atas ke admin rekrutmen lewat WhatsApp.', t: 'check', r: 1 }
+  ];
+
   var FORM = {
+    pengajar_tahap2: {
+      judul: 'Formulir Tahap 2 Pengajar', kolom: KOLOM_TAHAP2, tahap2: 1, tombol: 'Kirim Formulir Tahap 2',
+      intro: ['Barakallahu fiikum. Alhamdulillah, Antum lolos seleksi Tahap 1. Silakan lengkapi formulir Tahap 2 berikut.'],
+      catatan: ['Berkas dan rekaman audio tidak diunggah di sini. Kirimkan ke admin rekrutmen lewat WhatsApp ' + NOMOR_REKRUTMEN + ' dengan tombol yang tersedia di formulir.']
+    },
     pengajar_1: { judul: 'Formulir Pendaftaran Pengajar', kolom: kolomPengajar(true), catatan: CATATAN, intro: INTRO_PENGAJAR },
     pengajar_2: { judul: 'Formulir Pendaftaran Pengajar', kolom: kolomPengajar(false), catatan: CATATAN },
     koordinator: {
@@ -357,7 +390,7 @@
       box.appendChild(intro);
     }
     var cat = el('div', 'low-catatan');
-    cat.appendChild(el('strong', null, 'Catatan sebelum mendaftar'));
+    cat.appendChild(el('strong', null, f.tahap2 ? 'Catatan' : 'Catatan sebelum mendaftar'));
     f.catatan.forEach(function (p) { cat.appendChild(el('p', null, p)); });
     box.appendChild(cat);
 
@@ -388,6 +421,7 @@
     }
     form.noValidate = false;
     f.kolom.forEach(function (k, i) {
+      if (k.t === 'berkas') { form.appendChild(kotakBerkas(form)); return; }
       if (k.h) {
         var huruf = (k.h.match(/Bagian (\w)\./) || [, ''])[1];
         var judulBagian = k.h.replace(/^Bagian \w\.\s*/, '').replace(/\s*\(.*\)$/, '');
@@ -431,6 +465,8 @@
       }
       inp.id = id; inp.name = id; inp.required = !!k.r;
       if (k.ph && k.t !== 'select') inp.placeholder = k.ph;
+      if (k.kunci && isiAwal[k.key]) { inp.value = isiAwal[k.key]; inp.readOnly = true; }
+      if (k.ket) wrap.appendChild(el('p', 'low-ket', k.ket));
       wrap.appendChild(inp);
       form.appendChild(wrap);
     });
@@ -441,7 +477,7 @@
 
     var pesan = el('div', 'low-pesan'); pesan.id = 'lowPesan'; pesan.setAttribute('role', 'alert');
     form.appendChild(pesan);
-    var kirimBtn = el('button', 'btn btn-primary btn-lg', 'Kirim Lamaran');
+    var kirimBtn = el('button', 'btn btn-primary btn-lg', f.tombol || 'Kirim Lamaran');
     kirimBtn.type = 'submit'; kirimBtn.id = 'lowKirim';
     form.appendChild(kirimBtn);
     form.addEventListener('submit', function (e) { e.preventDefault(); kirim(form, f); });
@@ -478,7 +514,7 @@
     var data = {}, nama = '', wa = '', waIdx = -1, berkas = [];
     for (var i = 0; i < f.kolom.length; i++) {
       var k = f.kolom[i];
-      if (k.h) continue;
+      if (k.h || k.t === 'berkas') continue;
       var inp = form['f' + i];
       if (k.t === 'file') {
         var fl = inp.files && inp.files[0];
@@ -501,10 +537,21 @@
     Object.keys(jawabanPenyaring).forEach(function (q) { data['Penyaring: ' + q] = jawabanPenyaring[q]; });
     var btn = $('lowKirim');
     btn.disabled = true; btn.textContent = 'Mengirim...';
-    function selesai() { btn.disabled = false; btn.textContent = 'Kirim Lamaran'; }
+    function selesai() { btn.disabled = false; btn.textContent = f.tombol || 'Kirim Lamaran'; }
     function gagalUmum() { selesai(); setPesan('Lamaran belum terkirim. Mohon periksa isian dan koneksi, lalu coba lagi.', true); }
 
     function kirimData(c) {
+      if (f.tahap2) {
+        c.rpc('kirim_tahap2', { p_wa: digit, p_nama: nama, p_data: data }).then(function (r) {
+          if (r.error) {
+            selesai();
+            setPesan(r.error.message && r.error.message.indexOf('Tahap 2') >= 0 ? r.error.message : 'Formulir belum terkirim. Mohon periksa isian dan coba lagi.', true);
+            return;
+          }
+          suksesTahap2(nama);
+        }, gagalUmum);
+        return;
+      }
       c.rpc('kirim_lamaran', { p_jenis: jenisAktif, p_nama: nama, p_wa: digit, p_data: data }).then(function (r) {
         if (r.error) {
           selesai();
@@ -536,6 +583,126 @@
         }, gagalUmum);
       })();
     }, function () { selesai(); setPesan('Tidak dapat terhubung. Periksa koneksi Anda lalu coba lagi.', true); });
+  }
+
+  var isiAwal = {};
+
+  function pesanWaBerkas(form) {
+    var kol = form ? form.querySelector('input[type=text]') : null;
+    var nama = ((kol && kol.value) || isiAwal.nama || '').trim();
+    return 'Assalamu\'alaikum, saya ' + (nama || '...') + ', pelamar Pengajar yang lolos ke Tahap 2. Berikut saya kirimkan berkas Tahap 2:\n' +
+      BERKAS_TAHAP2.map(function (b, i) { return (i + 1) + '. ' + b; }).join('\n');
+  }
+  function kotakBerkas(form) {
+    var box = el('div', 'low-berkas');
+    box.appendChild(el('strong', null, 'Berkas yang dikirim lewat WhatsApp'));
+    var ol = el('ol');
+    BERKAS_TAHAP2.forEach(function (b) { ol.appendChild(el('li', null, b)); });
+    box.appendChild(ol);
+    box.appendChild(el('p', null, 'Kirim ke admin rekrutmen: ' + NOMOR_REKRUTMEN + '. Cantumkan nama lengkap Anda.'));
+    var a = el('a', 'btn btn-secondary low-berkas-wa', 'Kirim berkas via WhatsApp');
+    a.href = 'https://wa.me/' + WA_REKRUTMEN + '?text=' + encodeURIComponent(pesanWaBerkas(form));
+    a.target = '_blank'; a.rel = 'noopener';
+    a.addEventListener('click', function () { a.href = 'https://wa.me/' + WA_REKRUTMEN + '?text=' + encodeURIComponent(pesanWaBerkas(form)); });
+    box.appendChild(a);
+    return box;
+  }
+  function suksesTahap2(nama) {
+    var box = $('viewForm'); box.textContent = '';
+    var s = el('div', 'low-sukses');
+    s.appendChild(el('div', 'eyebrow', 'Formulir Tahap 2 terkirim'));
+    s.appendChild(el('h2', 'low-h2', 'Jazakumullah khairan, ' + nama));
+    s.appendChild(el('p', null, 'Formulir Tahap 2 Anda sudah kami terima. Jangan lupa kirim berkas dan rekaman audio ke admin rekrutmen lewat WhatsApp ' + NOMOR_REKRUTMEN + '.'));
+    var a = el('a', 'btn btn-primary', 'Kirim berkas via WhatsApp');
+    isiAwal.nama = nama;
+    a.href = 'https://wa.me/' + WA_REKRUTMEN + '?text=' + encodeURIComponent(pesanWaBerkas());
+    a.target = '_blank'; a.rel = 'noopener';
+    s.appendChild(a);
+    box.appendChild(s);
+    riwayat = []; sekarang = gambarPilih;
+    tampil('viewForm');
+  }
+
+  /* Kartu hasil cek status: sapaan, tahapan seleksi, dan pesan sesuai status. */
+  function kartuStatus(x, wa) {
+    var L = x.jk === 'L', P = x.jk === 'P';
+    var sapa = (L ? 'Ustadz ' : P ? 'Ustadzah ' : '') + (x.nama_depan || '');
+    var barakallah = 'Barakallahu ' + (L ? 'fiik' : P ? 'fiiki' : 'fiikum');
+    var jazak = (L ? 'Jazakallahu' : P ? 'Jazakillahu' : 'Jazakumullahu') + ' khairan';
+    var pengajar = x.posisi === 'Pengajar';
+    var tglTeks = function (d) { return new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); };
+
+    var judul, isi = [], tombol = null, tombolKedua = null;
+    if (x.status === 'tahap2' && pengajar && x.tahap2_terisi) {
+      judul = jazak + ', ' + sapa + '.';
+      isi.push('Formulir Tahap 2 Antum sudah kami terima' + (x.tahap2_at ? ' pada ' + tglTeks(x.tahap2_at) : '') + '. Tim kami sedang menilai berkas dan rekaman Antum. Pastikan berkas sudah dikirim ke admin rekrutmen.');
+      tombol = ['Kirim berkas via WhatsApp', 'wa'];
+      tombolKedua = ['Perbarui formulir', 'form'];
+    } else if (x.status === 'tahap2') {
+      judul = barakallah + ', ' + sapa + '.';
+      isi.push(pengajar
+        ? 'Alhamdulillah, Antum lolos seleksi Tahap 1 dan berhak melanjutkan ke Tahap 2. Silakan lengkapi formulir berikut.'
+        : 'Alhamdulillah, Antum lolos seleksi Tahap 1. Langkah berikutnya akan disampaikan admin lewat WhatsApp.');
+      if (pengajar) tombol = ['Lanjutkan ke Tahap 2', 'form'];
+    } else if (x.status === 'interview') {
+      judul = barakallah + ', ' + sapa + '.';
+      isi.push('Alhamdulillah, Antum lolos ke tahap wawancara. Jadwal wawancara akan dikirim admin lewat WhatsApp.');
+    } else if (x.status === 'diterima') {
+      judul = barakallah + ', ' + sapa + '.';
+      isi.push('Ahlan wa sahlan di keluarga Mahkota Tahfizh Online. Admin akan menghubungi Antum untuk ' + (pengajar ? 'pembekalan pengajar.' : 'langkah selanjutnya.'));
+    } else if (x.status === 'tidak_lolos') {
+      judul = jazak + ', ' + sapa + '.';
+      isi.push('Terima kasih atas kesediaan Antum mendaftar. Qadarullah, untuk periode ini Antum belum lolos seleksi. Semoga Allah memudahkan langkah Antum berikutnya.');
+    } else {
+      judul = sapa + ', lamaran Antum sedang kami tinjau.';
+      isi.push('Insya Allah kabar selanjutnya kami sampaikan lewat WhatsApp. Mohon simpan nomor admin kami (' + NOMOR_REKRUTMEN + ') agar pesan dapat diterima.');
+    }
+
+    var k = el('div', 'low-hasil-kartu low-status-' + x.status);
+    k.appendChild(el('div', 'low-status-posisi', (pengajar ? 'Pengajar Al-Qur\'an' : x.posisi) + (x.tanggal ? ' · mendaftar ' + tglTeks(x.tanggal) : '')));
+
+    if (pengajar && x.status !== 'tidak_lolos') {
+      var urut = ['Tahap 1: Formulir', 'Tahap 2: Berkas & Rekaman', 'Wawancara', 'Diterima'];
+      var posisi = { diproses: 0, dicek: 0, tahap2: 1, interview: 2, diterima: 4 }[x.status];
+      if (posisi == null) posisi = 0;
+      if (x.status === 'tahap2' && x.tahap2_terisi) posisi = 1.5;
+      var ol = el('ol', 'low-tahapan');
+      urut.forEach(function (n, i) {
+        var st = i < posisi ? 'selesai' : (i === Math.floor(posisi) ? 'aktif' : '');
+        var li = el('li', st);
+        li.appendChild(el('span', 'low-tahapan-titik', st === 'selesai' ? '✓' : String(i + 1)));
+        li.appendChild(el('span', 'low-tahapan-nama', n));
+        ol.appendChild(li);
+      });
+      k.appendChild(ol);
+    }
+
+    k.appendChild(el('h3', 'low-status-judul', judul));
+    isi.forEach(function (p) { k.appendChild(el('p', 'low-status-isi', p)); });
+
+    function buatTombol(t, kelas) {
+      if (t[1] === 'wa') {
+        var a = el('a', kelas, t[0]);
+        isiAwal = { wa: wa, nama: x.nama_depan || '' };
+        a.href = 'https://wa.me/' + WA_REKRUTMEN + '?text=' + encodeURIComponent(pesanWaBerkas());
+        a.target = '_blank'; a.rel = 'noopener';
+        return a;
+      }
+      var b = el('button', kelas, t[0]); b.type = 'button';
+      b.addEventListener('click', function () {
+        isiAwal = { wa: wa };
+        pindah(function () { bukaForm('pengajar_tahap2'); });
+      });
+      return b;
+    }
+    if (tombol || tombolKedua) {
+      var aksi = el('div', 'low-status-aksi');
+      if (tombol) aksi.appendChild(buatTombol(tombol, 'btn btn-primary'));
+      if (tombolKedua) aksi.appendChild(buatTombol(tombolKedua, 'btn-ghost low-status-link'));
+      k.appendChild(aksi);
+    }
+    if (x.wa_akhir) k.appendChild(el('div', 'low-wa-akhir', 'Nomor WhatsApp terdaftar berakhiran ' + x.wa_akhir));
+    return k;
   }
 
   /* ---------- Mulai ---------- */
@@ -572,15 +739,15 @@
 
   function kirimCek(e) {
     e.preventDefault();
-    var nama = $('cekNama').value.trim(), wa = $('cekWa').value.replace(/\D/g, '');
+    var wa = $('cekWa').value.replace(/\D/g, '');
+    if (wa.indexOf('62') === 0) wa = '0' + wa.slice(2); else if (wa.charAt(0) === '8') wa = '0' + wa;
     var pesan = $('cekPesan'), hasil = $('cekHasil'), btn = $('cekKirim');
     pesan.textContent = ''; pesan.className = 'low-pesan'; hasil.textContent = '';
-    if (nama.length < 2) { pesan.textContent = 'Nama wajib diisi.'; pesan.className = 'low-pesan bad'; return; }
-    if (wa.length < 9 || wa.length > 15) { pesan.textContent = 'Nomor WhatsApp belum valid.'; pesan.className = 'low-pesan bad'; return; }
+    if (wa.length < 10 || wa.length > 15) { pesan.textContent = 'Nomor WhatsApp belum valid. Contoh: 0812-3456-7890'; pesan.className = 'low-pesan bad'; return; }
     btn.disabled = true; btn.textContent = 'Memeriksa...';
     function selesai() { btn.disabled = false; btn.textContent = 'Cek status'; }
     muatSupabase(function (c) {
-      c.rpc('cek_status_lamaran', { p_wa: wa, p_nama: nama }).then(function (r) {
+      c.rpc('cek_status_lamaran_wa', { p_wa: wa }).then(function (r) {
         selesai();
         if (r.error) {
           var m = (r.error.message || '');
@@ -590,19 +757,10 @@
         }
         var daftar = r.data || [];
         if (!daftar.length) {
-          hasil.appendChild(el('div', 'low-hasil-kartu', 'Tidak ada lamaran dengan nama dan nomor WhatsApp tersebut. Periksa kembali isiannya, atau pastikan nomor yang dipakai saat mendaftar.'));
+          hasil.appendChild(el('div', 'low-hasil-kartu', 'Tidak ada lamaran dengan nomor WhatsApp tersebut. Pastikan nomor sama dengan yang dipakai saat mendaftar.'));
           return;
         }
-        daftar.forEach(function (x) {
-          var k = el('div', 'low-hasil-kartu');
-          k.appendChild(el('strong', null, x.posisi));
-          k.appendChild(el('span', null, 'Status: ' + (LABEL_STATUS[x.status] || x.status)));
-          if (x.tanggal) {
-            var t = new Date(x.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-            k.appendChild(el('span', null, ' · dikirim ' + t));
-          }
-          hasil.appendChild(k);
-        });
+        daftar.forEach(function (x) { hasil.appendChild(kartuStatus(x, wa)); });
       });
     }, function () { selesai(); pesan.textContent = 'Tidak dapat terhubung. Periksa koneksi Anda lalu coba lagi.'; pesan.className = 'low-pesan bad'; });
   }
