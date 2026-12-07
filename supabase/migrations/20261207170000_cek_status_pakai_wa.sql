@@ -74,3 +74,38 @@ begin
   return json_build_object('id', target.id);
 end
 $function$;
+
+-- Revisi: kartu status menampilkan sapaan nama depan (bukan nama lengkap) dan jenis kelamin untuk doa.
+create or replace function public.cek_status_lamaran_wa(p_wa text)
+returns json
+language plpgsql
+security definer
+set search_path to 'public'
+as $function$
+declare
+  w text := public.wa_kanon(p_wa);
+  hasil json;
+begin
+  if char_length(w) < 10 or char_length(w) > 15 then raise exception 'Nomor WhatsApp belum valid'; end if;
+  if (select count(*) from public.cek_status_log where wa = w and dicatat_at > now() - interval '1 hour') >= 10 then
+    raise exception 'Terlalu banyak percobaan. Coba lagi dalam satu jam.';
+  end if;
+  insert into public.cek_status_log (wa) values (w);
+  select coalesce(json_agg(json_build_object(
+      'posisi', case jenis when 'koordinator' then 'Koordinator Pengajar'
+                           when 'deal_maker' then 'Deal Maker'
+                           else 'Pengajar' end,
+      'status', status,
+      'tanggal', dibuat_at,
+      'tahap2_terisi', tahap2_at is not null,
+      'tahap2_at', tahap2_at,
+      'wa_akhir', right(w, 4),
+      'nama_depan', initcap(split_part(trim(nama), ' ', 1)),
+      'jk', case upper(coalesce(data ->> 'Jenis Kelamin', '')) when 'IKHWAN' then 'L' when 'AKHWAT' then 'P' end
+    ) order by dibuat_at desc), '[]'::json)
+  into hasil
+  from public.lamaran_kerja
+  where public.wa_kanon(wa) = w;
+  return hasil;
+end
+$function$;

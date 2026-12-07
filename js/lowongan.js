@@ -171,7 +171,7 @@
   var FORM = {
     pengajar_tahap2: {
       judul: 'Formulir Tahap 2 Pengajar', kolom: KOLOM_TAHAP2, tahap2: 1, tombol: 'Kirim Formulir Tahap 2',
-      intro: ['Selamat, Anda lolos ke Tahap 2. Silakan isi formulir berikut.'],
+      intro: ['Barakallahu fiikum. Alhamdulillah, Antum lolos seleksi Tahap 1. Silakan lengkapi formulir Tahap 2 berikut.'],
       catatan: ['Berkas dan rekaman audio tidak diunggah di sini. Kirimkan ke admin rekrutmen lewat WhatsApp ' + NOMOR_REKRUTMEN + ' dengan tombol yang tersedia di formulir.']
     },
     pengajar_1: { judul: 'Formulir Pendaftaran Pengajar', kolom: kolomPengajar(true), catatan: CATATAN, intro: INTRO_PENGAJAR },
@@ -542,6 +542,88 @@
     tampil('viewForm');
   }
 
+  /* Kartu hasil cek status: sapaan, tahapan seleksi, dan pesan sesuai status. */
+  function kartuStatus(x, wa) {
+    var L = x.jk === 'L', P = x.jk === 'P';
+    var sapa = (L ? 'Ustadz ' : P ? 'Ustadzah ' : '') + (x.nama_depan || '');
+    var barakallah = 'Barakallahu ' + (L ? 'fiik' : P ? 'fiiki' : 'fiikum');
+    var jazak = (L ? 'Jazakallahu' : P ? 'Jazakillahu' : 'Jazakumullahu') + ' khairan';
+    var pengajar = x.posisi === 'Pengajar';
+    var tglTeks = function (d) { return new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); };
+
+    var judul, isi = [], tombol = null, tombolKedua = null;
+    if (x.status === 'tahap2' && pengajar && x.tahap2_terisi) {
+      judul = jazak + ', ' + sapa + '.';
+      isi.push('Formulir Tahap 2 Antum sudah kami terima' + (x.tahap2_at ? ' pada ' + tglTeks(x.tahap2_at) : '') + '. Tim kami sedang menilai berkas dan rekaman Antum. Pastikan berkas sudah dikirim ke admin rekrutmen.');
+      tombol = ['Kirim berkas via WhatsApp', 'wa'];
+      tombolKedua = ['Perbarui formulir', 'form'];
+    } else if (x.status === 'tahap2') {
+      judul = barakallah + ', ' + sapa + '.';
+      isi.push(pengajar
+        ? 'Alhamdulillah, Antum lolos seleksi Tahap 1 dan berhak melanjutkan ke Tahap 2. Silakan lengkapi formulir berikut.'
+        : 'Alhamdulillah, Antum lolos seleksi Tahap 1. Langkah berikutnya akan disampaikan admin lewat WhatsApp.');
+      if (pengajar) tombol = ['Lanjutkan ke Tahap 2', 'form'];
+    } else if (x.status === 'interview') {
+      judul = barakallah + ', ' + sapa + '.';
+      isi.push('Alhamdulillah, Antum lolos ke tahap wawancara. Jadwal wawancara akan dikirim admin lewat WhatsApp.');
+    } else if (x.status === 'diterima') {
+      judul = barakallah + ', ' + sapa + '.';
+      isi.push('Ahlan wa sahlan di keluarga Mahkota Tahfizh Online. Admin akan menghubungi Antum untuk ' + (pengajar ? 'pembekalan pengajar.' : 'langkah selanjutnya.'));
+    } else if (x.status === 'tidak_lolos') {
+      judul = jazak + ', ' + sapa + '.';
+      isi.push('Terima kasih atas kesediaan Antum mendaftar. Qadarullah, untuk periode ini Antum belum lolos seleksi. Semoga Allah memudahkan langkah Antum berikutnya.');
+    } else {
+      judul = sapa + ', lamaran Antum sedang kami tinjau.';
+      isi.push('Insya Allah kabar selanjutnya kami sampaikan lewat WhatsApp. Mohon simpan nomor admin kami (' + NOMOR_REKRUTMEN + ') agar pesan dapat diterima.');
+    }
+
+    var k = el('div', 'low-hasil-kartu low-status-' + x.status);
+    k.appendChild(el('div', 'low-status-posisi', (pengajar ? 'Pengajar Al-Qur\'an' : x.posisi) + (x.tanggal ? ' · mendaftar ' + tglTeks(x.tanggal) : '')));
+
+    if (pengajar && x.status !== 'tidak_lolos') {
+      var urut = ['Tahap 1: Formulir', 'Tahap 2: Berkas & Rekaman', 'Wawancara', 'Diterima'];
+      var posisi = { diproses: 0, dicek: 0, tahap2: 1, interview: 2, diterima: 4 }[x.status];
+      if (posisi == null) posisi = 0;
+      if (x.status === 'tahap2' && x.tahap2_terisi) posisi = 1.5;
+      var ol = el('ol', 'low-tahapan');
+      urut.forEach(function (n, i) {
+        var st = i < posisi ? 'selesai' : (i === Math.floor(posisi) ? 'aktif' : '');
+        var li = el('li', st);
+        li.appendChild(el('span', 'low-tahapan-titik', st === 'selesai' ? '✓' : String(i + 1)));
+        li.appendChild(el('span', 'low-tahapan-nama', n));
+        ol.appendChild(li);
+      });
+      k.appendChild(ol);
+    }
+
+    k.appendChild(el('h3', 'low-status-judul', judul));
+    isi.forEach(function (p) { k.appendChild(el('p', 'low-status-isi', p)); });
+
+    function buatTombol(t, kelas) {
+      if (t[1] === 'wa') {
+        var a = el('a', kelas, t[0]);
+        isiAwal = { wa: wa, nama: x.nama_depan || '' };
+        a.href = 'https://wa.me/' + WA_REKRUTMEN + '?text=' + encodeURIComponent(pesanWaBerkas());
+        a.target = '_blank'; a.rel = 'noopener';
+        return a;
+      }
+      var b = el('button', kelas, t[0]); b.type = 'button';
+      b.addEventListener('click', function () {
+        isiAwal = { wa: wa };
+        pindah(function () { bukaForm('pengajar_tahap2'); });
+      });
+      return b;
+    }
+    if (tombol || tombolKedua) {
+      var aksi = el('div', 'low-status-aksi');
+      if (tombol) aksi.appendChild(buatTombol(tombol, 'btn btn-primary'));
+      if (tombolKedua) aksi.appendChild(buatTombol(tombolKedua, 'btn-ghost low-status-link'));
+      k.appendChild(aksi);
+    }
+    if (x.wa_akhir) k.appendChild(el('div', 'low-wa-akhir', 'Nomor WhatsApp terdaftar berakhiran ' + x.wa_akhir));
+    return k;
+  }
+
   /* ---------- Mulai ---------- */
   /* ---------- Statistik publik (angka saja) ---------- */
   var LABEL_STATUS = {
@@ -597,32 +679,7 @@
           hasil.appendChild(el('div', 'low-hasil-kartu', 'Tidak ada lamaran dengan nomor WhatsApp tersebut. Pastikan nomor sama dengan yang dipakai saat mendaftar.'));
           return;
         }
-        daftar.forEach(function (x) {
-          var k = el('div', 'low-hasil-kartu');
-          k.appendChild(el('strong', null, x.posisi));
-          if (x.wa_akhir) k.appendChild(el('span', 'low-wa-akhir', 'Nomor terdaftar berakhiran ' + x.wa_akhir));
-          k.appendChild(el('span', null, 'Status: ' + (LABEL_STATUS[x.status] || x.status)));
-          if (x.tanggal) {
-            var t = new Date(x.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-            k.appendChild(el('span', null, ' · dikirim ' + t));
-          }
-          if (x.status === 'tahap2' && x.posisi === 'Pengajar') {
-            var t2 = el('div', 'low-tahap2');
-            t2.appendChild(el('strong', null, x.tahap2_terisi ? 'Formulir Tahap 2 sudah Anda kirim.' : 'Selamat, Anda lolos ke Tahap 2.'));
-            t2.appendChild(el('p', null, x.tahap2_terisi
-              ? 'Jazakumullah khairan. Pastikan berkas sudah dikirim ke admin. Jika ada yang perlu diperbaiki, Anda bisa mengisi ulang.'
-              : 'Silakan isi formulir berikut.'));
-            var b2 = el('button', 'btn btn-primary', x.tahap2_terisi ? 'Isi ulang Formulir Tahap 2' : 'Isi Formulir Tahap 2');
-            b2.type = 'button';
-            b2.addEventListener('click', function () {
-              isiAwal = { wa: wa };
-              pindah(function () { bukaForm('pengajar_tahap2'); });
-            });
-            t2.appendChild(b2);
-            k.appendChild(t2);
-          }
-          hasil.appendChild(k);
-        });
+        daftar.forEach(function (x) { hasil.appendChild(kartuStatus(x, wa)); });
       });
     }, function () { selesai(); pesan.textContent = 'Tidak dapat terhubung. Periksa koneksi Anda lalu coba lagi.'; pesan.className = 'low-pesan bad'; });
   }
