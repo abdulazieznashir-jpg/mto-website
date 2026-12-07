@@ -736,6 +736,9 @@
 <script>
   // Pengukuran per bagian: bagian mana yang benar-benar dilihat pengunjung (tanpa data pribadi).
   // Satu baris per bagian per kunjungan, disimpan di tabel lp_lihat lewat fungsi catat_lihat.
+  // window.mtoCatat('nama-langkah') dipakai skrip lain (langkah formulir daftar, formulir Tanya Admin).
+  window.__mtoCatatAntre = [];
+  window.mtoCatat = function (b) { window.__mtoCatatAntre.push(b); };
   document.addEventListener('DOMContentLoaded', function () {
     if (!('IntersectionObserver' in window) || !window.fetch) return;
     var sesi = '', dariIklan = /[?&](fbclid|utm_source)=/.test(location.search);
@@ -746,6 +749,19 @@
     } catch (e) { sesi = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); }
     var halaman = (location.pathname.replace(/^\/|\.html$|\/$/g, '') || 'beranda').replace(/[^a-z0-9-]/gi, '').toLowerCase().slice(0, 60) || 'beranda';
     var hp = window.matchMedia('(max-width: 768px)').matches;
+    function kirim(b) {
+      if (!/^[a-z0-9-]{1,40}$/.test(b)) return;
+      fetch('https://bvltmjurkgnzmwtgdaic.supabase.co/rest/v1/rpc/catat_lihat', {
+        method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g' },
+        body: JSON.stringify({ p_sesi: sesi, p_halaman: halaman, p_bagian: b, p_dari_iklan: dariIklan, p_hp: hp })
+      }).catch(function () {});
+    }
+    window.mtoDariIklan = dariIklan;
+    window.mtoHalaman = halaman;
+    var antre = window.__mtoCatatAntre || [];
+    window.mtoCatat = kirim;
+    antre.forEach(kirim);
     function nama(s) {
       if (s.tagName === 'FOOTER') return 'akhir-halaman';
       if (s.id) return s.id.toLowerCase();
@@ -760,11 +776,7 @@
         io.unobserve(en.target);
         var b = nama(en.target);
         if (!b) return;
-        fetch('https://bvltmjurkgnzmwtgdaic.supabase.co/rest/v1/rpc/catat_lihat', {
-          method: 'POST', keepalive: true,
-          headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g' },
-          body: JSON.stringify({ p_sesi: sesi, p_halaman: halaman, p_bagian: b, p_dari_iklan: dariIklan, p_hp: hp })
-        }).catch(function () {});
+        kirim(b);
       });
     }, { rootMargin: '-40% 0px -40% 0px' });
     document.querySelectorAll('main > section, footer.footer').forEach(function (s) { io.observe(s); });
@@ -1990,6 +2002,8 @@
     // membuka formulir bukan pembayaran. Optimasi iklan memakai CompleteRegistration (pendaftaran tersimpan).
     if (window.mtoTrack && step === 'data' && !window.__icSent) { window.__icSent = true; window.mtoTrack('InitiateCheckout', { content_name: 'Form data pendaftaran', value: totalBayar(), currency: 'IDR' }); }
     Object.keys(steps).forEach(function (k) { steps[k].classList.toggle('active', k === step); });
+    // Funnel formulir: langkah mana yang dicapai pengunjung (satu kali per langkah per kunjungan).
+    if (window.mtoCatat) window.mtoCatat('daftar-' + String(step).replace(/([A-Z])/g, '-$1').toLowerCase());
     var flowPanel = cek.querySelector('.flow');
     if (flowPanel) flowPanel.scrollTop = 0;
     backBtn.hidden = hist.length <= 1;
@@ -2321,6 +2335,7 @@
         tampilErr(err);
         return;
       }
+      if (window.mtoCatat) window.mtoCatat('daftar-terkirim');
       if (window.mtoTrack) window.mtoTrack('CompleteRegistration', { content_name: 'Pendaftaran tersimpan' }, { phone: waFull(), email: S.email });
       try { localStorage.setItem('mtoDaftar', JSON.stringify({ id: S.pid, email: S.email })); } catch (e) {}
       window.location.href = 'pembayaran';
@@ -2675,6 +2690,7 @@
   }
   function open() {
     lastFocus = document.activeElement;
+    if (window.mtoCatat) window.mtoCatat('tanya-buka');
     renderForm();
     modal.hidden = false;
     document.body.classList.add('ask-open');
@@ -2744,9 +2760,17 @@
         "\nEmail: " + email + "\nProgram: " + program +
         "\nBelajar untuk: " + untuk + "\nIngin mulai: " + mulai + "\nPertanyaan: " + pertanyaan;
       var url = 'https://wa.me/' + nomorAdmin + '?text=' + encodeURIComponent(message);
+      if (window.mtoCatat) window.mtoCatat('tanya-terkirim');
+      // Simpan jawaban penyaring untuk analisis kualitas chat; tunggu sebentar (maks 1,5 detik) sebelum pindah ke WhatsApp.
+      var simpanKualifikasi = Promise.race([
+        getSupabaseClient().then(function (sb) {
+          return sb.rpc('kontak_kualifikasi', { p_id: Number(lead && lead.id), p_wa: wa, p_untuk: untuk, p_mulai: mulai, p_dari_iklan: !!window.mtoDariIklan, p_halaman: window.mtoHalaman || 'bimbingan-hafalan-30-juz' });
+        }).catch(function () {}),
+        new Promise(function (r) { setTimeout(r, 1500); })
+      ]);
       if (window.mtoTrack) window.mtoTrack('Lead', { content_name: 'Tanya Admin via WhatsApp', content_category: picNama, program: program, untuk: untuk, mulai: mulai }, { phone: wa, email: email });
       if (window.mtoTrack) window.mtoTrack('Contact', { content_name: 'Tanya Admin via WhatsApp', content_category: picNama }, { phone: wa });
-      window.location.href = url;
+      simpanKualifikasi.then(function () { window.location.href = url; });
     }).catch(function () {
       err.textContent = 'Data belum berhasil dikirim ke admin. Periksa koneksi internet lalu tekan tombol ini lagi.';
       submitButton.disabled = false;
