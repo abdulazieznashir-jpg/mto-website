@@ -170,6 +170,13 @@
     .cta-lekat-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px;
       background: #8B5E1F; color: #fff; font-size: 16px; font-weight: 650; text-decoration: none; }
     .cta-lekat-btn:active { transform: scale(.98); }
+    .cta-lekat-harga { min-width: 0; flex: 0 1 auto; }
+    @media (max-width: 420px) {
+      .cta-lekat-isi { gap: 10px; }
+      .cta-lekat-harga { white-space: normal; font-size: 12px; }
+      .cta-lekat-harga strong { font-size: 16px; white-space: nowrap; }
+      .cta-lekat-btn { padding: 0 16px; font-size: 15px; }
+    }
     /* layar pertama HP: gambar lebih kecil agar judul, bukti, harga, dan tombol daftar naik */
     .hero .hero-content .art-frame { width: min(100%, 150px); margin: -8px auto 2px; }
     .hero h1 { font-size: 30px; margin-bottom: 10px; }
