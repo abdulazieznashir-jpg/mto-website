@@ -834,6 +834,40 @@
   .bd-toast.bd-toast-tampil { opacity: 1; transform: translateY(0); }
   .bd-toast-ok { background: #1E7A3C; }
   .bd-toast-gagal { background: #B42318; }
+  /* Beranda owner: pantauan, bukan daftar kerja */
+  .ob-beranda { display: none; }
+  body[data-tampilan="owner"] .ob-beranda { display: block; }
+  body[data-tampilan="owner"] .as-beranda { display: none; }
+  .ob-gagal { background: #FDECEC; color: #B42318; border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+  .ob-uang { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .ob-uang > div { background: #F8F6F1; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .ob-label { font-size: 12px; color: #6E6E73; }
+  .ob-besar { font-size: 24px; font-weight: 800; color: #1D1D1F; line-height: 1.15; overflow-wrap: anywhere; }
+  .ob-uang small { font-size: 12px; color: #4A4740; line-height: 1.4; }
+  .ob-catatan { font-size: 12px; color: #6E6E73; margin: 10px 0 0; line-height: 1.5; }
+  .ob-tabel-wrap { overflow-x: auto; margin: 6px 0 4px; }
+  .ob-tabel { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ob-tabel th { text-align: left; font-size: 11px; font-weight: 600; color: #6E6E73; padding: 6px 6px 6px 0; border-bottom: 1px solid #EEE6D8; white-space: nowrap; }
+  .ob-tabel td { padding: 9px 6px 9px 0; border-bottom: 1px solid #F1EEE8; color: #1D1D1F; white-space: nowrap; }
+  .ob-tabel td:first-child { font-weight: 600; }
+  .ob-tabel tr:last-child td { border-bottom: 0; }
+  .ob-merah, .ob-tabel td.ob-merah { color: #B42318; font-weight: 700; }
+  .ob-hijau, .ob-tabel td.ob-hijau { color: #1E7A3C; font-weight: 700; }
+  .ob-redup, .ob-tabel td.ob-redup { color: #6E6E73; }
+  .ob-iklan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .ob-iklan > div, .ob-kotak > div { background: #F8F6F1; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .ob-iklan b, .ob-kotak b { font-size: 20px; font-weight: 800; color: #1D1D1F; }
+  .ob-iklan span, .ob-kotak span { font-size: 11px; color: #6E6E73; line-height: 1.3; }
+  .ob-kotak { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .ob-sub { font-size: 13px; font-weight: 700; color: #1D1D1F; margin: 16px 0 2px; }
+  .ob-tim { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid #F1EEE8; font-size: 13px; color: #1D1D1F; line-height: 1.45; }
+  .ob-tim:first-child { border-top: 0; }
+  .ob-titik { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; background: #C2570C; }
+  .ob-titik.ok { background: #1E7A3C; }
+  .ob-titik.abu { background: #A1A1A6; }
+  .ob-tim small { display: block; color: #6E6E73; font-size: 12px; }
+  .ob-aman { display: flex; gap: 10px; align-items: center; background: #E9F6EE; color: #1E7A3C; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 600; }
+  @media (max-width: 420px) { .ob-uang { grid-template-columns: 1fr; } .ob-kotak, .ob-iklan { grid-template-columns: 1fr 1fr; } }
   /* Tampilan HP */
   @media (max-width: 899px) {
   .bd-wrap { padding-left: 16px; padding-right: 16px; }
@@ -1631,7 +1665,38 @@
     </header>
     <div class="adm-kerangka" id="admKerangka">Memuat halaman admin…</div>
     <section class="adm-view" data-view="dashboard" hidden>
-      <div class="adm-dash-wrap bd-wrap">
+      <div class="adm-dash-wrap bd-wrap ob-beranda" id="obBeranda">
+        <h1 class="adm-dash-judul">Beranda</h1>
+        <p class="adm-dash-sub" id="obSub">Pantauan usaha bulan ini</p>
+        <p class="ob-gagal" id="obGagal" hidden>Data beranda belum bisa dimuat. Coba muat ulang halaman.</p>
+        <section class="bd-kartu ob-kartu" aria-labelledby="obJudulTunggu">
+          <h2 class="bd-judul" id="obJudulTunggu">Yang menunggu Bapak</h2>
+          <div id="obTunggu"><p class="bd-kosong">Memuat…</p></div>
+        </section>
+        <section class="bd-kartu ob-kartu" aria-labelledby="obJudulUang">
+          <h2 class="bd-judul" id="obJudulUang">Uang</h2>
+          <div class="ob-uang">
+            <div><span class="ob-label">Omset lunas bulan ini</span><b class="ob-besar" id="obOmset">—</b><small id="obOmsetBanding"></small></div>
+            <div><span class="ob-label">Closing bulan ini</span><b class="ob-besar" id="obClosing">—</b><small id="obClosingBanding"></small></div>
+          </div>
+          <p class="ob-catatan" id="obUangCatatan"></p>
+        </section>
+        <section class="bd-kartu ob-kartu" aria-labelledby="obJudulTumbuh">
+          <h2 class="bd-judul" id="obJudulTumbuh">Pertumbuhan</h2>
+          <p class="bd-catatan">Lead dan closing bulan ini per sumber.</p>
+          <div class="ob-tabel-wrap"><table class="ob-tabel"><thead><tr><th>Sumber</th><th>Lead</th><th>Closing</th><th>Omset</th></tr></thead><tbody id="obKanal"></tbody></table></div>
+          <div class="ob-iklan" id="obIklan"></div>
+        </section>
+        <section class="bd-kartu ob-kartu" aria-labelledby="obJudulSehat">
+          <h2 class="bd-judul" id="obJudulSehat">Kesehatan</h2>
+          <div class="ob-kotak" id="obPeserta"></div>
+          <h3 class="ob-sub">Deal Maker bulan ini</h3>
+          <div class="ob-tabel-wrap"><table class="ob-tabel"><thead><tr><th>Nama</th><th>Lead</th><th>Closing</th><th>FU telat</th><th>Transkrip</th></tr></thead><tbody id="obDm"></tbody></table></div>
+          <h3 class="ob-sub">Pengajar dan admin</h3>
+          <div id="obTim"></div>
+        </section>
+      </div>
+      <div class="adm-dash-wrap bd-wrap as-beranda">
         <h1 class="adm-dash-judul">Beranda</h1>
         <p class="adm-dash-sub">Perlu tindakan hari ini</p>
         <div class="bd-stat">
@@ -5736,7 +5801,124 @@
   bindMurid();
 
   /* Dashboard: isi angka dari admin_ringkasan_lengkap. Jika gagal, angka tetap "—". */
+  /* Beranda owner: satu RPC owner_beranda. Angka yang belum ada datanya ditulis apa adanya, tidak ditebak. */
+  function obEl(tag, kelas, teks) {
+    var e = document.createElement(tag);
+    if (kelas) e.className = kelas;
+    if (teks !== undefined && teks !== null) e.textContent = String(teks);
+    return e;
+  }
+  function obRp(n) {
+    n = Number(n) || 0;
+    if (n >= 1000000) return 'Rp' + (n / 1000000).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt';
+    return 'Rp' + n.toLocaleString('id-ID');
+  }
+  function obTgl(iso, jam) {
+    if (!iso) return '';
+    var o = { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short' };
+    if (jam) { o.hour = '2-digit'; o.minute = '2-digit'; }
+    return new Intl.DateTimeFormat('id-ID', o).format(new Date(String(iso).length === 10 ? iso + 'T12:00:00+07:00' : iso));
+  }
+  function obBanding(kini, lalu, satuan) {
+    kini = Number(kini) || 0; lalu = Number(lalu) || 0;
+    if (!lalu) return kini ? 'Bulan lalu periode sama: belum ada' : '';
+    if (!kini) return 'Belum ada yang tercatat. Bulan lalu di tanggal yang sama: ' + satuan(lalu);
+    var pct = Math.round((kini - lalu) / lalu * 100);
+    return (pct >= 0 ? 'Naik ' : 'Turun ') + Math.abs(pct) + '% dari bulan lalu di tanggal yang sama (' + satuan(lalu) + ')';
+  }
+  var OB_KANAL = { iklan: 'Iklan Meta', website: 'Website', chat: 'WhatsApp langsung', admin: 'Input admin', lainnya: 'Lainnya' };
+  function renderOwnerBeranda(d) {
+    var u = d.uang || {}, ini = u.bulan_ini || {}, sd = u.bulan_lalu_sd || {}, lalu = u.bulan_lalu || {};
+    var namaBulan = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date(d.hari_ini + 'T12:00:00+07:00'));
+    document.getElementById('obSub').textContent = 'Pantauan ' + namaBulan + ' · hari ke-' + d.hari_ke + ' dari ' + d.hari_dalam_bulan;
+
+    /* 1. Yang menunggu Bapak: hanya pengecualian. Kosong berarti aman. */
+    var t = document.getElementById('obTunggu'); t.textContent = '';
+    var daftar = d.menunggu || [];
+    if (!daftar.length) {
+      var aman = obEl('div', 'ob-aman'); aman.appendChild(obEl('span', '', '✓')); aman.appendChild(obEl('span', '', 'Tidak ada yang perlu Bapak putuskan saat ini.')); t.appendChild(aman);
+    } else {
+      daftar.forEach(function (m) {
+        var a = obEl('a', 'bd-baris'); a.href = m.tautan;
+        a.appendChild(obEl('span', 'bd-teks', m.label));
+        a.appendChild(obEl('b', 'bd-oranye', m.n));
+        a.appendChild(obEl('span', 'bd-panah', '›')).setAttribute('aria-hidden', 'true');
+        t.appendChild(a);
+      });
+    }
+
+    /* 2. Uang */
+    document.getElementById('obOmset').textContent = obRp(ini.omset);
+    document.getElementById('obClosing').textContent = String(ini.closing || 0);
+    document.getElementById('obOmsetBanding').textContent = obBanding(ini.omset, sd.omset, obRp);
+    document.getElementById('obClosingBanding').textContent = obBanding(ini.closing, sd.closing, function (x) { return x + ' closing'; });
+    var cat = [];
+    cat.push('Bulan lalu penuh: ' + obRp(lalu.omset) + ' dari ' + (lalu.closing || 0) + ' closing.');
+    if (u.closing_terakhir) cat.push('Closing terakhir yang tercatat: ' + obTgl(u.closing_terakhir) + '.');
+    if (u.target == null) cat.push('Target omset belum diatur.');
+    cat.push('Sumber: log closing Deal Maker ditambah pembayaran lunas di website yang belum tercatat di log.');
+    document.getElementById('obUangCatatan').textContent = cat.join(' ');
+
+    /* 3. Pertumbuhan */
+    var kb = document.getElementById('obKanal'); kb.textContent = '';
+    (d.kanal || []).forEach(function (k) {
+      var tr = obEl('tr');
+      tr.appendChild(obEl('td', '', OB_KANAL[k.kanal] || k.kanal));
+      tr.appendChild(obEl('td', '', k.lead));
+      tr.appendChild(obEl('td', k.closing ? 'ob-hijau' : 'ob-redup', k.closing));
+      tr.appendChild(obEl('td', k.omset ? '' : 'ob-redup', k.omset ? obRp(k.omset) : '—'));
+      kb.appendChild(tr);
+    });
+    var ik = d.iklan || {}, wi = document.getElementById('obIklan'); wi.textContent = '';
+    [[ik.kunjungan_lp, 'Pengunjung halaman dari iklan'], [ik.chat_dari_web, 'Klik chat dari halaman iklan'], [ik.daftar_web, 'Daftar lewat website']].forEach(function (x) {
+      var b = obEl('div'); b.appendChild(obEl('b', '', x[0] || 0)); b.appendChild(obEl('span', '', x[1])); wi.appendChild(b);
+    });
+    var niLama = document.getElementById('obIklanCatatan'); if (niLama) niLama.remove();
+    if (ik.biaya == null) {
+      var ni = obEl('p', 'ob-catatan', 'Biaya iklan belum tersambung ke sistem, jadi biaya per peserta belum bisa dihitung.'); ni.id = 'obIklanCatatan';
+      wi.parentNode.insertBefore(ni, wi.nextSibling);
+    }
+
+    /* 4. Kesehatan */
+    var ps = d.peserta || {}, kp = document.getElementById('obPeserta'); kp.textContent = '';
+    [[ps.aktif, 'Peserta aktif'], [ps.berakhir_14_hari, 'Periode habis 14 hari ke depan'], [ps.daftar_ulang_bulan_ini, 'Daftar ulang bulan ini'],
+     [ps.jeda, 'Sedang jeda'], [ps.keluar_bulan_ini, 'Keluar bulan ini']].forEach(function (x) {
+      var b = obEl('div'); b.appendChild(obEl('b', '', x[0] || 0)); b.appendChild(obEl('span', '', x[1])); kp.appendChild(b);
+    });
+    var db = document.getElementById('obDm'); db.textContent = '';
+    var batasTranskrip = Date.now() - 2 * 86400000;
+    (d.deal_maker || []).forEach(function (m) {
+      var tr = obEl('tr');
+      tr.appendChild(obEl('td', '', m.nama));
+      tr.appendChild(obEl('td', '', m.lead));
+      var rate = m.lead ? ' (' + Math.round(m.closing / m.lead * 100) + '%)' : '';
+      tr.appendChild(obEl('td', m.closing ? 'ob-hijau' : 'ob-redup', m.closing + rate));
+      tr.appendChild(obEl('td', m.fu_terlambat > 10 ? 'ob-merah' : '', m.fu_terlambat));
+      var lama = !m.transkrip_at || new Date(m.transkrip_at).getTime() < batasTranskrip;
+      tr.appendChild(obEl('td', lama ? 'ob-merah' : 'ob-hijau', m.transkrip_at ? obTgl(m.transkrip_at) : 'Belum ada'));
+      db.appendChild(tr);
+    });
+    var tim = document.getElementById('obTim'); tim.textContent = '';
+    function baris(status, teks, ket) {
+      var r = obEl('div', 'ob-tim'); r.appendChild(obEl('span', 'ob-titik' + (status ? ' ' + status : '')));
+      var isi = obEl('div', '', teks); if (ket) isi.appendChild(obEl('small', '', ket)); r.appendChild(isi); tim.appendChild(r);
+    }
+    var ab = d.absensi || {};
+    if (ab.pertemuan_7_hari > 0) baris(ab.pengajar_isi_7_hari >= ab.pengajar_aktif ? 'ok' : '', ab.pengajar_isi_7_hari + ' dari ' + ab.pengajar_aktif + ' pengajar mengisi absensi 7 hari terakhir', ab.pertemuan_7_hari + ' pertemuan tercatat.');
+    else baris('', 'Absensi pengajar belum dipakai di aplikasi', ab.terakhir ? 'Pencatatan terakhir ' + obTgl(ab.terakhir) + '. ' + ab.pengajar_aktif + ' pengajar aktif.' : ab.pengajar_aktif + ' pengajar aktif.');
+    if (d.respon_admin == null) baris('abu', 'Kecepatan balas admin belum terukur', 'Butuh transkrip chat yang diperbarui otomatis.');
+  }
+  function muatOwnerBeranda() {
+    if (!window.MTO_ADMIN || window.MTO_ADMIN.peran !== 'owner') return;
+    sb.rpc('owner_beranda').then(function (r) {
+      var g = document.getElementById('obGagal');
+      if (r.error || !r.data) { if (g) g.hidden = false; return; }
+      if (g) g.hidden = true;
+      try { renderOwnerBeranda(r.data); } catch (e) { console.error('Beranda owner gagal ditampilkan', e); if (g) g.hidden = false; }
+    }).catch(function () { var g = document.getElementById('obGagal'); if (g) g.hidden = false; });
+  }
   function muatDashboard() {
+    muatOwnerBeranda();
     sb.rpc(ringkasanRpc()).then(function (r) {
       if (r.error || !r.data) {
         var g = document.getElementById('dashGagal');
