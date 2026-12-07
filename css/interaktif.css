@@ -5,7 +5,7 @@ html.interactive-variant {
   --interactive-muted: #69645c;
   --interactive-gold: #b98527;
   --interactive-gold-soft: #fff6df;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
 }
 html.interactive-variant .hero { padding-bottom: 64px; }
 @media (max-width: 640px) {

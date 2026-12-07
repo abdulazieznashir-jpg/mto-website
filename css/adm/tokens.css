@@ -21,7 +21,7 @@
   --adm-radius: 16px;
   --adm-radius-sm: 10px;
   --adm-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 24px rgba(60,40,10,.06);
-  --adm-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --adm-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
   --adm-fs-xs: 12px;
   --adm-fs-sm: 13px;
   --adm-fs-base: 15px;
