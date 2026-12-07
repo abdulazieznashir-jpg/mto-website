@@ -146,6 +146,8 @@
   @media (max-width: 400px) { .hero-price-main { font-size: 14px; letter-spacing: -.01em; } .hero-price-main strong { font-size: 27px; } .hero-price-main span { font-size: 12px; } .hero-price { padding-left: 14px; padding-right: 14px; } }
   @media (max-width: 370px) { .hero-price-main { font-size: 13px; } .hero-price-main strong { font-size: 24px; } .hero-price-main span { font-size: 11px; } }
   .hero-price-note { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+  .promo-batas { margin: 6px 0 0; font-size: 14px; color: #B3261E; font-weight: 600; }
+  .promo-batas strong { font-weight: 800; }
   .hero-price-sesi { margin: 8px 0 0; font-size: 16px; line-height: 1.45; color: #2A2116; }
   .hero-price-sesi strong { color: #72501D; font-weight: 750; }
   /* bukti sosial di layar pertama */
@@ -920,6 +922,7 @@
       </p>
       <div class="hero-price animate" style="animation-delay: 0.15s">
         <p class="hero-price-main"><s>Rp350.000</s> <strong>Rp199.000</strong><span>/bulan</span></p>
+        <p class="promo-batas">Harga promo berlaku sampai <strong>15&nbsp;Desember&nbsp;2026</strong>.</p>
         <p class="hero-price-sesi"><strong>15× pertemuan per bulan</strong>. Hanya ±Rp13 ribu per pertemuan.</p>
         <p class="hero-price-note">Private 1-on-1 bersama pengajar hafizh 30 Juz, 10 menit per pertemuan. Pilih weekend: 8×/bulan.</p>
         <p class="hero-garansi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Garansi 7 hari uang kembali 100%</p>
@@ -1553,6 +1556,10 @@
     gold:     { nama: 'Gold',     menit: 20, asli: 580000, list: 349000, paket: 307000 },
     platinum: { nama: 'Platinum', menit: 30, asli: 875000, list: 499000, paket: 439000 }
   };
+  // Promo pendaftaran berakhir 15 Desember 2026 23.59 WIB: setelah itu harga normal, paket 3 bulan tanpa potongan.
+  // Database menerapkan aturan yang sama (daftar_pendaftaran), jadi total di halaman selalu cocok.
+  var PROMO_HABIS = Date.now() >= Date.parse('2026-12-16T00:00:00+07:00');
+  if (PROMO_HABIS) Object.keys(KELAS).forEach(function (k) { KELAS[k].list = KELAS[k].asli; KELAS[k].paket = KELAS[k].asli; });
   var GAYA_DESC = {
     silver: 'Cocok untuk jadwal yang padat dan Anda yang ingin fokus pada praktik bacaan atau hafalan.',
     gold: 'Lebih leluasa untuk setoran, koreksi, dan pendalaman materi.',
@@ -1620,6 +1627,8 @@
   // Seksi promo bergaya kartu: setiap promo bisa dipakai atau dilepas.
   var PROMO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>';
   function promoSection() {
+    // Setelah promo berakhir hanya kolom kode promo yang ditampilkan.
+    if (PROMO_HABIS) return '<div class="promo-sec"><div class="promo-list">' + kodeCard() + '</div></div>';
     var c = KELAS[S.kelas], m = S.durasi, n = S.peserta;
     var kode = kodeAktif(), on1 = awalOn(), on2 = S.paketPromo !== false;
     var qual = m >= 3, eff2 = (on1 || kode) && qual && on2;
@@ -1689,7 +1698,7 @@
   }
   var KODE = { kode: 'ABD', pct: 50, akhir: new Date('2026-11-17T23:59:00+07:00') };
   function kodeAktif() { return !!S.kode && S.kode === KODE.kode && S.durasi >= 3 && Date.now() < KODE.akhir.getTime(); }
-  function awalOn() { return S.promoAwal !== false && !kodeAktif(); }
+  function awalOn() { return !PROMO_HABIS && S.promoAwal !== false && !kodeAktif(); }
   function applyKode() {
     var v = String(S.kodeIn || '').trim().toUpperCase();
     S.kodeMsg = '';
@@ -1763,7 +1772,7 @@
   }
   function promoPct(k) { return Math.round((KELAS[k].asli - KELAS[k].list) / KELAS[k].asli * 100); }
   // Potongan paket 3 bulan hanya berlaku bersama promo awal dan minimal 3 bulan.
-  function paketAktif(m) { return (awalOn() || kodeAktif()) && S.paketPromo !== false && m >= 3; }
+  function paketAktif(m) { return !PROMO_HABIS && (awalOn() || kodeAktif()) && S.paketPromo !== false && m >= 3; }
   function perBulan(k, months) {
     var c = KELAS[k];
     if (kodeAktif() && months >= 3) return c.asli * (1 - KODE.pct / 100) - (paketAktif(months) ? c.list - c.paket : 0);
@@ -2727,5 +2736,38 @@
 })();
 </script>
 <script src="js/testimoni.js?v=20261204b" defer></script>
+<script>
+/* Promo pendaftaran berakhir 15 Desember 2026 23.59 WIB. Setelah itu halaman otomatis menampilkan
+   harga normal (Silver 350rb, Gold 580rb, Platinum 875rb), tanpa harga coret dan tanpa label promo. */
+(function () {
+  if (Date.now() < Date.parse('2026-12-16T00:00:00+07:00')) return;
+  document.querySelectorAll('.promo-batas, .pricing-was, .pricing-card .harga-pct, .hero-price-main s').forEach(function (el) {
+    el.hidden = true; el.style.display = 'none';
+  });
+  var ANGKA = { '199': '350', '349': '580', '499': '875' };
+  document.querySelectorAll('.pricing-amount').forEach(function (el) {
+    var t = el.textContent.trim(); if (ANGKA[t]) el.textContent = ANGKA[t];
+  });
+  var PER_BULAN = { '199': '350', '349': '580', '499': '875' };
+  var PER_SESI = { '13': '23', '23': '39', '33': '58' };
+  var POLA = /Rp(199|349|499)\.000|Rp(199|349|499)( ?)(rb|ribu)|Rp(13|23|33)( ?)(rb|ribu)/g;
+  var KALIMAT = [
+    ['Tersedia juga paket 3 bulan dengan harga per bulan yang lebih hemat.', 'Tersedia juga paket 3 bulan.'],
+    ['Semakin panjang durasi belajar, semakin hemat biaya yang Anda keluarkan.', 'Pilih durasi belajar yang sesuai untuk Anda.']
+  ];
+  var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, ubah = [];
+  while ((n = w.nextNode())) {
+    if (n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) continue;
+    var t = n.nodeValue, baru = t.replace(POLA, function (m, a, b, s1, u1, c, s2, u2) {
+      if (a) return 'Rp' + PER_BULAN[a] + '.000';
+      if (b) return 'Rp' + PER_BULAN[b] + s1 + u1;
+      return 'Rp' + PER_SESI[c] + s2 + u2;
+    });
+    KALIMAT.forEach(function (k) { baru = baru.split(k[0]).join(k[1]); });
+    if (baru !== t) ubah.push([n, baru]);
+  }
+  ubah.forEach(function (x) { x[0].nodeValue = x[1]; });
+})();
+</script>
 </body>
 </html>

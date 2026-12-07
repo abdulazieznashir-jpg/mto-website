@@ -6840,7 +6840,7 @@
       sb.rpc('jadikan_pendaftaran_dari_draf', { p_id: Number(r.data.id) }).then(function (z) {
         selesai();
         if (z.error) { galatDmt([(z.error.message || 'Gagal menyimpan.').replace(/^.*?ERROR:\s*/, '')]); return; }
-        var dd = k.data, harga = ({ silver: 199000, gold: 349000, platinum: 499000 })[dd.kelas] || 0, total = harga * Number(dd.durasi || 1);
+        var dd = k.data, harga = (Date.now() >= Date.parse('2026-12-16T00:00:00+07:00') ? { silver: 350000, gold: 580000, platinum: 875000 } : { silver: 199000, gold: 349000, platinum: 499000 })[dd.kelas] || 0, total = harga * Number(dd.durasi || 1);
         var lead = {
           id: String(z.data.pendaftaran_id), sumber: 'pendaftaran', nama: z.data.nama || dd.nama, wa: dd.wa, email: dd.email,
           kelas: dd.kelas, program: dd.program, durasi: Number(dd.durasi), peserta: 1, jenis_kelamin: dd.jk, tanggal_lahir: dd.tgl,
