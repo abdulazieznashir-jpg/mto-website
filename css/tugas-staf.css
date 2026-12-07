@@ -172,3 +172,20 @@
 .ts-staf-daftar li .ts-staf-aksi { flex-direction: row; flex: 0 0 auto; }
 .ts-staf-daftar li .ts-staf-baris > div:first-child { flex-direction: column; }
 .ts-form-staf .ts-libur input[type="checkbox"] { min-height: 0; width: 18px; height: 18px; padding: 0; margin: 0; flex: none; }
+
+/* Pengajuan izin / sakit / cuti dan koreksi absen */
+.ts-tombol-grup { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ts-penuh { grid-column: 1 / -1; }
+.ts-form-aju { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--adm-bg, #FAF8F4); }
+.ts-form-aju textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--adm-line-strong, #D8D0C2); font: inherit; font-size: 16px; resize: vertical; }
+.ts-form-aju .ts-catatan-kecil { margin: 0; }
+.ts-aju-daftar { list-style: none; margin: 12px 0 0; padding: 0; }
+.ts-aju-daftar li { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--adm-line, #ECE7DE); font-size: 14px; line-height: 1.45; }
+.ts-aju-daftar li:first-child { border-top: 0; }
+.ts-aju-daftar small { color: var(--adm-muted, #6E6E73); }
+.ts-aju-owner { flex-direction: column; align-items: stretch !important; }
+.ts-aju-aksi { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ts-aju-aksi input { flex: 1 1 180px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--adm-line-strong, #D8D0C2); font: inherit; font-size: 16px; }
+.ts-menunggu { border-color: #F1DDB0; }
+.ts-absen .ts-tombol-grup { width: 100%; }
+@media (max-width: 520px) { .ts-absen .ts-tombol-grup .ts-tombol-besar { flex: 1 1 100%; } }
