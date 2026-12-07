@@ -1,0 +1,126 @@
+/* Absen dan tugas harian staf (js/tugas-staf.js). Memakai token warna admin (--adm-*). */
+
+/* Strip absen di atas setiap halaman admin (staf saja) */
+.ts-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin: 12px 16px 0; padding: 10px 14px; border-radius: var(--adm-radius, 16px);
+  background: var(--adm-surface, #fff); border: 1px solid var(--adm-line, #ECE7DE);
+  font-size: var(--adm-fs-sm, 13px); color: var(--adm-ink, #1D1D1F);
+}
+.ts-strip[hidden] { display: none !important; }
+.ts-strip-belum { background: var(--adm-warn-bg, #FFF4DE); border-color: #F1DDB0; }
+.ts-strip-teks { flex: 1 1 200px; min-width: 0; line-height: 1.4; }
+@media (min-width: 900px) { .ts-strip { margin: 16px 32px 0; } }
+
+/* Tombol */
+.ts-tombol {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px;
+  border-radius: 999px; border: 1px solid transparent; font: inherit; font-size: 15px; font-weight: 600;
+  cursor: pointer; white-space: nowrap;
+}
+.ts-tombol:disabled { opacity: .55; cursor: default; }
+.ts-tombol:focus-visible { outline: 2px solid var(--adm-gold, #B8912F); outline-offset: 2px; }
+.ts-tombol-utama { background: var(--adm-btn, #8B6E4E); color: var(--adm-btn-ink, #fff); }
+.ts-tombol-kedua { background: var(--adm-surface, #fff); color: var(--adm-gold-ink, #8A6A1F); border-color: var(--adm-line-strong, #D8D0C2); }
+.ts-tombol-lain { width: 44px; padding: 0; background: transparent; color: var(--adm-muted, #6E6E73); border-color: var(--adm-line, #ECE7DE); font-size: 20px; line-height: 1; }
+.ts-tombol-besar { min-height: 52px; padding: 0 22px; font-size: 16px; }
+.ts-tautan { color: var(--adm-gold-ink, #8A6A1F); font-weight: 600; text-decoration: none; padding: 10px 4px; }
+.ts-tautan:hover { text-decoration: underline; }
+.ts-tautan-tombol { background: none; border: 0; font: inherit; font-size: 14px; cursor: pointer; padding: 10px 0 2px; }
+
+/* Pesan */
+.ts-pesan { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--adm-ok-bg, #E6F4EA); color: var(--adm-ok-ink, #1E6B34); font-size: 14px; }
+.ts-pesan[hidden] { display: none; }
+.ts-pesan-buruk { background: #FDECEA; color: var(--adm-danger, #B3261E); }
+
+/* Kartu absen */
+.ts-absen { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.ts-absen-teks { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ts-absen-teks b { font-size: 18px; }
+.ts-absen-teks span { color: var(--adm-muted, #6E6E73); font-size: 14px; }
+@media (max-width: 520px) { .ts-absen .ts-tombol-besar { width: 100%; } }
+
+/* Blok tugas */
+.ts-blok-kepala { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ts-blok-kepala .bd-judul { margin: 0; }
+.ts-angka { font-size: 14px; font-weight: 600; color: var(--adm-gold-ink, #8A6A1F); white-space: nowrap; }
+.ts-bar { height: 6px; border-radius: 999px; background: var(--adm-off-bg, #EFEFF2); overflow: hidden; margin: 10px 0 6px; }
+.ts-bar span { display: block; height: 100%; background: var(--adm-gold, #B8912F); border-radius: 999px; transition: width .3s ease; }
+.ts-catatan-kecil { margin: 4px 0 0; font-size: 13px; color: var(--adm-muted, #6E6E73); }
+.ts-subjudul { margin: 18px 0 4px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--adm-muted, #6E6E73); }
+.ts-lain > summary { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; }
+.ts-lain > summary::-webkit-details-marker { display: none; }
+.ts-lain > summary .bd-judul::after { content: ' ›'; color: var(--adm-muted, #6E6E73); }
+.ts-lain[open] > summary .bd-judul::after { content: ' ⌄'; }
+.ts-sumber { margin: 16px 4px 24px; font-size: 12px; color: var(--adm-muted, #6E6E73); line-height: 1.5; }
+
+/* Daftar tugas */
+.ts-daftar { list-style: none; margin: 8px 0 0; padding: 0; }
+.ts-item { border-top: 1px solid var(--adm-line, #ECE7DE); padding: 12px 0; }
+.ts-item:first-child { border-top: 0; }
+.ts-item-baris { display: flex; align-items: flex-start; gap: 12px; }
+.ts-item-teks { flex: 1 1 auto; min-width: 0; }
+.ts-item-aksi { display: flex; gap: 8px; flex: none; }
+.ts-nama {
+  display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 600; color: var(--adm-ink, #1D1D1F); line-height: 1.35;
+}
+.ts-nama-baca { cursor: default; }
+.ts-item[data-status="Done"] .ts-nama { color: var(--adm-muted, #6E6E73); }
+.ts-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 6px; }
+.ts-waktu { font-size: 13px; color: var(--adm-muted, #6E6E73); }
+.ts-alasan { margin: 6px 0 0; font-size: 13px; color: var(--adm-ink, #1D1D1F); background: var(--adm-bg, #FAF8F4); border-radius: 8px; padding: 6px 10px; }
+.ts-menu { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.ts-menu button {
+  min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--adm-line-strong, #D8D0C2);
+  background: var(--adm-surface, #fff); font: inherit; font-size: 14px; color: var(--adm-ink, #1D1D1F); cursor: pointer;
+}
+.ts-form-alasan { display: grid; gap: 8px; margin-top: 10px; }
+.ts-form-alasan label { font-size: 14px; font-weight: 600; }
+.ts-form-alasan textarea {
+  width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--adm-line-strong, #D8D0C2);
+  font: inherit; font-size: 16px; resize: vertical;
+}
+.ts-form-alasan .ts-tombol { justify-self: start; }
+.ts-detail { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--adm-bg, #FAF8F4); font-size: 13px; line-height: 1.5; }
+.ts-detail dt { font-weight: 700; color: var(--adm-muted, #6E6E73); margin-top: 6px; }
+.ts-detail dt:first-child { margin-top: 0; }
+.ts-detail dd { margin: 2px 0 0; }
+
+/* Chip status (sama dengan status logbook) */
+.ts-chip { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.ts-chip-kosong { background: var(--adm-off-bg, #EFEFF2); color: var(--adm-off-ink, #48484A); }
+.ts-chip-ok { background: var(--adm-ok-bg, #E6F4EA); color: var(--adm-ok-ink, #1E6B34); }
+.ts-chip-jalan { background: var(--adm-gold-soft, #F6EEDC); color: var(--adm-gold-ink, #8A6A1F); }
+.ts-chip-tunda { background: var(--adm-warn-bg, #FFF4DE); color: var(--adm-warn-ink, #7A5200); }
+.ts-chip-hambat { background: #FDECEA; color: var(--adm-danger, #B3261E); }
+.ts-chip-lewat { background: var(--adm-off-bg, #EFEFF2); color: var(--adm-off-ink, #48484A); }
+
+/* Rekap Owner */
+.ts-rekap-alat { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
+.ts-rekap-alat label { font-size: 14px; font-weight: 600; }
+.ts-rekap-alat input { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--adm-line-strong, #D8D0C2); font: inherit; font-size: 15px; background: var(--adm-surface, #fff); }
+.ts-ringkas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+.ts-ringkas > div { background: var(--adm-surface, #fff); border: 1px solid var(--adm-line, #ECE7DE); border-radius: var(--adm-radius, 16px); padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+.ts-ringkas b { font-size: 22px; }
+.ts-ringkas span { font-size: 12px; color: var(--adm-muted, #6E6E73); line-height: 1.3; }
+.ts-ringkas-awas { background: var(--adm-warn-bg, #FFF4DE) !important; border-color: #F1DDB0 !important; }
+.ts-orang-kepala { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.ts-orang-kepala div { display: flex; flex-direction: column; }
+.ts-orang-kepala b { font-size: 17px; }
+.ts-orang-kepala span:not(.ts-chip) { font-size: 13px; color: var(--adm-muted, #6E6E73); }
+.ts-perhatian { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; font-size: 14px; }
+.ts-perhatian small { color: var(--adm-muted, #6E6E73); }
+.ts-daftar-baca { margin-top: 6px; }
+
+/* Menu bawah "Tugas" disembunyikan di luar tampilan Deal Maker (lihat aturNav) */
+.adm-bottomnav a.ts-sembunyi { display: none !important; }
+
+/* Kartu ringkas tim di Beranda Owner */
+.ts-ob { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--adm-ink, #1D1D1F); }
+.ts-ob-judul { font-weight: 700; white-space: nowrap; }
+.ts-ob-isi { flex: 1 1 auto; min-width: 0; font-size: 14px; color: var(--adm-muted, #6E6E73); line-height: 1.4; }
+.ts-ob-isi b { color: var(--adm-ink, #1D1D1F); }
+.ts-ob-isi .ts-ob-awas { color: var(--adm-danger, #B3261E); }
+.ts-ob-panah { font-size: 22px; color: var(--adm-muted, #6E6E73); }
+@media (max-width: 520px) { .ts-ob { flex-wrap: wrap; } .ts-ob-isi { flex-basis: 100%; order: 3; } .ts-ob-panah { margin-left: auto; } }
