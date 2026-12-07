@@ -6,7 +6,7 @@
  * tugas_saya, tugas_set_status, rekap_tim. */
 (function () {
   'use strict';
-  var ST = { status: null, tugas: [], rekap: null, tanggalRekap: '', buka: {}, menu: null, alasanUntuk: null, sibuk: false, siap: false };
+  var ST = { status: null, tugas: [], tugasHariIni: null, tambahan: [], tertunda: [], lihat: '', tglTugas: '', hariIniTugas: '', bisaUbah: true, catatanUntuk: null, formTambah: false, rekap: null, tanggalRekap: '', buka: {}, menu: null, alasanUntuk: null, sibuk: false, siap: false };
   var LABEL = { 'Done': 'Selesai', 'On Progress': 'Sedang dikerjakan', 'Pending': 'Tertunda', 'Blocked': 'Terhambat', 'Skip': 'Dilewati' };
   var KELAS = { 'Done': 'ok', 'On Progress': 'jalan', 'Pending': 'tunda', 'Blocked': 'hambat', 'Skip': 'lewat' };
   var SIKLUS = [
@@ -220,7 +220,20 @@
     return t;
   }
 
-  function harian() { return ST.tugas.filter(function (t) { return t.siklus === 'harian'; }); }
+  function harian(daftar) { return (daftar || ST.tugas).filter(function (t) { return t.siklus === 'harian'; }); }
+  /* Simpan hasil tugas_saya. Strip selalu memakai daftar hari ini. */
+  function aturData(d) {
+    d = d || {};
+    ST.tugas = d.tugas || [];
+    ST.tambahan = d.tambahan || [];
+    ST.tertunda = d.tertunda || [];
+    ST.tglTugas = d.tanggal || '';
+    ST.hariIniTugas = d.hari_ini || d.tanggal || '';
+    ST.bisaUbah = d.bisa_ubah !== false;
+    if (!d.hari_ini || d.tanggal === d.hari_ini) ST.tugasHariIni = ST.tugas;
+  }
+  function geserTanggal(ymd, n) { var x = new Date(ymd + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function selisihHari(a, b) { return Math.round((new Date(a + 'T00:00:00Z') - new Date(b + 'T00:00:00Z')) / 86400000); }
   function hitung(daftar) {
     var n = { total: daftar.length, Done: 0, 'On Progress': 0, Pending: 0, Blocked: 0, Skip: 0 };
     daftar.forEach(function (t) { if (t.status && n[t.status] != null) n[t.status]++; });
@@ -251,8 +264,9 @@
     var s = ST.status;
     if (!s || !s.staf || diHalamanTugas()) { el.hidden = true; return; }
     var a = s.absen, j = s.jadwal;
-    var n = hitung(harian());
-    var progres = ST.tugas.length ? ' · Tugas harian ' + n.Done + '/' + n.total : '';
+    var dh = ST.tugasHariIni || [];
+    var n = hitung(harian(dh));
+    var progres = dh.length ? ' · Tugas harian ' + n.Done + '/' + n.total : '';
     if (!a || !a.masuk_at) {
       var ket = 'Absen dulu sebelum mulai kerja.';
       if (s.libur_hari_ini) ket = 'Hari ini jadwal libur Anda.';
@@ -302,14 +316,27 @@
   }
 
   /* ---------- Aksi tugas ---------- */
-  function ubahStatus(id, status, alasan, tombol) {
+  function cariTambahan(id) {
+    return ST.tambahan.concat(ST.tertunda).filter(function (t) { return t.id === id; })[0];
+  }
+  function ubahStatus(key, status, alasan, tombol) {
     if (ST.sibuk) return;
+    key = String(key);
+    var tb = key.charAt(0) === 't', id = +key.slice(1);
     ST.sibuk = true;
     if (tombol) tombol.disabled = true;
-    rpc('tugas_set_status', { p_tugas: id, p_status: status, p_alasan: alasan || null }).then(function (d) {
-      ST.tugas.forEach(function (t) {
-        if (t.id === id) { t.status = d.status; t.mulai_at = d.mulai_at || null; t.selesai_at = d.selesai_at || null; t.alasan = d.alasan || null; }
-      });
+    var panggil = tb ? rpc('tambahan_status', { p_id: id, p_status: status, p_catatan: alasan || null })
+      : rpc('tugas_set_status', { p_tugas: id, p_status: status, p_alasan: alasan || null });
+    panggil.then(function (d) {
+      if (tb) {
+        var x = cariTambahan(id);
+        if (x) { x.status = d.status; x.mulai_at = d.mulai_at || null; x.selesai_at = d.selesai_at || null; x.catatan = d.catatan || null; }
+        if (d.status === 'Done' || d.status === 'Skip') ST.tertunda = ST.tertunda.filter(function (t) { return t.id !== id; });
+      } else {
+        ST.tugas.forEach(function (t) {
+          if (t.id === id) { t.status = d.status; t.mulai_at = d.mulai_at || null; t.selesai_at = d.selesai_at || null; t.alasan = d.alasan || null; if (d.status === 'Done' || d.status === 'Skip') t.lewat = false; }
+        });
+      }
       ST.menu = null; ST.alasanUntuk = null;
       if (status === 'Done') pesan('Tugas ditandai selesai.');
       else if (status === 'reset') pesan('Status tugas dibatalkan.');
@@ -329,18 +356,18 @@
     }
     if (!w.getAttribute('data-ts-isi')) w.innerHTML = '<h1 class="adm-dash-judul">Tugas Saya</h1><p class="adm-dash-sub">Memuat tugas…</p>';
     if (!ST.pengajuanSaya) muatPengajuanSaya();
-    rpc('tugas_saya').then(function (d) {
-      ST.tugas = (d && d.tugas) || [];
+    rpc('tugas_saya', ST.lihat ? { p_tanggal: ST.lihat } : {}).then(function (d) {
+      aturData(d);
       renderHalaman(); renderStrip();
     }).catch(function (e) {
       w.innerHTML = '<h1 class="adm-dash-judul">Tugas Saya</h1><p class="ts-pesan ts-pesan-buruk">Tugas belum bisa dimuat: ' + esc(e.message) + '</p>';
     });
   }
-  function tombolUtama(t) {
+  function tombolUtama(t, key) {
     if (t.status === 'Done') return '';
-    if (t.status === 'On Progress') return '<button type="button" class="ts-tombol ts-tombol-utama" data-ts-status="Done" data-ts-id="' + t.id + '">Selesai</button>';
-    if (t.jenis === 'durasi') return '<button type="button" class="ts-tombol ts-tombol-utama" data-ts-status="On Progress" data-ts-id="' + t.id + '">Mulai</button>';
-    return '<button type="button" class="ts-tombol ts-tombol-utama" data-ts-status="Done" data-ts-id="' + t.id + '">Selesai</button>';
+    if (t.status === 'On Progress') return '<button type="button" class="ts-tombol ts-tombol-utama" data-ts-status="Done" data-ts-id="' + key + '">Selesai</button>';
+    if (t.jenis === 'durasi') return '<button type="button" class="ts-tombol ts-tombol-utama" data-ts-status="On Progress" data-ts-id="' + key + '">Mulai</button>';
+    return '<button type="button" class="ts-tombol ts-tombol-utama" data-ts-status="Done" data-ts-id="' + key + '">Selesai</button>';
   }
   function chipTenggat(t) {
     if (!t.tenggat) return '';
@@ -354,35 +381,56 @@
     if (t.status === 'On Progress') x += '<span class="ts-waktu" data-ts-mulai="' + esc(t.mulai_at) + '">sejak ' + esc(jam(t.mulai_at)) + ' · ' + esc(lama(t.mulai_at)) + '</span>';
     return x;
   }
-  function itemTugas(t) {
-    var id = t.id, menuBuka = ST.menu === id, detailBuka = !!ST.buka[id];
+  /* Satu baris tugas. tb = tugas tambahan (ditulis staf sendiri). Kunci: 'm80' (rutin) atau 't12' (tambahan). */
+  function itemTugas(t, tb) {
+    var key = (tb ? 't' : 'm') + t.id, menuBuka = ST.menu === key, detailBuka = !!ST.buka[key];
+    var ubah = ST.bisaUbah || (tb && t.tanggal < ST.hariIniTugas);
+    var depan = tb && ST.hariIniTugas && t.tanggal > ST.hariIniTugas;
+    var meta = keteranganStatus(t) + (tb && t.prioritas === 'urgent' ? '<span class="ts-chip ts-chip-hambat">Urgent</span>' : '') +
+      (tb && t.tanggal < ST.tglTugas ? '<span class="ts-chip ts-chip-kosong">dari ' + esc(tglPendek(t.tanggal)) + '</span>' : '');
     var h = '<li class="ts-item" data-status="' + esc(t.status || '') + '">' +
       '<div class="ts-item-baris">' +
         '<div class="ts-item-teks">' +
-          '<button type="button" class="ts-nama" data-ts-detail="' + id + '" aria-expanded="' + detailBuka + '">' + esc(t.nama) + '</button>' +
-          '<div class="ts-meta">' + keteranganStatus(t) + '</div>' +
+          (tb ? '<span class="ts-nama ts-nama-baca">' + esc(t.nama) + '</span>'
+              : '<button type="button" class="ts-nama" data-ts-detail="' + key + '" aria-expanded="' + detailBuka + '">' + esc(t.nama) + '</button>') +
+          '<div class="ts-meta">' + meta + '</div>' +
           (t.alasan ? '<p class="ts-alasan">Alasan: ' + esc(t.alasan) + '</p>' : '') +
+          (t.catatan ? '<p class="ts-catatan-isi">' + esc(t.catatan) + '</p>' : '') +
         '</div>' +
-        '<div class="ts-item-aksi">' + tombolUtama(t) +
-          '<button type="button" class="ts-tombol ts-tombol-lain" data-ts-menu="' + id + '" aria-expanded="' + menuBuka + '" aria-label="Pilihan lain untuk ' + esc(t.nama) + '">⋯</button>' +
-        '</div>' +
+        ((ubah && !depan) || (tb && depan) ? '<div class="ts-item-aksi">' + (ubah && !depan ? tombolUtama(t, key) : '') +
+          '<button type="button" class="ts-tombol ts-tombol-lain" data-ts-menu="' + key + '" aria-expanded="' + menuBuka + '" aria-label="Pilihan lain untuk ' + esc(t.nama) + '">⋯</button>' +
+        '</div>' : '') +
       '</div>';
     if (menuBuka) {
       h += '<div class="ts-menu">';
-      if (t.status !== 'On Progress' && t.status !== 'Done') h += '<button type="button" data-ts-status="On Progress" data-ts-id="' + id + '">Mulai kerjakan</button>';
-      h += '<button type="button" data-ts-alasan="Pending" data-ts-id="' + id + '">Tertunda…</button>' +
-        '<button type="button" data-ts-alasan="Blocked" data-ts-id="' + id + '">Terhambat…</button>' +
-        '<button type="button" data-ts-status="Skip" data-ts-id="' + id + '">' + (t.siklus === 'harian' || t.siklus === 'insidental' ? 'Lewati hari ini' : 'Lewati (tidak perlu periode ini)') + '</button>';
-      if (t.status) h += '<button type="button" data-ts-status="reset" data-ts-id="' + id + '">Batalkan status</button>';
+      if (ubah && !depan) {
+        if (t.status !== 'On Progress' && t.status !== 'Done') h += '<button type="button" data-ts-status="On Progress" data-ts-id="' + key + '">Mulai kerjakan</button>';
+        h += '<button type="button" data-ts-alasan="Pending" data-ts-id="' + key + '">Tertunda…</button>' +
+          '<button type="button" data-ts-alasan="Blocked" data-ts-id="' + key + '">Terhambat…</button>' +
+          '<button type="button" data-ts-status="Skip" data-ts-id="' + key + '">' + (tb || t.siklus === 'harian' || t.siklus === 'insidental' ? 'Lewati hari ini' : 'Lewati (tidak perlu periode ini)') + '</button>' +
+          '<button type="button" data-ts-catat="' + key + '">' + (t.catatan ? 'Ubah catatan…' : 'Tulis catatan / laporan…') + '</button>';
+        if (t.status) h += '<button type="button" data-ts-status="reset" data-ts-id="' + key + '">Batalkan status</button>';
+      }
+      if (tb && t.status !== 'Done') {
+        if (t.tanggal !== ST.hariIniTugas) h += '<button type="button" data-ts-pindah="' + t.id + '" data-ts-ke="0">Pindah ke hari ini</button>';
+        h += '<button type="button" data-ts-pindah="' + t.id + '" data-ts-ke="1">Pindah ke besok</button>';
+      }
+      if (tb) h += '<button type="button" data-ts-hapus-tb="' + t.id + '">Hapus</button>';
       h += '</div>';
-      if (ST.alasanUntuk && ST.alasanUntuk.id === id) {
-        h += '<form class="ts-form-alasan" data-ts-form="' + id + '" data-ts-jenis="' + ST.alasanUntuk.status + '">' +
-          '<label for="tsAlasan' + id + '">' + (ST.alasanUntuk.status === 'Blocked' ? 'Apa yang menghambat?' : 'Kenapa tertunda?') + '</label>' +
-          '<textarea id="tsAlasan' + id + '" rows="2" required maxlength="300" placeholder="Tulis singkat alasannya"></textarea>' +
+      if (ST.alasanUntuk && ST.alasanUntuk.id === key) {
+        h += '<form class="ts-form-alasan" data-ts-form="' + key + '" data-ts-jenis="' + ST.alasanUntuk.status + '">' +
+          '<label for="tsAlasan' + key + '">' + (ST.alasanUntuk.status === 'Blocked' ? 'Apa yang menghambat?' : 'Kenapa tertunda?') + '</label>' +
+          '<textarea id="tsAlasan' + key + '" rows="2" required maxlength="300" placeholder="Tulis singkat alasannya"></textarea>' +
           '<button type="submit" class="ts-tombol ts-tombol-utama">Simpan</button></form>';
       }
+      if (ST.catatanUntuk === key) {
+        h += '<form class="ts-form-alasan" data-ts-form-catat="' + key + '">' +
+          '<label for="tsCatat' + key + '">Catatan / laporan</label>' +
+          '<textarea id="tsCatat' + key + '" rows="4" maxlength="2000" placeholder="Misalnya ringkasan laporan, jumlah chat, kendala">' + esc(t.catatan || '') + '</textarea>' +
+          '<button type="submit" class="ts-tombol ts-tombol-utama">Simpan catatan</button></form>';
+      }
     }
-    if (detailBuka) {
+    if (detailBuka && !tb) {
       h += '<dl class="ts-detail">' +
         (t.keterangan ? '<dt>Keterangan</dt><dd>' + esc(t.keterangan) + '</dd>' : '') +
         (t.sop ? '<dt>SOP rujukan</dt><dd>' + esc(t.sop) + '</dd>' : '') +
@@ -391,6 +439,8 @@
     }
     return h + '</li>';
   }
+  function itemTambahan(t) { return itemTugas(t, true); }
+  function itemRutin(t) { return itemTugas(t, false); }
   function kartuAbsen() {
     var s = ST.status, a = s && s.absen, j = s && s.jadwal;
     var info = '<span class="ts-absen-jadwal">' + esc(teksJadwal(j)) + (j ? ' · ' + esc(teksLibur(j.libur_rutin)) : '') + '</span>';
@@ -488,44 +538,92 @@
     else { var hari = hariHari(b, b.staf[0]); isi = chipRingkas(ringkasBulan(hari)) + daftarHari(hari, true); }
     return '<details class="bd-kartu ts-blok ts-riwayat" data-ts-riwayat' + (ST.riwayatBuka ? ' open' : '') + '><summary><span class="bd-judul">Riwayat absen bulan ini</span><span class="ts-angka">lihat</span></summary>' + (ST.riwayatBuka ? isi : '') + '</details>';
   }
+  var WAKTU = ['Pagi', 'Siang', 'Sore', 'Malam'];
+  function navHari() {
+    var d = ST.tglTugas, hi = ST.hariIniTugas;
+    if (!d || !hi) return '';
+    var beda = selisihHari(d, hi);
+    var label = beda === 0 ? 'Hari ini' : beda === -1 ? 'Kemarin' : beda === 1 ? 'Besok' : (beda < 0 ? (-beda) + ' hari lalu' : beda + ' hari lagi');
+    return '<nav class="ts-nav-hari" aria-label="Pilih hari">' +
+      '<button type="button" class="ts-tombol ts-tombol-kedua" data-ts-hari="-1"' + (beda <= -7 ? ' disabled' : '') + ' aria-label="Hari sebelumnya">‹</button>' +
+      '<div class="ts-nav-hari-teks"><b>' + esc(label) + '</b><span>' + esc(tglPanjang(d)) + '</span></div>' +
+      '<button type="button" class="ts-tombol ts-tombol-kedua" data-ts-hari="1"' + (beda >= 7 ? ' disabled' : '') + ' aria-label="Hari berikutnya">›</button>' +
+      (beda !== 0 ? '<button type="button" class="ts-tautan ts-tautan-tombol" data-ts-hari="0">Kembali ke hari ini</button>' : '') +
+      '</nav>' +
+      (beda < 0 ? '<p class="ts-info-hari">Riwayat hari itu, hanya bisa dilihat. Status diubah di harinya.</p>' : '') +
+      (beda > 0 ? '<p class="ts-info-hari">Rencana hari itu. Tugas rutin muncul otomatis; Anda bisa menambah tugas untuk hari itu.</p>' : '');
+  }
+  function blokHarian() {
+    var daftar = harian(), n = hitung(daftar);
+    var persen = n.total ? Math.round(n.Done / n.total * 100) : 0;
+    var h = '<section class="bd-kartu ts-blok" aria-labelledby="tsJudulHarian">' +
+      '<div class="ts-blok-kepala"><h2 class="bd-judul" id="tsJudulHarian">Tugas harian</h2><span class="ts-angka">' + n.Done + '/' + n.total + ' selesai</span></div>' +
+      '<div class="ts-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + n.total + '" aria-valuenow="' + n.Done + '" aria-label="Tugas harian selesai"><span style="width:' + persen + '%"></span></div>' +
+      (n.Pending + n.Blocked ? '<p class="ts-catatan-kecil">' + (n.Pending ? n.Pending + ' tertunda' : '') + (n.Pending && n.Blocked ? ', ' : '') + (n.Blocked ? n.Blocked + ' terhambat' : '') + '</p>' : '');
+    if (!daftar.length) return h + '<p class="bd-kosong">Tidak ada tugas harian.</p></section>';
+    var tanpa = daftar.filter(function (t) { return !t.waktu; });
+    var adaWaktu = tanpa.length < daftar.length;
+    if (tanpa.length) h += (adaWaktu ? '<h3 class="ts-subjudul">Sepanjang hari</h3>' : '') + '<ul class="ts-daftar">' + tanpa.map(itemRutin).join('') + '</ul>';
+    WAKTU.forEach(function (w) {
+      var g = daftar.filter(function (t) { return t.waktu === w; });
+      if (!g.length) return;
+      var ng = hitung(g);
+      h += '<h3 class="ts-subjudul">' + w + ' <span class="ts-subangka">' + ng.Done + '/' + ng.total + '</span></h3><ul class="ts-daftar">' + g.map(itemRutin).join('') + '</ul>';
+    });
+    return h + '</section>';
+  }
+  function blokTambahan() {
+    var depan = ST.tglTugas > ST.hariIniTugas, lalu = ST.tglTugas < ST.hariIniTugas;
+    var daftar = ST.tambahan, n = hitung(daftar);
+    if (lalu && !daftar.length) return '';
+    var h = '<section class="bd-kartu ts-blok" aria-labelledby="tsJudulTambahan"><div class="ts-blok-kepala"><h2 class="bd-judul" id="tsJudulTambahan">Tugas tambahan</h2>' +
+      (daftar.length ? '<span class="ts-angka">' + n.Done + '/' + n.total + ' selesai</span>' : '') + '</div>' +
+      '<p class="ts-catatan-kecil">Pekerjaan di luar daftar rutin, seperti baris kosong di logbook. Yang belum selesai muncul lagi besok sebagai pengingat.</p>';
+    if (ST.tertunda.length) {
+      h += '<h3 class="ts-subjudul">Belum selesai dari hari sebelumnya</h3><ul class="ts-daftar">' + ST.tertunda.map(itemTambahan).join('') + '</ul>';
+    }
+    if (daftar.length) h += (ST.tertunda.length ? '<h3 class="ts-subjudul">' + (depan ? 'Direncanakan' : 'Hari ini') + '</h3>' : '') + '<ul class="ts-daftar">' + daftar.map(itemTambahan).join('') + '</ul>';
+    else if (!ST.tertunda.length) h += '<p class="bd-kosong">Belum ada tugas tambahan.</p>';
+    if (!lalu) {
+      h += ST.formTambah
+        ? '<form class="ts-form-tambah" id="tsFormTambah" novalidate><label class="ts-penuh">Nama tugas<input type="text" name="nama" maxlength="200" required placeholder="Misalnya: Membuat invoice untuk bu Sharifah"></label>' +
+          '<label class="ts-cek"><input type="checkbox" name="urgent"> Urgent</label>' +
+          '<div class="ts-tombol-grup"><button type="submit" class="ts-tombol ts-tombol-utama">Tambah</button><button type="button" class="ts-tombol ts-tombol-kedua" data-ts-tambah-buka="0">Batal</button></div></form>'
+        : '<button type="button" class="ts-tombol ts-tombol-kedua ts-penuh" data-ts-tambah-buka="1">+ Tambah tugas ' + (depan ? 'untuk hari itu' : 'hari ini') + '</button>';
+    }
+    return h + '</section>';
+  }
   function renderHalaman() {
     var w = wadah();
     if (!w || adalahOwner()) return;
     if (!ST.status || !ST.status.staf) return;
-    var daftarHarian = harian();
-    var n = hitung(daftarHarian);
-    var persen = n.total ? Math.round(n.Done / n.total * 100) : 0;
     var jatuh = ST.tugas.filter(function (t) { return t.siklus !== 'harian' && t.siklus !== 'insidental'; });
     var lain = ST.tugas.filter(function (t) { return t.siklus === 'insidental'; });
     var nj = hitung(jatuh), lewat = jatuh.filter(function (t) { return t.lewat; }).length;
+    /* Urutan: absen di atas, tugas di bawahnya, riwayat & izin paling bawah. */
     var h = '<h1 class="adm-dash-judul">Tugas Saya</h1>' +
-      '<p class="adm-dash-sub">' + esc(tglPanjang(ST.status.tanggal)) + ' · ' + esc(ST.status.staf.nama) + ' (' + esc(PERAN[ST.status.staf.peran] || 'Staf') + ')</p>' +
+      '<p class="adm-dash-sub">' + esc(ST.status.staf.nama) + ' (' + esc(PERAN[ST.status.staf.peran] || 'Staf') + ')</p>' +
       htmlPesan('tsPesan') +
-      kartuAbsen() + riwayatSaya() + blokPengajuan() +
-      '<section class="bd-kartu ts-blok" aria-labelledby="tsJudulHarian">' +
-        '<div class="ts-blok-kepala"><h2 class="bd-judul" id="tsJudulHarian">Tugas harian</h2><span class="ts-angka">' + n.Done + '/' + n.total + ' selesai</span></div>' +
-        '<div class="ts-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + n.total + '" aria-valuenow="' + n.Done + '" aria-label="Tugas harian selesai"><span style="width:' + persen + '%"></span></div>' +
-        (n.Pending + n.Blocked ? '<p class="ts-catatan-kecil">' + (n.Pending ? n.Pending + ' tertunda' : '') + (n.Pending && n.Blocked ? ', ' : '') + (n.Blocked ? n.Blocked + ' terhambat' : '') + '</p>' : '') +
-        (daftarHarian.length ? '<ul class="ts-daftar">' + daftarHarian.map(itemTugas).join('') + '</ul>' : '<p class="bd-kosong">Tidak ada tugas harian.</p>') +
-      '</section>';
+      kartuAbsen() + navHari() + blokHarian() + blokTambahan();
     if (jatuh.length) {
       h += '<section class="bd-kartu ts-blok" aria-labelledby="tsJudulJatuh"><div class="ts-blok-kepala"><h2 class="bd-judul" id="tsJudulJatuh">Tugas periode &amp; mingguan</h2><span class="ts-angka">' + nj.Done + '/' + nj.total + ' selesai</span></div>' +
         '<p class="ts-catatan-kecil">Muncul otomatis menjelang tenggatnya (G1 berakhir tgl 10, G2 tgl 25)' + (lewat ? '. <b>' + lewat + ' lewat tenggat</b>, kerjakan dulu.' : '.') + '</p>';
       SIKLUS.forEach(function (sk) {
         var grup = jatuh.filter(function (t) { return t.siklus === sk[0]; });
         if (!grup.length) return;
-        h += '<h3 class="ts-subjudul">' + esc(sk[1]) + '</h3><ul class="ts-daftar">' + grup.map(itemTugas).join('') + '</ul>';
+        h += '<h3 class="ts-subjudul">' + esc(sk[1]) + '</h3><ul class="ts-daftar">' + grup.map(itemRutin).join('') + '</ul>';
       });
       h += '</section>';
     }
     if (lain.length) {
       h += '<details class="bd-kartu ts-blok ts-lain"' + (ST.lainBuka ? ' open' : '') + '><summary><span class="bd-judul">Tugas insidental</span><span class="ts-angka">' + lain.length + ' tugas</span></summary>' +
-        '<p class="ts-catatan-kecil">Dikerjakan bila ada kejadiannya. Tandai di hari Anda mengerjakannya.</p><ul class="ts-daftar">' + lain.map(itemTugas).join('') + '</ul></details>';
+        '<p class="ts-catatan-kecil">Dikerjakan bila ada kejadiannya. Tandai di hari Anda mengerjakannya.</p><ul class="ts-daftar">' + lain.map(itemRutin).join('') + '</ul></details>';
     }
-    h += '<p class="ts-sumber">Daftar tugas dari Logbook Admin MTO v2 (Task Master) dan Jobdesk per Posisi MTO (DRAFT). Status sama dengan logbook: Selesai = Done, Sedang dikerjakan = On Progress, Tertunda = Pending, Terhambat = Blocked, Dilewati = Skip.</p>';
+    h += riwayatSaya() + blokPengajuan();
+    h += '<p class="ts-sumber">Daftar tugas dari Logbook Admin MTO v2 (Task Master dan Log harian). Status sama dengan logbook: Selesai = Done, Sedang dikerjakan = On Progress, Tertunda = Pending, Terhambat = Blocked, Dilewati = Skip. Hanya Anda dan Owner yang bisa melihat tugas dan catatan Anda.</p>';
     w.innerHTML = h;
     w.setAttribute('data-ts-isi', '1');
-    var form = w.querySelector('.ts-form-alasan textarea');
+    var form = w.querySelector('.ts-form-alasan textarea') || w.querySelector('#tsFormTambah input[name=nama]');
     if (form) form.focus();
   }
 
@@ -671,11 +769,14 @@
       var persen = n.total ? Math.round(n.Done / n.total * 100) : 0;
       var perhatian = (s.tugas || []).filter(function (t) { return t.status === 'Pending' || t.status === 'Blocked' || t.status === 'On Progress' || t.lewat; });
       var lainDikerjakan = (s.tugas || []).filter(function (t) { return t.siklus !== 'harian' && (t.status || t.tenggat); });
+      var tambahan = s.tambahan || [];
+      perhatian = perhatian.concat(tambahan.filter(function (t) { return t.status === 'Pending' || t.status === 'Blocked' || t.status === 'On Progress'; }));
       h += '<section class="bd-kartu ts-orang" aria-label="' + esc(s.nama) + '">' +
         '<div class="ts-orang-kepala"><div><b>' + esc(s.nama) + '</b><span>' + esc(PERAN[s.peran] || 'Staf') + ' · ' + esc(teksJadwal(s.jadwal)) + '</span></div></div>' +
         absenOrang(s, d) +
         '<div class="ts-blok-kepala"><span class="ts-catatan-kecil">Tugas harian</span><span class="ts-angka">' + n.Done + '/' + n.total + '</span></div>' +
-        '<div class="ts-bar"><span style="width:' + persen + '%"></span></div>';
+        '<div class="ts-bar"><span style="width:' + persen + '%"></span></div>' +
+        (tambahan.length ? '<p class="ts-catatan-kecil">Tugas tambahan: ' + hitung(tambahan).Done + '/' + tambahan.length + ' selesai</p>' : '');
       if (perhatian.length) {
         h += '<ul class="ts-perhatian">' + perhatian.map(function (t) {
           return '<li>' + (t.status ? '<span class="ts-chip ts-chip-' + KELAS[t.status] + '">' + esc(LABEL[t.status]) + '</span> ' : '') + (t.lewat ? chipTenggat(t) + ' ' : '') + esc(t.nama) +
@@ -686,9 +787,11 @@
       var bukaDetail = !!ST.buka['o:' + s.email];
       h += '<button type="button" class="ts-tautan ts-tautan-tombol" data-ts-orang="' + esc(s.email) + '" aria-expanded="' + bukaDetail + '">' + (bukaDetail ? 'Tutup rincian' : 'Lihat semua tugas') + '</button>';
       if (bukaDetail) {
-        h += '<ul class="ts-daftar ts-daftar-baca">' + th.concat(lainDikerjakan).map(function (t) {
-          return '<li class="ts-item" data-status="' + esc(t.status || '') + '"><div class="ts-item-baris"><div class="ts-item-teks"><span class="ts-nama ts-nama-baca">' + esc(t.nama) + '</span><div class="ts-meta">' + keteranganStatus(t) + '</div>' +
-            (t.alasan ? '<p class="ts-alasan">Alasan: ' + esc(t.alasan) + '</p>' : '') + '</div></div></li>';
+        h += '<ul class="ts-daftar ts-daftar-baca">' + th.concat(lainDikerjakan).concat(tambahan).map(function (t) {
+          return '<li class="ts-item" data-status="' + esc(t.status || '') + '"><div class="ts-item-baris"><div class="ts-item-teks"><span class="ts-nama ts-nama-baca">' + esc(t.nama) + '</span><div class="ts-meta">' + keteranganStatus(t) +
+            (t.prioritas ? '<span class="ts-chip ts-chip-' + (t.prioritas === 'urgent' ? 'hambat">Tambahan · urgent' : 'kosong">Tambahan') + '</span>' : '') + '</div>' +
+            (t.alasan ? '<p class="ts-alasan">Alasan: ' + esc(t.alasan) + '</p>' : '') +
+            (t.catatan ? '<p class="ts-catatan-isi">' + esc(t.catatan) + '</p>' : '') + '</div></div></li>';
         }).join('') + '</ul>';
       }
       h += '</section>';
@@ -887,10 +990,32 @@
       var b;
       if ((b = e.target.closest('[data-ts-masuk]'))) return absenMasuk(b);
       if ((b = e.target.closest('[data-ts-pulang]'))) return absenPulang(b);
-      if ((b = e.target.closest('[data-ts-detail]'))) { var i = +b.getAttribute('data-ts-detail'); ST.buka[i] = !ST.buka[i]; return renderHalaman(); }
-      if ((b = e.target.closest('[data-ts-menu]'))) { var m = +b.getAttribute('data-ts-menu'); ST.menu = ST.menu === m ? null : m; ST.alasanUntuk = null; return renderHalaman(); }
-      if ((b = e.target.closest('[data-ts-alasan]'))) { ST.alasanUntuk = { id: +b.getAttribute('data-ts-id'), status: b.getAttribute('data-ts-alasan') }; return renderHalaman(); }
-      if ((b = e.target.closest('[data-ts-status]'))) return ubahStatus(+b.getAttribute('data-ts-id'), b.getAttribute('data-ts-status'), null, b);
+      if ((b = e.target.closest('[data-ts-detail]'))) { var i = b.getAttribute('data-ts-detail'); ST.buka[i] = !ST.buka[i]; return renderHalaman(); }
+      if ((b = e.target.closest('[data-ts-menu]'))) { var m = b.getAttribute('data-ts-menu'); ST.menu = ST.menu === m ? null : m; ST.alasanUntuk = null; ST.catatanUntuk = null; return renderHalaman(); }
+      if ((b = e.target.closest('[data-ts-alasan]'))) { ST.alasanUntuk = { id: b.getAttribute('data-ts-id'), status: b.getAttribute('data-ts-alasan') }; ST.catatanUntuk = null; return renderHalaman(); }
+      if ((b = e.target.closest('[data-ts-catat]'))) { ST.catatanUntuk = b.getAttribute('data-ts-catat'); ST.alasanUntuk = null; return renderHalaman(); }
+      if ((b = e.target.closest('[data-ts-status]'))) return ubahStatus(b.getAttribute('data-ts-id'), b.getAttribute('data-ts-status'), null, b);
+      if ((b = e.target.closest('[data-ts-hari]'))) {
+        var geser = +b.getAttribute('data-ts-hari');
+        ST.lihat = geser === 0 ? '' : geserTanggal(ST.tglTugas || ST.hariIniTugas, geser);
+        if (ST.lihat === ST.hariIniTugas) ST.lihat = '';
+        ST.menu = null; ST.formTambah = false; ST.catatanUntuk = null; ST.alasanUntuk = null;
+        return muatHalaman();
+      }
+      if ((b = e.target.closest('[data-ts-tambah-buka]'))) { ST.formTambah = b.getAttribute('data-ts-tambah-buka') === '1'; return renderHalaman(); }
+      if ((b = e.target.closest('[data-ts-pindah]'))) {
+        var ke = b.getAttribute('data-ts-ke') === '1' ? geserTanggal(ST.hariIniTugas, 1) : ST.hariIniTugas;
+        b.disabled = true;
+        return rpc('tambahan_pindah', { p_id: +b.getAttribute('data-ts-pindah'), p_tanggal: ke }).then(function () {
+          ST.menu = null; pesan(ke === ST.hariIniTugas ? 'Tugas dipindah ke hari ini.' : 'Tugas dipindah ke besok.'); muatHalaman();
+        }).catch(function (er) { b.disabled = false; pesan(er.message, true); });
+      }
+      if ((b = e.target.closest('[data-ts-hapus-tb]'))) {
+        if (!window.confirm('Hapus tugas tambahan ini?')) return;
+        b.disabled = true;
+        return rpc('tambahan_hapus', { p_id: +b.getAttribute('data-ts-hapus-tb') }).then(function () { ST.menu = null; pesan('Tugas dihapus.'); muatHalaman(); })
+          .catch(function (er) { b.disabled = false; pesan(er.message, true); });
+      }
       if ((b = e.target.closest('[data-ts-orang]'))) { var k = 'o:' + b.getAttribute('data-ts-orang'); ST.buka[k] = !ST.buka[k]; return renderRekap(); }
       if (e.target.closest('[data-ts-hariini]')) { ST.tanggalRekap = ''; return muatRekap(''); }
       if ((b = e.target.closest('[data-ts-contoh]'))) {
@@ -932,12 +1057,32 @@
       if (e.target.id === 'tsFormStaf') { e.preventDefault(); return simpanStaf(e.target); }
       if (e.target.id === 'tsFormJadwal') { e.preventDefault(); return simpanJadwal(e.target); }
       if (e.target.id === 'tsFormIzin' || e.target.id === 'tsFormKoreksi') { e.preventDefault(); return kirimPengajuan(e.target); }
+      if (e.target.id === 'tsFormTambah') {
+        e.preventDefault();
+        var ft = e.target, nama = (ft.nama.value || '').trim();
+        if (!nama) { pesan('Tulis nama tugasnya.', true); ft.nama.focus(); return; }
+        var tb2 = ft.querySelector('button[type=submit]'); tb2.disabled = true;
+        return rpc('tambahan_buat', { p_nama: nama, p_tanggal: ST.tglTugas || null, p_prioritas: ft.urgent.checked ? 'urgent' : 'normal' }).then(function () {
+          ST.formTambah = false; pesan('Tugas ditambahkan.'); muatHalaman();
+        }).catch(function (er) { tb2.disabled = false; pesan(er.message, true); });
+      }
+      var fc = e.target.closest('[data-ts-form-catat]');
+      if (fc) {
+        e.preventDefault();
+        var kc = fc.getAttribute('data-ts-form-catat'), isi = (fc.querySelector('textarea').value || '').trim(), tbc = fc.querySelector('button');
+        tbc.disabled = true;
+        var tbk = kc.charAt(0) === 't', idc = +kc.slice(1);
+        return (tbk ? rpc('tambahan_catatan', { p_id: idc, p_catatan: isi }) : rpc('tugas_catatan', { p_tugas: idc, p_catatan: isi })).then(function () {
+          (tbk ? ST.tambahan.concat(ST.tertunda) : ST.tugas).forEach(function (t) { if (t.id === idc) t.catatan = isi || null; });
+          ST.catatanUntuk = null; ST.menu = null; pesan(isi ? 'Catatan tersimpan.' : 'Catatan dihapus.'); renderHalaman();
+        }).catch(function (er) { tbc.disabled = false; pesan(er.message, true); });
+      }
       var f = e.target.closest('[data-ts-form]');
       if (!f) return;
       e.preventDefault();
       var teks = (f.querySelector('textarea').value || '').trim();
       if (!teks) { pesan('Tulis alasannya dulu.', true); return; }
-      ubahStatus(+f.getAttribute('data-ts-form'), f.getAttribute('data-ts-jenis'), teks, f.querySelector('button'));
+      ubahStatus(f.getAttribute('data-ts-form'), f.getAttribute('data-ts-jenis'), teks, f.querySelector('button'));
     });
     w.addEventListener('change', function (e) {
       if (e.target.id === 'tsTanggal' && e.target.value) muatRekap(e.target.value);
@@ -974,7 +1119,7 @@
       renderStrip();
       if (d && d.staf) {
         /* Muat tugas sekali agar strip bisa menampilkan progres harian */
-        return rpc('tugas_saya').then(function (t) { ST.tugas = (t && t.tugas) || []; renderStrip(); });
+        return rpc('tugas_saya').then(function (t) { if (!ST.lihat) aturData(t); else ST.tugasHariIni = (t && t.tugas) || []; renderStrip(); });
       }
     }).catch(function () { /* fungsi belum tersedia: strip tidak ditampilkan */ })
       .then(function () { if (diHalamanTugas()) muatHalaman(); });
