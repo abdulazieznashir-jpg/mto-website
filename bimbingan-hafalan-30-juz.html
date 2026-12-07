@@ -147,6 +147,8 @@
   @media (max-width: 400px) { .hero-price-main { font-size: 14px; letter-spacing: -.01em; } .hero-price-main strong { font-size: 27px; } .hero-price-main span { font-size: 12px; } .hero-price { padding-left: 14px; padding-right: 14px; } }
   @media (max-width: 370px) { .hero-price-main { font-size: 13px; } .hero-price-main strong { font-size: 24px; } .hero-price-main span { font-size: 11px; } }
   .hero-price-note { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+  .promo-batas { margin: 6px 0 0; font-size: 14px; color: #B3261E; font-weight: 600; }
+  .promo-batas strong { font-weight: 800; }
   .hero-price-sesi { margin: 8px 0 0; font-size: 16px; line-height: 1.45; color: #2A2116; }
   .hero-price-sesi strong { color: #72501D; font-weight: 750; }
   .hero-daftar-btn { display: flex; flex-direction: column; align-items: center; margin-bottom: 8px; }
@@ -931,6 +933,7 @@
       </p>
       <div class="hero-price animate" style="animation-delay: 0.15s">
         <p class="hero-price-main"><s>Rp350.000</s> <strong>Rp199.000</strong><span>/bulan</span></p>
+        <p class="promo-batas">Harga promo berlaku sampai <strong>15&nbsp;Desember&nbsp;2026</strong>.</p>
         <p class="hero-price-sesi"><strong>15× pertemuan per bulan</strong>. Hanya ±Rp13 ribu per pertemuan.</p>
         <p class="hero-price-note">Private 1-on-1 bersama pengajar hafizh 30 Juz, 10 menit per pertemuan. Pilih weekend: 8×/bulan.</p>
       </div>
@@ -1126,6 +1129,7 @@
       <div class="eyebrow">Paket Belajar</div>
       <h2>Susah istiqamah menghafal sendiri?</h2>
       <p class="lead">Ada pengajar yang menyimak setoran Anda hingga 15× sebulan. Pilih durasi yang sesuai.</p>
+      <p class="promo-batas">Harga promo berlaku sampai <strong>15&nbsp;Desember&nbsp;2026</strong>.</p>
     </div>
 
     <div class="pricing-grid">
@@ -2544,6 +2548,14 @@
     requestAnimationFrame(tick);
   }, { threshold: 0.6 });
   io.observe(el);
+})();
+</script>
+<script>
+/* Batas promo: tulisan disembunyikan otomatis setelah 15 Desember 2026 23.59 WIB. */
+(function () {
+  if (Date.now() > Date.parse('2026-12-15T23:59:59+07:00')) {
+    document.querySelectorAll('.promo-batas').forEach(function (el) { el.hidden = true; });
+  }
 })();
 </script>
 <script src="js/main.js?v=20261119"></script>
