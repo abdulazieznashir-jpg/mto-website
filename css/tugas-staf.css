@@ -189,3 +189,17 @@
 .ts-menunggu { border-color: #F1DDB0; }
 .ts-absen .ts-tombol-grup { width: 100%; }
 @media (max-width: 520px) { .ts-absen .ts-tombol-grup .ts-tombol-besar { flex: 1 1 100%; } }
+
+/* Shift per hari (Kelola staf) */
+.ts-shift { border: 1px solid var(--adm-line, #ECE7DE); border-radius: 12px; padding: 8px 12px; }
+.ts-shift summary { cursor: pointer; font-size: 14px; font-weight: 600; min-height: 36px; display: flex; align-items: center; }
+.ts-shift-grid { display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; align-items: center; margin-top: 6px; }
+.ts-shift-grid input { min-width: 0; width: 100%; }
+.ts-shift-hari { font-size: 14px; font-weight: 500; }
+
+/* Sinkron Google Sheet */
+.ts-sinkron { border-top: 1px solid var(--adm-line, #ECE7DE); margin-top: 16px; padding-top: 4px; }
+.ts-sinkron label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; margin: 8px 0; }
+.ts-sinkron input[readonly] { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; padding: 10px; border: 1px solid var(--adm-line, #ECE7DE); border-radius: 10px; background: #FBF8F2; min-width: 0; width: 100%; box-sizing: border-box; }
+.ts-langkah { margin: 4px 0 10px; padding-left: 20px; font-size: 13px; line-height: 1.5; }
+.ts-langkah a { color: inherit; font-weight: 600; }

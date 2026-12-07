@@ -261,7 +261,12 @@
   }
 
   function muat() {
-    return sb.rpc('notifikasi_saya').then(function (r) {
+    if (document.hidden) return Promise.resolve();
+    // getSession memperbarui token yang kedaluwarsa; bila sudah keluar, jangan panggil (mencegah 401).
+    return sb.auth.getSession().then(function (s) {
+      if (!s.data || !s.data.session) return { error: true };
+      return sb.rpc('notifikasi_saya');
+    }).then(function (r) {
       if (r.error || !r.data) return;
       render(r.data);
     });
@@ -291,6 +296,7 @@
         if (!buatTombol()) return;
         muat();
         setInterval(muat, 5 * 60 * 1000);
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) muat(); });
         window.addEventListener('verifikasi:selesai', muat);
         window.addEventListener('notifikasi:buka', function () {
           if (badge && !badge.hidden) tandaiDibaca();

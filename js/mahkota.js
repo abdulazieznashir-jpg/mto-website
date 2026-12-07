@@ -341,9 +341,12 @@
       bukaJedaBtn();
       muatJadwalGelombang();
     }
-    sb.rpc('pendaftaran_admin').then(function (r) {
-      if (!r.error) tampilAdmin(r.data || []);
-    });
+    // Hanya akun admin pendaftaran yang memanggil (fungsi menolak akun lain → mengurangi galat 400 di log).
+    if (['mahkota.to3@gmail.com', 'mahkota.to15@gmail.com'].indexOf(String(emailSaya || '').toLowerCase()) >= 0) {
+      sb.rpc('pendaftaran_admin').then(function (r) {
+        if (!r.error) tampilAdmin(r.data || []);
+      });
+    }
     sb.rpc('profil_peserta_saya').then(function (r) {
       if (!r.error && r.data) tampilPaket(r.data);
     });

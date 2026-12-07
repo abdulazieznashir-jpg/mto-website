@@ -111,9 +111,10 @@
   }
   function chip(info) { return info ? '<span class="ts-chip ts-chip-' + info.kelas + '">' + esc(info.teks) + '</span>' : ''; }
   function teksJadwal(j) {
-    if (!j || !j.jam_masuk) return 'Jadwal belum diatur';
-    return 'Jadwal ' + jamTitik(j.jam_masuk) + (j.jam_pulang ? '–' + jamTitik(j.jam_pulang) : '');
+    if (!j || !j.jam_masuk) return adaShift(j) ? 'Hanya shift per hari' : 'Jadwal belum diatur';
+    return 'Jadwal ' + jamTitik(j.jam_masuk) + (j.jam_pulang ? '–' + jamTitik(j.jam_pulang) : '') + (adaShift(j) ? ' · ada shift per hari' : '');
   }
+  function adaShift(j) { return !!(j && j.per_hari && Object.keys(j.per_hari).length); }
   function teksLibur(arr) {
     return arr && arr.length ? 'libur ' + arr.map(function (x) { return HARI[x]; }).join(', ') : 'tanpa libur rutin';
   }
@@ -144,6 +145,7 @@
     for (var i = 0; i < 31; i++) {
       var ymd = d.toISOString().slice(0, 10);
       if (ymd > akhir) break;
+      if (s.mulai_absen && ymd < s.mulai_absen && !peta[ymd]) { d.setUTCDate(d.getUTCDate() + 1); continue; }
       var tunggu = null;
       for (var k = 0; k < menunggu.length; k++) { if (menunggu[k].tanggal_mulai <= ymd && menunggu[k].tanggal_selesai >= ymd) { tunggu = menunggu[k]; break; } }
       out.push({ tanggal: ymd, absen: peta[ymd] || null, libur: libur.indexOf(d.getUTCDay() || 7) > -1, hariIni: ymd === b.hari_ini, menunggu: tunggu });
@@ -340,9 +342,14 @@
     if (t.jenis === 'durasi') return '<button type="button" class="ts-tombol ts-tombol-utama" data-ts-status="On Progress" data-ts-id="' + t.id + '">Mulai</button>';
     return '<button type="button" class="ts-tombol ts-tombol-utama" data-ts-status="Done" data-ts-id="' + t.id + '">Selesai</button>';
   }
+  function chipTenggat(t) {
+    if (!t.tenggat) return '';
+    return '<span class="ts-chip ' + (t.lewat ? 'ts-chip-hambat' : 'ts-chip-kosong') + '">' + (t.kelompok ? esc(t.kelompok) + ' · ' : '') +
+      (t.lewat ? 'lewat tenggat ' : 'tenggat ') + esc(tglPendek(t.tenggat)) + '</span>';
+  }
   function keteranganStatus(t) {
-    if (!t.status) return '<span class="ts-chip ts-chip-kosong">Belum</span>';
-    var x = '<span class="ts-chip ts-chip-' + KELAS[t.status] + '">' + esc(LABEL[t.status]) + '</span>';
+    if (!t.status) return '<span class="ts-chip ts-chip-kosong">Belum</span>' + chipTenggat(t);
+    var x = '<span class="ts-chip ts-chip-' + KELAS[t.status] + '">' + esc(LABEL[t.status]) + '</span>' + (t.status === 'Done' ? '' : chipTenggat(t));
     if (t.status === 'Done') x += '<span class="ts-waktu">' + esc(jam(t.selesai_at)) + (t.mulai_at ? ' · ' + esc(lama(t.mulai_at, t.selesai_at)) : '') + '</span>';
     if (t.status === 'On Progress') x += '<span class="ts-waktu" data-ts-mulai="' + esc(t.mulai_at) + '">sejak ' + esc(jam(t.mulai_at)) + ' · ' + esc(lama(t.mulai_at)) + '</span>';
     return x;
@@ -365,7 +372,7 @@
       if (t.status !== 'On Progress' && t.status !== 'Done') h += '<button type="button" data-ts-status="On Progress" data-ts-id="' + id + '">Mulai kerjakan</button>';
       h += '<button type="button" data-ts-alasan="Pending" data-ts-id="' + id + '">Tertunda…</button>' +
         '<button type="button" data-ts-alasan="Blocked" data-ts-id="' + id + '">Terhambat…</button>' +
-        '<button type="button" data-ts-status="Skip" data-ts-id="' + id + '">Lewati hari ini</button>';
+        '<button type="button" data-ts-status="Skip" data-ts-id="' + id + '">' + (t.siklus === 'harian' || t.siklus === 'insidental' ? 'Lewati hari ini' : 'Lewati (tidak perlu periode ini)') + '</button>';
       if (t.status) h += '<button type="button" data-ts-status="reset" data-ts-id="' + id + '">Batalkan status</button>';
       h += '</div>';
       if (ST.alasanUntuk && ST.alasanUntuk.id === id) {
@@ -488,7 +495,9 @@
     var daftarHarian = harian();
     var n = hitung(daftarHarian);
     var persen = n.total ? Math.round(n.Done / n.total * 100) : 0;
-    var lain = ST.tugas.filter(function (t) { return t.siklus !== 'harian'; });
+    var jatuh = ST.tugas.filter(function (t) { return t.siklus !== 'harian' && t.siklus !== 'insidental'; });
+    var lain = ST.tugas.filter(function (t) { return t.siklus === 'insidental'; });
+    var nj = hitung(jatuh), lewat = jatuh.filter(function (t) { return t.lewat; }).length;
     var h = '<h1 class="adm-dash-judul">Tugas Saya</h1>' +
       '<p class="adm-dash-sub">' + esc(tglPanjang(ST.status.tanggal)) + ' · ' + esc(ST.status.staf.nama) + ' (' + esc(PERAN[ST.status.staf.peran] || 'Staf') + ')</p>' +
       htmlPesan('tsPesan') +
@@ -499,15 +508,19 @@
         (n.Pending + n.Blocked ? '<p class="ts-catatan-kecil">' + (n.Pending ? n.Pending + ' tertunda' : '') + (n.Pending && n.Blocked ? ', ' : '') + (n.Blocked ? n.Blocked + ' terhambat' : '') + '</p>' : '') +
         (daftarHarian.length ? '<ul class="ts-daftar">' + daftarHarian.map(itemTugas).join('') + '</ul>' : '<p class="bd-kosong">Tidak ada tugas harian.</p>') +
       '</section>';
-    if (lain.length) {
-      h += '<details class="bd-kartu ts-blok ts-lain"' + (ST.lainBuka ? ' open' : '') + '><summary><span class="bd-judul">Tugas periodik &amp; insidental</span><span class="ts-angka">' + lain.length + ' tugas</span></summary>' +
-        '<p class="ts-catatan-kecil">Kerjakan sesuai jadwalnya di Kalender Ops. Tandai di hari Anda mengerjakannya.</p>';
-      SIKLUS.forEach(function (s) {
-        var grup = lain.filter(function (t) { return t.siklus === s[0]; });
+    if (jatuh.length) {
+      h += '<section class="bd-kartu ts-blok" aria-labelledby="tsJudulJatuh"><div class="ts-blok-kepala"><h2 class="bd-judul" id="tsJudulJatuh">Tugas periode &amp; mingguan</h2><span class="ts-angka">' + nj.Done + '/' + nj.total + ' selesai</span></div>' +
+        '<p class="ts-catatan-kecil">Muncul otomatis menjelang tenggatnya (G1 berakhir tgl 10, G2 tgl 25)' + (lewat ? '. <b>' + lewat + ' lewat tenggat</b>, kerjakan dulu.' : '.') + '</p>';
+      SIKLUS.forEach(function (sk) {
+        var grup = jatuh.filter(function (t) { return t.siklus === sk[0]; });
         if (!grup.length) return;
-        h += '<h3 class="ts-subjudul">' + esc(s[1]) + '</h3><ul class="ts-daftar">' + grup.map(itemTugas).join('') + '</ul>';
+        h += '<h3 class="ts-subjudul">' + esc(sk[1]) + '</h3><ul class="ts-daftar">' + grup.map(itemTugas).join('') + '</ul>';
       });
-      h += '</details>';
+      h += '</section>';
+    }
+    if (lain.length) {
+      h += '<details class="bd-kartu ts-blok ts-lain"' + (ST.lainBuka ? ' open' : '') + '><summary><span class="bd-judul">Tugas insidental</span><span class="ts-angka">' + lain.length + ' tugas</span></summary>' +
+        '<p class="ts-catatan-kecil">Dikerjakan bila ada kejadiannya. Tandai di hari Anda mengerjakannya.</p><ul class="ts-daftar">' + lain.map(itemTugas).join('') + '</ul></details>';
     }
     h += '<p class="ts-sumber">Daftar tugas dari Logbook Admin MTO v2 (Task Master) dan Jobdesk per Posisi MTO (DRAFT). Status sama dengan logbook: Selesai = Done, Sedang dikerjakan = On Progress, Tertunda = Pending, Terhambat = Blocked, Dilewati = Skip.</p>';
     w.innerHTML = h;
@@ -522,6 +535,7 @@
     if (!w) return;
     if (!w.getAttribute('data-ts-isi')) w.innerHTML = '<h1 class="adm-dash-judul">Tim Hari Ini</h1><p class="adm-dash-sub">Memuat rekap…</p>';
     rpc('staf_daftar').then(function (d) { ST.stafDaftar = d || []; renderKelola(); }).catch(function () { /* belum tersedia */ });
+    if (ST.sinkron === undefined) muatSinkron();
     rpc('pengajuan_daftar', { p_status: 'menunggu' }).then(function (d) { ST.pengajuanMenunggu = d || []; var el = $('tsMenungguWadah'); if (el) el.innerHTML = blokMenunggu(); }).catch(function () { /* belum tersedia */ });
     if (!ST.bulanOwner) muatBulanOwner('');
     rpc('rekap_tim', tgl ? { p_tanggal: tgl } : {}).then(function (d) {
@@ -638,7 +652,7 @@
       }
       (s.tugas || []).forEach(function (t) {
         if (t.siklus === 'harian') { totalH++; if (t.status === 'Done') doneH++; }
-        if (t.status === 'Pending' || t.status === 'Blocked') masalah++;
+        if (t.status === 'Pending' || t.status === 'Blocked' || t.lewat) masalah++;
       });
     });
     var h = '<h1 class="adm-dash-judul">' + (d.tanggal === hariIni ? 'Tim Hari Ini' : 'Rekap Tim') + '</h1>' +
@@ -649,14 +663,14 @@
         '<div><b>' + hadir + '/' + staf.length + '</b><span>hadir</span></div>' +
         '<div><b>' + tepat + '</b><span>tepat waktu / lebih awal</span></div>' +
         '<div class="' + (telat ? 'ts-ringkas-awas' : '') + '"><b>' + telat + '</b><span>terlambat</span></div>' +
-        '<div class="' + (masalah ? 'ts-ringkas-awas' : '') + '"><b>' + doneH + '/' + totalH + '</b><span>tugas harian selesai' + (masalah ? ' · ' + masalah + ' tertunda/terhambat' : '') + '</span></div>' +
+        '<div class="' + (masalah ? 'ts-ringkas-awas' : '') + '"><b>' + doneH + '/' + totalH + '</b><span>tugas harian selesai' + (masalah ? ' · ' + masalah + ' perlu perhatian' : '') + '</span></div>' +
       '</div>' + htmlPesan('tsPesan') + '<div id="tsMenungguWadah">' + blokMenunggu() + '</div>';
     staf.forEach(function (s) {
       var th = (s.tugas || []).filter(function (t) { return t.siklus === 'harian'; });
       var n = hitung(th);
       var persen = n.total ? Math.round(n.Done / n.total * 100) : 0;
-      var perhatian = (s.tugas || []).filter(function (t) { return t.status === 'Pending' || t.status === 'Blocked' || t.status === 'On Progress'; });
-      var lainDikerjakan = (s.tugas || []).filter(function (t) { return t.siklus !== 'harian' && t.status; });
+      var perhatian = (s.tugas || []).filter(function (t) { return t.status === 'Pending' || t.status === 'Blocked' || t.status === 'On Progress' || t.lewat; });
+      var lainDikerjakan = (s.tugas || []).filter(function (t) { return t.siklus !== 'harian' && (t.status || t.tenggat); });
       h += '<section class="bd-kartu ts-orang" aria-label="' + esc(s.nama) + '">' +
         '<div class="ts-orang-kepala"><div><b>' + esc(s.nama) + '</b><span>' + esc(PERAN[s.peran] || 'Staf') + ' · ' + esc(teksJadwal(s.jadwal)) + '</span></div></div>' +
         absenOrang(s, d) +
@@ -664,7 +678,7 @@
         '<div class="ts-bar"><span style="width:' + persen + '%"></span></div>';
       if (perhatian.length) {
         h += '<ul class="ts-perhatian">' + perhatian.map(function (t) {
-          return '<li><span class="ts-chip ts-chip-' + KELAS[t.status] + '">' + esc(LABEL[t.status]) + '</span> ' + esc(t.nama) +
+          return '<li>' + (t.status ? '<span class="ts-chip ts-chip-' + KELAS[t.status] + '">' + esc(LABEL[t.status]) + '</span> ' : '') + (t.lewat ? chipTenggat(t) + ' ' : '') + esc(t.nama) +
             (t.status === 'On Progress' && t.mulai_at ? ' <span class="ts-waktu">sejak ' + esc(jam(t.mulai_at)) + '</span>' : '') +
             (t.alasan ? '<br><small>Alasan: ' + esc(t.alasan) + '</small>' : '') + '</li>';
         }).join('') + '</ul>';
@@ -723,11 +737,46 @@
             return '<label><input type="checkbox" name="libur" value="' + x + '"' + ((j.libur_rutin || []).indexOf(x) > -1 ? ' checked' : '') + '> ' + HARI[x] + '</label>';
           }).join('') + '</fieldset>' +
           '<label>Toleransi tepat waktu (menit)<input type="number" name="toleransi" min="0" max="120" step="1" value="' + (j.toleransi == null ? 5 : j.toleransi) + '"></label>' +
+          '<details class="ts-penuh ts-shift"' + (adaShift(j) ? ' open' : '') + '><summary>Shift berbeda per hari (opsional)</summary>' +
+          '<p class="ts-catatan-kecil">Isi hanya hari yang jamnya beda dari jam di atas. Kosong = ikut jam di atas.</p>' +
+          '<div class="ts-shift-grid">' + [1, 2, 3, 4, 5, 6, 7].map(function (x) {
+            var sh = (j.per_hari || {})[String(x)] || {};
+            return '<span class="ts-shift-hari">' + HARI[x] + '</span>' +
+              '<input type="time" name="shift_masuk_' + x + '" aria-label="Masuk ' + HARI[x] + '" value="' + esc(sh.masuk || '') + '">' +
+              '<input type="time" name="shift_pulang_' + x + '" aria-label="Pulang ' + HARI[x] + '" value="' + esc(sh.pulang || '') + '">';
+          }).join('') + '</div></details>' +
           '<button type="submit" class="ts-tombol ts-tombol-utama">Simpan jadwal</button></form>';
       }
       return li + '</li>';
     }).join('') + '</ul>';
+    h += blokSinkron();
     el.innerHTML = h;
+  }
+  /* Sinkron ke Google Sheet: Owner membuat kunci, lalu memasangnya di Apps Script Logbook (supabase/sinkron-logbook.gs). */
+  function blokSinkron() {
+    var st = ST.sinkron, k = ST.kunciBaru;
+    var ket = st === undefined ? 'Memuat status…' : !st ? 'Belum diaktifkan.' :
+      'Kunci dibuat ' + tglPendek(String(st.dibuat_at).slice(0, 10)) + ' ' + jam(st.dibuat_at) + ' · ' +
+      (st.dipakai_at ? 'sinkron terakhir ' + tglPendek(String(st.dipakai_at).slice(0, 10)) + ' ' + jam(st.dipakai_at) : 'belum pernah dipakai Sheet');
+    return '<div class="ts-sinkron"><p class="ts-subjudul">Sinkron ke Google Sheet</p>' +
+      '<p class="ts-catatan-kecil">Absensi dan status tugas ditulis tiap jam ke Logbook Admin MTO v2, di sheet "🔄 Web Absensi" dan "🔄 Web Tugas". Sheet lain tidak disentuh. ' + esc(ket) + '</p>' +
+      (k ? '<label class="ts-penuh">Kunci (hanya tampil sekali, simpan sekarang)<input type="text" id="tsKunci" readonly value="' + esc(k) + '"></label>' +
+        '<ol class="ts-langkah"><li>Buka Logbook Admin MTO v2 → Ekstensi → Apps Script.</li><li>Tempel isi <a href="supabase/sinkron-logbook.gs" target="_blank" rel="noopener">skrip sinkron</a>, lalu Simpan.</li>' +
+        '<li>Muat ulang Sheet → menu MTO Sinkron → Masukkan kunci → tempel kunci di atas.</li><li>MTO Sinkron → Aktifkan sinkron tiap jam.</li></ol>' : '') +
+      '<div class="ts-tombol-grup">' + (k ? '<button type="button" class="ts-tombol ts-tombol-utama" data-ts-salin-kunci>Salin kunci</button>' : '') +
+      '<button type="button" class="ts-tombol ts-tombol-kedua" data-ts-kunci-baru>' + (st ? 'Buat kunci baru' : 'Buat kunci sinkron') + '</button></div></div>';
+  }
+  function muatSinkron() {
+    rpc('sinkron_status').then(function (d) { ST.sinkron = d || null; renderKelola(); }).catch(function () { ST.sinkron = null; renderKelola(); });
+  }
+  function buatKunci(tombol) {
+    if (ST.sinkron && !window.confirm('Buat kunci baru? Kunci lama langsung tidak berlaku, jadi kunci di Apps Script harus diganti.')) return;
+    tombol.disabled = true;
+    rpc('sinkron_kunci_buat').then(function (k) {
+      ST.kunciBaru = k;
+      pesanKelola('Kunci sinkron dibuat. Salin dan pasang di Apps Script sekarang; kunci tidak bisa dilihat lagi setelah halaman dimuat ulang.');
+      muatSinkron();
+    }).catch(function (e) { tombol.disabled = false; pesanKelola(e.message, true); });
   }
   function pesanKelola(t, buruk) {
     ST.pesanKelola = t ? { teks: t, buruk: !!buruk } : null;
@@ -754,9 +803,20 @@
     var libur = [].map.call(f.querySelectorAll('input[name=libur]:checked'), function (x) { return +x.value; });
     var tol = parseInt(f.toleransi.value, 10);
     if (isNaN(tol) || tol < 0 || tol > 120) { pesanKelola('Toleransi harus 0 sampai 120 menit.', true); return; }
+    var shift = {}, salahShift = '';
+    [1, 2, 3, 4, 5, 6, 7].forEach(function (x) {
+      var m = f['shift_masuk_' + x], pl = f['shift_pulang_' + x];
+      if (!m) return;
+      if (!m.value && pl.value) salahShift = HARI[x];
+      if (m.value) shift[String(x)] = { masuk: m.value, pulang: pl.value || '' };
+    });
+    if (salahShift) { pesanKelola('Shift ' + salahShift + ': isi jam masuknya juga.', true); return; }
     var tombol = f.querySelector('button[type=submit]');
     tombol.disabled = true;
-    rpc('staf_atur_jadwal', { p_email: f.getAttribute('data-email'), p_jam_masuk: f.masuk.value || null, p_jam_pulang: f.pulang.value || null, p_libur: libur, p_toleransi: tol }).then(function (d) {
+    var email = f.getAttribute('data-email');
+    rpc('staf_atur_jadwal', { p_email: email, p_jam_masuk: f.masuk.value || null, p_jam_pulang: f.pulang.value || null, p_libur: libur, p_toleransi: tol }).then(function () {
+      return rpc('staf_atur_shift', { p_email: email, p_per_hari: shift });
+    }).then(function (d) {
       ST.stafDaftar = d || [];
       ST.aturJadwal = null;
       pesanKelola('Jadwal tersimpan. Berlaku untuk absen berikutnya; absen yang sudah tercatat tidak berubah.');
@@ -798,7 +858,7 @@
         if (s.absen && s.absen.masuk_at) hadir++;
         (s.tugas || []).forEach(function (t) {
           if (t.siklus === 'harian') { total++; if (t.status === 'Done') selesai++; }
-          if (t.status === 'Pending' || t.status === 'Blocked') masalah++;
+          if (t.status === 'Pending' || t.status === 'Blocked' || t.lewat) masalah++;
         });
       });
       var el = $('tsOb');
@@ -813,7 +873,7 @@
       var tunggu = (ST.pengajuanMenunggu || []).length;
       el.innerHTML = '<span class="ts-ob-judul">Tim hari ini</span>' +
         '<span class="ts-ob-isi"><b>' + hadir + '/' + staf.length + '</b> hadir · <b>' + selesai + '/' + total + '</b> tugas harian selesai' +
-        (masalah ? ' · <b class="ts-ob-awas">' + masalah + '</b> tertunda/terhambat' : '') +
+        (masalah ? ' · <b class="ts-ob-awas">' + masalah + '</b> perlu perhatian' : '') +
         (tunggu ? ' · <b class="ts-ob-awas">' + tunggu + '</b> pengajuan menunggu' : '') + '</span><span class="ts-ob-panah" aria-hidden="true">›</span>';
     }).catch(function () { /* rekap belum tersedia: kartu tidak ditampilkan */ });
   }
@@ -854,6 +914,17 @@
       }
       if ((b = e.target.closest('[data-ts-putus]'))) return putuskan(+b.getAttribute('data-ts-putus'), b.getAttribute('data-ts-setuju') === '1', b);
       if (e.target.closest('[data-ts-csv]')) return eksporCsv();
+      if ((b = e.target.closest('[data-ts-kunci-baru]'))) return buatKunci(b);
+      if ((b = e.target.closest('[data-ts-salin-kunci]'))) {
+        var inp = $('tsKunci');
+        if (inp) {
+          inp.select();
+          var ok = function () { pesanKelola('Kunci tersalin.'); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(ok, function () { document.execCommand('copy'); ok(); });
+          else { document.execCommand('copy'); ok(); }
+        }
+        return;
+      }
       if ((b = e.target.closest('[data-ts-jadwal]'))) { var em = b.getAttribute('data-ts-jadwal'); ST.aturJadwal = ST.aturJadwal === em ? null : em; return renderKelola(); }
       if ((b = e.target.closest('[data-ts-bulan-orang]'))) { var kb = 'b:' + b.getAttribute('data-ts-bulan-orang'); ST.buka[kb] = !ST.buka[kb]; return renderBulanOwner(); }
     });

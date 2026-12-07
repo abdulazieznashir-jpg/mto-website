@@ -65,8 +65,17 @@
     document.head.appendChild(s);
   }
 
+  // Pastikan token login masih berlaku (getSession memperbarui token yang kedaluwarsa) sebelum memanggil database.
+  // Tanpa ini, tab yang lama di latar belakang memanggil dengan token basi dan mendapat 401 (JWT expired).
+  function panggilDaftar() {
+    return sb.auth.getSession().then(function (s) {
+      if (!s.data || !s.data.session) return { error: { message: 'Sesi login berakhir. Silakan masuk lagi.' } };
+      return sb.rpc('hrd_daftar_lamaran', { p_jenis: null });
+    });
+  }
+
   function ambil() {
-    sb.rpc('hrd_daftar_lamaran', { p_jenis: null }).then(function (r) {
+    panggilDaftar().then(function (r) {
       if (r.error) {
         var m = r.error.message || '';
         if (m.indexOf('Akses khusus HRD') >= 0) { $('hrdTidakBerhak').hidden = false; return; }
@@ -83,7 +92,7 @@
   // Muat ulang data tiap 60 detik selama tab terbuka, tanpa mengganggu filter dan detail yang sedang dibuka.
   function segarkan() {
     if (document.hidden || !sb) return;
-    sb.rpc('hrd_daftar_lamaran', { p_jenis: null }).then(function (r) {
+    panggilDaftar().then(function (r) {
       if (r.error) return;
       var lama = {}; semua.forEach(function (x) { lama[x.id] = true; });
       var baru = (r.data || []).filter(function (x) { return !lama[x.id]; }).length;
