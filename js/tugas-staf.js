@@ -13,7 +13,13 @@
     ['awal_periode', 'Awal periode'], ['pertengahan_periode', 'Pertengahan periode'], ['akhir_periode', 'Akhir periode'],
     ['mingguan', 'Mingguan'], ['insidental', 'Insidental']
   ];
-  var PERAN = { aftersales: 'After Sales', dealmaker: 'Deal Maker', koordinator: 'Koordinator', medsos: 'Media Sosial', lainnya: 'Staf' };
+  var PERAN = { aftersales: 'After Sales', dealmaker: 'Deal Maker', koordinator: 'Koordinator Pengajar', medsos: 'Media Sosial', lainnya: 'Staf' };
+  /* Isian cepat untuk staf yang tugasnya sudah ada di logbook/jobdesk; email tetap diisi Owner */
+  var CONTOH_STAF = [
+    { label: 'Ustadz Fauzan', nama: 'Fauzan', peran: 'koordinator', kunci: 'Fauzan', ket: 'Koordinator & QC Pengajar' },
+    { label: 'Ustadzah Arifah', nama: 'Arifah', peran: 'koordinator', kunci: 'Arifah', ket: 'Koordinator Pengajar' },
+    { label: 'Ustadz Harits', nama: 'Harits', peran: 'medsos', kunci: 'Harits', ket: 'Media Sosial' }
+  ];
   var JAM = (function () {
     try { return new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false }); } catch (e) { return null; }
   })();
@@ -258,7 +264,7 @@
       });
       h += '</details>';
     }
-    h += '<p class="ts-sumber">Daftar tugas dari Logbook Admin MTO v2 (Task Master). Status sama dengan logbook: Selesai = Done, Sedang dikerjakan = On Progress, Tertunda = Pending, Terhambat = Blocked, Dilewati = Skip.</p>';
+    h += '<p class="ts-sumber">Daftar tugas dari Logbook Admin MTO v2 (Task Master) dan Jobdesk per Posisi MTO (DRAFT). Status sama dengan logbook: Selesai = Done, Sedang dikerjakan = On Progress, Tertunda = Pending, Terhambat = Blocked, Dilewati = Skip.</p>';
     w.innerHTML = h;
     w.setAttribute('data-ts-isi', '1');
     var form = w.querySelector('.ts-form-alasan textarea');
@@ -270,6 +276,7 @@
     var w = wadah();
     if (!w) return;
     if (!w.getAttribute('data-ts-isi')) w.innerHTML = '<h1 class="adm-dash-judul">Tim Hari Ini</h1><p class="adm-dash-sub">Memuat rekap…</p>';
+    rpc('staf_daftar').then(function (d) { ST.stafDaftar = d || []; renderKelola(); }).catch(function () { /* belum tersedia */ });
     rpc('rekap_tim', tgl ? { p_tanggal: tgl } : {}).then(function (d) {
       ST.rekap = d;
       ST.tanggalRekap = d && d.tanggal;
@@ -333,9 +340,69 @@
       }
       h += '</section>';
     });
-    h += '<p class="ts-sumber">Tugas Fauzan, Arifah, dan Harits belum tampil karena mereka belum punya akun admin.</p>';
+    h += '<section class="bd-kartu ts-kelola" id="tsKelola" aria-labelledby="tsJudulKelola"></section>';
     w.innerHTML = h;
     w.setAttribute('data-ts-isi', '1');
+    renderKelola();
+  }
+
+  /* ---------- Kelola staf (Owner) ---------- */
+  function renderKelola() {
+    var el = $('tsKelola');
+    if (!el || !adalahOwner()) return;
+    var daftar = ST.stafDaftar || [];
+    var ada = {};
+    daftar.forEach(function (s) { ada[s.nama.toLowerCase()] = s; });
+    var belum = CONTOH_STAF.filter(function (c) { return !ada[c.nama.toLowerCase()]; });
+    var h = '<div class="ts-blok-kepala"><h2 class="bd-judul" id="tsJudulKelola">Kelola staf</h2><span class="ts-angka">' + daftar.filter(function (s) { return s.aktif; }).length + ' aktif</span></div>' +
+      '<p class="ts-catatan-kecil">Staf yang terdaftar di sini bisa absen dan melihat tugasnya. Setelah ditambahkan, minta staf membuat akun di halaman Masuk (tab Daftar) dengan email yang sama. Staf selain After Sales dan Deal Maker hanya bisa membuka halaman Tugas.</p>' +
+      '<p class="ts-pesan' + (ST.pesanKelola && ST.pesanKelola.buruk ? ' ts-pesan-buruk' : '') + '" id="tsPesanKelola" role="status" aria-live="polite"' + (ST.pesanKelola ? '' : ' hidden') + '>' + esc(ST.pesanKelola ? ST.pesanKelola.teks : '') + '</p>';
+    if (belum.length) {
+      h += '<p class="ts-subjudul">Belum terdaftar</p><div class="ts-contoh">' + belum.map(function (c) {
+        return '<button type="button" class="ts-tombol ts-tombol-kedua" data-ts-contoh="' + esc(c.nama) + '">+ ' + esc(c.label) + '<small>' + esc(c.ket) + '</small></button>';
+      }).join('') + '</div>';
+    }
+    h += '<form class="ts-form-staf" id="tsFormStaf" novalidate>' +
+      '<label>Email<input type="email" name="email" required inputmode="email" autocomplete="off" placeholder="nama@gmail.com"></label>' +
+      '<label>Nama<input type="text" name="nama" required maxlength="60" placeholder="Nama panggilan"></label>' +
+      '<label>Peran<select name="peran">' + Object.keys(PERAN).map(function (k) { return '<option value="' + k + '">' + esc(PERAN[k]) + '</option>'; }).join('') + '</select></label>' +
+      '<label>Ambil tugas dari logbook untuk<select name="kunci"><option value="">(tidak ada)</option>' + CONTOH_STAF.map(function (c) { return '<option value="' + esc(c.kunci) + '">' + esc(c.label) + '</option>'; }).join('') + '</select></label>' +
+      '<button type="submit" class="ts-tombol ts-tombol-utama">Simpan staf</button></form>';
+    h += '<ul class="ts-staf-daftar">' + daftar.map(function (s) {
+      return '<li class="' + (s.aktif ? '' : 'ts-staf-nonaktif') + '"><div><b>' + esc(s.nama) + '</b><span>' + esc(PERAN[s.peran] || s.peran) + ' · ' + esc(s.email) + ' · ' + s.jumlah_tugas + ' tugas</span></div>' +
+        '<button type="button" class="ts-tombol ts-tombol-kedua" data-ts-aktif="' + esc(s.email) + '" data-ts-nilai="' + (s.aktif ? '0' : '1') + '">' + (s.aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button></li>';
+    }).join('') + '</ul>';
+    el.innerHTML = h;
+  }
+  function pesanKelola(t, buruk) {
+    ST.pesanKelola = t ? { teks: t, buruk: !!buruk } : null;
+    var el = $('tsPesanKelola');
+    if (!el) return;
+    el.textContent = t || '';
+    el.className = 'ts-pesan' + (buruk ? ' ts-pesan-buruk' : '');
+    el.hidden = !t;
+  }
+  function simpanStaf(f) {
+    var email = (f.email.value || '').trim(), nama = (f.nama.value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { pesanKelola('Tulis email yang benar.', true); f.email.focus(); return; }
+    if (!nama) { pesanKelola('Tulis nama staf.', true); f.nama.focus(); return; }
+    var tombol = f.querySelector('button[type=submit]');
+    tombol.disabled = true;
+    rpc('staf_tambah', { p_email: email, p_nama: nama, p_peran: f.peran.value, p_tugas_dari: f.kunci.value || null }).then(function (d) {
+      ST.stafDaftar = d || [];
+      renderKelola();
+      pesanKelola(nama + ' tersimpan. Minta ' + nama + ' membuat akun di halaman Masuk dengan email ' + email + '.');
+      muatRekap(ST.tanggalRekap || '');
+    }).catch(function (e) { tombol.disabled = false; pesanKelola(e.message, true); });
+  }
+  function aturAktif(email, aktif, tombol) {
+    if (!aktif && !window.confirm('Nonaktifkan staf ini? Ia tidak bisa absen dan tidak muncul di rekap sampai diaktifkan lagi.')) return;
+    tombol.disabled = true;
+    rpc('staf_atur_aktif', { p_email: email, p_aktif: aktif }).then(function (d) {
+      ST.stafDaftar = d || [];
+      renderKelola();
+      muatRekap(ST.tanggalRekap || '');
+    }).catch(function (e) { tombol.disabled = false; pesanKelola(e.message, true); });
   }
 
   /* ---------- Navigasi: menu bawah "Tugas" hanya untuk tampilan Deal Maker (menunya sedikit).
@@ -343,7 +410,7 @@
   function aturNav() {
     var t = document.body.getAttribute('data-tampilan');
     var peran = window.MTO_ADMIN && window.MTO_ADMIN.peran;
-    var dm = peran === 'dealmaker' || t === 'dealmaker';
+    var dm = peran === 'dealmaker' || t === 'dealmaker' || peran === 'staf';
     var hp = $('navTugasHp');
     if (hp) hp.classList.toggle('ts-sembunyi', !dm);
     var sisi = document.querySelector('#navTugas a');
@@ -394,8 +461,15 @@
       if ((b = e.target.closest('[data-ts-status]'))) return ubahStatus(+b.getAttribute('data-ts-id'), b.getAttribute('data-ts-status'), null, b);
       if ((b = e.target.closest('[data-ts-orang]'))) { var k = 'o:' + b.getAttribute('data-ts-orang'); ST.buka[k] = !ST.buka[k]; return renderRekap(); }
       if (e.target.closest('[data-ts-hariini]')) { ST.tanggalRekap = ''; return muatRekap(''); }
+      if ((b = e.target.closest('[data-ts-contoh]'))) {
+        var c = CONTOH_STAF.filter(function (x) { return x.nama === b.getAttribute('data-ts-contoh'); })[0], f2 = $('tsFormStaf');
+        if (c && f2) { f2.nama.value = c.nama; f2.peran.value = c.peran; f2.kunci.value = c.kunci; f2.email.focus(); pesanKelola('Isi email ' + c.label + ', lalu Simpan staf.'); }
+        return;
+      }
+      if ((b = e.target.closest('[data-ts-aktif]'))) return aturAktif(b.getAttribute('data-ts-aktif'), b.getAttribute('data-ts-nilai') === '1', b);
     });
     w.addEventListener('submit', function (e) {
+      if (e.target.id === 'tsFormStaf') { e.preventDefault(); return simpanStaf(e.target); }
       var f = e.target.closest('[data-ts-form]');
       if (!f) return;
       e.preventDefault();

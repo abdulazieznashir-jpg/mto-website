@@ -1607,7 +1607,7 @@
   /* Tombol Switch Account: ikon dua panah berputar, ukuran sama dengan Keluar di semua lebar layar */
   .adm-topbar-aksi > .adm-switch .adm-switch-btn { width: 40px; height: 40px; min-height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #E6C9A0; border-radius: 12px; background: #FBF3E4; color: #8A6A1F; cursor: pointer; }
   </style>
-<link rel="stylesheet" href="css/tugas-staf.css?v=20261207">
+<link rel="stylesheet" href="css/tugas-staf.css?v=20261207b">
 </head>
 <body>
 <a href="#konten" class="skip-link">Lewati ke konten utama</a>
@@ -2449,7 +2449,26 @@
   sb.auth.getSession().then(function (r) {
     var sesi = r && r.data && r.data.session;
     var email = ((sesi && sesi.user && sesi.user.email) || '').toLowerCase();
-    if (!sesi || DIIZINKAN.indexOf(email) === -1) { kembali(sesi ? 'email tidak diizinkan: ' + email : 'sesi tidak ditemukan'); return; }
+    if (!sesi) { kembali('sesi tidak ditemukan'); return; }
+    if (DIIZINKAN.indexOf(email) === -1) {
+      /* Staf lain (Koordinator, QC, Media Sosial) terdaftar di tabel staf oleh Owner: hanya halaman Tugas */
+      sb.rpc('absen_status_saya').then(function (x) {
+        var staf = x && x.data && x.data.staf;
+        if (!staf) { kembali('email tidak diizinkan: ' + email); return; }
+        window.MTO_ADMIN = { sb: sb, user: sesi.user, owner: OWNER, peran: 'staf', bisaSwitch: false, staf: staf };
+        var nmA = document.getElementById('admNamaSingkat'), nmB = document.getElementById('admNamaSidebar');
+        if (nmA) nmA.textContent = staf.nama;
+        if (nmB) nmB.textContent = staf.nama;
+        var keluarStaf = document.getElementById('admKeluar');
+        if (keluarStaf) keluarStaf.addEventListener('click', function () {
+          keluarStaf.disabled = true;
+          sb.auth.signOut().then(function () { window.location.replace('login'); }, function () { window.location.replace('login'); });
+        });
+        terapkanPeranUI();
+        if (window.MTO_TAMPIL_RUTE) window.MTO_TAMPIL_RUTE();
+      }, function () { kembali('email tidak diizinkan: ' + email); });
+      return;
+    }
     /* Rahadi (Deal Maker) boleh pindah ke tampilan After-sales lewat Switch Account; pilihan disimpan di sessionStorage */
     var simpanTampilan = '';
     try { simpanTampilan = sessionStorage.getItem('mto_tampilan') || ''; } catch (e) { simpanTampilan = ''; }
@@ -6230,7 +6249,10 @@
   function tampilRute() {
     var h = (window.location.hash || '').replace(/^#/, '');
     var aktif = peranAktif();
-    if (aktif === 'dealmaker') {
+    if (aktif === 'staf') {
+      h = 'tugas';
+      if (window.location.hash !== '#tugas') aliHash('#tugas');
+    } else if (aktif === 'dealmaker') {
       if (DM_RUTE.indexOf(h) === -1) h = 'dealmaker';
       if (window.location.hash !== '#' + h) aliHash('#' + h);
     } else if (RUTE.indexOf(h) === -1 || ((h === 'dealmaker' || h === 'followup') && aktif === 'aftersales')) {
@@ -6351,6 +6373,16 @@
   /* Menu sesuai peran. Deal Maker hanya melihat Beranda, Follow Up, Transkrip, dan Notifikasi. */
   function terapkanPeranUI() {
     var aktif = peranAktif();
+    if (aktif === 'staf') {
+      var semuaNav = document.querySelectorAll('.adm-side li, .adm-bottomnav > a, .adm-bottomnav > button');
+      for (var sn = 0; sn < semuaNav.length; sn++) {
+        var tautan = semuaNav[sn].tagName === 'A' ? semuaNav[sn] : semuaNav[sn].querySelector('a');
+        semuaNav[sn].hidden = !(tautan && tautan.getAttribute('href') === '#tugas');
+      }
+      var cariStaf = document.getElementById('topCari');
+      if (cariStaf) cariStaf.hidden = true;
+      return;
+    }
     var peran = window.MTO_ADMIN && window.MTO_ADMIN.peran;
     var sembunyiAfterSales = aktif === 'aftersales' || peran === 'aftersales';
     var liDm = document.getElementById('navDm');
@@ -7712,6 +7744,6 @@
   window.MTO_TAMPIL_RUTE = tampilRute;
 })();
 </script>
-<script src="js/tugas-staf.js?v=20261207"></script>
+<script src="js/tugas-staf.js?v=20261207b"></script>
 </body>
 </html>

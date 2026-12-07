@@ -107,7 +107,11 @@
       .upsert(baris, { onConflict: 'email', ignoreDuplicates: true })
       .then(function () {
         var admin = ['abdulaziez.nashir@gmail.com', 'mahkota.to3@gmail.com', 'dzikrymaoelana@gmail.com', 'mahkota.to15@gmail.com', 'nurushofwilcans@gmail.com', 'nafaaliffauziah@gmail.com'].indexOf(alamat) !== -1;
-        window.location.replace(admin ? 'admin.html' : 'profil.html');
+        if (admin) { window.location.replace('admin.html'); return; }
+        /* Staf yang didaftarkan Owner (Koordinator, QC, Media Sosial) masuk ke halaman Tugas di admin */
+        sb.rpc('absen_status_saya').then(function (x) {
+          window.location.replace(x && x.data && x.data.staf ? 'admin.html#tugas' : 'profil.html');
+        }, function () { window.location.replace('profil.html'); });
       });
   }
 
