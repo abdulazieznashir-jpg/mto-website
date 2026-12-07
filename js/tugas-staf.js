@@ -13,7 +13,7 @@
     ['awal_periode', 'Awal periode'], ['pertengahan_periode', 'Pertengahan periode'], ['akhir_periode', 'Akhir periode'],
     ['mingguan', 'Mingguan'], ['insidental', 'Insidental']
   ];
-  var PERAN = { aftersales: 'After Sales', dealmaker: 'Deal Maker', koordinator: 'Koordinator Pengajar', medsos: 'Media Sosial', lainnya: 'Staf' };
+  var PERAN = { aftersales: 'After Sales', dealmaker: 'Deal Maker', koordinator: 'Koordinator Pengajar', medsos: 'Media Sosial', hrd: 'HRD', lainnya: 'Staf' };
   /* Isian cepat untuk staf yang tugasnya sudah ada di logbook/jobdesk; email tetap diisi Owner */
   var CONTOH_STAF = [
     { label: 'Ustadz Fauzan', nama: 'Fauzan', peran: 'koordinator', kunci: 'Fauzan', ket: 'Koordinator & QC Pengajar' },
@@ -813,7 +813,7 @@
     daftar.forEach(function (s) { ada[s.nama.toLowerCase()] = s; });
     var belum = CONTOH_STAF.filter(function (c) { return !ada[c.nama.toLowerCase()]; });
     var h = '<div class="ts-blok-kepala"><h2 class="bd-judul" id="tsJudulKelola">Kelola staf</h2><span class="ts-angka">' + daftar.filter(function (s) { return s.aktif; }).length + ' aktif</span></div>' +
-      '<p class="ts-catatan-kecil">Staf yang terdaftar di sini bisa absen dan melihat tugasnya. Setelah ditambahkan, minta staf membuat akun di halaman Masuk (tab Daftar) dengan email yang sama. Staf selain After Sales dan Deal Maker hanya bisa membuka halaman Tugas.</p>' +
+      '<p class="ts-catatan-kecil">Staf yang terdaftar di sini bisa absen dan melihat tugasnya. Isi password bila staf belum punya akun: akunnya langsung dibuat dan staf bisa masuk dengan email dan password itu. Untuk staf yang sudah tersimpan, isi lagi email, nama, dan perannya lalu isi password. Staf HRD masuk ke panel HRD; staf lain selain After Sales dan Deal Maker hanya bisa membuka halaman Tugas.</p>' +
       '<p class="ts-pesan' + (ST.pesanKelola && ST.pesanKelola.buruk ? ' ts-pesan-buruk' : '') + '" id="tsPesanKelola" role="status" aria-live="polite"' + (ST.pesanKelola ? '' : ' hidden') + '>' + esc(ST.pesanKelola ? ST.pesanKelola.teks : '') + '</p>';
     if (belum.length) {
       h += '<p class="ts-subjudul">Belum terdaftar</p><div class="ts-contoh">' + belum.map(function (c) {
@@ -825,6 +825,7 @@
       '<label>Nama<input type="text" name="nama" required maxlength="60" placeholder="Nama panggilan"></label>' +
       '<label>Peran<select name="peran">' + Object.keys(PERAN).map(function (k) { return '<option value="' + k + '">' + esc(PERAN[k]) + '</option>'; }).join('') + '</select></label>' +
       '<label>Ambil tugas dari logbook untuk<select name="kunci"><option value="">(tidak ada)</option>' + CONTOH_STAF.map(function (c) { return '<option value="' + esc(c.kunci) + '">' + esc(c.label) + '</option>'; }).join('') + '</select></label>' +
+      '<label>Password akun (opsional, minimal 8 karakter)<input type="text" name="sandi" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Kosongkan bila staf sudah punya akun"></label>' +
       '<button type="submit" class="ts-tombol ts-tombol-utama">Simpan staf</button></form>';
     h += '<ul class="ts-staf-daftar">' + daftar.map(function (s) {
       var j = s.jadwal || {}, buka = ST.aturJadwal === s.email;
@@ -893,13 +894,26 @@
     var email = (f.email.value || '').trim(), nama = (f.nama.value || '').trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { pesanKelola('Tulis email yang benar.', true); f.email.focus(); return; }
     if (!nama) { pesanKelola('Tulis nama staf.', true); f.nama.focus(); return; }
+    var sandi = f.sandi ? f.sandi.value : '';
+    if (sandi && sandi.length < 8) { pesanKelola('Password minimal 8 karakter.', true); f.sandi.focus(); return; }
     var tombol = f.querySelector('button[type=submit]');
     tombol.disabled = true;
     rpc('staf_tambah', { p_email: email, p_nama: nama, p_peran: f.peran.value, p_tugas_dari: f.kunci.value || null }).then(function (d) {
       ST.stafDaftar = d || [];
-      renderKelola();
-      pesanKelola(nama + ' tersimpan. Minta ' + nama + ' membuat akun di halaman Masuk dengan email ' + email + '.');
-      muatRekap(ST.tanggalRekap || '');
+      if (!sandi) {
+        renderKelola();
+        pesanKelola(nama + ' tersimpan. Bila belum punya akun, isi lagi formulir ini dengan password, atau minta ' + nama + ' membuat akun di halaman Masuk dengan email ' + email + '.');
+        muatRekap(ST.tanggalRekap || '');
+        return;
+      }
+      return sb().functions.invoke('staf-akun', { body: { email: email, password: sandi } }).then(function (r) {
+        var hasil = r && r.data, gagal = r && r.error;
+        renderKelola();
+        if (hasil && hasil.status === 'dibuat') pesanKelola(nama + ' tersimpan dan akunnya sudah dibuat. Kirimkan ke ' + nama + ': email ' + email + ' dan password yang tadi Bapak isi, lalu masuk di mahkotatahfizh.com/login.');
+        else if (hasil && hasil.status === 'sudah_ada') pesanKelola(nama + ' tersimpan. Email ini sudah punya akun, jadi password tidak diubah. Bila lupa, ' + nama + ' bisa memakai "Lupa password" di halaman Masuk.');
+        else pesanKelola(nama + ' tersimpan, tetapi akun belum berhasil dibuat' + (gagal && gagal.message ? ' (' + gagal.message + ')' : '') + '. Coba simpan lagi dengan password.', true);
+        muatRekap(ST.tanggalRekap || '');
+      });
     }).catch(function (e) { tombol.disabled = false; pesanKelola(e.message, true); });
   }
   function simpanJadwal(f) {

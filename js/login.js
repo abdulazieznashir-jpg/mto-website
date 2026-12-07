@@ -110,7 +110,8 @@
         if (admin) { window.location.replace('admin.html'); return; }
         /* Staf yang didaftarkan Owner (Koordinator, QC, Media Sosial) masuk ke halaman Tugas di admin */
         sb.rpc('absen_status_saya').then(function (x) {
-          window.location.replace(x && x.data && x.data.staf ? 'admin.html#tugas' : 'profil.html');
+          var st = x && x.data && x.data.staf;
+          window.location.replace(st ? (st.peran === 'hrd' ? 'hrd.html' : 'admin.html#tugas') : 'profil.html');
         }, function () { window.location.replace('profil.html'); });
       });
   }
