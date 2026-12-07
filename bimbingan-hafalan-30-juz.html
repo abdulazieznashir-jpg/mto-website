@@ -719,11 +719,12 @@
       io.observe(card);
     });
 
-    // Contact: setiap tautan WhatsApp yang diklik
+    // Contact: tautan WhatsApp langsung yang diklik. Tombol data-ask hanya membuka formulir,
+    // jadi Lead dikirim setelah formulir Tanya Admin diisi (bukan sekadar klik).
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href*="wa.me"]');
-      if (a) window.mtoTrack('Lead', { content_name: a.textContent.trim().slice(0, 60) });
-      if (a) window.mtoTrack('Contact', { content_name: a.textContent.trim().slice(0, 60) });
+      if (!a || a.hasAttribute('data-ask')) return;
+      window.mtoTrack('Contact', { content_name: a.textContent.trim().slice(0, 60) });
     });
   })();
 </script>
@@ -2619,6 +2620,8 @@
         '<label>Nomor HP / WhatsApp<input name="wa" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08xxxxxxxxxx" required></label>' +
         '<label>Email aktif<input name="email" type="email" autocomplete="email" maxlength="160" placeholder="nama@email.com" required></label>' +
         '<label>Program yang ingin ditanyakan<select name="program"><option value="">Pilih program (opsional)</option><option>Tahsin</option><option>Pra Tahsin</option><option>Ziyadah</option><option>Muroja\'ah</option><option>Belum yakin</option></select></label>' +
+        '<label>Belajar untuk siapa?<select name="untuk" required><option value="">Pilih</option><option>Diri sendiri</option><option>Anak</option><option>Pasangan / keluarga</option></select></label>' +
+        '<label>Kapan ingin mulai belajar?<select name="mulai" required><option value="">Pilih</option><option>Secepatnya, minggu ini</option><option>Bulan ini</option><option>Masih mencari informasi</option></select></label>' +
         '<label>Pertanyaan<textarea name="pertanyaan" rows="4" maxlength="800" placeholder="Tuliskan pertanyaan Anda" required></textarea></label>' +
         '<p class="ask-err" id="askErr" role="alert"></p>' +
         '<button type="submit" class="ask-btn ask-btn-wa">Lanjut ke WhatsApp</button>' +
@@ -2664,6 +2667,10 @@
     if (nama.length < 2) { err.textContent = 'Mohon isi nama Anda.'; form.elements.nama.focus(); return; }
     if (wa.length < 9 || wa.length > 15) { err.textContent = 'Mohon isi nomor HP atau WhatsApp yang aktif.'; form.elements.wa.focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'Mohon isi email yang aktif dengan format yang benar.'; form.elements.email.focus(); return; }
+    var untuk = form.elements.untuk.value;
+    var mulai = form.elements.mulai.value;
+    if (!untuk) { err.textContent = 'Mohon pilih untuk siapa belajarnya.'; form.elements.untuk.focus(); return; }
+    if (!mulai) { err.textContent = 'Mohon pilih kapan ingin mulai belajar.'; form.elements.mulai.focus(); return; }
     if (pertanyaan.length < 3) { err.textContent = 'Mohon tuliskan pertanyaan Anda.'; form.elements.pertanyaan.focus(); return; }
 
     err.textContent = '';
@@ -2689,9 +2696,10 @@
       var message = "Assalamu'alaikum " + picNama + ". Saya menghubungi dari website Mahkota Tahfizh.\n" +
         "Nama: " + nama +
         "\nNomor HP/WhatsApp: " + form.elements.wa.value.trim() +
-        "\nEmail: " + email + "\nProgram: " + program + "\nPertanyaan: " + pertanyaan;
+        "\nEmail: " + email + "\nProgram: " + program +
+        "\nBelajar untuk: " + untuk + "\nIngin mulai: " + mulai + "\nPertanyaan: " + pertanyaan;
       var url = 'https://wa.me/' + nomorAdmin + '?text=' + encodeURIComponent(message);
-      if (window.mtoTrack) window.mtoTrack('Lead', { content_name: 'Tanya Admin via WhatsApp', content_category: picNama, program: program }, { phone: wa, email: email });
+      if (window.mtoTrack) window.mtoTrack('Lead', { content_name: 'Tanya Admin via WhatsApp', content_category: picNama, program: program, untuk: untuk, mulai: mulai }, { phone: wa, email: email });
       if (window.mtoTrack) window.mtoTrack('Contact', { content_name: 'Tanya Admin via WhatsApp', content_category: picNama }, { phone: wa });
       window.location.href = url;
     }).catch(function () {
