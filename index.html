@@ -148,6 +148,8 @@
   .hero-price-note { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
   .promo-batas { margin: 6px 0 0; font-size: 14px; color: #B3261E; font-weight: 600; }
   .promo-batas strong { font-weight: 800; }
+  .promo-timer { display: table; margin: 6px auto 0; padding: 4px 12px; border-radius: 999px; background: #B3261E; color: #fff; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .promo-timer[hidden] { display: none; }
   .hero-price-sesi { margin: 8px 0 0; font-size: 16px; line-height: 1.45; color: #2A2116; }
   .hero-price-sesi strong { color: #72501D; font-weight: 750; }
   /* bukti sosial di layar pertama */
@@ -922,7 +924,7 @@
       </p>
       <div class="hero-price animate" style="animation-delay: 0.15s">
         <p class="hero-price-main"><s>Rp350.000</s> <strong>Rp199.000</strong><span>/bulan</span></p>
-        <p class="promo-batas">Harga promo berlaku sampai <strong>15&nbsp;Desember&nbsp;2026</strong>.</p>
+        <p class="promo-batas">Harga promo berlaku sampai <strong>15&nbsp;Desember&nbsp;2026</strong>.<span class="promo-timer" hidden></span></p>
         <p class="hero-price-sesi"><strong>15× pertemuan per bulan</strong>. Hanya ±Rp13 ribu per pertemuan.</p>
         <p class="hero-price-note">Private 1-on-1 bersama pengajar hafizh 30 Juz, 10 menit per pertemuan. Pilih weekend: 8×/bulan.</p>
         <p class="hero-garansi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Garansi 7 hari uang kembali 100%</p>
@@ -2767,6 +2769,23 @@
     if (baru !== t) ubah.push([n, baru]);
   }
   ubah.forEach(function (x) { x[0].nodeValue = x[1]; });
+})();
+</script>
+<script>
+/* Timer hitung mundur promo sampai 15 Desember 2026 23.59.59 WIB (memakai jam perangkat pengunjung). */
+(function () {
+  var AKHIR = Date.parse('2026-12-15T23:59:59+07:00');
+  var el = document.querySelectorAll('.promo-timer');
+  if (!el.length) return;
+  function dua(n) { return (n < 10 ? '0' : '') + n; }
+  function jalan() {
+    var s = Math.floor((AKHIR - Date.now()) / 1000);
+    if (s <= 0) { el.forEach(function (e) { e.hidden = true; }); clearInterval(t); return; }
+    var h = Math.floor(s / 86400), j = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), d = s % 60;
+    var teks = 'Berakhir dalam ' + (h ? h + ' hari ' : '') + dua(j) + ':' + dua(m) + ':' + dua(d);
+    el.forEach(function (e) { e.textContent = teks; e.hidden = false; });
+  }
+  var t = setInterval(jalan, 1000); jalan();
 })();
 </script>
 </body>
