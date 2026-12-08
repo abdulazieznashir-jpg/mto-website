@@ -559,6 +559,14 @@
           return;
         }
         $('suksesNama').textContent = nama;
+        // Pixel guru (PENGAJAR TAHSIN ONLINE): lamaran Tahap 1 terkirim = Purchase, sama seperti alur orderonline lama.
+        try {
+          if (window.fbq) {
+            var posisi = jenisAktif === 'koordinator' ? 'Koordinator Pengajar' : (jenisAktif === 'deal_maker' ? 'Deal Maker' : 'Pengajar');
+            window.fbq('track', 'Purchase', { value: 0, currency: 'IDR', content_name: 'Lamaran ' + posisi, content_category: 'Rekrutmen' });
+            window.fbq('track', 'SubmitApplication', { content_name: 'Lamaran ' + posisi });
+          }
+        } catch (e) { /* pixel tidak boleh mengganggu lamaran */ }
         riwayat = [];
         sekarang = gambarPilih;
         tampil('viewSukses');
