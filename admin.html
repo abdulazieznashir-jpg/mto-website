@@ -6115,7 +6115,7 @@
     });
   }
   /* Link pendaftaran tim per peran (kode rahasia di link; Owner bisa ganti/matikan) */
-  var NAMA_PERAN_TIM = { dealmaker: 'Deal Maker', hrd: 'HRD', qc: 'Quality Control' };
+  var NAMA_PERAN_TIM = { dealmaker: 'Deal Maker', hrd: 'HRD' };
   function linkTim(x) { return window.location.origin + '/login-' + x.peran + '?kode=' + x.kode; }
   function renderLinkTim(list) {
     var box = document.getElementById('obLinkTim'); if (!box) return;
