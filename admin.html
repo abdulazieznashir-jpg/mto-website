@@ -860,6 +860,18 @@
   .ob-iklan span, .ob-kotak span { font-size: 11px; color: #6E6E73; line-height: 1.3; }
   .ob-kotak { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
   .ob-sub { font-size: 13px; font-weight: 700; color: #1D1D1F; margin: 16px 0 2px; }
+  .ob-rot { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid #F1EEE8; }
+  .ob-rot:first-child { border-top: 0; }
+  .ob-rot-info { flex: 1; min-width: 0; font-size: 14px; color: #1D1D1F; }
+  .ob-rot-info b { font-weight: 700; }
+  .ob-rot-info small { display: block; font-size: 12px; color: #6E6E73; margin-top: 2px; }
+  .ob-rot.libur .ob-rot-info b { color: #6E6E73; }
+  .ob-saklar { position: relative; width: 50px; height: 30px; border-radius: 15px; border: 0; background: #D1D1D6; cursor: pointer; flex-shrink: 0; transition: background .2s; padding: 0; }
+  .ob-saklar::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+  .ob-saklar[aria-checked="true"] { background: #1E7A3C; }
+  .ob-saklar[aria-checked="true"]::after { transform: translateX(20px); }
+  .ob-saklar:disabled { opacity: .5; cursor: wait; }
+  .ob-rot-pesan { font-size: 12px; color: #B42318; margin: 6px 0 0; min-height: 0; }
   .ob-tim { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid #F1EEE8; font-size: 13px; color: #1D1D1F; line-height: 1.45; }
   .ob-tim:first-child { border-top: 0; }
   .ob-titik { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; background: #C2570C; }
@@ -1697,6 +1709,12 @@
         <section class="bd-kartu ob-kartu" aria-labelledby="obJudulTunggu">
           <h2 class="bd-judul" id="obJudulTunggu">Yang menunggu Bapak</h2>
           <div id="obTunggu"><p class="bd-kosong">Memuat…</p></div>
+        </section>
+        <section class="bd-kartu ob-kartu" aria-labelledby="obJudulRotasi">
+          <h2 class="bd-judul" id="obJudulRotasi">Giliran chat admin</h2>
+          <p class="ob-catatan">Chat dan pendaftar baru dibagi bergiliran ke admin yang hijau. Matikan admin yang libur atau izin; dashboard dan lead lamanya tetap.</p>
+          <div id="obRotasi"><p class="bd-kosong">Memuat…</p></div>
+          <p class="ob-rot-pesan" id="obRotasiPesan" role="status"></p>
         </section>
         <section class="bd-kartu ob-kartu" aria-labelledby="obJudulUang">
           <h2 class="bd-judul" id="obJudulUang">Uang</h2>
@@ -6032,8 +6050,47 @@
       }, function () { tombol.disabled = false; tombol.textContent = 'Simpan target'; pesan.textContent = 'Gagal menyimpan. Periksa koneksi lalu coba lagi.'; });
     });
   })();
+  /* Giliran chat admin: saklar terima_lead per Deal Maker (libur/izin), akses dashboard tidak berubah. */
+  function renderRotasi(list) {
+    var box = document.getElementById('obRotasi'); if (!box) return;
+    box.textContent = '';
+    if (!list || !list.length) { box.appendChild(obEl('p', 'bd-kosong', 'Belum ada admin Deal Maker aktif.')); return; }
+    list.forEach(function (a) {
+      var baris = obEl('div', 'ob-rot' + (a.terima_lead ? '' : ' libur'));
+      var info = obEl('div', 'ob-rot-info');
+      info.appendChild(obEl('b', '', a.nama || a.email));
+      var ket = a.terima_lead ? 'Menerima chat' : 'Libur, tidak menerima chat baru';
+      ket += ' · ' + (Number(a.lead_hari_ini) || 0) + ' lead hari ini';
+      info.appendChild(obEl('small', '', ket));
+      var tombol = obEl('button', 'ob-saklar');
+      tombol.type = 'button';
+      tombol.setAttribute('role', 'switch');
+      tombol.setAttribute('aria-checked', a.terima_lead ? 'true' : 'false');
+      tombol.setAttribute('aria-label', 'Giliran chat ' + (a.nama || a.email));
+      tombol.addEventListener('click', function () {
+        var pesan = document.getElementById('obRotasiPesan');
+        var mau = !a.terima_lead;
+        if (!mau && !window.confirm('Liburkan ' + (a.nama || a.email) + '? Chat baru tidak akan dikirim ke admin ini sampai dinyalakan lagi.')) return;
+        tombol.disabled = true; if (pesan) pesan.textContent = '';
+        sb.rpc('owner_set_terima_lead', { p_email: a.email, p_terima: mau }).then(function (r) {
+          if (r.error) { tombol.disabled = false; if (pesan) pesan.textContent = r.error.message || 'Gagal menyimpan, coba lagi.'; return; }
+          renderRotasi(r.data);
+        }, function () { tombol.disabled = false; if (pesan) pesan.textContent = 'Gagal menyimpan. Periksa koneksi lalu coba lagi.'; });
+      });
+      baris.appendChild(info); baris.appendChild(tombol);
+      box.appendChild(baris);
+    });
+  }
+  function muatRotasi() {
+    if (!window.MTO_ADMIN || window.MTO_ADMIN.peran !== 'owner') return;
+    sb.rpc('owner_daftar_rotasi').then(function (r) {
+      if (r.error) { var b = document.getElementById('obRotasi'); if (b) { b.textContent = ''; b.appendChild(obEl('p', 'bd-kosong', 'Daftar admin belum bisa dimuat.')); } return; }
+      renderRotasi(r.data);
+    });
+  }
   function muatOwnerBeranda() {
     if (!window.MTO_ADMIN || window.MTO_ADMIN.peran !== 'owner') return;
+    muatRotasi();
     sb.rpc('owner_beranda').then(function (r) {
       var g = document.getElementById('obGagal');
       if (r.error || !r.data) { if (g) g.hidden = false; return; }
