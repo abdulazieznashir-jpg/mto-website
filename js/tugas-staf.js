@@ -58,15 +58,24 @@
     catch (e) { return ymd; }
   }
   function sb() { return window.MTO_ADMIN && window.MTO_ADMIN.sb; }
+  /* Mode "lihat sebagai": Owner switch ke admin lain. Data dibaca atas nama admin itu (owner_lihat_sebagai), tombol aksi mati. */
+  var BACA_SAJA = ['absen_status_saya', 'tugas_saya', 'sesi_hari_ini', 'absensi_bulan', 'pengajuan_saya', 'ks_saya'];
+  function lihatSebagai() { return (window.MTO_LIHAT_SEBAGAI && window.MTO_LIHAT_SEBAGAI()) || null; }
   function rpc(nama, args) {
     var k = sb();
     if (!k) return Promise.reject(new Error('Belum tersambung ke server'));
+    var lihat = lihatSebagai();
+    if (lihat) {
+      if (BACA_SAJA.indexOf(nama) === -1) return Promise.reject(new Error('Mode lihat: tombol hanya bisa ditekan oleh admin itu sendiri.'));
+      args = { p_email: lihat, p_fungsi: nama, p_args: args || {} };
+      nama = 'owner_lihat_sebagai';
+    }
     return Promise.resolve(k.rpc(nama, args || {})).then(function (r) {
       if (r && r.error) throw new Error(r.error.message || 'Gagal');
       return r ? r.data : null;
     });
   }
-  function adalahOwner() { return !!(window.MTO_ADMIN && window.MTO_ADMIN.peran === 'owner'); }
+  function adalahOwner() { return !!(window.MTO_ADMIN && window.MTO_ADMIN.peran === 'owner') && !lihatSebagai(); }
   function diHalamanTugas() { return (location.hash || '') === '#tugas'; }
   function pesan(teks, buruk) {
     ST.pesan = teks ? { teks: teks, buruk: !!buruk } : null;
@@ -723,6 +732,11 @@
     }
     return h + '</section>';
   }
+  function bannerLihat() {
+    if (!lihatSebagai() || !ST.status || !ST.status.staf) return '';
+    return '<div class="ts-lihat-banner" role="note"><b>Mode lihat sebagai ' + esc(ST.status.staf.nama) + '</b>' +
+      '<span>Ini halaman ' + esc(ST.status.staf.nama) + ' persis seperti yang ia lihat, dengan datanya yang asli. Tombol tidak bisa ditekan. Diperbarui otomatis tiap 30 detik.</span></div>';
+  }
   function renderHalaman() {
     var w = wadah();
     if (!w || adalahOwner()) return;
@@ -731,7 +745,7 @@
     var lain = ST.tugas.filter(function (t) { return t.siklus === 'insidental'; });
     var nj = hitung(jatuh), lewat = jatuh.filter(function (t) { return t.lewat; }).length;
     /* Urutan: absen di atas, tugas di bawahnya, riwayat & izin paling bawah. */
-    var h = '<h1 class="adm-dash-judul">Tugas Saya</h1>' +
+    var h = bannerLihat() + '<h1 class="adm-dash-judul">Tugas Saya</h1>' +
       '<p class="adm-dash-sub">' + esc(ST.status.staf.nama) + ' (' + esc(PERAN[ST.status.staf.peran] || 'Staf') + ')</p>' +
       htmlPesan('tsPesan') +
       (ST.sesi ? kartuSesi() : kartuAbsen()) + navHari() + blokHarian() + blokTambahan();
@@ -1283,13 +1297,9 @@
     }
   }, 60000);
 
-  function mulai() {
-    ST.siap = true;
-    pasangEvent();
-    aturNav();
-    try { new MutationObserver(aturNav).observe(document.body, { attributes: true, attributeFilter: ['data-tampilan'] }); } catch (e) { /* abaikan */ }
-    kartuBerandaOwner();
-    rpc('absen_status_saya').then(function (d) {
+  /* Muat data staf (status, sesi, tugas). Dipakai saat mulai dan saat Owner berganti tampilan. */
+  function muatDataStaf() {
+    return rpc('absen_status_saya').then(function (d) {
       ST.status = d;
       renderStrip();
       if (d && d.staf) {
@@ -1297,8 +1307,58 @@
         /* Muat tugas sekali agar strip bisa menampilkan progres harian */
         return rpc('tugas_saya').then(function (t) { if (!ST.lihat) aturData(t); else ST.tugasHariIni = (t && t.tugas) || []; renderStrip(); });
       }
-    }).catch(function () { /* fungsi belum tersedia: strip tidak ditampilkan */ })
-      .then(function () { if (diHalamanTugas()) muatHalaman(); });
+    }).catch(function () { /* fungsi belum tersedia: strip tidak ditampilkan */ });
+  }
+  function tandaiLihat() {
+    var on = !!lihatSebagai();
+    document.body.classList.toggle('mto-mode-lihat', on);
+  }
+  function gantiLihat() {
+    tandaiLihat();
+    ST.status = null; ST.sesi = null; ST.tugas = []; ST.tugasHariIni = null; ST.tambahan = []; ST.tertunda = [];
+    ST.lihat = ''; ST.tglTugas = ''; ST.pengajuanSaya = null; ST.bulanSaya = null; ST.riwayatBuka = false;
+    ST.buka = {}; ST.menu = null; ST.alasanUntuk = null; ST.catatanUntuk = null; ST.formTambah = false;
+    var w = wadah(); if (w) { w.removeAttribute('data-ts-isi'); w.innerHTML = ''; }
+    renderStrip();
+    aturNav();
+    muatDataStaf().then(function () { if (diHalamanTugas()) muatHalaman(); });
+  }
+  /* Penjaga klik di mode lihat: hanya tombol untuk melihat (ganti hari, buka detail/riwayat, buka/tutup/cetak surat) yang jalan. */
+  var BOLEH_LIHAT = '[data-ts-hari],[data-ts-detail],[data-ts-riwayat],summary,[data-ks-buka],[data-ks-tutup],[data-ks-cetak]';
+  function jagaMode(e) {
+    if (!lihatSebagai()) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var area = t.closest('#tsHalaman,#tsStrip,#ksWadah,#ksStrip,#ksLembar');
+    if (!area) return;
+    if (e.type === 'submit') { e.preventDefault(); e.stopPropagation(); return beriTahuLihat(); }
+    var kendali = t.closest('button,input,select,textarea,label,a[href],summary,[role="button"]');
+    if (!kendali || !area.contains(kendali)) return;
+    if (kendali.matches(BOLEH_LIHAT) || t.closest(BOLEH_LIHAT)) return;
+    e.preventDefault(); e.stopPropagation();
+    beriTahuLihat();
+  }
+  function beriTahuLihat() {
+    if (diHalamanTugas()) pesan('Mode lihat: tombol ini hanya bisa ditekan oleh admin itu sendiri.', true);
+  }
+  document.addEventListener('click', jagaMode, true);
+  document.addEventListener('submit', jagaMode, true);
+  document.addEventListener('change', function (e) { if (lihatSebagai() && e.target && e.target.closest && e.target.closest('#tsHalaman,#ksWadah,#ksLembar') && !e.target.closest('[data-ts-riwayat]')) { e.stopPropagation(); } }, true);
+  /* Mirroring: segarkan data admin yang sedang dilihat tiap 30 detik */
+  setInterval(function () {
+    if (!lihatSebagai() || !diHalamanTugas() || document.hidden) return;
+    muatDataStaf().then(function () { muatHalaman(); });
+  }, 30000);
+
+  function mulai() {
+    ST.siap = true;
+    tandaiLihat();
+    document.addEventListener('mto-lihat-ganti', gantiLihat);
+    pasangEvent();
+    aturNav();
+    try { new MutationObserver(aturNav).observe(document.body, { attributes: true, attributeFilter: ['data-tampilan'] }); } catch (e) { /* abaikan */ }
+    kartuBerandaOwner();
+    muatDataStaf().then(function () { if (diHalamanTugas()) muatHalaman(); });
     window.addEventListener('hashchange', function () {
       aturNav();
       renderStrip();

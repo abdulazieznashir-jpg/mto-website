@@ -23,8 +23,14 @@
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function sb() { return window.MTO_ADMIN && window.MTO_ADMIN.sb; }
-  function owner() { return !!(window.MTO_ADMIN && window.MTO_ADMIN.peran === 'owner'); }
+  function lihatSebagai() { return (window.MTO_LIHAT_SEBAGAI && window.MTO_LIHAT_SEBAGAI()) || null; }
+  function owner() { return !!(window.MTO_ADMIN && window.MTO_ADMIN.peran === 'owner') && !lihatSebagai(); }
   function rpc(n, a) {
+    var lihat = lihatSebagai();
+    if (lihat) {
+      if (n !== 'ks_saya') return Promise.reject(new Error('Mode lihat: tombol hanya bisa ditekan oleh admin itu sendiri.'));
+      a = { p_email: lihat, p_fungsi: n, p_args: {} }; n = 'owner_lihat_sebagai';
+    }
     return Promise.resolve(sb().rpc(n, a || {})).then(function (r) { if (r.error) throw new Error(r.error.message || 'Gagal'); return r.data; });
   }
   function rupiah(n) { return n == null || n === '' ? '—' : 'Rp' + Number(n).toLocaleString('id-ID'); }
@@ -130,7 +136,8 @@
     var el = document.createElement('div');
     el.className = 'ks-lapis'; el.id = 'ksLembar';
     el.innerHTML = '<div class="ks-lembar" role="dialog" aria-modal="true" aria-label="' + esc(judul) + '"><div class="ks-lembar-kepala"><b>' + esc(judul) + '</b>' +
-      '<button type="button" class="ks-tutup" data-ks-tutup aria-label="Tutup">✕</button></div><div class="ks-lembar-isi">' + isi + '</div></div>';
+      '<button type="button" class="ks-tutup" data-ks-tutup aria-label="Tutup">✕</button></div><div class="ks-lembar-isi">' +
+      (lihatSebagai() ? '<div class="ts-lihat-banner" role="note"><b>Mode lihat</b><span>Tampilan ini sama dengan yang dilihat admin. Isian dan tombol tidak bisa dipakai.</span></div>' : '') + isi + '</div></div>';
     document.body.appendChild(el);
     document.documentElement.classList.add('ks-terkunci');
     el.addEventListener('click', function (e) { if (e.target === el || e.target.closest('[data-ks-tutup]')) tutup(); });
@@ -420,6 +427,14 @@
       muat();
       window.addEventListener('hashchange', function () { if (!owner()) renderStrip(); if ((location.hash || '') === '#tugas') muat(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutup(); });
+      /* Owner berganti tampilan (switch): kosongkan lalu muat ulang sesuai orang yang dilihat */
+      document.addEventListener('mto-lihat-ganti', function () {
+        tutup(); ST.data = null; ST.owner = null;
+        var w = $('ksWadah'); if (w) w.innerHTML = '';
+        var s = $('ksStrip'); if (s) s.hidden = true;
+        muat();
+      });
+      setInterval(function () { if (lihatSebagai() && (location.hash || '') === '#tugas' && !document.hidden && !$('ksLembar')) muat(); }, 30000);
       return;
     }
     if (++coba > 150) return;

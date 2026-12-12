@@ -1642,7 +1642,7 @@
   /* Tombol Switch Account: ikon dua panah berputar, ukuran sama dengan Keluar di semua lebar layar */
   .adm-topbar-aksi > .adm-switch .adm-switch-btn { width: 40px; height: 40px; min-height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #E6C9A0; border-radius: 12px; background: #FBF3E4; color: #8A6A1F; cursor: pointer; }
   </style>
-<link rel="stylesheet" href="css/tugas-staf.css?v=20261212b">
+<link rel="stylesheet" href="css/tugas-staf.css?v=20261212c">
 <link rel="stylesheet" href="css/kesepakatan.css?v=20261212b">
 </head>
 <body>
@@ -6451,6 +6451,23 @@
     if (typeof tampilTranskrip === 'function') tampilTranskrip();
     if (typeof muatFollowUp === 'function') muatFollowUp();
     if (typeof muatDaftarDm === 'function') muatDaftarDm();
+    kabarLihatSebagai();
+  }
+  /* Mode "lihat sebagai": Owner yang switch ke Deal Maker/After Sales melihat halaman staf itu (data asli, tombol mati). */
+  function lihatSebagai() {
+    if (!window.MTO_ADMIN || window.MTO_ADMIN.peran !== 'owner') return null;
+    var t = document.body.getAttribute('data-tampilan');
+    if (t === 'dealmaker') return DM_PIC_AKTIF || null;
+    if (t === 'aftersales') return AFTERSALES;
+    return null;
+  }
+  window.MTO_LIHAT_SEBAGAI = lihatSebagai;
+  var lihatTerakhir = null;
+  function kabarLihatSebagai() {
+    var x = lihatSebagai();
+    if (x === lihatTerakhir) return;
+    lihatTerakhir = x;
+    try { document.dispatchEvent(new CustomEvent('mto-lihat-ganti', { detail: { email: x } })); } catch (e) { /* abaikan */ }
   }
   function pasangSwitch() {
     var wadah = document.getElementById('admSwitch');
@@ -6619,6 +6636,7 @@
           pilih.dataset.ikat = '1';
           pilih.addEventListener('change', function () {
             DM_PIC_AKTIF = pilih.value;
+            kabarLihatSebagai();
             muatDealMaker();
             tampilTranskrip();
             if (typeof muatDaftarDm === 'function') muatDaftarDm();
@@ -7898,7 +7916,7 @@
   window.MTO_TAMPIL_RUTE = tampilRute;
 })();
 </script>
-<script src="js/tugas-staf.js?v=20261212b"></script>
-<script src="js/kesepakatan.js?v=20261212b"></script>
+<script src="js/tugas-staf.js?v=20261212c"></script>
+<script src="js/kesepakatan.js?v=20261212c"></script>
 </body>
 </html>

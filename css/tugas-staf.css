@@ -236,3 +236,17 @@
 .ts-sesi-nanti b, .ts-sesi-lewat b { color: var(--adm-muted, #6E6E73); }
 .ts-sesi-rekap { margin-top: -4px; }
 @media (max-width: 520px) { .ts-sesi-aktif .ts-tombol-besar { width: 100%; } .ts-timer { font-size: 38px; } }
+
+/* Mode "lihat sebagai" (Owner switch ke admin): tampilan sama, tombol aksi mati */
+.ts-lihat-banner { display: flex; flex-direction: column; gap: 2px; margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: #eef4ff; border: 1px solid #c7d7f5; color: #1d3a6e; font-size: 14px; line-height: 1.45; }
+.ts-lihat-banner b { font-size: 14px; }
+.ts-lihat-banner span { font-size: 13px; }
+body.mto-mode-lihat #tsHalaman button:not([data-ts-hari]):not([data-ts-detail]),
+body.mto-mode-lihat #tsStrip button,
+body.mto-mode-lihat #ksLembar button:not([data-ks-tutup]):not([data-ks-cetak]),
+body.mto-mode-lihat #ksLembar input,
+body.mto-mode-lihat #ksLembar textarea,
+body.mto-mode-lihat #ksLembar select,
+body.mto-mode-lihat #tsHalaman input,
+body.mto-mode-lihat #tsHalaman textarea,
+body.mto-mode-lihat #tsHalaman select { cursor: not-allowed; opacity: .6; }
