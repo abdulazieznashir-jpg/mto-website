@@ -219,3 +219,20 @@
 .ts-form-tambah input[type=text] { font: inherit; padding: 10px 12px; border: 1px solid var(--adm-line, #ECE7DE); border-radius: 10px; min-width: 0; }
 .ts-form-tambah .ts-cek { flex-direction: row; align-items: center; gap: 8px; min-height: 36px; font-weight: 500; }
 .ts-tombol.ts-penuh { width: 100%; margin-top: 10px; }
+
+/* Absen per sesi (WFH) */
+.ts-sesi-aktif { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px; margin: 4px 0 12px; border-radius: 16px; background: var(--adm-gold-soft, #F6EEDC); text-align: center; }
+.ts-sesi-aktif > span { font-size: 14px; color: var(--adm-gold-ink, #8A6A1F); font-weight: 600; }
+.ts-timer { font-size: 44px; font-weight: 800; letter-spacing: .02em; font-variant-numeric: tabular-nums; color: var(--adm-ink, #1D1D1F); line-height: 1.1; }
+.ts-sesi-aktif small { font-size: 13px; color: var(--adm-muted, #6E6E73); }
+.ts-sesi-aktif .ts-tombol { margin-top: 6px; }
+.ts-timer-kecil { font-variant-numeric: tabular-nums; }
+.ts-strip-jalan { background: var(--adm-gold-soft, #F6EEDC); border-color: #E9D9B4; }
+.ts-sesi-daftar { list-style: none; margin: 0; padding: 0; }
+.ts-sesi-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--adm-line, #ECE7DE); }
+.ts-sesi-item:first-child { border-top: 0; }
+.ts-sesi-item > div { min-width: 0; font-size: 15px; }
+.ts-sesi-item small { display: block; margin-top: 2px; font-size: 13px; color: var(--adm-muted, #6E6E73); }
+.ts-sesi-nanti b, .ts-sesi-lewat b { color: var(--adm-muted, #6E6E73); }
+.ts-sesi-rekap { margin-top: -4px; }
+@media (max-width: 520px) { .ts-sesi-aktif .ts-tombol-besar { width: 100%; } .ts-timer { font-size: 38px; } }
