@@ -866,6 +866,15 @@
   .ob-rot-info b { font-weight: 700; }
   .ob-rot-info small { display: block; font-size: 12px; color: #6E6E73; margin-top: 2px; }
   .ob-rot.libur .ob-rot-info b { color: #6E6E73; }
+  .ob-tim { padding: 12px 0; border-top: 1px solid #F0F0F2; }
+  .ob-tim:first-child { border-top: 0; padding-top: 4px; }
+  .ob-tim.libur { opacity: .6; }
+  .ob-tim-kepala { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .ob-tim-kepala small { color: #6E6E73; font-size: 13px; }
+  .ob-tim-url { display: block; margin: 8px 0; padding: 8px 10px; background: #F5F5F7; border-radius: 10px; font-size: 12.5px; word-break: break-all; color: #1D1D1F; }
+  .ob-tim-aksi { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ob-tim-btn { border: 1px solid #D2D2D7; background: #fff; color: #1D1D1F; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .ob-tim-btn.utama { background: #1D1D1F; border-color: #1D1D1F; color: #fff; }
   .ob-saklar { position: relative; width: 50px; height: 30px; border-radius: 15px; border: 0; background: #D1D1D6; cursor: pointer; flex-shrink: 0; transition: background .2s; padding: 0; }
   .ob-saklar::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
   .ob-saklar[aria-checked="true"] { background: #1E7A3C; }
@@ -1717,6 +1726,12 @@
           <div id="obRotasi"><p class="bd-kosong">Memuat…</p></div>
           <p class="ob-rot-pesan" id="obRotasiPesan" role="status"></p>
         </section>
+        <section class="bd-kartu ob-kartu" aria-labelledby="obJudulLinkTim">
+          <h2 class="bd-judul" id="obJudulLinkTim">Link pendaftaran tim</h2>
+          <p class="ob-catatan">Kirim link ini ke calon tim. Siapa pun yang daftar lewat link ini otomatis masuk dengan peran tersebut, bukan sebagai murid. Ganti link bila sudah tidak dipakai atau tersebar ke orang lain.</p>
+          <div id="obLinkTim"><p class="bd-kosong">Memuat…</p></div>
+          <p class="ob-rot-pesan" id="obLinkTimPesan" role="status"></p>
+        </section>
         <section class="bd-kartu ob-kartu" aria-labelledby="obJudulUang">
           <h2 class="bd-judul" id="obJudulUang">Uang</h2>
           <div class="ob-uang">
@@ -2505,6 +2520,13 @@
       sb.rpc('absen_status_saya').then(function (x) {
         var staf = x && x.data && x.data.staf;
         if (!staf) { kembali('email tidak diizinkan: ' + email); return; }
+        /* Deal Maker yang daftar lewat link tim: dashboard Deal Maker penuh (akses data diperiksa database lewat deal_maker_pic) */
+        if (staf.peran === 'dealmaker') {
+          DAFTAR_PIC.push(email); DIIZINKAN.push(email);
+          if (!NAMA_DM_LENGKAP[email]) NAMA_DM_LENGKAP[email] = staf.nama;
+          try { lanjutAdmin(sesi, email); } catch (er) { console.error('Admin: bagian awal gagal dimuat.', er); }
+          return;
+        }
         window.MTO_ADMIN = { sb: sb, user: sesi.user, owner: OWNER, peran: 'staf', bisaSwitch: false, staf: staf };
         var nmA = document.getElementById('admNamaSingkat'), nmB = document.getElementById('admNamaSidebar');
         if (nmA) nmA.textContent = staf.nama;
@@ -2521,6 +2543,12 @@
       }, function () { kembali('email tidak diizinkan: ' + email); });
       return;
     }
+    lanjutAdmin(sesi, email);
+  }).catch(function (e) {
+    /* Error setelah login tidak boleh mengirim owner ke profil: catat saja, halaman tetap terbuka */
+    console.error('Admin: bagian awal gagal dimuat, halaman tetap dibuka.', e);
+  });
+  function lanjutAdmin(sesi, email) {
     /* Rahadi (Deal Maker) boleh pindah ke tampilan After-sales lewat Switch Account; pilihan disimpan di sessionStorage */
     var simpanTampilan = '';
     try { simpanTampilan = sessionStorage.getItem('mto_tampilan') || ''; } catch (e) { simpanTampilan = ''; }
@@ -2578,10 +2606,7 @@
       (PRIORITAS[kunci] || []).forEach(function (nama) { jalankan(nama, true); });
     };
     awal.forEach(jalankan);
-  }).catch(function (e) {
-    /* Error setelah login tidak boleh mengirim owner ke profil: catat saja, halaman tetap terbuka */
-    console.error('Admin: bagian awal gagal dimuat, halaman tetap dibuka.', e);
-  });
+  }
 
   /* Masalah (isu): data yang tidak sesuai format dikumpulkan di sini, diperbaiki dengan membuka datanya. */
   var ISU = { status: 'terbuka', saring: '', daftar: [], hitung: {} };
@@ -6089,9 +6114,61 @@
       renderRotasi(r.data);
     });
   }
+  /* Link pendaftaran tim per peran (kode rahasia di link; Owner bisa ganti/matikan) */
+  var NAMA_PERAN_TIM = { dealmaker: 'Deal Maker', hrd: 'HRD', qc: 'Quality Control' };
+  function linkTim(x) { return window.location.origin + '/login-' + x.peran + '?kode=' + x.kode; }
+  function renderLinkTim(list) {
+    var box = document.getElementById('obLinkTim'); if (!box) return;
+    var pesan = document.getElementById('obLinkTimPesan');
+    box.textContent = '';
+    (list || []).forEach(function (x) {
+      var baris = obEl('div', 'ob-tim' + (x.aktif ? '' : ' libur'));
+      var kepala = obEl('div', 'ob-tim-kepala');
+      kepala.appendChild(obEl('b', '', NAMA_PERAN_TIM[x.peran] || x.peran));
+      kepala.appendChild(obEl('small', '', (x.aktif ? 'Aktif' : 'Dimatikan') + ' · ' + (Number(x.jumlah) || 0) + ' orang terdaftar'));
+      baris.appendChild(kepala);
+      var url = linkTim(x);
+      baris.appendChild(obEl('code', 'ob-tim-url', url));
+      var aksi = obEl('div', 'ob-tim-aksi');
+      function tombol(teks, fn, utama) {
+        var b = obEl('button', 'ob-tim-btn' + (utama ? ' utama' : ''), teks); b.type = 'button';
+        b.addEventListener('click', function () { fn(b); }); aksi.appendChild(b); return b;
+      }
+      if (x.aktif) {
+        tombol('Salin link', function (b) {
+          var ok = function () { b.textContent = 'Tersalin ✓'; setTimeout(function () { b.textContent = 'Salin link'; }, 2000); };
+          if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, function () { window.prompt('Salin link ini:', url); });
+          else window.prompt('Salin link ini:', url);
+        }, true);
+        tombol('Kirim via WA', function () {
+          var teks = 'Assalamu\u2019alaikum. Silakan daftar akun tim Mahkota Tahfizh Online sebagai ' + (NAMA_PERAN_TIM[x.peran] || x.peran) + ' lewat link ini:\n' + url;
+          window.open('https://wa.me/?text=' + encodeURIComponent(teks), '_blank', 'noopener');
+        });
+      }
+      function atur(args, tanya) {
+        if (tanya && !window.confirm(tanya)) return;
+        if (pesan) pesan.textContent = '';
+        sb.rpc('tim_kode_atur', Object.assign({ p_peran: x.peran }, args)).then(function (r) {
+          if (r.error) { if (pesan) pesan.textContent = r.error.message || 'Gagal menyimpan.'; return; }
+          renderLinkTim(r.data);
+        }, function () { if (pesan) pesan.textContent = 'Gagal menyimpan. Periksa koneksi lalu coba lagi.'; });
+      }
+      tombol('Ganti link', function () { atur({ p_ganti: true }, 'Ganti link ' + (NAMA_PERAN_TIM[x.peran] || x.peran) + '? Link lama langsung tidak berlaku. Akun yang sudah terdaftar tetap aman.'); });
+      tombol(x.aktif ? 'Matikan' : 'Nyalakan', function () { atur({ p_aktif: !x.aktif }, x.aktif ? 'Matikan link ' + (NAMA_PERAN_TIM[x.peran] || x.peran) + '? Tidak ada yang bisa daftar lewat link ini sampai dinyalakan lagi.' : null); });
+      baris.appendChild(aksi);
+      box.appendChild(baris);
+    });
+  }
+  function muatLinkTim() {
+    sb.rpc('tim_kode_daftar').then(function (r) {
+      if (r.error) { var b = document.getElementById('obLinkTim'); if (b) { b.textContent = ''; b.appendChild(obEl('p', 'bd-kosong', 'Link belum bisa dimuat.')); } return; }
+      renderLinkTim(r.data);
+    });
+  }
   function muatOwnerBeranda() {
     if (!window.MTO_ADMIN || window.MTO_ADMIN.peran !== 'owner') return;
     muatRotasi();
+    muatLinkTim();
     sb.rpc('owner_beranda').then(function (r) {
       var g = document.getElementById('obGagal');
       if (r.error || !r.data) { if (g) g.hidden = false; return; }
@@ -6628,6 +6705,18 @@
         pilih.innerHTML = '';
         DM_PIC_LIST.forEach(function (p) {
           var opt = document.createElement('option'); opt.value = p.email; opt.textContent = p.nama; pilih.appendChild(opt);
+        });
+        /* Deal Maker baru (daftar lewat link tim) ikut muncul di menu Switch */
+        var menuSw = document.getElementById('admSwitchMenu');
+        if (menuSw) DM_PIC_LIST.forEach(function (p) {
+          if (menuSw.querySelector('[data-pic="' + p.email + '"]')) return;
+          var bt = document.createElement('button');
+          bt.type = 'button'; bt.setAttribute('role', 'menuitemradio'); bt.setAttribute('aria-checked', 'false');
+          bt.setAttribute('data-tampilan', 'dealmaker'); bt.setAttribute('data-pic', p.email);
+          bt.textContent = p.nama + ' (DM)';
+          var akhir = menuSw.querySelector('[data-pic]:last-of-type');
+          if (akhir && akhir.parentNode) akhir.parentNode.insertBefore(bt, akhir.nextSibling); else menuSw.appendChild(bt);
+          if (!NAMA_DM_LENGKAP[p.email]) NAMA_DM_LENGKAP[p.email] = p.nama;
         });
         if (DM_PIC_LIST.some(function (p) { return p.email === DM_PIC_AKTIF; })) pilih.value = DM_PIC_AKTIF;
         else if (DM_PIC_LIST.length) DM_PIC_AKTIF = DM_PIC_LIST[0].email;

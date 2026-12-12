@@ -103,17 +103,18 @@
     if (meta.tgl) { baris.tanggal_lahir = meta.tgl; baris.usia = window.MTO_TGL ? MTO_TGL.usia(meta.tgl) : null; }
     if (meta.jk) baris.jenis_kelamin = meta.jk;
     if (meta.untuk === 'anak' && meta.wali_nama) { baris.wali_nama = String(meta.wali_nama).slice(0, 120); if (meta.wali_hub) baris.wali_hubungan = meta.wali_hub; }
-    sb.from('peserta')
-      .upsert(baris, { onConflict: 'email', ignoreDuplicates: true })
-      .then(function () {
-        var admin = ['abdulaziez.nashir@gmail.com', 'mahkota.to3@gmail.com', 'dzikrymaoelana@gmail.com', 'mahkota.to15@gmail.com', 'nurushofwilcans@gmail.com', 'nafaaliffauziah@gmail.com'].indexOf(alamat) !== -1;
-        if (admin) { window.location.replace('admin.html'); return; }
-        /* Staf yang didaftarkan Owner (Koordinator, QC, Media Sosial) masuk ke halaman Tugas di admin */
-        sb.rpc('absen_status_saya').then(function (x) {
-          var st = x && x.data && x.data.staf;
-          window.location.replace(st ? ((st.peran === 'hrd' || st.peran === 'qc') ? 'hrd.html' : 'admin.html#tugas') : 'profil.html');
-        }, function () { window.location.replace('profil.html'); });
-      });
+    var admin = ['abdulaziez.nashir@gmail.com', 'mahkota.to3@gmail.com', 'dzikrymaoelana@gmail.com', 'mahkota.to15@gmail.com', 'nurushofwilcans@gmail.com', 'nafaaliffauziah@gmail.com'].indexOf(alamat) !== -1;
+    if (admin) { window.location.replace('admin.html'); return; }
+    /* Akun tim (staf) tidak pernah dijadikan murid: cek dulu, baru buat data murid */
+    var keProfil = function () {
+      sb.from('peserta').upsert(baris, { onConflict: 'email', ignoreDuplicates: true })
+        .then(function () { window.location.replace('profil.html'); }, function () { window.location.replace('profil.html'); });
+    };
+    sb.rpc('absen_status_saya').then(function (x) {
+      var st = x && x.data && x.data.staf;
+      if (!st) return keProfil();
+      window.location.replace((st.peran === 'hrd' || st.peran === 'qc') ? 'hrd.html' : (st.peran === 'dealmaker' ? 'admin.html' : 'admin.html#tugas'));
+    }, keProfil);
   }
 
   /* ---------- Lupa password ---------- */

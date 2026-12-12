@@ -1,0 +1,153 @@
+/* Daftar / masuk akun TIM (HRD, Quality Control, Deal Maker). Bukan untuk murid.
+ * Link berisi kode rahasia dari Owner: login-hrd?kode=XXXX. Akun yang daftar lewat link ini
+ * otomatis menjadi staf dengan peran tersebut (RPC tim_gabung). Halaman ini tidak pernah membuat data murid. */
+(function () {
+  var SUPABASE_URL = 'https://bvltmjurkgnzmwtgdaic.supabase.co';
+  var SUPABASE_ANON_KEY = 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g';
+  var SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';
+  var PERAN = document.body.getAttribute('data-peran');
+  var NAMA_PERAN = document.body.getAttribute('data-nama-peran');
+  var kode = (new URLSearchParams(window.location.search).get('kode') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var kodeOk = false;
+  var mode = 'daftar';
+  var sb = null;
+  var sedangProses = false;
+  var aksiSaya = false; /* true setelah orang menekan Daftar/Masuk di halaman ini */
+  /* Datang dari link konfirmasi email: sesi baru, boleh langsung digabungkan */
+  var dariEmail = /access_token=|[?&]code=|type=signup/.test(window.location.href);
+
+  var $ = function (id) { return document.getElementById(id); };
+  function show(id) {
+    ['viewAuth', 'viewCek', 'viewInfo'].forEach(function (v) { $(v).classList.toggle('hidden', v !== id); });
+    window.scrollTo(0, 0);
+  }
+  function note(msg, bad) { var el = $('notice'); el.textContent = msg || ''; el.classList.toggle('bad', !!bad); }
+  function info(judul, teks, bisaKeluar, bisaGabung) {
+    $('infoJudul').textContent = judul; $('infoTeks').textContent = teks;
+    $('btnKeluar').classList.toggle('hidden', !bisaKeluar);
+    $('btnGabung').classList.toggle('hidden', !bisaGabung);
+    show('viewInfo');
+  }
+  function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+  function pesanError(e) {
+    var m = (e && e.message) || '';
+    if (/already registered|already been registered/i.test(m)) return 'Email ini sudah punya akun. Pilih "Sudah punya akun" lalu masuk.';
+    if (/invalid login credentials/i.test(m)) return 'Email atau password salah.';
+    if (/email not confirmed/i.test(m)) return 'Email belum dikonfirmasi. Buka link konfirmasi di email Anda dulu.';
+    if (/password/i.test(m) && /6|8|short|weak/i.test(m)) return 'Password minimal 8 karakter.';
+    return m || 'Terjadi kesalahan. Coba lagi.';
+  }
+  function setMode(m) {
+    mode = m;
+    $('tabDaftar').setAttribute('aria-selected', String(m === 'daftar'));
+    $('tabMasuk').setAttribute('aria-selected', String(m === 'masuk'));
+    $('fldNama').classList.toggle('hidden', m !== 'daftar');
+    var wa = document.querySelector('input[name="wa"]');
+    if (wa) wa.closest('.fld').classList.toggle('hidden', m !== 'daftar');
+    $('btnKirim').textContent = m === 'daftar' ? 'Daftar' : 'Masuk';
+    $('lupaLink').classList.toggle('hidden', m !== 'masuk');
+    document.querySelector('input[name="password"]').setAttribute('autocomplete', m === 'daftar' ? 'new-password' : 'current-password');
+    note('');
+  }
+
+  /* Setelah ada sesi: gabungkan ke tim (bila link berkode) lalu arahkan ke halaman kerjanya. */
+  function setelahMasuk(user) {
+    if (sedangProses) return;
+    sedangProses = true;
+    var meta = (user && user.user_metadata) || {};
+    var lanjut = kodeOk
+      ? sb.rpc('tim_gabung', { p_peran: PERAN, p_kode: kode, p_nama: meta.nama || '', p_wa: meta.wa || null }).then(function (r) {
+          if (r.error) throw r.error;
+          return r.data && r.data.tujuan;
+        })
+      : sb.rpc('absen_status_saya').then(function (r) {
+          var st = r && r.data && r.data.staf;
+          if (st && st.peran === PERAN) return PERAN === 'dealmaker' ? 'admin.html' : 'hrd.html';
+          if (st) return st.peran === 'hrd' || st.peran === 'qc' ? 'hrd.html' : 'admin.html';
+          throw new Error('Akun ini belum terdaftar sebagai tim ' + NAMA_PERAN + '. Minta link pendaftaran ke Owner, lalu buka link itu.');
+        });
+    lanjut.then(function (tujuan) {
+      window.location.replace(tujuan || 'admin.html');
+    }, function (e) {
+      sedangProses = false;
+      info('Belum bisa masuk', pesanError(e), true);
+    });
+  }
+
+  function kirim(ev) {
+    ev.preventDefault();
+    var f = ev.target;
+    var email = (f.email.value || '').trim().toLowerCase();
+    var pass = f.password.value || '';
+    var nama = (f.nama.value || '').trim();
+    var wa = f.wa ? (f.wa.value || '').trim() : '';
+    if (mode === 'daftar') {
+      if (!kodeOk) { note('Link pendaftaran tidak berlaku. Minta link terbaru ke Owner.', true); return; }
+      if (nama.length < 2) { note('Tulis nama lengkap Anda.', true); return; }
+      if (f.wa && wa.replace(/\D/g, '').length < 9) { note('Tulis nomor WhatsApp yang aktif.', true); return; }
+    }
+    if (!validEmail(email)) { note('Tulis email yang benar.', true); return; }
+    if (pass.length < 8) { note('Password minimal 8 karakter.', true); return; }
+    aksiSaya = true;
+    var btn = $('btnKirim'); btn.disabled = true; btn.textContent = 'Memproses…'; note('');
+    var selesai = function () { btn.disabled = false; btn.textContent = mode === 'daftar' ? 'Daftar' : 'Masuk'; };
+    if (mode === 'daftar') {
+      sb.auth.signUp({
+        email: email, password: pass,
+        options: { data: { nama: nama, wa: wa, tim_peran: PERAN }, emailRedirectTo: window.location.origin + window.location.pathname + '?kode=' + kode }
+      }).then(function (r) {
+        selesai();
+        if (r.error) { note(pesanError(r.error), true); return; }
+        if (r.data.user && r.data.user.identities && r.data.user.identities.length === 0) { note(pesanError({ message: 'already registered' }), true); return; }
+        if (r.data.session) return; /* konfirmasi email nonaktif: onAuthStateChange menangani */
+        $('cekEmail').textContent = email;
+        show('viewCek');
+      });
+    } else {
+      sb.auth.signInWithPassword({ email: email, password: pass }).then(function (r) {
+        selesai();
+        if (r.error) note(pesanError(r.error), true);
+      });
+    }
+  }
+
+  function mulai() {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    $('tabDaftar').addEventListener('click', function () { setMode('daftar'); });
+    $('tabMasuk').addEventListener('click', function () { setMode('masuk'); });
+    $('formAuth').addEventListener('submit', kirim);
+    $('btnKeluar').addEventListener('click', function () {
+      sb.auth.signOut().then(function () { window.location.reload(); }, function () { window.location.reload(); });
+    });
+    var cek = kode ? sb.rpc('tim_cek_kode', { p_peran: PERAN, p_kode: kode }).then(function (r) { return !r.error && r.data === true; }, function () { return false; }) : Promise.resolve(false);
+    cek.then(function (ok) {
+      kodeOk = ok;
+      if (!ok) {
+        /* Tanpa link berkode: hanya bisa masuk (untuk tim yang sudah terdaftar). */
+        $('tabWrap').classList.add('hidden');
+        setMode('masuk');
+        $('lgSub').textContent = kode
+          ? 'Link pendaftaran ini sudah tidak berlaku. Minta link terbaru ke Owner. Tim yang sudah terdaftar tetap bisa masuk di bawah.'
+          : 'Masuk dengan akun tim Anda. Untuk mendaftar, minta link pendaftaran ke Owner.';
+      } else {
+        setMode('daftar');
+      }
+      sb.auth.onAuthStateChange(function (event, session) {
+        if (!session || !session.user) return;
+        if (event === 'SIGNED_IN' && (aksiSaya || dariEmail) && !sedangProses) return setelahMasuk(session.user);
+        if (event === 'INITIAL_SESSION') {
+          /* Browser ini sudah masuk dengan akun lain: tanya dulu, jangan langsung diubah jadi akun tim */
+          if (dariEmail || !kodeOk) return setelahMasuk(session.user);
+          info('Anda sedang masuk', 'Browser ini sedang masuk sebagai ' + session.user.email + '. Daftarkan akun ini sebagai tim ' + NAMA_PERAN + '?', true, true);
+          $('btnGabung').onclick = function () { setelahMasuk(session.user); };
+        }
+      });
+    });
+  }
+
+  var s = document.createElement('script');
+  s.src = SUPABASE_JS;
+  s.onload = mulai;
+  s.onerror = function () { note('Layanan belum bisa dimuat. Periksa koneksi lalu muat ulang.', true); };
+  document.head.appendChild(s);
+})();
