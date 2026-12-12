@@ -111,7 +111,7 @@
         /* Staf yang didaftarkan Owner (Koordinator, QC, Media Sosial) masuk ke halaman Tugas di admin */
         sb.rpc('absen_status_saya').then(function (x) {
           var st = x && x.data && x.data.staf;
-          window.location.replace(st ? (st.peran === 'hrd' ? 'hrd.html' : 'admin.html#tugas') : 'profil.html');
+          window.location.replace(st ? ((st.peran === 'hrd' || st.peran === 'qc') ? 'hrd.html' : 'admin.html#tugas') : 'profil.html');
         }, function () { window.location.replace('profil.html'); });
       });
   }

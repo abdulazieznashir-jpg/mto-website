@@ -2510,7 +2510,7 @@
         if (nmA) nmA.textContent = staf.nama;
         if (nmB) nmB.textContent = staf.nama;
         var hrdStaf = document.getElementById('admHrd');
-        if (hrdStaf) hrdStaf.hidden = staf.peran !== 'hrd';
+        if (hrdStaf) hrdStaf.hidden = staf.peran !== 'hrd' && staf.peran !== 'qc';
         var keluarStaf = document.getElementById('admKeluar');
         if (keluarStaf) keluarStaf.addEventListener('click', function () {
           keluarStaf.disabled = true;
@@ -7916,7 +7916,7 @@
   window.MTO_TAMPIL_RUTE = tampilRute;
 })();
 </script>
-<script src="js/tugas-staf.js?v=20261212c"></script>
+<script src="js/tugas-staf.js?v=20261212d"></script>
 <script src="js/kesepakatan.js?v=20261212c"></script>
 </body>
 </html>

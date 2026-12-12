@@ -13,7 +13,7 @@
     ['awal_periode', 'Awal periode'], ['pertengahan_periode', 'Pertengahan periode'], ['akhir_periode', 'Akhir periode'],
     ['mingguan', 'Mingguan'], ['insidental', 'Insidental']
   ];
-  var PERAN = { aftersales: 'After Sales', dealmaker: 'Deal Maker', koordinator: 'Koordinator Pengajar', medsos: 'Media Sosial', hrd: 'HRD', lainnya: 'Staf' };
+  var PERAN = { aftersales: 'After Sales', dealmaker: 'Deal Maker', koordinator: 'Koordinator Pengajar', medsos: 'Media Sosial', hrd: 'HRD', qc: 'Quality Control', lainnya: 'Staf' };
   /* Isian cepat untuk staf yang tugasnya sudah ada di logbook/jobdesk; email tetap diisi Owner */
   var CONTOH_STAF = [
     { label: 'Ustadz Fauzan', nama: 'Fauzan', peran: 'koordinator', kunci: 'Fauzan', ket: 'Koordinator & QC Pengajar' },
