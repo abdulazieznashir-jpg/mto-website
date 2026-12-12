@@ -1,0 +1,428 @@
+/* Kesepakatan staf: Surat Kesepakatan Kerja (jam paten), Mukafa'ah, Bonus, Perjanjian Kerja Sama.
+ * Staf: kartu "Kesepakatan Anda" di halaman Tugas + strip pengingat di semua halaman; formulir di lembar penuh.
+ * Owner: kartu "Kesepakatan staf" di halaman Tim: tawarkan, lihat, setujui, minta revisi, cetak.
+ * Data lewat RPC ks_* ; foto tanda tangan di storage privat "kesepakatan/<email>/...". */
+(function () {
+  'use strict';
+  var ST = { data: null, owner: null, sibuk: false };
+  var JENIS = {
+    kerja: 'Surat Kesepakatan Kerja',
+    kontrak: 'Perjanjian Kerja Sama',
+    mukafaah: "Kesepakatan Mukafa'ah",
+    bonus: 'Kesepakatan Bonus'
+  };
+  var STATUS = {
+    ditawarkan: ['Menunggu diisi staf', 'tunda'], diisi: ['Menunggu persetujuan Owner', 'jalan'],
+    berlaku: ['Berlaku', 'ok'], ditolak: ['Ditolak staf', 'hambat']
+  };
+  var HARI = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 'Ahad'];
+  var PIHAK_PERTAMA = 'Abdul Aziez, selaku Pemilik Mahkota Tahfizh Online';
+  var NAMA_LENGKAP = { 'nurushofwilcans@gmail.com': 'Nurul Sofwil Khairiyah', 'nafaaliffauziah@gmail.com': 'Nafa Alif Fauziah' };
+  var POSISI = { dealmaker: 'Admin Deal Maker', aftersales: 'Admin After Sales', koordinator: 'Koordinator Pengajar', medsos: 'Admin Media Sosial', lainnya: 'Staf' };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function sb() { return window.MTO_ADMIN && window.MTO_ADMIN.sb; }
+  function owner() { return !!(window.MTO_ADMIN && window.MTO_ADMIN.peran === 'owner'); }
+  function rpc(n, a) {
+    return Promise.resolve(sb().rpc(n, a || {})).then(function (r) { if (r.error) throw new Error(r.error.message || 'Gagal'); return r.data; });
+  }
+  function rupiah(n) { return n == null || n === '' ? '—' : 'Rp' + Number(n).toLocaleString('id-ID'); }
+  function tgl(ymd) {
+    if (!ymd) return '—';
+    try { return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date(String(ymd).length <= 10 ? ymd + 'T12:00:00+07:00' : ymd)); } catch (e) { return ymd; }
+  }
+  function tambahBulan(ymd, n) {
+    var d = new Date(ymd + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + Number(n || 0)); d.setUTCDate(d.getUTCDate() - 1);
+    return d.toISOString().slice(0, 10);
+  }
+  function hariIni() { return new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); }
+  function chip(st) { var s = STATUS[st] || [st, 'kosong']; return '<span class="ts-chip ts-chip-' + s[1] + '">' + esc(s[0]) + '</span>'; }
+
+  /* ---------- Isi dokumen ---------- */
+  function teksJamPaten(jp, sesi) {
+    var peta = {}; (sesi || []).forEach(function (x) { peta[x.no] = x; });
+    var baris = [];
+    for (var h = 1; h <= 7; h++) {
+      var arr = (jp && jp[h]) || [];
+      if (!arr.length) continue;
+      baris.push('<li><b>' + HARI[h] + '</b>: ' + arr.slice().sort().map(function (n) {
+        var x = peta[n]; return x ? esc(x.nama) + ' (' + esc(x.mulai.replace(':', '.')) + '–' + esc(x.selesai.replace(':', '.')) + ')' : 'Sesi ' + n;
+      }).join(', ') + '</li>');
+    }
+    return baris.length ? '<ul class="ks-ul">' + baris.join('') + '</ul>' : '<p><i>Belum dipilih.</i></p>';
+  }
+  function pasal(judul, isi) { return '<h4>' + esc(judul) + '</h4>' + isi; }
+  function isiDokumen(d, sesi) {
+    var s = d.syarat || {}, i = d.isian || {};
+    var nama = i.nama_ktp || s.nama_lengkap || '…';
+    var h = '<div class="ks-dok"><p class="ks-kop">MAHKOTA TAHFIZH ONLINE</p><h3 class="ks-judul-dok">' + esc(JENIS[d.jenis]) + '</h3>' +
+      '<p>Pada tanggal ' + esc(tgl(d.dibuat_at)) + ', yang bertanda tangan di bawah ini:</p>' +
+      '<ol class="ks-pihak"><li><b>Pihak Pertama</b>: ' + esc(PIHAK_PERTAMA) + '.</li>' +
+      '<li><b>Pihak Kedua</b>: ' + esc(nama) + (i.nik ? ', NIK ' + esc(i.nik) : '') + ', sebagai ' + esc(s.posisi || 'Admin') + '.</li></ol>';
+    if (d.jenis === 'kerja') {
+      h += pasal('Pasal 1 · Tempat dan waktu kerja',
+        '<p>Pihak Kedua bekerja dari rumah (WFH) mulai ' + esc(tgl(s.mulai)) + '. Jam kerja tetap (jam paten) yang disanggupi Pihak Kedua:</p>' +
+        teksJamPaten(i.jam_paten, sesi) +
+        '<p>Hari libur rutin: <b>' + esc((i.libur || []).map(function (x) { return HARI[x]; }).join(', ') || 'tidak ada') + '</b>.</p>');
+      h += pasal('Pasal 2 · Kehadiran dan absen',
+        '<p>Pihak Kedua wajib absen <b>Mulai sesi</b> dan <b>Selesai sesi</b> di dashboard admin untuk setiap sesi jam paten. Sesi jam paten yang tidak diabsen tercatat tidak hadir.</p>' +
+        '<p>Bekerja di luar jam paten diperbolehkan dan tetap dicatat sistem sebagai <b>kerja tambahan</b>, <b>bukan lembur</b>, dan tidak menambah mukafa\'ah.</p>');
+      h += pasal('Pasal 3 · Izin',
+        '<p>Bila tidak bisa hadir di jam paten, Pihak Kedua wajib mengajukan izin melalui dashboard admin (menu Izin & koreksi absen) <b>sebelum sesi dimulai</b>, kecuali keadaan darurat yang dilaporkan secepatnya.</p>');
+      h += pasal('Pasal 4 · Perubahan jam paten',
+        '<p>Perubahan jam paten atau hari libur hanya berlaku setelah diajukan dan disetujui Pihak Pertama melalui kesepakatan baru.</p>');
+      h += pasal('Pasal 5 · Kerahasiaan',
+        '<p>Pihak Kedua menjaga kerahasiaan data peserta, data lead, dan data lembaga, serta tidak menggunakannya untuk kepentingan di luar Mahkota Tahfizh Online.</p>');
+      if (i.alamat || i.wa) h += '<p class="ks-data">Alamat: ' + esc(i.alamat || '—') + '<br>WhatsApp: ' + esc(i.wa || '—') + '</p>';
+    } else if (d.jenis === 'mukafaah') {
+      if (s.status === 'trial') {
+        h += pasal('Pasal 1 · Masa trial',
+          '<p>Pihak Kedua menjalani masa trial paling lama <b>' + esc(s.trial_bulan || 3) + ' bulan</b>, terhitung ' + esc(tgl(s.mulai)) + ' sampai ' + esc(tgl(s.selesai)) + '.</p>');
+        h += pasal('Pasal 2 · Mukafa\'ah selama trial',
+          '<p>Selama masa trial Pihak Kedua menerima mukafa\'ah tetap <b>' + esc(rupiah(s.gaji)) + ' per bulan</b> dan <b>tidak menerima bonus</b>.</p>');
+        h += pasal('Pasal 3 · Lulus trial',
+          '<p>Pihak Kedua dinyatakan lulus trial bila omzet closing yang ditanganinya mencapai <b>' + esc(rupiah(s.target_omzet)) + '</b> dalam satu bulan. Sejak lulus, mukafa\'ah pokok menjadi <b>' + esc(rupiah(s.gaji_setelah)) + ' per bulan</b> dan berlaku Kesepakatan Bonus.</p>' +
+          '<p>Bila sampai akhir masa trial target belum tercapai, Pihak Pertama dapat mengakhiri atau meninjau ulang kerja sama.</p>');
+      } else {
+        h += pasal('Pasal 1 · Status', '<p>Pihak Kedua berstatus <b>karyawan tetap</b> terhitung ' + esc(tgl(s.mulai)) + '.</p>');
+        h += pasal('Pasal 2 · Mukafa\'ah', '<p>Pihak Kedua menerima mukafa\'ah pokok <b>' + esc(rupiah(s.gaji)) + ' per bulan</b>.</p>');
+      }
+      h += pasal('Pasal ' + (s.status === 'trial' ? 4 : 3) + ' · Pembayaran',
+        '<p>Mukafa\'ah dibayarkan setiap bulan' + (s.tanggal_bayar ? ' pada tanggal <b>' + esc(s.tanggal_bayar) + '</b>' : '') + ' ke rekening Pihak Kedua. Kerja tambahan di luar jam paten tidak dihitung lembur.</p>');
+    } else if (d.jenis === 'bonus') {
+      h += pasal('Pasal 1 · Syarat bonus',
+        (s.trial ? '<p>Selama masa trial Pihak Kedua <b>tidak menerima bonus</b>. Bonus mulai berlaku setelah Pihak Kedua lulus trial.</p>' : '') +
+        '<p>Pihak Kedua menerima bonus <b>' + esc(rupiah(s.bonus)) + '</b> untuk setiap bulan omzet closing yang ditanganinya mencapai <b>' + esc(rupiah(s.target_omzet)) + '</b>.</p>');
+      h += pasal('Pasal 2 · Perhitungan',
+        '<p>Omzet dihitung dari closing yang tercatat lunas atas nama Pihak Kedua di sistem Mahkota Tahfizh Online pada bulan berjalan.</p>' +
+        (s.catatan ? '<p>' + esc(s.catatan) + '</p>' : ''));
+      h += pasal('Pasal 3 · Pembayaran', '<p>Bonus dibayarkan bersama mukafa\'ah bulan berikutnya.</p>');
+    } else if (d.jenis === 'kontrak') {
+      h += pasal('Pasal 1 · Masa kerja sama',
+        '<p>Para pihak sepakat bekerja sama selama <b>' + esc(s.lama_bulan || 12) + ' bulan</b>, terhitung ' + esc(tgl(s.mulai)) + ' sampai ' + esc(tgl(s.selesai)) + ', dan dapat diperpanjang atas kesepakatan bersama.</p>');
+      h += pasal('Pasal 2 · Posisi dan tugas',
+        '<p>Pihak Kedua bekerja sebagai <b>' + esc(s.posisi || 'Admin') + '</b> dengan tugas sesuai daftar tugas di dashboard admin dan arahan Pihak Pertama.</p>');
+      h += pasal('Pasal 3 · Mukafa\'ah', '<p>Mukafa\'ah diatur dalam Kesepakatan Mukafa\'ah tersendiri (' + esc(rupiah(s.gaji)) + ' per bulan, karyawan tetap).</p>');
+      h += pasal('Pasal 4 · Jam kerja', '<p>Jam kerja mengikuti jam paten pada Surat Kesepakatan Kerja.</p>');
+      h += pasal('Pasal 5 · Berakhirnya kerja sama',
+        '<p>Kerja sama berakhir pada akhir masa kerja sama, atau lebih awal atas kesepakatan para pihak dengan pemberitahuan paling lambat 14 hari sebelumnya, atau bila Pihak Kedua melanggar kesepakatan ini.</p>');
+      h += pasal('Pasal 6 · Kerahasiaan', '<p>Pihak Kedua menjaga kerahasiaan data peserta, lead, dan lembaga selama dan sesudah masa kerja sama.</p>');
+    }
+    h += '<div class="ks-ttd"><div><span>Pihak Pertama</span>' + (d.owner_setuju_at ? '<b class="ks-ttd-ok">Disetujui ' + esc(tgl(d.owner_setuju_at)) + '</b>' : '<i>Belum disetujui</i>') + '<b>Abdul Aziez</b></div>' +
+      '<div><span>Pihak Kedua</span><span class="ks-ttd-img" data-ks-ttd="' + esc(d.ttd_path || '') + '"></span>' + (d.staf_setuju_at ? '<small>Disetujui ' + esc(tgl(d.staf_setuju_at)) + '</small>' : '') + '<b>' + esc(nama) + '</b></div></div></div>';
+    return h;
+  }
+  function muatTtd(akar) {
+    var el = akar.querySelectorAll('[data-ks-ttd]');
+    Array.prototype.forEach.call(el, function (x) {
+      var p = x.getAttribute('data-ks-ttd');
+      if (!p) { x.innerHTML = '<i>Belum ada tanda tangan</i>'; return; }
+      sb().storage.from('kesepakatan').createSignedUrl(p, 3600).then(function (r) {
+        if (r.data && r.data.signedUrl) x.innerHTML = '<img alt="Tanda tangan" src="' + esc(r.data.signedUrl) + '">';
+      });
+    });
+  }
+
+  /* ---------- Lembar (modal) ---------- */
+  function lembar(judul, isi) {
+    tutup();
+    var el = document.createElement('div');
+    el.className = 'ks-lapis'; el.id = 'ksLembar';
+    el.innerHTML = '<div class="ks-lembar" role="dialog" aria-modal="true" aria-label="' + esc(judul) + '"><div class="ks-lembar-kepala"><b>' + esc(judul) + '</b>' +
+      '<button type="button" class="ks-tutup" data-ks-tutup aria-label="Tutup">✕</button></div><div class="ks-lembar-isi">' + isi + '</div></div>';
+    document.body.appendChild(el);
+    document.documentElement.classList.add('ks-terkunci');
+    el.addEventListener('click', function (e) { if (e.target === el || e.target.closest('[data-ks-tutup]')) tutup(); });
+    muatTtd(el);
+    return el;
+  }
+  function tutup() { var el = $('ksLembar'); if (el) el.remove(); document.documentElement.classList.remove('ks-terkunci'); }
+  function pesanDi(el, teks, buruk) { var p = el.querySelector('.ks-pesan'); if (p) { p.textContent = teks; p.className = 'ks-pesan' + (buruk ? ' ks-pesan-buruk' : ''); } }
+
+  /* Kecilkan foto tanda tangan sebelum diunggah. */
+  function kecilkan(file) {
+    return new Promise(function (ok, gagal) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var skala = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * skala); c.height = Math.round(img.height * skala);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { b ? ok(b) : gagal(new Error('Foto tidak bisa dibaca')); }, 'image/jpeg', 0.85);
+      };
+      img.onerror = function () { gagal(new Error('File bukan foto')); };
+      img.src = url;
+    });
+  }
+  function unggahTtd(file) {
+    var me = String((window.MTO_ADMIN.user && window.MTO_ADMIN.user.email) || (ST.data && ST.data.staf.email) || '').toLowerCase();
+    return kecilkan(file).then(function (blob) {
+      var path = me + '/ttd-' + Date.now() + '.jpg';
+      return sb().storage.from('kesepakatan').upload(path, blob, { contentType: 'image/jpeg', upsert: false }).then(function (r) {
+        if (r.error) throw new Error('Unggah tanda tangan gagal: ' + r.error.message);
+        return path;
+      });
+    });
+  }
+
+  /* ---------- Staf ---------- */
+  function menunggu() { return ((ST.data && ST.data.dokumen) || []).filter(function (d) { return d.status === 'ditawarkan'; }); }
+  function renderStaf() {
+    var w = $('ksWadah'); if (!w) return;
+    var d = ST.data;
+    renderStrip();
+    if (!d || !d.dokumen || !d.dokumen.length) { w.innerHTML = ''; return; }
+    var n = menunggu().length;
+    w.innerHTML = '<section class="bd-kartu ks-kartu' + (n ? ' ks-kartu-awas' : '') + '" aria-labelledby="ksJudul"><div class="ts-blok-kepala"><h2 class="bd-judul" id="ksJudul">Kesepakatan Anda</h2>' +
+      (n ? '<span class="ts-chip ts-chip-tunda">' + n + ' perlu diisi</span>' : '') + '</div>' +
+      (n ? '<p class="ts-catatan-kecil">Baca, isi, lalu setujui. Siapkan nomor KTP dan foto tanda tangan Anda di kertas putih.</p>' : '') +
+      '<ul class="ks-daftar">' + d.dokumen.map(function (x) {
+        var aksi = x.status === 'ditawarkan' ? (x.jenis === 'kerja' ? 'Isi formulir' : 'Baca & setujui') : 'Lihat';
+        return '<li><div><b>' + esc(JENIS[x.jenis]) + '</b>' + chip(x.status) + (x.catatan_owner && x.status === 'ditawarkan' ? '<small class="ks-revisi">Catatan Owner: ' + esc(x.catatan_owner) + '</small>' : '') + '</div>' +
+          '<button type="button" class="ts-tombol ' + (x.status === 'ditawarkan' ? 'ts-tombol-utama' : 'ts-tombol-kedua') + '" data-ks-buka="' + x.id + '">' + aksi + '</button></li>';
+      }).join('') + '</ul></section>';
+  }
+  function renderStrip() {
+    var el = $('ksStrip');
+    var n = menunggu().length;
+    if (!el) {
+      var main = $('konten'); if (!main || !n) return;
+      el = document.createElement('div'); el.id = 'ksStrip'; el.className = 'ts-strip ts-strip-belum';
+      main.insertBefore(el, main.firstChild);
+    }
+    if (!n || (location.hash || '') === '#tugas') { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = '<span class="ts-strip-teks"><b>' + n + ' kesepakatan kerja menunggu Anda.</b> Isi dan setujui di halaman Tugas.</span><a class="ts-tombol ts-tombol-utama" href="#tugas">Buka</a>';
+  }
+  function bukaStaf(id) {
+    var d = (ST.data.dokumen || []).filter(function (x) { return x.id === id; })[0];
+    if (!d) return;
+    var sesi = ST.data.sesi || [];
+    var bisa = d.status === 'ditawarkan' || d.status === 'diisi';
+    var h = '';
+    if (d.jenis === 'kerja' && bisa) h += formKerja(d, sesi);
+    h += '<details class="ks-baca"' + (d.jenis === 'kerja' && bisa ? '' : ' open') + '><summary>' + (d.jenis === 'kerja' && bisa ? 'Pratinjau surat' : 'Isi kesepakatan') + '</summary>' + isiDokumen(d, sesi) + '</details>';
+    if (bisa) {
+      var ada = ST.data.ttd_path;
+      h += '<div class="ks-form ks-setuju">' +
+        (d.jenis !== 'kerja' ? '<label class="ks-label">Foto tanda tangan di kertas putih</label>' + (ada ? '<label class="ks-cek"><input type="checkbox" name="pakai_lama" checked> Pakai tanda tangan yang sudah saya unggah</label>' : '') : '') +
+        '<input type="file" accept="image/*" capture="environment" name="ttd" class="ks-file"' + (d.jenis === 'kerja' ? ' hidden' : '') + '>' +
+        '<label class="ks-cek ks-cek-utama"><input type="checkbox" name="setuju"> Saya sudah membaca dan menyetujui isi ' + esc(JENIS[d.jenis]) + ' ini.</label>' +
+        '<p class="ks-pesan" role="status"></p>' +
+        '<div class="ks-aksi"><button type="button" class="ts-tombol ts-tombol-kedua" data-ks-tolak="' + d.id + '">Tolak</button>' +
+        '<button type="button" class="ts-tombol ts-tombol-utama ts-tombol-besar" data-ks-kirim="' + d.id + '">Setujui & kirim</button></div></div>';
+    } else {
+      h += '<div class="ks-aksi"><button type="button" class="ts-tombol ts-tombol-kedua" data-ks-cetak>Cetak / simpan PDF</button></div>';
+    }
+    var el = lembar(JENIS[d.jenis], h);
+    el.addEventListener('click', function (e) {
+      var b;
+      if ((b = e.target.closest('[data-ks-kirim]'))) return kirimStaf(d, el, b);
+      if ((b = e.target.closest('[data-ks-tolak]'))) return tolakStaf(d, el);
+      if (e.target.closest('[data-ks-cetak]')) return window.print();
+    });
+    el.addEventListener('change', function (e) {
+      if (e.target.name === 'ttd_kerja' && e.target.files[0]) {
+        var pv = el.querySelector('.ks-pratinjau-ttd'); var u = URL.createObjectURL(e.target.files[0]);
+        if (pv) pv.innerHTML = '<img alt="Pratinjau tanda tangan" src="' + u + '">';
+      }
+    });
+  }
+  function formKerja(d, sesi) {
+    var i = d.isian || {}, s = d.syarat || {}, jp = i.jam_paten || {}, libur = i.libur || [];
+    var grid = '<div class="ks-grid-wrap"><table class="ks-grid"><thead><tr><th></th>' + sesi.map(function (x) {
+      return '<th>' + esc(x.nama) + '<small>' + esc(x.mulai.replace(':', '.')) + '–' + esc(x.selesai.replace(':', '.')) + '</small></th>';
+    }).join('') + '</tr></thead><tbody>';
+    for (var h = 1; h <= 7; h++) {
+      grid += '<tr><th>' + HARI[h] + '</th>' + sesi.map(function (x) {
+        var on = (jp[h] || []).indexOf(x.no) >= 0;
+        return '<td><label class="ks-sel"><input type="checkbox" name="jp" value="' + h + ':' + x.no + '"' + (on ? ' checked' : '') + ' aria-label="' + HARI[h] + ' ' + esc(x.nama) + '"><span></span></label></td>';
+      }).join('') + '</tr>';
+    }
+    grid += '</tbody></table></div>';
+    return '<form class="ks-form" data-ks-form-kerja onsubmit="return false">' +
+      '<p class="ks-langkah">1 · Data diri</p>' +
+      '<label class="ks-label">Nama lengkap sesuai KTP<input type="text" name="nama_ktp" value="' + esc(i.nama_ktp || s.nama_lengkap || '') + '" autocomplete="name" required></label>' +
+      '<label class="ks-label">Nomor KTP (NIK, 16 angka)<input type="text" name="nik" inputmode="numeric" maxlength="20" value="' + esc(i.nik || '') + '" required></label>' +
+      '<label class="ks-label">Alamat sesuai KTP<textarea name="alamat" rows="2" required>' + esc(i.alamat || '') + '</textarea></label>' +
+      '<label class="ks-label">Nomor WhatsApp<input type="tel" name="wa" inputmode="tel" value="' + esc(i.wa || '') + '" required></label>' +
+      '<p class="ks-langkah">2 · Jam paten</p><p class="ts-catatan-kecil">Centang sesi yang Anda sanggupi setiap minggu. Di jam paten Anda wajib hadir; bila berhalangan wajib izin sebelum sesi dimulai. Di luar jam paten boleh bekerja, tercatat sebagai kerja tambahan (bukan lembur).</p>' + grid +
+      '<p class="ks-langkah">3 · Hari libur rutin</p><div class="ks-libur">' + [1, 2, 3, 4, 5, 6, 7].map(function (x) {
+        return '<label class="ks-pil"><input type="checkbox" name="libur" value="' + x + '"' + (libur.indexOf(x) >= 0 ? ' checked' : '') + '><span>' + HARI[x] + '</span></label>';
+      }).join('') + '</div>' +
+      '<p class="ks-langkah">4 · Foto tanda tangan</p><p class="ts-catatan-kecil">Tanda tangan di kertas putih polos dengan pulpen hitam, lalu foto dari atas dengan cahaya terang.</p>' +
+      '<label class="ks-unggah"><input type="file" accept="image/*" capture="environment" name="ttd_kerja"><span class="ks-pratinjau-ttd">' + (d.ttd_path ? '<span data-ks-ttd="' + esc(d.ttd_path) + '"></span>' : '<b>Ambil / pilih foto</b>') + '</span></label>' +
+      '</form>';
+  }
+  function kirimStaf(d, el, tombol) {
+    if (ST.sibuk) return;
+    var setuju = el.querySelector('[name=setuju]');
+    if (!setuju || !setuju.checked) return pesanDi(el, 'Centang pernyataan setuju terlebih dahulu.', true);
+    var isian = { setuju: true }, file = null, pakaiLama = el.querySelector('[name=pakai_lama]');
+    if (d.jenis === 'kerja') {
+      var f = el.querySelector('[data-ks-form-kerja]');
+      isian.nama_ktp = f.nama_ktp.value.trim(); isian.nik = f.nik.value.replace(/\D/g, ''); isian.alamat = f.alamat.value.trim(); isian.wa = f.wa.value.trim();
+      var jp = {};
+      Array.prototype.forEach.call(f.querySelectorAll('[name=jp]:checked'), function (c) { var p = c.value.split(':'); (jp[p[0]] = jp[p[0]] || []).push(Number(p[1])); });
+      isian.jam_paten = jp;
+      isian.libur = Array.prototype.map.call(f.querySelectorAll('[name=libur]:checked'), function (c) { return Number(c.value); });
+      if (isian.nik.length !== 16) return pesanDi(el, 'Nomor KTP harus 16 angka.', true);
+      if (!Object.keys(jp).length) return pesanDi(el, 'Pilih jam paten minimal satu sesi.', true);
+      file = f.ttd_kerja.files[0] || null;
+      if (!file && !d.ttd_path) return pesanDi(el, 'Unggah foto tanda tangan Anda.', true);
+    } else {
+      var inp = el.querySelector('[name=ttd]');
+      file = inp && inp.files[0];
+      if (!file && !(pakaiLama && pakaiLama.checked && ST.data.ttd_path)) {
+        if (inp) inp.hidden = false;
+        return pesanDi(el, 'Unggah foto tanda tangan Anda.', true);
+      }
+    }
+    ST.sibuk = true; tombol.disabled = true; tombol.textContent = 'Mengirim…'; pesanDi(el, '');
+    var jalan = file ? unggahTtd(file) : Promise.resolve(d.ttd_path || ST.data.ttd_path);
+    jalan.then(function (path) { return rpc('ks_isi', { p_id: d.id, p_isian: isian, p_ttd_path: path }); })
+      .then(function (x) { ST.data = x; tutup(); renderStaf(); window.alert(JENIS[d.jenis] + ' terkirim. Menunggu persetujuan Owner.'); })
+      .catch(function (e) { pesanDi(el, e.message, true); tombol.disabled = false; tombol.textContent = 'Setujui & kirim'; })
+      .then(function () { ST.sibuk = false; });
+  }
+  function tolakStaf(d, el) {
+    var alasan = window.prompt('Alasan menolak ' + JENIS[d.jenis] + ':');
+    if (!alasan) return;
+    rpc('ks_tolak', { p_id: d.id, p_alasan: alasan }).then(function (x) { ST.data = x; tutup(); renderStaf(); })
+      .catch(function (e) { pesanDi(el, e.message, true); });
+  }
+
+  /* ---------- Owner ---------- */
+  function templat(jenis, s, varian) {
+    var nama = NAMA_LENGKAP[s.email] || s.nama, posisi = POSISI[s.peran] || 'Admin';
+    if (jenis === 'kerja') return { nama_lengkap: nama, posisi: posisi, mulai: varian === 'trial' ? '2026-12-10' : hariIni() };
+    if (jenis === 'mukafaah' && varian === 'trial') return { nama_lengkap: nama, posisi: posisi, status: 'trial', gaji: 1000000, mulai: '2026-12-10', trial_bulan: 3, selesai: tambahBulan('2026-12-10', 3), target_omzet: 17000000, gaji_setelah: 2000000, bonus_target: 1500000, tanggal_bayar: '' };
+    if (jenis === 'mukafaah') return { nama_lengkap: nama, posisi: posisi, status: 'tetap', gaji: 2000000, mulai: hariIni(), tanggal_bayar: '' };
+    if (jenis === 'bonus') return { nama_lengkap: nama, posisi: posisi, trial: varian === 'trial', target_omzet: 17000000, bonus: 1500000, catatan: '' };
+    if (jenis === 'kontrak') { var m = hariIni(); return { nama_lengkap: nama, posisi: posisi, mulai: m, lama_bulan: 12, selesai: tambahBulan(m, 12), gaji: 2000000 }; }
+    return {};
+  }
+  var FIELD = {
+    nama_lengkap: ['Nama lengkap', 'text'], posisi: ['Posisi', 'text'], mulai: ['Tanggal mulai', 'date'],
+    gaji: ["Mukafa'ah per bulan (Rp)", 'number'], trial_bulan: ['Lama trial (bulan)', 'number'], selesai: ['Tanggal selesai', 'date'],
+    target_omzet: ['Target omzet closing per bulan (Rp)', 'number'], gaji_setelah: ["Mukafa'ah pokok setelah lulus trial (Rp)", 'number'],
+    bonus_target: ['Bonus saat target tercapai (Rp)', 'number'], bonus: ['Bonus per bulan target tercapai (Rp)', 'number'],
+    tanggal_bayar: ['Tanggal pembayaran tiap bulan (mis. 1 atau 25)', 'text'], lama_bulan: ['Lama kerja sama (bulan)', 'number'], catatan: ['Catatan tambahan', 'text']
+  };
+  function renderOwner() {
+    var w = $('ksWadah'); if (!w) return;
+    var d = ST.owner;
+    if (!d) { w.innerHTML = ''; return; }
+    w.innerHTML = '<section class="bd-kartu ks-kartu" aria-labelledby="ksJudulOwner"><div class="ts-blok-kepala"><h2 class="bd-judul" id="ksJudulOwner">Kesepakatan staf</h2></div>' +
+      '<p class="ts-catatan-kecil">Tawarkan kesepakatan, staf mengisi dan menyetujui dari akunnya, lalu Bapak setujui. Jam paten dari Surat Kesepakatan Kerja otomatis dipakai absen per sesi.</p>' +
+      d.staf.map(function (s) {
+        var dok = s.dokumen || [];
+        var perlu = dok.filter(function (x) { return x.status === 'diisi'; }).length;
+        return '<div class="ks-orang"><div class="ks-orang-kepala"><b>' + esc(NAMA_LENGKAP[s.email] || s.nama) + '</b><span>' + esc(POSISI[s.peran] || 'Staf') + '</span>' +
+          (perlu ? '<span class="ts-chip ts-chip-jalan">' + perlu + ' menunggu Bapak</span>' : '') + '</div>' +
+          (dok.length ? '<ul class="ks-daftar">' + dok.map(function (x) {
+            return '<li><div><b>' + esc(JENIS[x.jenis]) + '</b>' + chip(x.status) + (x.alasan_tolak ? '<small class="ks-revisi">Alasan: ' + esc(x.alasan_tolak) + '</small>' : '') + '</div>' +
+              '<button type="button" class="ts-tombol ' + (x.status === 'diisi' ? 'ts-tombol-utama' : 'ts-tombol-kedua') + '" data-ks-lihat="' + x.id + '" data-ks-email="' + esc(s.email) + '">' + (x.status === 'diisi' ? 'Periksa' : 'Lihat') + '</button></li>';
+          }).join('') + '</ul>' : '<p class="ts-catatan-kecil">Belum ada kesepakatan.</p>') +
+          '<button type="button" class="ts-tautan ts-tautan-tombol" data-ks-tawar="' + esc(s.email) + '">+ Tawarkan kesepakatan</button></div>';
+      }).join('') + '</section>';
+  }
+  function cariStaf(email) { return (ST.owner.staf || []).filter(function (s) { return s.email === email; })[0]; }
+  function bukaTawar(email) {
+    var s = cariStaf(email);
+    var h = '<form class="ks-form" data-ks-tawar-form onsubmit="return false"><p class="ks-langkah">Untuk ' + esc(NAMA_LENGKAP[s.email] || s.nama) + '</p>' +
+      '<label class="ks-label">Jenis kesepakatan<select name="pilih">' +
+      '<option value="kerja|">Surat Kesepakatan Kerja (jam paten, KTP, tanda tangan)</option>' +
+      '<option value="mukafaah|trial">Mukafa\'ah · masa trial</option><option value="mukafaah|tetap">Mukafa\'ah · karyawan tetap</option>' +
+      '<option value="bonus|trial">Bonus · setelah lulus trial</option><option value="bonus|tetap">Bonus · karyawan tetap</option>' +
+      '<option value="kontrak|">Perjanjian Kerja Sama (kontrak)</option></select></label><div data-ks-field></div>' +
+      '<p class="ks-pesan" role="status"></p><div class="ks-aksi"><button type="button" class="ts-tombol ts-tombol-kedua" data-ks-pratinjau>Pratinjau</button><button type="button" class="ts-tombol ts-tombol-utama ts-tombol-besar" data-ks-kirim-tawar>Tawarkan ke staf</button></div><div data-ks-pv></div></form>';
+    var el = lembar('Tawarkan kesepakatan', h);
+    var f = el.querySelector('form');
+    function isiField() {
+      var p = f.pilih.value.split('|'), t = templat(p[0], s, p[1]);
+      f.querySelector('[data-ks-field]').innerHTML = Object.keys(t).filter(function (k) { return FIELD[k]; }).map(function (k) {
+        return '<label class="ks-label">' + esc(FIELD[k][0]) + '<input type="' + FIELD[k][1] + '" name="f_' + k + '" value="' + esc(t[k]) + '"></label>';
+      }).join('') + (t.trial !== undefined ? '<input type="hidden" name="f_trial" value="' + (t.trial ? '1' : '') + '">' : '') + (t.status ? '<input type="hidden" name="f_status" value="' + esc(t.status) + '">' : '');
+      f.querySelector('[data-ks-pv]').innerHTML = '';
+    }
+    function baca() {
+      var p = f.pilih.value.split('|'), syarat = {};
+      Array.prototype.forEach.call(f.querySelectorAll('[name^=f_]'), function (x) {
+        var k = x.name.slice(2), v = x.value;
+        if (k === 'trial') v = !!v; else if (x.type === 'number') v = v === '' ? null : Number(v);
+        syarat[k] = v;
+      });
+      if (syarat.mulai && syarat.trial_bulan && p[0] === 'mukafaah') syarat.selesai = syarat.selesai || tambahBulan(syarat.mulai, syarat.trial_bulan);
+      if (syarat.mulai && syarat.lama_bulan && p[0] === 'kontrak') syarat.selesai = tambahBulan(syarat.mulai, syarat.lama_bulan);
+      return { jenis: p[0], syarat: syarat };
+    }
+    isiField();
+    f.pilih.addEventListener('change', isiField);
+    el.addEventListener('click', function (e) {
+      if (e.target.closest('[data-ks-pratinjau]')) {
+        var b = baca();
+        f.querySelector('[data-ks-pv]').innerHTML = isiDokumen({ jenis: b.jenis, syarat: b.syarat, isian: {}, dibuat_at: new Date().toISOString() }, ST.owner.sesi);
+        muatTtd(el);
+      }
+      var t = e.target.closest('[data-ks-kirim-tawar]');
+      if (t) {
+        var x = baca(); t.disabled = true;
+        rpc('ks_owner_tawarkan', { p_email: email, p_jenis: x.jenis, p_syarat: x.syarat })
+          .then(function (d) { ST.owner = d; tutup(); renderOwner(); })
+          .catch(function (er) { t.disabled = false; pesanDi(el, er.message, true); });
+      }
+    });
+  }
+  function bukaOwner(id, email) {
+    var s = cariStaf(email), d = (s.dokumen || []).filter(function (x) { return x.id === id; })[0];
+    if (!d) return;
+    var h = isiDokumen(d, ST.owner.sesi);
+    h += '<p class="ks-pesan" role="status"></p><div class="ks-aksi">';
+    if (d.status === 'diisi') h += '<button type="button" class="ts-tombol ts-tombol-kedua" data-ks-revisi>Minta revisi</button><button type="button" class="ts-tombol ts-tombol-utama ts-tombol-besar" data-ks-setujui>Setujui</button>';
+    h += '<button type="button" class="ts-tombol ts-tombol-kedua" data-ks-cetak>Cetak / PDF</button>';
+    if (d.status !== 'berlaku') h += '<button type="button" class="ts-tombol ts-tombol-kedua" data-ks-batal>Batalkan</button>';
+    h += '</div>';
+    var el = lembar(JENIS[d.jenis] + ' · ' + (NAMA_LENGKAP[s.email] || s.nama), h);
+    el.addEventListener('click', function (e) {
+      var tindak = null;
+      if (e.target.closest('[data-ks-setujui]')) tindak = rpc('ks_owner_putus', { p_id: id, p_setuju: true, p_catatan: null });
+      else if (e.target.closest('[data-ks-revisi]')) { var c = window.prompt('Catatan revisi untuk staf:'); if (!c) return; tindak = rpc('ks_owner_putus', { p_id: id, p_setuju: false, p_catatan: c }); }
+      else if (e.target.closest('[data-ks-batal]')) { if (!window.confirm('Batalkan kesepakatan ini?')) return; tindak = rpc('ks_owner_batal', { p_id: id }); }
+      else if (e.target.closest('[data-ks-cetak]')) return window.print();
+      if (tindak) tindak.then(function (x) { ST.owner = x; tutup(); renderOwner(); }).catch(function (er) { pesanDi(el, er.message, true); });
+    });
+  }
+
+  /* ---------- Pasang ---------- */
+  function pasangWadah() {
+    if ($('ksWadah')) return true;
+    var hal = $('tsHalaman'); if (!hal || !hal.parentNode) return false;
+    var w = document.createElement('div'); w.id = 'ksWadah'; w.className = 'adm-dash-wrap bd-wrap ks-wadah';
+    hal.parentNode.insertBefore(w, hal.nextSibling);
+    w.addEventListener('click', function (e) {
+      var b;
+      if ((b = e.target.closest('[data-ks-buka]'))) return bukaStaf(Number(b.getAttribute('data-ks-buka')));
+      if ((b = e.target.closest('[data-ks-tawar]'))) return bukaTawar(b.getAttribute('data-ks-tawar'));
+      if ((b = e.target.closest('[data-ks-lihat]'))) return bukaOwner(Number(b.getAttribute('data-ks-lihat')), b.getAttribute('data-ks-email'));
+    });
+    return true;
+  }
+  function muat() {
+    if (!pasangWadah()) return;
+    if (owner()) rpc('ks_owner_daftar').then(function (d) { ST.owner = d; renderOwner(); }).catch(function () { /* belum tersedia */ });
+    else rpc('ks_saya').then(function (d) { ST.data = d; renderStaf(); }).catch(function () { /* bukan staf */ });
+  }
+  var coba = 0;
+  (function tunggu() {
+    if (window.MTO_ADMIN && window.MTO_ADMIN.sb && window.MTO_ADMIN.peran) {
+      muat();
+      window.addEventListener('hashchange', function () { if (!owner()) renderStrip(); if ((location.hash || '') === '#tugas') muat(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutup(); });
+      return;
+    }
+    if (++coba > 150) return;
+    setTimeout(tunggu, 200);
+  })();
+})();

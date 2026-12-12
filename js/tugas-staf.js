@@ -505,9 +505,10 @@
         kanan = '<span class="ts-chip ts-chip-ok">✓ Selesai</span>';
       }
       else if (k === 'buka') { ket = 'Sudah waktunya'; kanan = '<button type="button" class="ts-tombol ts-tombol-utama" data-ts-sesi-masuk="' + x.no + '">Mulai sesi</button>'; }
-      else if (k === 'lewat') { ket = 'Tidak diabsen'; kanan = '<span class="ts-chip ts-chip-hambat">Terlewat</span>'; }
+      else if (k === 'lewat') { var wajib = !d.punya_paten || x.paten; ket = wajib ? 'Tidak diabsen' : 'Bukan jam paten'; kanan = wajib ? '<span class="ts-chip ts-chip-hambat">Terlewat</span>' : '<span class="ts-chip ts-chip-kosong">Bukan jam paten</span>'; }
       else { ket = 'Bisa dimulai 15 menit sebelumnya'; kanan = '<span class="ts-chip ts-chip-kosong">Mulai ' + esc(jamTitik(x.mulai)) + '</span>'; }
-      return '<li class="ts-sesi-item ts-sesi-' + k + '"><div><b>' + esc(x.nama) + '</b> <span class="ts-waktu">' + esc(rentang) + '</span><small>' + ket + '</small></div>' + kanan + '</li>';
+      var label = d.punya_paten ? (x.paten ? ' <span class="ts-chip ts-chip-jalan">Jam paten</span>' : ' <span class="ts-chip ts-chip-kosong">Tambahan, bukan lembur</span>') : '';
+      return '<li class="ts-sesi-item ts-sesi-' + k + '"><div><b>' + esc(x.nama) + '</b> <span class="ts-waktu">' + esc(rentang) + '</span>' + label + '<small>' + ket + '</small></div>' + kanan + '</li>';
     }).join('') + '</ul></section>';
     return h;
   }
@@ -810,7 +811,16 @@
       return '<span class="ts-chip ts-chip-' + (lewat ? 'hambat' : 'kosong') + '">' + esc(x.nama) + (lewat ? ' · tidak absen' : ' ' + esc(jamTitik(x.mulai))) + '</span>';
     }).join('');
     var menit = Math.round(ms / 60000);
-    return '<div class="ts-absen-baris ts-sesi-rekap"><span class="ts-catatan-kecil">Sesi kerja · total ' + esc(menit ? durasiTeks(menit) : '0 mnt') + '</span>' + isi + '</div>';
+    var kunci = 'pv:' + String(s.email || '').toLowerCase(), buka = !!ST.buka[kunci], pv = '';
+    if (buka) {
+      var simpan = ST.sesi, simpanSel = SELISIH_JAM;
+      aturSesi(r);
+      pv = '<div class="ts-pratinjau"><span class="ts-pratinjau-label">Pratinjau: yang dilihat ' + esc(s.nama) + ' di akunnya</span>' + kartuSesi() +
+        '<p class="ts-catatan-kecil">Tombol Mulai sesi dan Selesai sesi hanya bisa ditekan dari akun ' + esc(s.nama) + ' sendiri, karena absen tercatat atas nama akun yang login.</p></div>';
+      ST.sesi = simpan; SELISIH_JAM = simpanSel;
+    }
+    return '<div class="ts-absen-baris ts-sesi-rekap"><span class="ts-catatan-kecil">Sesi kerja · total ' + esc(menit ? durasiTeks(menit) : '0 mnt') + '</span>' + isi +
+      '<button type="button" class="ts-tautan ts-tautan-tombol" data-ts-pv="' + esc(kunci) + '">' + (buka ? 'Tutup pratinjau' : 'Lihat tampilan admin') + '</button></div>' + pv;
   }
   function blokMenunggu() {
     var daftar = ST.pengajuanMenunggu || [];
@@ -1151,6 +1161,7 @@
     w.setAttribute('data-ts-event', '1');
     w.addEventListener('click', function (e) {
       var b;
+      if ((b = e.target.closest('[data-ts-pv]'))) { var kp = b.getAttribute('data-ts-pv'); ST.buka[kp] = !ST.buka[kp]; return renderRekap(); }
       if (klikSesi(e)) return;
       if ((b = e.target.closest('[data-ts-masuk]'))) return absenMasuk(b);
       if ((b = e.target.closest('[data-ts-pulang]'))) return absenPulang(b);
