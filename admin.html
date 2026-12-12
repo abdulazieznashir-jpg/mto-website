@@ -1728,7 +1728,7 @@
         </section>
         <section class="bd-kartu ob-kartu" aria-labelledby="obJudulLinkTim">
           <h2 class="bd-judul" id="obJudulLinkTim">Link pendaftaran tim</h2>
-          <p class="ob-catatan">Kirim link ini ke calon tim. Siapa pun yang daftar lewat link ini otomatis masuk dengan peran tersebut, bukan sebagai murid. Ganti link bila sudah tidak dipakai atau tersebar ke orang lain.</p>
+          <p class="ob-catatan">Kirim link ini ke tim dan guru. Siapa pun yang daftar lewat link ini otomatis masuk dengan peran tersebut, bukan sebagai murid. Guru memilih namanya sendiri, lalu murid dan jadwalnya tersambung. Ganti link bila sudah tidak dipakai atau tersebar ke orang lain.</p>
           <div id="obLinkTim"><p class="bd-kosong">Memuat…</p></div>
           <p class="ob-rot-pesan" id="obLinkTimPesan" role="status"></p>
         </section>
@@ -6115,7 +6115,7 @@
     });
   }
   /* Link pendaftaran tim per peran (kode rahasia di link; Owner bisa ganti/matikan) */
-  var NAMA_PERAN_TIM = { dealmaker: 'Deal Maker', hrd: 'HRD' };
+  var NAMA_PERAN_TIM = { dealmaker: 'Deal Maker', hrd: 'HRD', guru: 'Guru' };
   function linkTim(x) { return window.location.origin + '/login-' + x.peran + '?kode=' + x.kode; }
   function renderLinkTim(list) {
     var box = document.getElementById('obLinkTim'); if (!box) return;
@@ -6125,7 +6125,7 @@
       var baris = obEl('div', 'ob-tim' + (x.aktif ? '' : ' libur'));
       var kepala = obEl('div', 'ob-tim-kepala');
       kepala.appendChild(obEl('b', '', NAMA_PERAN_TIM[x.peran] || x.peran));
-      kepala.appendChild(obEl('small', '', (x.aktif ? 'Aktif' : 'Dimatikan') + ' · ' + (Number(x.jumlah) || 0) + ' orang terdaftar'));
+      kepala.appendChild(obEl('small', '', (x.aktif ? 'Aktif' : 'Dimatikan') + ' · ' + (x.peran === 'guru' ? (Number(x.jumlah) || 0) + ' dari ' + (Number(x.total) || 0) + ' guru sudah punya akun' : (Number(x.jumlah) || 0) + ' orang terdaftar')));
       baris.appendChild(kepala);
       var url = linkTim(x);
       baris.appendChild(obEl('code', 'ob-tim-url', url));
@@ -6141,7 +6141,9 @@
           else window.prompt('Salin link ini:', url);
         }, true);
         tombol('Kirim via WA', function () {
-          var teks = 'Assalamu\u2019alaikum. Silakan daftar akun tim Mahkota Tahfizh Online sebagai ' + (NAMA_PERAN_TIM[x.peran] || x.peran) + ' lewat link ini:\n' + url;
+          var teks = x.peran === 'guru'
+            ? 'Assalamu\u2019alaikum Ustadz/Ustadzah. Silakan buat akun guru Mahkota Tahfizh Online lewat link ini, lalu pilih nama Antum. Murid dan jadwal Antum langsung tersambung:\n' + url
+            : 'Assalamu\u2019alaikum. Silakan daftar akun tim Mahkota Tahfizh Online sebagai ' + (NAMA_PERAN_TIM[x.peran] || x.peran) + ' lewat link ini:\n' + url;
           window.open('https://wa.me/?text=' + encodeURIComponent(teks), '_blank', 'noopener');
         });
       }

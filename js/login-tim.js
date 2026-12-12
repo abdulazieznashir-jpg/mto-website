@@ -1,4 +1,5 @@
-/* Daftar / masuk akun TIM (HRD, Quality Control, Deal Maker). Bukan untuk murid.
+/* Daftar / masuk akun TIM (HRD, Deal Maker) dan GURU. Bukan untuk murid.
+ * Guru: memilih namanya dari daftar pengajar; akun disambungkan ke data pengajar itu (RPC tim_gabung_guru).
  * Link berisi kode rahasia dari Owner: login-hrd?kode=XXXX. Akun yang daftar lewat link ini
  * otomatis menjadi staf dengan peran tersebut (RPC tim_gabung). Halaman ini tidak pernah membuat data murid. */
 (function () {
@@ -7,6 +8,9 @@
   var SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';
   var PERAN = document.body.getAttribute('data-peran');
   var NAMA_PERAN = document.body.getAttribute('data-nama-peran');
+  var GURU = PERAN === 'guru';
+  var SEBUTAN = GURU ? 'guru' : 'tim ' + NAMA_PERAN;
+  var kunciDipilih = '';
   var kode = (new URLSearchParams(window.location.search).get('kode') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   var kodeOk = false;
   var mode = 'daftar';
@@ -45,6 +49,7 @@
     var wa = document.querySelector('input[name="wa"]');
     if (wa) wa.closest('.fld').classList.toggle('hidden', m !== 'daftar');
     $('btnKirim').textContent = m === 'daftar' ? 'Daftar' : 'Masuk';
+    var hg = $('fldHintGuru'); if (hg) hg.classList.toggle('hidden', m !== 'daftar');
     $('lupaLink').classList.toggle('hidden', m !== 'masuk');
     document.querySelector('input[name="password"]').setAttribute('autocomplete', m === 'daftar' ? 'new-password' : 'current-password');
     note('');
@@ -55,7 +60,17 @@
     if (sedangProses) return;
     sedangProses = true;
     var meta = (user && user.user_metadata) || {};
-    var lanjut = kodeOk
+    var lanjut = GURU
+      ? (kodeOk
+          ? sb.rpc('tim_gabung_guru', { p_kode: kode, p_kunci: kunciDipilih || meta.guru_kunci || '' }).then(function (r) {
+              if (r.error) throw r.error;
+              return r.data && r.data.tujuan;
+            })
+          : sb.rpc('profil_pengajar_saya').then(function (r) {
+              if (r && r.data && r.data.is_pengajar) return 'profil.html';
+              throw new Error('Akun ini belum tersambung sebagai guru. Minta link pendaftaran guru ke Owner, lalu buka link itu.');
+            }))
+      : kodeOk
       ? sb.rpc('tim_gabung', { p_peran: PERAN, p_kode: kode, p_nama: meta.nama || '', p_wa: meta.wa || null }).then(function (r) {
           if (r.error) throw r.error;
           return r.data && r.data.tujuan;
@@ -64,7 +79,7 @@
           var st = r && r.data && r.data.staf;
           if (st && st.peran === PERAN) return PERAN === 'dealmaker' ? 'admin.html' : 'hrd.html';
           if (st) return st.peran === 'hrd' || st.peran === 'qc' ? 'hrd.html' : 'admin.html';
-          throw new Error('Akun ini belum terdaftar sebagai tim ' + NAMA_PERAN + '. Minta link pendaftaran ke Owner, lalu buka link itu.');
+          throw new Error('Akun ini belum terdaftar sebagai ' + SEBUTAN + '. Minta link pendaftaran ke Owner, lalu buka link itu.');
         });
     lanjut.then(function (tujuan) {
       window.location.replace(tujuan || 'admin.html');
@@ -80,6 +95,11 @@
     var email = (f.email.value || '').trim().toLowerCase();
     var pass = f.password.value || '';
     var nama = (f.nama.value || '').trim();
+    if (GURU && f.kunci) {
+      kunciDipilih = f.kunci.value || '';
+      nama = kunciDipilih ? f.kunci.options[f.kunci.selectedIndex].text : '';
+      if (mode === 'daftar' && !kunciDipilih) { note('Pilih nama Anda di daftar guru.', true); return; }
+    }
     var wa = f.wa ? (f.wa.value || '').trim() : '';
     if (mode === 'daftar') {
       if (!kodeOk) { note('Link pendaftaran tidak berlaku. Minta link terbaru ke Owner.', true); return; }
@@ -94,7 +114,7 @@
     if (mode === 'daftar') {
       sb.auth.signUp({
         email: email, password: pass,
-        options: { data: { nama: nama, wa: wa, tim_peran: PERAN }, emailRedirectTo: window.location.origin + window.location.pathname + '?kode=' + kode }
+        options: { data: GURU ? { nama: nama, guru_kunci: kunciDipilih, tim_peran: 'guru' } : { nama: nama, wa: wa, tim_peran: PERAN }, emailRedirectTo: window.location.origin + window.location.pathname + '?kode=' + kode }
       }).then(function (r) {
         selesai();
         if (r.error) { note(pesanError(r.error), true); return; }
@@ -111,6 +131,15 @@
     }
   }
 
+  function muatNamaGuru() {
+    var sel = document.querySelector('select[name="kunci"]'); if (!sel) return;
+    sb.rpc('tim_guru_nama', { p_kode: kode }).then(function (r) {
+      var list = (!r.error && r.data) || [];
+      sel.innerHTML = '';
+      var o = document.createElement('option'); o.value = ''; o.textContent = list.length ? 'Pilih nama Anda' : 'Semua guru sudah punya akun'; sel.appendChild(o);
+      list.forEach(function (x) { var op = document.createElement('option'); op.value = x.kunci; op.textContent = x.nama; sel.appendChild(op); });
+    });
+  }
   function mulai() {
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     $('tabDaftar').addEventListener('click', function () { setMode('daftar'); });
@@ -128,9 +157,10 @@
         setMode('masuk');
         $('lgSub').textContent = kode
           ? 'Link pendaftaran ini sudah tidak berlaku. Minta link terbaru ke Owner. Tim yang sudah terdaftar tetap bisa masuk di bawah.'
-          : 'Masuk dengan akun tim Anda. Untuk mendaftar, minta link pendaftaran ke Owner.';
+          : 'Masuk dengan akun ' + SEBUTAN + ' Anda. Untuk mendaftar, minta link pendaftaran ke Owner.';
       } else {
         setMode('daftar');
+        if (GURU) muatNamaGuru();
       }
       sb.auth.onAuthStateChange(function (event, session) {
         if (!session || !session.user) return;
@@ -138,7 +168,7 @@
         if (event === 'INITIAL_SESSION') {
           /* Browser ini sudah masuk dengan akun lain: tanya dulu, jangan langsung diubah jadi akun tim */
           if (dariEmail || !kodeOk) return setelahMasuk(session.user);
-          info('Anda sedang masuk', 'Browser ini sedang masuk sebagai ' + session.user.email + '. Daftarkan akun ini sebagai tim ' + NAMA_PERAN + '?', true, true);
+          info('Anda sedang masuk', 'Browser ini sedang masuk sebagai ' + session.user.email + '. Daftarkan akun ini sebagai ' + SEBUTAN + '?', true, true);
           $('btnGabung').onclick = function () { setelahMasuk(session.user); };
         }
       });

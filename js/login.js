@@ -112,7 +112,10 @@
     };
     sb.rpc('absen_status_saya').then(function (x) {
       var st = x && x.data && x.data.staf;
-      if (!st) return keProfil();
+      /* Guru: langsung ke profil (tampilan guru), tidak dibuatkan data murid */
+      if (!st) return sb.rpc('profil_pengajar_saya').then(function (g) {
+        if (g && g.data && g.data.is_pengajar) window.location.replace('profil.html'); else keProfil();
+      }, keProfil);
       window.location.replace((st.peran === 'hrd' || st.peran === 'qc') ? 'hrd.html' : (st.peran === 'dealmaker' ? 'admin.html' : 'admin.html#tugas'));
     }, keProfil);
   }
