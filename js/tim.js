@@ -153,7 +153,7 @@
       $('tmForm').addEventListener('submit', buat);
       pilihPeran('guru');
       muat().catch(function (er) {
-        pesan('tmStatus', /Owner/.test(er.message) ? 'Halaman ini khusus Owner.' : 'Data belum bisa dimuat: ' + er.message, true);
+        pesan('tmStatus', /Owner|Pembina/.test(er.message) ? 'Halaman ini khusus Pembina.' : 'Data belum bisa dimuat: ' + er.message, true);
       });
     });
   }

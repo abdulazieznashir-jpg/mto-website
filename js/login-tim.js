@@ -76,7 +76,7 @@
             })
           : sb.rpc('profil_pengajar_saya').then(function (r) {
               if (r && r.data && r.data.is_pengajar) return 'profil.html';
-              throw new Error('Akun ini belum tersambung sebagai guru. Minta link pendaftaran guru ke Owner, lalu buka link itu.');
+              throw new Error('Akun ini belum tersambung sebagai guru. Minta link pendaftaran guru ke Pembina, lalu buka link itu.');
             }))
       : kodeOk
       ? sb.rpc('tim_gabung', { p_peran: PERAN, p_kode: kode, p_nama: meta.nama || '', p_wa: meta.wa || null }).then(function (r) {
@@ -87,7 +87,7 @@
           var st = r && r.data && r.data.staf;
           if (st && st.peran === PERAN) return PERAN === 'dealmaker' ? 'admin.html' : 'hrd.html';
           if (st) return st.peran === 'hrd' || st.peran === 'qc' ? 'hrd.html' : 'admin.html';
-          throw new Error('Akun ini belum terdaftar sebagai ' + SEBUTAN + '. Minta link pendaftaran ke Owner, lalu buka link itu.');
+          throw new Error('Akun ini belum terdaftar sebagai ' + SEBUTAN + '. Minta link pendaftaran ke Pembina, lalu buka link itu.');
         });
     lanjut.then(function (tujuan) {
       window.location.replace(tujuan || 'admin.html');
@@ -111,7 +111,7 @@
     }
     var wa = f.wa ? (f.wa.value || '').trim() : '';
     if (mode === 'daftar') {
-      if (!kodeOk && !undangOk) { note('Link pendaftaran tidak berlaku. Minta link terbaru ke Owner.', true); return; }
+      if (!kodeOk && !undangOk) { note('Link pendaftaran tidak berlaku. Minta link terbaru ke Pembina.', true); return; }
       if (nama.length < 2) { note('Tulis nama lengkap Anda.', true); return; }
       if (f.wa && wa.replace(/\D/g, '').length < 9) { note('Tulis nomor WhatsApp yang aktif.', true); return; }
     }
@@ -176,10 +176,10 @@
         $('tabWrap').classList.add('hidden');
         setMode('masuk');
         $('lgSub').textContent = undang
-          ? (undangAlasan === 'dipakai' ? 'Undangan ini sudah dipakai untuk membuat akun. Silakan masuk di bawah.' : 'Link undangan ini sudah tidak berlaku. Minta link baru ke Owner. Tim yang sudah terdaftar tetap bisa masuk di bawah.')
+          ? (undangAlasan === 'dipakai' ? 'Undangan ini sudah dipakai untuk membuat akun. Silakan masuk di bawah.' : 'Link undangan ini sudah tidak berlaku. Minta link baru ke Pembina. Tim yang sudah terdaftar tetap bisa masuk di bawah.')
           : kode
-          ? 'Link pendaftaran ini sudah tidak berlaku. Minta link terbaru ke Owner. Tim yang sudah terdaftar tetap bisa masuk di bawah.'
-          : 'Masuk dengan akun ' + SEBUTAN + ' Anda. Untuk mendaftar, minta link pendaftaran ke Owner.';
+          ? 'Link pendaftaran ini sudah tidak berlaku. Minta link terbaru ke Pembina. Tim yang sudah terdaftar tetap bisa masuk di bawah.'
+          : 'Masuk dengan akun ' + SEBUTAN + ' Anda. Untuk mendaftar, minta link pendaftaran ke Pembina.';
       } else {
         setMode('daftar');
         if (GURU && !undangOk) muatNamaGuru();

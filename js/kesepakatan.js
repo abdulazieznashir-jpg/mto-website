@@ -13,7 +13,7 @@
     pilihan: 'Pembaruan Akad Kerja'
   };
   var STATUS = {
-    ditawarkan: ['Menunggu diisi staf', 'tunda'], diisi: ['Menunggu persetujuan Owner', 'jalan'],
+    ditawarkan: ['Menunggu diisi staf', 'tunda'], diisi: ['Menunggu persetujuan Pembina', 'jalan'],
     berlaku: ['Berlaku', 'ok'], ditolak: ['Ditolak staf', 'hambat']
   };
   var HARI = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 'Ahad'];
@@ -147,7 +147,7 @@
         return '<label class="ks-pilih-opsi"><input type="radio" name="opsi" value="' + esc(o.id) + '"' + (satu || String(i.opsi || '') === String(o.id) ? ' checked' : '') + '>' +
           '<span><b>' + esc(o.judul) + ' · ' + esc(rupiah(o.mukafaah)) + '/bulan' + (o.tanggal_bayar ? ', disalurkan tiap tanggal ' + esc(o.tanggal_bayar) : '') + '</b><small>' + esc(o.ringkas || '') + '</small></span></label>';
       }).join('') +
-      '<label class="ks-label">Catatan atau pertanyaan untuk Owner (boleh dikosongkan)<textarea name="catatan_staf" rows="2">' + esc(i.catatan_staf || '') + '</textarea></label></div>';
+      '<label class="ks-label">Catatan atau pertanyaan untuk Pembina (boleh dikosongkan)<textarea name="catatan_staf" rows="2">' + esc(i.catatan_staf || '') + '</textarea></label></div>';
   }
   function muatTtd(akar) {
     var el = akar.querySelectorAll('[data-ks-ttd]');
@@ -216,7 +216,7 @@
       (n ? '<p class="ts-catatan-kecil">Baca, isi, lalu setujui. Siapkan nomor KTP dan foto tanda tangan Anda di kertas putih.</p>' : '') +
       '<ul class="ks-daftar">' + d.dokumen.map(function (x) {
         var aksi = x.status === 'ditawarkan' ? (x.jenis === 'kerja' ? 'Isi formulir' : x.jenis === 'pilihan' && ((x.syarat || {}).opsi || []).length > 1 ? 'Pilih & setujui' : 'Baca & setujui') : 'Lihat';
-        return '<li><div><b>' + esc(JENIS[x.jenis]) + '</b>' + chip(x.status) + (x.catatan_owner && x.status === 'ditawarkan' ? '<small class="ks-revisi">Catatan Owner: ' + esc(x.catatan_owner) + '</small>' : '') + '</div>' +
+        return '<li><div><b>' + esc(JENIS[x.jenis]) + '</b>' + chip(x.status) + (x.catatan_owner && x.status === 'ditawarkan' ? '<small class="ks-revisi">Catatan Pembina: ' + esc(x.catatan_owner) + '</small>' : '') + '</div>' +
           '<button type="button" class="ts-tombol ' + (x.status === 'ditawarkan' ? 'ts-tombol-utama' : 'ts-tombol-kedua') + '" data-ks-buka="' + x.id + '">' + aksi + '</button></li>';
       }).join('') + '</ul></section>';
   }
@@ -327,7 +327,7 @@
     ST.sibuk = true; tombol.disabled = true; tombol.textContent = 'Mengirim…'; pesanDi(el, '');
     var jalan = file ? unggahTtd(file) : Promise.resolve(d.ttd_path || ST.data.ttd_path);
     jalan.then(function (path) { return rpc('ks_isi', { p_id: d.id, p_isian: isian, p_ttd_path: path }); })
-      .then(function (x) { ST.data = x; tutup(); renderStaf(); window.alert(JENIS[d.jenis] + ' terkirim. Menunggu persetujuan Owner.'); })
+      .then(function (x) { ST.data = x; tutup(); renderStaf(); window.alert(JENIS[d.jenis] + ' terkirim. Menunggu persetujuan Pembina.'); })
       .catch(function (e) { pesanDi(el, e.message, true); tombol.disabled = false; tombol.textContent = 'Setujui & kirim'; })
       .then(function () { ST.sibuk = false; });
   }

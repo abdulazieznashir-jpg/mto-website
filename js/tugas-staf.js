@@ -585,14 +585,14 @@
     var info = '<span class="ts-absen-jadwal">' + esc(teksJadwal(j)) + (j ? ' · ' + esc(teksLibur(j.libur_rutin)) : '') + '</span>';
     var isi, tombol = '';
     if (!a || !a.masuk_at) {
-      var ket = 'Jadwal masuk belum diatur Owner. Jam absen tetap tercatat.';
+      var ket = 'Jadwal masuk belum diatur Pembina. Jam absen tetap tercatat.';
       if (s && s.libur_hari_ini) ket = 'Hari ini jadwal libur Anda. Kalau tetap bekerja, absen tetap dicatat.';
       else if (j && j.jam_masuk) {
         var m = menitDariJadwal(s.tanggal, j.jam_masuk), tol = j.toleransi == null ? 5 : j.toleransi;
         ket = m < -tol ? 'Masih ' + durasiTeks(m) + ' sebelum jadwal masuk. Absen sekarang tercatat lebih awal ' + durasiTeks(m) + '.'
           : (m > tol ? 'Jadwal masuk sudah lewat ' + durasiTeks(m) + '. Absen sekarang tercatat terlambat.' : 'Sekarang waktunya masuk. Absen sekarang tercatat tepat waktu.');
       }
-      if (a && KODE_IZIN[a.kode]) ket = 'Hari ini tercatat ' + KODE_IZIN[a.kode].toLowerCase() + ' (disetujui Owner). Kalau tetap bekerja, absen masuk tetap bisa dicatat.';
+      if (a && KODE_IZIN[a.kode]) ket = 'Hari ini tercatat ' + KODE_IZIN[a.kode].toLowerCase() + ' (disetujui Pembina). Kalau tetap bekerja, absen masuk tetap bisa dicatat.';
       isi = '<b>Belum absen</b><span>' + esc(ket) + '</span>' + info;
       tombol = '<button type="button" class="ts-tombol ts-tombol-utama ts-tombol-besar" data-ts-masuk>Absen masuk</button>';
     } else if (!a.pulang_at && a.lupa_pulang) {
@@ -618,7 +618,7 @@
     if (hariIni) { var dm = new Date(hariIni + 'T00:00:00Z'); dm.setUTCDate(dm.getUTCDate() - 7); minTgl = dm.toISOString().slice(0, 10); }
     if (f === 'izin') {
       isi = '<form class="ts-form-staf ts-form-aju" id="tsFormIzin" novalidate>' +
-        '<p class="ts-catatan-kecil ts-penuh">Sesuai SOP Ketidakhadiran: izin sah setelah disetujui Owner. Izin terencana diajukan minimal H-1.</p>' +
+        '<p class="ts-catatan-kecil ts-penuh">Sesuai SOP Ketidakhadiran: izin sah setelah disetujui Pembina. Izin terencana diajukan minimal H-1.</p>' +
         '<label>Jenis<select name="jenis"><option value="izin">Izin</option><option value="sakit">Sakit</option><option value="cuti">Cuti</option></select></label>' +
         '<label>Pengganti<input type="text" name="pengganti" maxlength="60" placeholder="Nama pengganti (opsional)"></label>' +
         '<label>Mulai<input type="date" name="mulai" required min="' + esc(minTgl) + '" value="' + esc(hariIni || '') + '"></label>' +
@@ -628,7 +628,7 @@
         '<div class="ts-penuh ts-tombol-grup"><button type="submit" class="ts-tombol ts-tombol-utama">Kirim pengajuan</button><button type="button" class="ts-tombol ts-tombol-kedua" data-ts-aju="">Batal</button></div></form>';
     } else if (f === 'koreksi') {
       isi = '<form class="ts-form-staf ts-form-aju" id="tsFormKoreksi" novalidate>' +
-        '<p class="ts-catatan-kecil ts-penuh">Untuk lupa absen atau jam yang salah, paling jauh 7 hari ke belakang. Jam baru berlaku setelah disetujui Owner.</p>' +
+        '<p class="ts-catatan-kecil ts-penuh">Untuk lupa absen atau jam yang salah, paling jauh 7 hari ke belakang. Jam baru berlaku setelah disetujui Pembina.</p>' +
         '<label>Yang dikoreksi<select name="jenis"><option value="koreksi_masuk"' + (pre.jenis === 'koreksi_masuk' ? ' selected' : '') + '>Jam absen masuk</option><option value="koreksi_pulang"' + (pre.jenis === 'koreksi_pulang' ? ' selected' : '') + '>Jam absen pulang</option></select></label>' +
         '<label>Tanggal<input type="date" name="tanggal" required min="' + esc(minTgl) + '" max="' + esc(hariIni || '') + '" value="' + esc(pre.tanggal || hariIni || '') + '"></label>' +
         '<label>Jam yang benar<input type="time" name="jam" required></label>' +
@@ -639,7 +639,7 @@
     var daftarHtml = daftar.length ? '<ul class="ts-aju-daftar">' + daftar.slice(0, 10).map(function (p) {
       var st = STATUS_AJU[p.status] || ['kosong', p.status];
       return '<li><div><b>' + esc(JENIS_AJU[p.jenis] || p.jenis) + '</b> · ' + esc(teksTanggalAju(p)) + ' <span class="ts-chip ts-chip-' + st[0] + '">' + esc(st[1]) + '</span>' +
-        '<br><small>' + esc(p.alasan) + (p.catatan_owner ? ' · Catatan Owner: ' + esc(p.catatan_owner) : '') + '</small></div>' +
+        '<br><small>' + esc(p.alasan) + (p.catatan_owner ? ' · Catatan Pembina: ' + esc(p.catatan_owner) : '') + '</small></div>' +
         (p.status === 'menunggu' ? '<button type="button" class="ts-tombol ts-tombol-kedua" data-ts-batal-aju="' + p.id + '">Batalkan</button>' : '') + '</li>';
     }).join('') + '</ul>' : '';
     return '<section class="bd-kartu ts-blok" aria-labelledby="tsJudulAju"><div class="ts-blok-kepala"><h2 class="bd-judul" id="tsJudulAju">Izin &amp; koreksi absen</h2></div>' +
@@ -662,7 +662,7 @@
     tombol.disabled = true;
     rpc('pengajuan_buat', args).then(function () {
       ST.formAju = null; ST.prefillAju = null;
-      pesan('Pengajuan terkirim. Menunggu persetujuan Owner.');
+      pesan('Pengajuan terkirim. Menunggu persetujuan Pembina.');
       return muatPengajuanSaya();
     }).catch(function (e) { tombol.disabled = false; pesan(e.message, true); });
   }
@@ -764,7 +764,7 @@
         '<p class="ts-catatan-kecil">Dikerjakan bila ada kejadiannya. Tandai di hari Anda mengerjakannya.</p><ul class="ts-daftar">' + lain.map(itemRutin).join('') + '</ul></details>';
     }
     h += riwayatSaya() + blokPengajuan();
-    h += '<p class="ts-sumber">Daftar tugas dari Logbook Admin MTO v2 (Task Master dan Log harian). Status sama dengan logbook: Selesai = Done, Sedang dikerjakan = On Progress, Tertunda = Pending, Terhambat = Blocked, Dilewati = Skip. Hanya Anda dan Owner yang bisa melihat tugas dan catatan Anda.</p>';
+    h += '<p class="ts-sumber">Daftar tugas dari Logbook Admin MTO v2 (Task Master dan Log harian). Status sama dengan logbook: Selesai = Done, Sedang dikerjakan = On Progress, Tertunda = Pending, Terhambat = Blocked, Dilewati = Skip. Hanya Anda dan Pembina yang bisa melihat tugas dan catatan Anda.</p>';
     w.innerHTML = h;
     w.setAttribute('data-ts-isi', '1');
     var form = w.querySelector('.ts-form-alasan textarea') || w.querySelector('#tsFormTambah input[name=nama]');
@@ -927,7 +927,7 @@
       });
     });
     var h = '<h1 class="adm-dash-judul">' + (d.tanggal === hariIni ? 'Tim Hari Ini' : 'Rekap Tim') + '</h1>' +
-      '<p class="adm-dash-sub">Absen dan tugas staf. Owner tidak absen.</p>' +
+      '<p class="adm-dash-sub">Absen dan tugas staf. Pembina tidak absen.</p>' +
       '<div class="ts-rekap-alat"><label for="tsTanggal">Tanggal</label><input type="date" id="tsTanggal" value="' + esc(d.tanggal) + '" max="' + esc(hariIni) + '">' +
       (d.tanggal !== hariIni ? '<button type="button" class="ts-tombol ts-tombol-kedua" data-ts-hariini>Hari ini</button>' : '') + '</div>' +
       '<div class="ts-ringkas">' +
