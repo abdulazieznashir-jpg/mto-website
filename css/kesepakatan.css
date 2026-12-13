@@ -89,3 +89,14 @@ html.ks-terkunci { overflow: hidden; }
   .ks-baca { border: 0; padding: 0; }
   .ks-baca summary { display: none; }
 }
+
+/* Pembaruan akad: pilihan opsi */
+.ks-opsi { border: 1px solid #E5DFD3; border-radius: 14px; padding: 12px 14px; margin: 10px 0; background: #FFFEFA; }
+.ks-opsi h4 { margin-top: 0 !important; }
+.ks-opsi-dipilih { border-color: #8B6328; background: #FBF6EC; }
+.ks-opsi-tanda { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #8B6328; color: #fff; font-size: 12px; }
+.ks-pilih-opsi { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1.5px solid #E5DFD3; border-radius: 12px; margin-bottom: 8px; cursor: pointer; }
+.ks-pilih-opsi:has(input:checked) { border-color: #8B6328; background: #FBF6EC; }
+.ks-pilih-opsi input { width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px; accent-color: #8B6328; }
+.ks-pilih-opsi span { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.45; }
+.ks-pilih-opsi small { color: #6E6E73; font-size: 13px; }

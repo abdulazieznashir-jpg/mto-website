@@ -9,7 +9,8 @@
     kerja: 'Surat Kesepakatan Kerja',
     kontrak: 'Perjanjian Kerja Sama',
     mukafaah: "Kesepakatan Mukafa'ah",
-    bonus: 'Kesepakatan Bonus'
+    bonus: 'Kesepakatan Bonus',
+    pilihan: 'Pembaruan Akad Kerja'
   };
   var STATUS = {
     ditawarkan: ['Menunggu diisi staf', 'tunda'], diisi: ['Menunggu persetujuan Owner', 'jalan'],
@@ -18,7 +19,7 @@
   var HARI = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 'Ahad'];
   var PIHAK_PERTAMA = 'Abdul Aziez, selaku Pemilik Mahkota Tahfizh Online';
   var NAMA_LENGKAP = { 'nurushofwilcans@gmail.com': 'Nurul Sofwil Khairiyah', 'nafaaliffauziah@gmail.com': 'Nafa Alif Fauziah' };
-  var POSISI = { dealmaker: 'Admin Deal Maker', aftersales: 'Admin After Sales', koordinator: 'Koordinator Pengajar', medsos: 'Admin Media Sosial', lainnya: 'Staf' };
+  var POSISI = { dealmaker: 'Admin Deal Maker', aftersales: 'Admin After Sales', koordinator: 'Koordinator Pengajar', medsos: 'Admin Media Sosial', hrd: 'HRD', qc: 'Quality Control', lainnya: 'Staf' };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -104,6 +105,8 @@
         '<p>Omzet dihitung dari closing yang tercatat lunas atas nama Pihak Kedua di sistem Mahkota Tahfizh Online pada bulan berjalan.</p>' +
         (s.catatan ? '<p>' + esc(s.catatan) + '</p>' : ''));
       h += pasal('Pasal 3 · Pembayaran', '<p>Bonus dibayarkan bersama mukafa\'ah bulan berikutnya.</p>');
+    } else if (d.jenis === 'pilihan') {
+      h += teksPilihan(s, i);
     } else if (d.jenis === 'kontrak') {
       h += pasal('Pasal 1 · Masa kerja sama',
         '<p>Para pihak sepakat bekerja sama selama <b>' + esc(s.lama_bulan || 12) + ' bulan</b>, terhitung ' + esc(tgl(s.mulai)) + ' sampai ' + esc(tgl(s.selesai)) + ', dan dapat diperpanjang atas kesepakatan bersama.</p>');
@@ -118,6 +121,32 @@
     h += '<div class="ks-ttd"><div><span>Pihak Pertama</span>' + (d.owner_setuju_at ? '<b class="ks-ttd-ok">Disetujui ' + esc(tgl(d.owner_setuju_at)) + '</b>' : '<i>Belum disetujui</i>') + '<b>Abdul Aziez</b></div>' +
       '<div><span>Pihak Kedua</span><span class="ks-ttd-img" data-ks-ttd="' + esc(d.ttd_path || '') + '"></span>' + (d.staf_setuju_at ? '<small>Disetujui ' + esc(tgl(d.staf_setuju_at)) + '</small>' : '') + '<b>' + esc(nama) + '</b></div></div></div>';
     return h;
+  }
+  /* Pembaruan akad: beberapa opsi, staf memilih satu. */
+  function teksPilihan(s, i) {
+    var dipilih = i.opsi ? String(i.opsi) : '';
+    var h = s.pengantar ? '<p>' + esc(s.pengantar) + '</p>' : '';
+    (s.opsi || []).forEach(function (o) {
+      var on = dipilih && String(o.id) === dipilih;
+      if (dipilih && !on) return;
+      h += '<div class="ks-opsi' + (on ? ' ks-opsi-dipilih' : '') + '"><h4>' + esc(o.judul) + ' · Mukafa\'ah ' + esc(rupiah(o.mukafaah)) + ' per bulan' + (on ? ' <span class="ks-opsi-tanda">Dipilih</span>' : '') + '</h4>' +
+        (o.ringkas ? '<p>' + esc(o.ringkas) + '</p>' : '') +
+        ((o.tugas || []).length ? '<p><b>Jobdesk:</b></p><ol class="ks-ul">' + o.tugas.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' : '') +
+        ((o.ketentuan || []).length ? '<p><b>Ketentuan:</b></p><ul class="ks-ul">' + o.ketentuan.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+    });
+    if (s.catatan && !dipilih) h += '<p class="ks-data">' + esc(s.catatan) + '</p>';
+    if (i.catatan_staf) h += '<p class="ks-data">Catatan dari Pihak Kedua: ' + esc(i.catatan_staf) + '</p>';
+    if (s.penutup) h += '<p>' + esc(s.penutup) + '</p>';
+    return h;
+  }
+  function formPilihan(d) {
+    var i = d.isian || {}, s = d.syarat || {};
+    return '<div class="ks-form" data-ks-form-pilihan><p class="ks-langkah">Pilih salah satu opsi</p>' +
+      (s.opsi || []).map(function (o) {
+        return '<label class="ks-pilih-opsi"><input type="radio" name="opsi" value="' + esc(o.id) + '"' + (String(i.opsi || '') === String(o.id) ? ' checked' : '') + '>' +
+          '<span><b>' + esc(o.judul) + ' · ' + esc(rupiah(o.mukafaah)) + '/bulan</b><small>' + esc(o.ringkas || '') + '</small></span></label>';
+      }).join('') +
+      '<label class="ks-label">Catatan atau pertanyaan untuk Owner (boleh dikosongkan)<textarea name="catatan_staf" rows="2">' + esc(i.catatan_staf || '') + '</textarea></label></div>';
   }
   function muatTtd(akar) {
     var el = akar.querySelectorAll('[data-ks-ttd]');
@@ -185,7 +214,7 @@
       (n ? '<span class="ts-chip ts-chip-tunda">' + n + ' perlu diisi</span>' : '') + '</div>' +
       (n ? '<p class="ts-catatan-kecil">Baca, isi, lalu setujui. Siapkan nomor KTP dan foto tanda tangan Anda di kertas putih.</p>' : '') +
       '<ul class="ks-daftar">' + d.dokumen.map(function (x) {
-        var aksi = x.status === 'ditawarkan' ? (x.jenis === 'kerja' ? 'Isi formulir' : 'Baca & setujui') : 'Lihat';
+        var aksi = x.status === 'ditawarkan' ? (x.jenis === 'kerja' ? 'Isi formulir' : x.jenis === 'pilihan' ? 'Pilih & setujui' : 'Baca & setujui') : 'Lihat';
         return '<li><div><b>' + esc(JENIS[x.jenis]) + '</b>' + chip(x.status) + (x.catatan_owner && x.status === 'ditawarkan' ? '<small class="ks-revisi">Catatan Owner: ' + esc(x.catatan_owner) + '</small>' : '') + '</div>' +
           '<button type="button" class="ts-tombol ' + (x.status === 'ditawarkan' ? 'ts-tombol-utama' : 'ts-tombol-kedua') + '" data-ks-buka="' + x.id + '">' + aksi + '</button></li>';
       }).join('') + '</ul></section>';
@@ -209,7 +238,8 @@
     var bisa = d.status === 'ditawarkan' || d.status === 'diisi';
     var h = '';
     if (d.jenis === 'kerja' && bisa) h += formKerja(d, sesi);
-    h += '<details class="ks-baca"' + (d.jenis === 'kerja' && bisa ? '' : ' open') + '><summary>' + (d.jenis === 'kerja' && bisa ? 'Pratinjau surat' : 'Isi kesepakatan') + '</summary>' + isiDokumen(d, sesi) + '</details>';
+    h += '<details class="ks-baca"' + (d.jenis === 'kerja' && bisa ? '' : ' open') + '><summary>' + (d.jenis === 'kerja' && bisa ? 'Pratinjau surat' : 'Isi kesepakatan') + '</summary>' + isiDokumen(d.jenis === 'pilihan' && bisa ? Object.assign({}, d, { isian: {} }) : d, sesi) + '</details>';
+    if (d.jenis === 'pilihan' && bisa) h += formPilihan(d);
     if (bisa) {
       var ada = ST.data.ttd_path;
       h += '<div class="ks-form ks-setuju">' +
@@ -279,6 +309,13 @@
       file = f.ttd_kerja.files[0] || null;
       if (!file && !d.ttd_path) return pesanDi(el, 'Unggah foto tanda tangan Anda.', true);
     } else {
+      if (d.jenis === 'pilihan') {
+        var op = el.querySelector('[name=opsi]:checked');
+        if (!op) return pesanDi(el, 'Pilih salah satu opsi terlebih dahulu.', true);
+        isian.opsi = op.value;
+        var cs = el.querySelector('[name=catatan_staf]');
+        if (cs && cs.value.trim()) isian.catatan_staf = cs.value.trim();
+      }
       var inp = el.querySelector('[name=ttd]');
       file = inp && inp.files[0];
       if (!file && !(pakaiLama && pakaiLama.checked && ST.data.ttd_path)) {

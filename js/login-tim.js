@@ -13,6 +13,9 @@
   var kunciDipilih = '';
   var kode = (new URLSearchParams(window.location.search).get('kode') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   var kodeOk = false;
+  /* Undangan pribadi dari Owner: login-hrd?u=TOKEN (sekali pakai, untuk 1 orang) */
+  var undang = (new URLSearchParams(window.location.search).get('u') || '').replace(/[^a-f0-9]/gi, '').toLowerCase();
+  var undangOk = false, undangNama = '', undangAlasan = '';
   var mode = 'daftar';
   var sb = null;
   var sedangProses = false;
@@ -45,11 +48,11 @@
     mode = m;
     $('tabDaftar').setAttribute('aria-selected', String(m === 'daftar'));
     $('tabMasuk').setAttribute('aria-selected', String(m === 'masuk'));
-    $('fldNama').classList.toggle('hidden', m !== 'daftar');
+    $('fldNama').classList.toggle('hidden', m !== 'daftar' || undangOk);
     var wa = document.querySelector('input[name="wa"]');
     if (wa) wa.closest('.fld').classList.toggle('hidden', m !== 'daftar');
     $('btnKirim').textContent = m === 'daftar' ? 'Daftar' : 'Masuk';
-    var hg = $('fldHintGuru'); if (hg) hg.classList.toggle('hidden', m !== 'daftar');
+    var hg = $('fldHintGuru'); if (hg) hg.classList.toggle('hidden', m !== 'daftar' || undangOk);
     $('lupaLink').classList.toggle('hidden', m !== 'masuk');
     document.querySelector('input[name="password"]').setAttribute('autocomplete', m === 'daftar' ? 'new-password' : 'current-password');
     note('');
@@ -60,7 +63,12 @@
     if (sedangProses) return;
     sedangProses = true;
     var meta = (user && user.user_metadata) || {};
-    var lanjut = GURU
+    var lanjut = undangOk
+      ? sb.rpc('tim_undang_pakai', { p_token: undang, p_wa: meta.wa || null }).then(function (r) {
+          if (r.error) throw r.error;
+          return r.data && r.data.tujuan;
+        })
+      : GURU
       ? (kodeOk
           ? sb.rpc('tim_gabung_guru', { p_kode: kode, p_kunci: kunciDipilih || meta.guru_kunci || '' }).then(function (r) {
               if (r.error) throw r.error;
@@ -95,14 +103,15 @@
     var email = (f.email.value || '').trim().toLowerCase();
     var pass = f.password.value || '';
     var nama = (f.nama.value || '').trim();
-    if (GURU && f.kunci) {
+    if (undangOk) nama = undangNama;
+    else if (GURU && f.kunci) {
       kunciDipilih = f.kunci.value || '';
       nama = kunciDipilih ? f.kunci.options[f.kunci.selectedIndex].text : '';
       if (mode === 'daftar' && !kunciDipilih) { note('Pilih nama Anda di daftar guru.', true); return; }
     }
     var wa = f.wa ? (f.wa.value || '').trim() : '';
     if (mode === 'daftar') {
-      if (!kodeOk) { note('Link pendaftaran tidak berlaku. Minta link terbaru ke Owner.', true); return; }
+      if (!kodeOk && !undangOk) { note('Link pendaftaran tidak berlaku. Minta link terbaru ke Owner.', true); return; }
       if (nama.length < 2) { note('Tulis nama lengkap Anda.', true); return; }
       if (f.wa && wa.replace(/\D/g, '').length < 9) { note('Tulis nomor WhatsApp yang aktif.', true); return; }
     }
@@ -114,7 +123,7 @@
     if (mode === 'daftar') {
       sb.auth.signUp({
         email: email, password: pass,
-        options: { data: GURU ? { nama: nama, guru_kunci: kunciDipilih, tim_peran: 'guru' } : { nama: nama, wa: wa, tim_peran: PERAN }, emailRedirectTo: window.location.origin + window.location.pathname + '?kode=' + kode }
+        options: { data: GURU ? { nama: nama, guru_kunci: kunciDipilih, tim_peran: 'guru' } : { nama: nama, wa: wa, tim_peran: PERAN }, emailRedirectTo: window.location.origin + window.location.pathname + (undangOk ? '?u=' + undang : '?kode=' + kode) }
       }).then(function (r) {
         selesai();
         if (r.error) { note(pesanError(r.error), true); return; }
@@ -148,26 +157,39 @@
     $('btnKeluar').addEventListener('click', function () {
       sb.auth.signOut().then(function () { window.location.reload(); }, function () { window.location.reload(); });
     });
-    var cek = kode ? sb.rpc('tim_cek_kode', { p_peran: PERAN, p_kode: kode }).then(function (r) { return !r.error && r.data === true; }, function () { return false; }) : Promise.resolve(false);
+    var cek = undang
+      ? sb.rpc('tim_undang_cek', { p_token: undang }).then(function (r) {
+          var x = (!r.error && r.data) || {};
+          if (x.valid && x.peran !== PERAN) { window.location.replace('login-' + x.peran + '?u=' + undang); return new Promise(function () {}); }
+          undangOk = !!x.valid; undangNama = x.nama || '';
+          if (!undangOk) undangAlasan = x.alasan || 'tidak_ada';
+          return undangOk;
+        }, function () { return false; })
+      : kode ? sb.rpc('tim_cek_kode', { p_peran: PERAN, p_kode: kode }).then(function (r) { return !r.error && r.data === true; }, function () { return false; }) : Promise.resolve(false);
     cek.then(function (ok) {
-      kodeOk = ok;
+      kodeOk = ok && !undangOk;
+      if (undangOk) {
+        $('lgSub').textContent = 'Undangan untuk ' + undangNama + '. Buat akun dengan email dan password Anda sendiri. Link ini hanya bisa dipakai sekali.';
+      }
       if (!ok) {
         /* Tanpa link berkode: hanya bisa masuk (untuk tim yang sudah terdaftar). */
         $('tabWrap').classList.add('hidden');
         setMode('masuk');
-        $('lgSub').textContent = kode
+        $('lgSub').textContent = undang
+          ? (undangAlasan === 'dipakai' ? 'Undangan ini sudah dipakai untuk membuat akun. Silakan masuk di bawah.' : 'Link undangan ini sudah tidak berlaku. Minta link baru ke Owner. Tim yang sudah terdaftar tetap bisa masuk di bawah.')
+          : kode
           ? 'Link pendaftaran ini sudah tidak berlaku. Minta link terbaru ke Owner. Tim yang sudah terdaftar tetap bisa masuk di bawah.'
           : 'Masuk dengan akun ' + SEBUTAN + ' Anda. Untuk mendaftar, minta link pendaftaran ke Owner.';
       } else {
         setMode('daftar');
-        if (GURU) muatNamaGuru();
+        if (GURU && !undangOk) muatNamaGuru();
       }
       sb.auth.onAuthStateChange(function (event, session) {
         if (!session || !session.user) return;
         if (event === 'SIGNED_IN' && (aksiSaya || dariEmail) && !sedangProses) return setelahMasuk(session.user);
         if (event === 'INITIAL_SESSION') {
           /* Browser ini sudah masuk dengan akun lain: tanya dulu, jangan langsung diubah jadi akun tim */
-          if (dariEmail || !kodeOk) return setelahMasuk(session.user);
+          if (dariEmail || (!kodeOk && !undangOk)) return setelahMasuk(session.user);
           info('Anda sedang masuk', 'Browser ini sedang masuk sebagai ' + session.user.email + '. Daftarkan akun ini sebagai ' + SEBUTAN + '?', true, true);
           $('btnGabung').onclick = function () { setelahMasuk(session.user); };
         }

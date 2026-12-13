@@ -87,6 +87,22 @@
       $('hrdIsi').hidden = false;
       tampil();
     });
+    cekKesepakatan();
+  }
+
+  // Kesepakatan kerja yang menunggu diisi: tampilkan pengingat yang membuka halaman Tugas di admin.
+  function cekKesepakatan() {
+    sb.rpc('ks_saya').then(function (r) {
+      var n = ((r && r.data && r.data.dokumen) || []).filter(function (d) { return d.status === 'ditawarkan'; }).length;
+      if (!n || $('hrdKs')) return;
+      var box = el('div', 'pesan', ''); box.id = 'hrdKs';
+      box.style.cssText = 'background:#FFF4D6;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap';
+      box.appendChild(el('span', '', n + ' kesepakatan kerja menunggu Anda pilih dan setujui.'));
+      var a = el('a', '', 'Buka kesepakatan'); a.href = 'admin.html#tugas';
+      a.style.cssText = 'background:#8B6328;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:600';
+      box.appendChild(a);
+      var sub = document.querySelector('.hrd .sub'); sub.parentNode.insertBefore(box, sub.nextSibling);
+    }, function () { /* bukan staf */ });
   }
 
   // Muat ulang data tiap 60 detik selama tab terbuka, tanpa mengganggu filter dan detail yang sedang dibuka.

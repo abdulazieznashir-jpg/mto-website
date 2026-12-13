@@ -873,7 +873,7 @@
   .ob-tim-kepala small { color: #6E6E73; font-size: 13px; }
   .ob-tim-url { display: block; margin: 8px 0; padding: 8px 10px; background: #F5F5F7; border-radius: 10px; font-size: 12.5px; word-break: break-all; color: #1D1D1F; }
   .ob-tim-aksi { display: flex; flex-wrap: wrap; gap: 8px; }
-  .ob-tim-btn { border: 1px solid #D2D2D7; background: #fff; color: #1D1D1F; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .ob-tim-btn { border: 1px solid #D2D2D7; background: #fff; color: #1D1D1F; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-block; text-decoration: none; }
   .ob-tim-btn.utama { background: #1D1D1F; border-color: #1D1D1F; color: #fff; }
   .ob-saklar { position: relative; width: 50px; height: 30px; border-radius: 15px; border: 0; background: #D1D1D6; cursor: pointer; flex-shrink: 0; transition: background .2s; padding: 0; }
   .ob-saklar::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
@@ -1652,7 +1652,7 @@
   .adm-topbar-aksi > .adm-switch .adm-switch-btn { width: 40px; height: 40px; min-height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #E6C9A0; border-radius: 12px; background: #FBF3E4; color: #8A6A1F; cursor: pointer; }
   </style>
 <link rel="stylesheet" href="css/tugas-staf.css?v=20261212c">
-<link rel="stylesheet" href="css/kesepakatan.css?v=20261212b">
+<link rel="stylesheet" href="css/kesepakatan.css?v=20261213a">
 </head>
 <body>
 <a href="#konten" class="skip-link">Lewati ke konten utama</a>
@@ -1694,6 +1694,7 @@
       <div class="adm-topbar-aksi">
         <button type="button" class="adm-ikon-btn" id="topCari" aria-label="Cari murid" aria-controls="muridCari">⌕</button>
         <a href="hrd.html" class="adm-keluar adm-hrd" id="admHrd" hidden>HRD</a>
+        <a href="tim" class="adm-keluar adm-hrd" id="admTim" hidden>Tim</a>
         <button type="button" class="adm-keluar" id="admKeluar">Keluar</button>
         <div class="adm-switch" id="admSwitch" hidden>
           <button type="button" class="adm-switch-btn" id="admSwitchBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="admSwitchMenu" aria-label="Switch Account" title="Switch Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg></button>
@@ -1727,10 +1728,9 @@
           <p class="ob-rot-pesan" id="obRotasiPesan" role="status"></p>
         </section>
         <section class="bd-kartu ob-kartu" aria-labelledby="obJudulLinkTim">
-          <h2 class="bd-judul" id="obJudulLinkTim">Link pendaftaran tim</h2>
-          <p class="ob-catatan">Kirim link ini ke tim dan guru. Siapa pun yang daftar lewat link ini otomatis masuk dengan peran tersebut, bukan sebagai murid. Guru memilih namanya sendiri, lalu murid dan jadwalnya tersambung. Ganti link bila sudah tidak dipakai atau tersebar ke orang lain.</p>
-          <div id="obLinkTim"><p class="bd-kosong">Memuat…</p></div>
-          <p class="ob-rot-pesan" id="obLinkTimPesan" role="status"></p>
+          <h2 class="bd-judul" id="obJudulLinkTim">Tim &amp; undangan</h2>
+          <p class="ob-catatan">Undang guru, HRD, atau Deal Maker dengan link pribadi sekali pakai (berlaku 7 hari). Link pendaftaran bersama yang lama sudah dimatikan.</p>
+          <a class="ob-tim-btn utama" href="tim">Buka halaman Tim</a>
         </section>
         <section class="bd-kartu ob-kartu" aria-labelledby="obJudulUang">
           <h2 class="bd-judul" id="obJudulUang">Uang</h2>
@@ -2559,6 +2559,8 @@
     /* Panel HRD (pelamar kerja): Owner, Rahadi, dan Idris (After-sales). Akses data tetap diperiksa di database (hrd_izin). */
     var tombolHrd = document.getElementById('admHrd');
     if (tombolHrd) tombolHrd.hidden = [OWNER, RAHADI, AFTERSALES].indexOf(email) === -1;
+    var tombolTim = document.getElementById('admTim');
+    if (tombolTim) tombolTim.hidden = email !== OWNER;
     segarkanNamaHeader();
     if (window.MTO_ADMIN.peran === 'dealmaker') DM_PIC_AKTIF = email;
     /* Tombol Keluar: hapus sesi lalu kembali ke halaman masuk */
@@ -6114,63 +6116,9 @@
       renderRotasi(r.data);
     });
   }
-  /* Link pendaftaran tim per peran (kode rahasia di link; Owner bisa ganti/matikan) */
-  var NAMA_PERAN_TIM = { dealmaker: 'Deal Maker', hrd: 'HRD', guru: 'Guru' };
-  function linkTim(x) { return window.location.origin + '/login-' + x.peran + '?kode=' + x.kode; }
-  function renderLinkTim(list) {
-    var box = document.getElementById('obLinkTim'); if (!box) return;
-    var pesan = document.getElementById('obLinkTimPesan');
-    box.textContent = '';
-    (list || []).forEach(function (x) {
-      var baris = obEl('div', 'ob-tim' + (x.aktif ? '' : ' libur'));
-      var kepala = obEl('div', 'ob-tim-kepala');
-      kepala.appendChild(obEl('b', '', NAMA_PERAN_TIM[x.peran] || x.peran));
-      kepala.appendChild(obEl('small', '', (x.aktif ? 'Aktif' : 'Dimatikan') + ' · ' + (x.peran === 'guru' ? (Number(x.jumlah) || 0) + ' dari ' + (Number(x.total) || 0) + ' guru sudah punya akun' : (Number(x.jumlah) || 0) + ' orang terdaftar')));
-      baris.appendChild(kepala);
-      var url = linkTim(x);
-      baris.appendChild(obEl('code', 'ob-tim-url', url));
-      var aksi = obEl('div', 'ob-tim-aksi');
-      function tombol(teks, fn, utama) {
-        var b = obEl('button', 'ob-tim-btn' + (utama ? ' utama' : ''), teks); b.type = 'button';
-        b.addEventListener('click', function () { fn(b); }); aksi.appendChild(b); return b;
-      }
-      if (x.aktif) {
-        tombol('Salin link', function (b) {
-          var ok = function () { b.textContent = 'Tersalin ✓'; setTimeout(function () { b.textContent = 'Salin link'; }, 2000); };
-          if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, function () { window.prompt('Salin link ini:', url); });
-          else window.prompt('Salin link ini:', url);
-        }, true);
-        tombol('Kirim via WA', function () {
-          var teks = x.peran === 'guru'
-            ? 'Assalamu\u2019alaikum Ustadz/Ustadzah. Silakan buat akun guru Mahkota Tahfizh Online lewat link ini, lalu pilih nama Antum. Murid dan jadwal Antum langsung tersambung:\n' + url
-            : 'Assalamu\u2019alaikum. Silakan daftar akun tim Mahkota Tahfizh Online sebagai ' + (NAMA_PERAN_TIM[x.peran] || x.peran) + ' lewat link ini:\n' + url;
-          window.open('https://wa.me/?text=' + encodeURIComponent(teks), '_blank', 'noopener');
-        });
-      }
-      function atur(args, tanya) {
-        if (tanya && !window.confirm(tanya)) return;
-        if (pesan) pesan.textContent = '';
-        sb.rpc('tim_kode_atur', Object.assign({ p_peran: x.peran }, args)).then(function (r) {
-          if (r.error) { if (pesan) pesan.textContent = r.error.message || 'Gagal menyimpan.'; return; }
-          renderLinkTim(r.data);
-        }, function () { if (pesan) pesan.textContent = 'Gagal menyimpan. Periksa koneksi lalu coba lagi.'; });
-      }
-      tombol('Ganti link', function () { atur({ p_ganti: true }, 'Ganti link ' + (NAMA_PERAN_TIM[x.peran] || x.peran) + '? Link lama langsung tidak berlaku. Akun yang sudah terdaftar tetap aman.'); });
-      tombol(x.aktif ? 'Matikan' : 'Nyalakan', function () { atur({ p_aktif: !x.aktif }, x.aktif ? 'Matikan link ' + (NAMA_PERAN_TIM[x.peran] || x.peran) + '? Tidak ada yang bisa daftar lewat link ini sampai dinyalakan lagi.' : null); });
-      baris.appendChild(aksi);
-      box.appendChild(baris);
-    });
-  }
-  function muatLinkTim() {
-    sb.rpc('tim_kode_daftar').then(function (r) {
-      if (r.error) { var b = document.getElementById('obLinkTim'); if (b) { b.textContent = ''; b.appendChild(obEl('p', 'bd-kosong', 'Link belum bisa dimuat.')); } return; }
-      renderLinkTim(r.data);
-    });
-  }
   function muatOwnerBeranda() {
     if (!window.MTO_ADMIN || window.MTO_ADMIN.peran !== 'owner') return;
     muatRotasi();
-    muatLinkTim();
     sb.rpc('owner_beranda').then(function (r) {
       var g = document.getElementById('obGagal');
       if (r.error || !r.data) { if (g) g.hidden = false; return; }
@@ -8008,6 +7956,6 @@
 })();
 </script>
 <script src="js/tugas-staf.js?v=20261212d"></script>
-<script src="js/kesepakatan.js?v=20261212c"></script>
+<script src="js/kesepakatan.js?v=20261213a"></script>
 </body>
 </html>
