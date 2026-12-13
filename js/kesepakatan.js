@@ -129,7 +129,7 @@
     (s.opsi || []).forEach(function (o) {
       var on = dipilih && String(o.id) === dipilih;
       if (dipilih && !on) return;
-      h += '<div class="ks-opsi' + (on ? ' ks-opsi-dipilih' : '') + '"><h4>' + esc(o.judul) + ' · Mukafa\'ah ' + esc(rupiah(o.mukafaah)) + ' per bulan' + (on ? ' <span class="ks-opsi-tanda">Dipilih</span>' : '') + '</h4>' +
+      h += '<div class="ks-opsi' + (on ? ' ks-opsi-dipilih' : '') + '"><h4>' + esc(o.judul) + ' · Mukafa\'ah ' + esc(rupiah(o.mukafaah)) + ' per bulan' + (on && (s.opsi || []).length > 1 ? ' <span class="ks-opsi-tanda">Dipilih</span>' : '') + '</h4>' +
         (o.ringkas ? '<p>' + esc(o.ringkas) + '</p>' : '') +
         ((o.tugas || []).length ? '<p><b>Jobdesk:</b></p><ol class="ks-ul">' + o.tugas.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' : '') +
         ((o.ketentuan || []).length ? '<p><b>Ketentuan:</b></p><ul class="ks-ul">' + o.ketentuan.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
@@ -141,9 +141,10 @@
   }
   function formPilihan(d) {
     var i = d.isian || {}, s = d.syarat || {};
-    return '<div class="ks-form" data-ks-form-pilihan><p class="ks-langkah">Pilih salah satu opsi</p>' +
+    var satu = (s.opsi || []).length === 1;
+    return '<div class="ks-form" data-ks-form-pilihan><p class="ks-langkah">' + (satu ? 'Akad yang ditawarkan' : 'Pilih salah satu opsi') + '</p>' +
       (s.opsi || []).map(function (o) {
-        return '<label class="ks-pilih-opsi"><input type="radio" name="opsi" value="' + esc(o.id) + '"' + (String(i.opsi || '') === String(o.id) ? ' checked' : '') + '>' +
+        return '<label class="ks-pilih-opsi"><input type="radio" name="opsi" value="' + esc(o.id) + '"' + (satu || String(i.opsi || '') === String(o.id) ? ' checked' : '') + '>' +
           '<span><b>' + esc(o.judul) + ' · ' + esc(rupiah(o.mukafaah)) + '/bulan</b><small>' + esc(o.ringkas || '') + '</small></span></label>';
       }).join('') +
       '<label class="ks-label">Catatan atau pertanyaan untuk Owner (boleh dikosongkan)<textarea name="catatan_staf" rows="2">' + esc(i.catatan_staf || '') + '</textarea></label></div>';
@@ -214,7 +215,7 @@
       (n ? '<span class="ts-chip ts-chip-tunda">' + n + ' perlu diisi</span>' : '') + '</div>' +
       (n ? '<p class="ts-catatan-kecil">Baca, isi, lalu setujui. Siapkan nomor KTP dan foto tanda tangan Anda di kertas putih.</p>' : '') +
       '<ul class="ks-daftar">' + d.dokumen.map(function (x) {
-        var aksi = x.status === 'ditawarkan' ? (x.jenis === 'kerja' ? 'Isi formulir' : x.jenis === 'pilihan' ? 'Pilih & setujui' : 'Baca & setujui') : 'Lihat';
+        var aksi = x.status === 'ditawarkan' ? (x.jenis === 'kerja' ? 'Isi formulir' : x.jenis === 'pilihan' && ((x.syarat || {}).opsi || []).length > 1 ? 'Pilih & setujui' : 'Baca & setujui') : 'Lihat';
         return '<li><div><b>' + esc(JENIS[x.jenis]) + '</b>' + chip(x.status) + (x.catatan_owner && x.status === 'ditawarkan' ? '<small class="ks-revisi">Catatan Owner: ' + esc(x.catatan_owner) + '</small>' : '') + '</div>' +
           '<button type="button" class="ts-tombol ' + (x.status === 'ditawarkan' ? 'ts-tombol-utama' : 'ts-tombol-kedua') + '" data-ks-buka="' + x.id + '">' + aksi + '</button></li>';
       }).join('') + '</ul></section>';

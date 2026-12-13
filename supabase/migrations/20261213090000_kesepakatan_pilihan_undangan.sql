@@ -129,7 +129,7 @@ revoke all on function public.tim_undang_buat(text, text, text), public.tim_unda
 grant execute on function public.tim_undang_buat(text, text, text), public.tim_undang_daftar(), public.tim_undang_pakai(text, text)
   to authenticated;
 
--- Undangan HRD untuk Ustadzah Arifah, membawa formulir pilihan akad (Opsi 1 / Opsi 2).
+-- Undangan HRD untuk Ustadzah Arifah, membawa formulir pembaruan akad (mukafa'ah Rp1.000.000/bulan, 4 jam/hari).
 insert into public.tim_undangan_pribadi (token, peran, nama, kesepakatan)
 select replace(gen_random_uuid()::text, '-', ''), 'hrd', 'Ustadzah Arifah', jsonb_build_array(jsonb_build_object(
   'jenis', 'pilihan',
@@ -138,18 +138,9 @@ select replace(gen_random_uuid()::text, '-', ''), 'hrd', 'Ustadzah Arifah', json
     'judul', 'Pembaruan Akad Kerja',
     'nama_lengkap', 'Ustadzah Arifah',
     'posisi', 'HRD & Koordinator Pengajar',
-    'pengantar', 'Menindaklanjuti musyawarah sebelumnya terkait pembaruan akad kerja di Mahkota Tahfizh Online, berikut dua pilihan yang ditawarkan. Ustadzah memilih salah satu opsi beserta rincian tanggung jawabnya.',
+    'pengantar', 'Menindaklanjuti musyawarah sebelumnya terkait pembaruan akad kerja di Mahkota Tahfizh Online, berikut akad kerja yang ditawarkan kepada Ustadzah beserta rincian tanggung jawabnya.',
     'opsi', jsonb_build_array(
-      jsonb_build_object('id', '1', 'judul', 'Opsi 1', 'mukafaah', 500000,
-        'ringkas', 'Tanpa ketentuan jam kerja harian. Waktu pengerjaan diatur sendiri.',
-        'tugas', jsonb_build_array(
-          'Rapat pengajar satu bulan sekali.',
-          'Controlling halaqah, dengan waktu pelaksanaan yang fleksibel dan disesuaikan dengan keluangan Ustadzah. Kegiatan ini bertujuan memantau jalannya halaqah dan presensi pengajar, sekaligus menjadi bahan evaluasi untuk rapat pengajar bulanan.',
-          'Recruitment pengajar, maksimal 3 kandidat dalam satu pekan. Waktu recruitment disesuaikan dengan keluangan Ustadzah.'),
-        'ketentuan', jsonb_build_array(
-          'Tidak ada ketentuan jam kerja harian; Ustadzah mengatur sendiri waktu pengerjaannya.',
-          'Progres controlling halaqah, hasil interview kandidat, dan hasil evaluasi atau rapat tetap dilaporkan ke grup tim.')),
-      jsonb_build_object('id', '2', 'judul', 'Opsi 2', 'mukafaah', 1000000,
+      jsonb_build_object('id', '1', 'judul', 'Akad kerja', 'mukafaah', 1000000,
         'ringkas', '4 jam kerja per hari, 1 hari libur dalam sepekan. Jam kerja bebas ditentukan sendiri.',
         'tugas', jsonb_build_array(
           'Recruitment pengajar secara rutin setiap hari kerja, tanpa batasan maksimal jumlah kandidat, menyesuaikan jumlah data kandidat yang masuk dan waktu.',
@@ -161,6 +152,6 @@ select replace(gen_random_uuid()::text, '-', ''), 'hrd', 'Ustadzah Arifah', json
           'Waktu kerja 4 jam per hari dengan 1 hari libur dalam sepekan.',
           'Jam kerja bebas ditentukan sendiri setiap hari (misalnya Senin 08.00–12.00, hari berikutnya boleh jam berbeda) selama tetap 4 jam per hari.',
           'Menyampaikan laporan jam aktif di grup setiap kali mulai bekerja (mulai pukul sekian sampai pukul sekian), agar tim bisa menyesuaikan koordinasi dan diskusi.'))),
-    'catatan', 'Sebagai perbandingan: admin bekerja 8 jam per hari dengan 1 hari libur sepekan dan gaji pokok Rp2.000.000 per bulan di luar bonus, karena tanggung jawab dan intensitas komunikasinya lebih tinggi. Opsi 2 menawarkan setengah gaji admin dengan setengah durasi jam kerja admin.',
-    'penutup', 'Setelah ada kesepakatan bersama mengenai opsi yang dipilih beserta rincian tanggung jawabnya, kesepakatan ini menjadi landasan kerja sama ke depan.'))))
+    'catatan', 'Sebagai perbandingan: admin bekerja 8 jam per hari dengan 1 hari libur sepekan dan gaji pokok Rp2.000.000 per bulan di luar bonus, karena tanggung jawab dan intensitas komunikasinya lebih tinggi. Akad ini menawarkan setengah gaji admin dengan setengah durasi jam kerja admin.',
+    'penutup', 'Setelah disetujui Ustadzah dan disahkan Owner, kesepakatan ini menjadi landasan kerja sama ke depan.')))
 where not exists (select 1 from public.tim_undangan_pribadi where lower(nama) = 'ustadzah arifah' and dipakai_at is null and dibatalkan_at is null);
