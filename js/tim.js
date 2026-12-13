@@ -136,7 +136,29 @@
       w.appendChild(d);
     });
   }
+  function renderKlaim(list) {
+    var kartu = $('tmKlaimKartu'), w = $('tmKlaim'); w.textContent = '';
+    kartu.classList.toggle('hidden', !list.length);
+    list.forEach(function (x) {
+      var it = el('div', 'it'), kepala = el('div', 'it-kepala'), kiri = el('div');
+      kiri.appendChild(el('b', '', x.nama));
+      kiri.appendChild(el('small', '', x.email + ' · ' + tgl(x.dibuat_at)));
+      kepala.appendChild(kiri); kepala.appendChild(el('span', 'tag', 'Menunggu'));
+      it.appendChild(kepala);
+      var a = el('div', 'aksi');
+      var putus = function (setuju) {
+        var tanya = setuju ? 'Sambungkan akun ' + x.email + ' ke data guru ' + x.nama + '? Murid dan jadwalnya ikut pindah ke akun ini.' : 'Tolak permintaan ' + x.email + ' sebagai ' + x.nama + '?';
+        if (!window.confirm(tanya)) return;
+        rpc('guru_klaim_putus', { p_email: x.email, p_setuju: setuju }).then(function () { return muat(); }, function (er) { window.alert(er.message); });
+      };
+      a.appendChild(tombol('Setujui', 'u', function () { putus(true); }));
+      a.appendChild(tombol('Tolak', '', function () { putus(false); }));
+      it.appendChild(a);
+      w.appendChild(it);
+    });
+  }
   function muat() {
+    rpc('guru_klaim_daftar').then(renderKlaim, function () { /* belum tersedia */ });
     return rpc('tim_undang_daftar').then(function (d) {
       data = d;
       $('tmIsi').classList.remove('hidden'); pesan('tmStatus', '');
