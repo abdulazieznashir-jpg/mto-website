@@ -151,7 +151,8 @@ select replace(gen_random_uuid()::text, '-', ''), 'hrd', 'Ustadzah Arifah', json
         'ketentuan', jsonb_build_array(
           'Waktu kerja 4 jam per hari dengan 1 hari libur dalam sepekan.',
           'Jam kerja bebas ditentukan sendiri setiap hari (misalnya Senin 08.00–12.00, hari berikutnya boleh jam berbeda) selama tetap 4 jam per hari.',
-          'Menyampaikan laporan jam aktif di grup setiap kali mulai bekerja (mulai pukul sekian sampai pukul sekian), agar tim bisa menyesuaikan koordinasi dan diskusi.'))),
+          'Menyampaikan laporan jam aktif di grup setiap kali mulai bekerja (mulai pukul sekian sampai pukul sekian), agar tim bisa menyesuaikan koordinasi dan diskusi.',
+          'Mukafa''ah Rp1.000.000 per bulan disalurkan setiap tanggal 13.'))),
     'catatan', 'Sebagai perbandingan: admin bekerja 8 jam per hari dengan 1 hari libur sepekan dan gaji pokok Rp2.000.000 per bulan di luar bonus, karena tanggung jawab dan intensitas komunikasinya lebih tinggi. Akad ini menawarkan setengah gaji admin dengan setengah durasi jam kerja admin.',
     'penutup', 'Setelah disetujui Ustadzah dan disahkan Owner, kesepakatan ini menjadi landasan kerja sama ke depan.')))
 where not exists (select 1 from public.tim_undangan_pribadi where lower(nama) = 'ustadzah arifah' and dipakai_at is null and dibatalkan_at is null);
