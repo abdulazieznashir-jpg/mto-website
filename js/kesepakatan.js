@@ -17,7 +17,7 @@
     berlaku: ['Berlaku', 'ok'], ditolak: ['Ditolak staf', 'hambat']
   };
   var HARI = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 'Ahad'];
-  var PIHAK_PERTAMA = 'Abdul Aziez, selaku Pendiri dan Pembina Mahkota Tahfizh Online';
+  var PIHAK_PERTAMA = 'Abdul Aziez, selaku Pembina Mahkota Tahfizh Online';
   var NAMA_LENGKAP = { 'nurushofwilcans@gmail.com': 'Nurul Sofwil Khairiyah', 'nafaaliffauziah@gmail.com': 'Nafa Alif Fauziah' };
   var POSISI = { dealmaker: 'Admin Deal Maker', aftersales: 'Admin After Sales', koordinator: 'Koordinator Pengajar', medsos: 'Admin Media Sosial', hrd: 'HRD', qc: 'Quality Control', lainnya: 'Staf' };
 
