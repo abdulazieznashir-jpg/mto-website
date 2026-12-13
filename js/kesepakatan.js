@@ -129,7 +129,7 @@
     (s.opsi || []).forEach(function (o) {
       var on = dipilih && String(o.id) === dipilih;
       if (dipilih && !on) return;
-      h += '<div class="ks-opsi' + (on ? ' ks-opsi-dipilih' : '') + '"><h4>' + esc(o.judul) + ' · Mukafa\'ah ' + esc(rupiah(o.mukafaah)) + ' per bulan' + (on && (s.opsi || []).length > 1 ? ' <span class="ks-opsi-tanda">Dipilih</span>' : '') + '</h4>' +
+      h += '<div class="ks-opsi' + (on ? ' ks-opsi-dipilih' : '') + '"><h4>' + esc(o.judul) + ' · Mukafa\'ah ' + esc(rupiah(o.mukafaah)) + ' per bulan' + (o.tanggal_bayar ? ', disalurkan setiap tanggal ' + esc(o.tanggal_bayar) : '') + (on && (s.opsi || []).length > 1 ? ' <span class="ks-opsi-tanda">Dipilih</span>' : '') + '</h4>' +
         (o.ringkas ? '<p>' + esc(o.ringkas) + '</p>' : '') +
         ((o.tugas || []).length ? '<p><b>Jobdesk:</b></p><ol class="ks-ul">' + o.tugas.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' : '') +
         ((o.ketentuan || []).length ? '<p><b>Ketentuan:</b></p><ul class="ks-ul">' + o.ketentuan.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
@@ -145,7 +145,7 @@
     return '<div class="ks-form" data-ks-form-pilihan><p class="ks-langkah">' + (satu ? 'Akad yang ditawarkan' : 'Pilih salah satu opsi') + '</p>' +
       (s.opsi || []).map(function (o) {
         return '<label class="ks-pilih-opsi"><input type="radio" name="opsi" value="' + esc(o.id) + '"' + (satu || String(i.opsi || '') === String(o.id) ? ' checked' : '') + '>' +
-          '<span><b>' + esc(o.judul) + ' · ' + esc(rupiah(o.mukafaah)) + '/bulan</b><small>' + esc(o.ringkas || '') + '</small></span></label>';
+          '<span><b>' + esc(o.judul) + ' · ' + esc(rupiah(o.mukafaah)) + '/bulan' + (o.tanggal_bayar ? ', disalurkan tiap tanggal ' + esc(o.tanggal_bayar) : '') + '</b><small>' + esc(o.ringkas || '') + '</small></span></label>';
       }).join('') +
       '<label class="ks-label">Catatan atau pertanyaan untuk Owner (boleh dikosongkan)<textarea name="catatan_staf" rows="2">' + esc(i.catatan_staf || '') + '</textarea></label></div>';
   }
