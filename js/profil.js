@@ -200,21 +200,26 @@
           try { simpanTampilan = sessionStorage.getItem('mto_tampilan') || ''; } catch (e) { /* abaikan */ }
           var simpanPic = '';
           try { simpanPic = sessionStorage.getItem('mto_pic') || ''; } catch (e) { /* abaikan */ }
+          var simpanGuru = '';
+          try { simpanGuru = sessionStorage.getItem('mto_guru') || ''; } catch (e) { /* abaikan */ }
           pilihSwitch.value = simpanTampilan === 'dealmaker' && simpanPic ? 'dealmaker|' + simpanPic
+            : simpanTampilan === 'guru' && simpanGuru ? 'guru|' + simpanGuru
             : (['owner', 'aftersales'].indexOf(simpanTampilan) !== -1 ? simpanTampilan : 'peserta');
           pilihSwitch.addEventListener('change', function () {
             var nilai = pilihSwitch.value.split('|'), t = nilai[0], pic = nilai[1] || '';
             try {
               sessionStorage.setItem('mto_tampilan', t);
-              if (pic) sessionStorage.setItem('mto_pic', pic); else sessionStorage.removeItem('mto_pic');
+              if (t === 'guru') { sessionStorage.setItem('mto_guru', pic); sessionStorage.removeItem('mto_pic'); }
+              else { sessionStorage.removeItem('mto_guru'); if (pic) sessionStorage.setItem('mto_pic', pic); else sessionStorage.removeItem('mto_pic'); }
             } catch (e) { /* abaikan */ }
-            if (t === 'peserta') return; /* tetap di halaman peserta */
+            if (t === 'guru') { window.location.reload(); return; }
+            if (t === 'peserta') { if (document.body.classList.contains('lihat-guru')) window.location.reload(); return; }
             window.location.href = 'admin';
           });
         }
         /* Owner yang memilih "Peserta" di Switch Account tetap di halaman profil untuk testing */
         var mauPeserta = false;
-        try { mauPeserta = sessionStorage.getItem('mto_tampilan') === 'peserta'; } catch (e) { /* abaikan */ }
+        try { mauPeserta = ['peserta', 'guru'].indexOf(sessionStorage.getItem('mto_tampilan')) !== -1; } catch (e) { /* abaikan */ }
         if (adalahAdmin && !mauPeserta && Date.now() - pantulTerakhir > 15000) { window.location.replace('admin'); return; }
         render();
         muatKontak();

@@ -66,6 +66,37 @@
 
   /* ---------- Pengajar: murid saya dan catat pertemuan ---------- */
   var isPengajar = false, namaPengajar = '';
+  /* Switch Account Pembina > Guru: lihat halaman guru memakai data akun guru itu (hanya baca). */
+  var LIHAT_GURU = '';
+  function argGuru() { return LIHAT_GURU ? { p_lihat: LIHAT_GURU } : {}; }
+  function pasangLihatGuru() {
+    var t = '', g = '';
+    try { t = sessionStorage.getItem('mto_tampilan') || ''; g = sessionStorage.getItem('mto_guru') || ''; } catch (e) { /* abaikan */ }
+    if (emailSaya !== OWNER || t !== 'guru' || !g) return;
+    LIHAT_GURU = g;
+    document.body.classList.add('lihat-guru');
+    var pane = document.querySelector('.pf-pane[data-pane="pencapaian"]');
+    if (pane) {
+      var semua = document.querySelectorAll('.pf-pane');
+      for (var i = 0; i < semua.length; i++) semua[i].classList.toggle('is-on', semua[i] === pane);
+      var ban = document.createElement('div');
+      ban.className = 'lg-banner';
+      ban.innerHTML = '<b>Mode lihat sebagai guru</b><span id="lgNama">' + esc(g) + '</span>' +
+        '<small>Ini tampilan yang dilihat guru tersebut. Tombol aksi dimatikan supaya data guru tidak berubah.</small>' +
+        '<button type="button" id="lgKembali">Kembali ke Admin</button>';
+      pane.insertBefore(ban, pane.firstChild);
+      $('lgKembali').addEventListener('click', function () {
+        try { sessionStorage.setItem('mto_tampilan', 'owner'); sessionStorage.removeItem('mto_guru'); } catch (e) { /* abaikan */ }
+        window.location.href = 'admin';
+      });
+    }
+  }
+  /* Di mode lihat, semua tombol dan isian di kotak guru dimatikan */
+  function matikanAksiLihat() {
+    if (!LIHAT_GURU) return;
+    var el = document.querySelectorAll('#pengajarBox button, #pengajarBox input, #pengajarBox select, #permintaanBox button');
+    for (var i = 0; i < el.length; i++) el[i].disabled = true;
+  }
   // Link Google Meet: hanya tautan meet.google.com (kosong = hapus link)
   var LINK_MEET_RE = /^https:\/\/meet\.google\.com\/[a-z0-9-]+/i;
   function renderMuridList(list) {
@@ -117,9 +148,10 @@
     });
   }
   function muatMurid() {
-    sb.rpc('murid_saya').then(function (r) {
+    sb.rpc('murid_saya', argGuru()).then(function (r) {
       if (r.error) { $('muridList').innerHTML = '<p class="mr-kosong">Daftar murid belum bisa dimuat.</p>'; return; }
       renderMuridList(r.data || []);
+      matikanAksiLihat();
     });
   }
   function renderPengajar() {
@@ -222,9 +254,10 @@
     }).join('');
   }
   function muatJadwal() {
-    sb.rpc('jadwal_saya').then(function (r) {
+    sb.rpc('jadwal_saya', argGuru()).then(function (r) {
       if (r.error) { $('jadwalRingkas').innerHTML = '<p class="mr-kosong">Jadwal belum bisa dimuat.</p>'; return; }
       renderJadwal(r.data || {});
+      matikanAksiLihat();
     });
   }
   var jadwalEvents = false;
@@ -266,8 +299,9 @@
     }).join('');
   }
   function muatPermintaan() {
-    sb.rpc('permintaan_saya').then(function (r) {
+    sb.rpc('permintaan_saya', argGuru()).then(function (r) {
       if (!r.error) renderPermintaan(r.data || []);
+      matikanAksiLihat();
     });
   }
   var permintaanEvents = false;
@@ -305,11 +339,12 @@
     pasangGanti();
     pasangLive();
     muatJadwalMurid();
-    sb.rpc('profil_pengajar_saya').then(function (r) {
+    sb.rpc('profil_pengajar_saya', argGuru()).then(function (r) {
       isPengajar = !r.error && !!(r.data && r.data.is_pengajar);
       namaPengajar = isPengajar ? (r.data.nama || '') : '';
       pasangPengajarEvents();
       renderPengajar();
+      if (LIHAT_GURU) { var ln = $('lgNama'); if (ln) ln.textContent = isPengajar ? namaPengajar + ' (' + LIHAT_GURU + ')' : LIHAT_GURU + ' bukan akun guru aktif'; matikanAksiLihat(); }
     });
     sb.rpc('pertemuan_saya').then(function (r) {
       pertemuanSelesai = (!r.error && typeof r.data === 'number') ? r.data : null;
@@ -1625,6 +1660,7 @@
     sb = client;
     user = u;
     emailSaya = ((u && u.email) || '').toLowerCase();
+    pasangLihatGuru();
     $('btnKlaim').addEventListener('click', klaim);
     bindAdmin();
     bindKeluar();

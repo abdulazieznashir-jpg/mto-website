@@ -729,6 +729,18 @@
   .profil-switch[hidden] { display: none !important; }
 </style>
   <link rel="stylesheet" href="css/premium-ui.css?v=20261207f">
+  <style>
+  /* Switch Account Pembina > Guru: hanya bagian guru yang tampil */
+  body.lihat-guru .pf-tabs, body.lihat-guru .pf-tabbar { display: none !important; }
+  body.lihat-guru .pf-pane:not([data-pane="pencapaian"]) { display: none !important; }
+  body.lihat-guru .pf-pane[data-pane="pencapaian"] { display: block !important; }
+  body.lihat-guru .pf-pane[data-pane="pencapaian"] > :not(#permintaanBox):not(#pengajarBox):not(.lg-banner) { display: none !important; }
+  .lg-banner { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; padding: 14px 16px; border: 1px solid #E6C9A0; border-radius: 14px; background: #FBF3E4; color: #5C4614; }
+  .lg-banner b { font-size: 15px; }
+  .lg-banner span { font-weight: 600; word-break: break-word; }
+  .lg-banner small { color: #7A6534; }
+  .lg-banner button { align-self: flex-start; margin-top: 6px; min-height: 40px; padding: 8px 14px; border: 1px solid #C9A25E; border-radius: 10px; background: #fff; color: #8A6A1F; font: inherit; font-weight: 600; cursor: pointer; }
+  </style>
 </head>
 <body>
 <a href="#konten" class="skip-link">Lewati ke konten utama</a>
@@ -745,6 +757,7 @@
         <option value="dealmaker|nurushofwilcans@gmail.com">Nuru (DM)</option>
         <option value="dealmaker|nafaaliffauziah@gmail.com">Nafa (DM)</option>
         <option value="dealmaker|dzikrymaoelana@gmail.com">Zikri (DM)</option>
+        <option value="guru|fauzanzuh4@gmail.com">Fauzan (Guru)</option>
       </select>
     </label>
     <a href="index.html" class="pf-brand"><img class="pf-logo" src="/img/logo-mahkota.png" alt="" width="26" height="28" decoding="async"><span class="pf-brand-txt">Mahkota<br>Tahfizh Online</span></a>
@@ -1327,10 +1340,10 @@
 </nav>
 
 <script src="js/pw.js?v=9b8aff0"></script>
-<script src="js/mahkota.js?v=20261208a"></script>
+<script src="js/mahkota.js?v=20261214a"></script>
 <script src="js/bank-pilih.js?v=1"></script>
 <script src="js/afiliasi.js?v=9b8aff0"></script>
-<script src="js/profil.js?v=switch-profil-4"></script>
+<script src="js/profil.js?v=20261214a"></script>
 <script src="js/tanggal-lahir.js?v=9b8aff0"></script>
 <script src="js/notifikasi.js?v=20261208a"></script>
 <script src="js/verifikasi.js?v=9b8aff0"></script>
