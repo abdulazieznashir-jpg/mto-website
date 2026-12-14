@@ -88,10 +88,10 @@
       <div id="notice" class="notice" aria-live="polite"></div>
       <form id="formAuth" novalidate>
         <label class="fld" id="fldNama"><span>Nama Anda</span>
-          <select name="kunci" class="fld-pilih" required><option value="">Memuat daftar pengajar…</option></select>
-          <input type="hidden" name="nama" value="">
+          <input type="text" name="nama" list="daftarNama" autocomplete="name" maxlength="100" placeholder="Ketik nama Anda, mis. Ustadz Riza Fikri Saftia" required>
+          <datalist id="daftarNama"></datalist>
         </label>
-        <p class="hint" id="fldHintGuru">Pilih nama sesuai data pengajar. Murid dan jadwal Anda akan otomatis tersambung ke akun ini. Nama belum tersedia? Silakan hubungi admin.</p>
+        <p class="hint" id="fldHintGuru">Ketik nama Anda seperti di data pengajar. Murid dan jadwal Anda akan otomatis tersambung ke akun ini.</p>
         <label class="fld"><span>Email</span>
           <input type="email" name="email" autocomplete="email" inputmode="email" placeholder="nama@email.com" required>
         </label>
@@ -118,6 +118,6 @@
   </div>
 </main>
 <footer class="lg-foot"><p>Butuh bantuan? Silakan hubungi admin Mahkota Tahfizh Online.</p></footer>
-<script src="js/login-tim.js?v=20261214f"></script>
+<script src="js/login-tim.js?v=20261214g"></script>
 </body>
 </html>

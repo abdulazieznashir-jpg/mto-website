@@ -70,12 +70,7 @@
           return r.data && r.data.tujuan;
         })
       : GURU
-      ? (kodeOk
-          ? sb.rpc('tim_gabung_guru', { p_kode: kode, p_kunci: kunciDipilih || meta.guru_kunci || '' }).then(function (r) {
-              if (r.error) throw r.error;
-              return r.data && r.data.tujuan;
-            })
-          : guruKlaim(meta))
+      ? guruKlaim(meta)
       : kodeOk
       ? sb.rpc('tim_gabung', { p_peran: PERAN, p_kode: kode, p_nama: meta.nama || '', p_wa: meta.wa || null }).then(function (r) {
           if (r.error) throw r.error;
@@ -92,7 +87,7 @@
     }, function (e) {
       sedangProses = false;
       if (e && e.menunggu) {
-        info('Menunggu persetujuan admin', 'Akun Anda sudah dibuat dan diajukan sebagai guru ' + e.nama + '. Admin akan memeriksa lalu menyambungkan akun ini ke data murid dan jadwal Anda. Setelah disetujui, masuk lagi di halaman ini.', true);
+        info('Akun sudah dibuat', 'Akun Anda sudah aktif, tetapi nama "' + e.nama + '" belum kami temukan di data pengajar. Admin akan menghubungkan akun ini ke data murid dan jadwal Anda. Setelah itu, masuk lagi di halaman ini.', true);
         return;
       }
       info('Belum bisa masuk', pesanError(e), true);
@@ -103,14 +98,13 @@
   function guruKlaim(meta) {
     return sb.rpc('profil_pengajar_saya').then(function (r) {
       if (r && r.data && r.data.is_pengajar) return { status: 'tersambung', tujuan: 'profil.html' };
-      var kunci = kunciDipilih || meta.guru_kunci || '';
-      return sb.rpc(kunci ? 'guru_klaim_ajukan' : 'guru_klaim_saya', kunci ? { p_kunci: kunci } : {}).then(function (x) {
+      return sb.rpc('guru_klaim_otomatis', { p_nama: meta.nama || '' }).then(function (x) {
         if (x.error) throw x.error;
         return x.data || {};
       });
     }).then(function (d) {
       if (d.status === 'tersambung') return d.tujuan || 'profil.html';
-      if (d.status === 'menunggu') { var e = new Error('menunggu'); e.menunggu = true; e.nama = d.nama || ''; throw e; }
+      if (d.status === 'belum_cocok') { var e = new Error('belum_cocok'); e.menunggu = true; e.nama = d.nama || ''; throw e; }
       if (d.status === 'ditolak') throw new Error('Pengajuan akun guru Anda tidak disetujui admin. Hubungi admin Mahkota Tahfizh Online.');
       throw new Error('Akun ini belum terdaftar sebagai guru. Pilih tab "Daftar", pilih nama Anda, lalu daftar dengan email lain, atau hubungi admin.');
     });
@@ -123,11 +117,6 @@
     var pass = f.password.value || '';
     var nama = (f.nama.value || '').trim();
     if (undangOk) nama = undangNama;
-    else if (GURU && f.kunci) {
-      kunciDipilih = f.kunci.value || '';
-      nama = kunciDipilih ? f.kunci.options[f.kunci.selectedIndex].text : '';
-      if (mode === 'daftar' && !kunciDipilih) { note('Pilih nama Anda di daftar guru.', true); return; }
-    }
     var wa = f.wa ? (f.wa.value || '').trim() : '';
     if (mode === 'daftar') {
       if (!kodeOk && !undangOk && !GURU) { note('Link pendaftaran tidak berlaku. Minta link terbaru ke admin.', true); return; }
@@ -139,12 +128,12 @@
     aksiSaya = true;
     var btn = $('btnKirim'); btn.disabled = true; btn.textContent = 'Memproses…'; note('');
     var selesai = function () { btn.disabled = false; btn.textContent = mode === 'daftar' ? 'Daftar' : 'Masuk'; };
-    if (mode === 'daftar' && GURU && !kodeOk && !undangOk) {
+    if (mode === 'daftar' && GURU && !undangOk) {
       /* Guru daftar mandiri: akun dibuat langsung terkonfirmasi di server, jadi tidak bergantung pada email konfirmasi. Bila gagal karena jaringan atau server, jatuh ke cara lama. */
       fetch(SUPABASE_URL + '/functions/v1/guru-daftar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY },
-        body: JSON.stringify({ email: email, password: pass, kunci: kunciDipilih, website: (f.website && f.website.value) || '' })
+        body: JSON.stringify({ email: email, password: pass, nama: nama, website: (f.website && f.website.value) || '' })
       }).then(function (res) { return res.json().then(function (j) { return { s: res.status, j: j || {} }; }); })
         .then(function (r) {
           if (r.s === 200 && r.j.ok) {
@@ -162,7 +151,7 @@
     if (mode === 'daftar') {
       sb.auth.signUp({
         email: email, password: pass,
-        options: { data: GURU ? { nama: nama, guru_kunci: kunciDipilih, tim_peran: 'guru' } : { nama: nama, wa: wa, tim_peran: PERAN }, emailRedirectTo: window.location.origin + window.location.pathname + (undangOk ? '?u=' + undang : kodeOk ? '?kode=' + kode : '') }
+        options: { data: GURU ? { nama: nama, tim_peran: 'guru' } : { nama: nama, wa: wa, tim_peran: PERAN }, emailRedirectTo: window.location.origin + window.location.pathname + (undangOk ? '?u=' + undang : kodeOk ? '?kode=' + kode : '') }
       }).then(function (r) {
         selesai();
         if (r.error) { note(pesanError(r.error), true); return; }
@@ -181,12 +170,11 @@
   }
 
   function muatNamaGuru() {
-    var sel = document.querySelector('select[name="kunci"]'); if (!sel) return;
-    (kodeOk ? sb.rpc('tim_guru_nama', { p_kode: kode }) : sb.rpc('guru_nama_daftar')).then(function (r) {
+    var dl = $('daftarNama'); if (!dl) return;
+    sb.rpc('guru_nama_daftar').then(function (r) {
       var list = (!r.error && r.data) || [];
-      sel.innerHTML = '';
-      var o = document.createElement('option'); o.value = ''; o.textContent = list.length ? 'Pilih nama Anda' : 'Semua pengajar sudah memiliki akun'; sel.appendChild(o);
-      list.forEach(function (x) { var op = document.createElement('option'); op.value = x.kunci; op.textContent = x.nama; sel.appendChild(op); });
+      dl.innerHTML = '';
+      list.forEach(function (x) { var op = document.createElement('option'); op.value = x.nama; dl.appendChild(op); });
     });
   }
   function mulai() {
@@ -211,14 +199,14 @@
       if (undangOk) {
         $('lgSub').textContent = 'Undangan untuk ' + undangNama + '. Buat akun dengan email dan password Anda sendiri. Link ini hanya bisa dipakai sekali.';
       }
-      if (!ok && GURU) {
+      if (GURU && !undangOk) {
         /* Guru tanpa link undangan: boleh daftar sendiri, disambungkan setelah admin menyetujui. */
         setMode('daftar');
         muatNamaGuru();
         $('lgSub').textContent = (undang && undangAlasan !== 'dipakai' ? 'Link undangan ini sudah tidak berlaku, tapi Anda tetap bisa daftar di bawah. ' : '') +
-          'Portal pengajar Mahkota Tahfizh Online. Pilih nama Anda, isi email dan password, lalu langsung masuk.';
+          'Portal pengajar Mahkota Tahfizh Online. Isi nama, email, dan password, lalu langsung masuk.';
         var hg = $('fldHintGuru');
-        if (hg) hg.textContent = 'Pilih nama sesuai data pengajar. Setelah daftar, murid dan jadwal Anda otomatis tersambung ke akun ini. Nama belum tersedia? Silakan hubungi admin.';
+        if (hg) hg.textContent = 'Ketik nama Anda seperti di data pengajar. Setelah daftar, murid dan jadwal Anda otomatis tersambung ke akun ini.';
       } else if (!ok) {
         /* Tanpa link berkode: hanya bisa masuk (untuk tim yang sudah terdaftar). */
         $('tabWrap').classList.add('hidden');
