@@ -161,6 +161,7 @@
     if (!box) return;
     box.hidden = !isPengajar;
     $('pbPaket').hidden = isPengajar;
+    document.body.classList.toggle('mode-guru', isPengajar);
     if (isPengajar) {
       $('pengajarNama').textContent = namaPengajar;
       if (window.MTO_GURU_KELAS) window.MTO_GURU_KELAS.init(sb, { lihat: LIHAT_GURU });

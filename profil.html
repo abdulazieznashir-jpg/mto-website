@@ -736,6 +736,8 @@
   body.lihat-guru .pf-pane:not([data-pane="saya"]) { display: none !important; }
   body.lihat-guru .pf-pane[data-pane="saya"] { display: block !important; }
   body.lihat-guru .pf-pane[data-pane="saya"] > :not(#permintaanBox):not(#pengajarBox):not(.lg-banner) { display: none !important; }
+  /* Akun guru: kartu khusus murid disembunyikan */
+  body.mode-guru .sy-runtun, body.mode-guru .sy-grup, body.mode-guru .sy-jadwal#jadwalMurid, body.mode-guru .sy-tahap, body.mode-guru .sy-garansi, body.mode-guru #daftarSayaBox, body.mode-guru #notifJadwal { display: none !important; }
   .lg-banner { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; padding: 14px 16px; border: 1px solid #E6C9A0; border-radius: 14px; background: #FBF3E4; color: #5C4614; }
   .lg-banner b { font-size: 15px; }
   .lg-banner span { font-weight: 600; word-break: break-word; }
@@ -1344,7 +1346,7 @@
 <script src="js/pw.js?v=9b8aff0"></script>
 <script src="js/guru-kelas.js?v=20261214i"></script>
 <script src="js/pindah-akun.js?v=20261214a"></script>
-<script src="js/mahkota.js?v=20261214f"></script>
+<script src="js/mahkota.js?v=20261214g"></script>
 <script src="js/bank-pilih.js?v=1"></script>
 <script src="js/afiliasi.js?v=9b8aff0"></script>
 <script src="js/profil.js?v=20261214a"></script>
