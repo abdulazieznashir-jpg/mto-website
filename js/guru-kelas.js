@@ -6,7 +6,7 @@
   var sb = null, LIHAT = '', wadah = null;
   var DATA = { aktif: [], lama: [], guru: {}, periode: '' };
   var TAB = 'aktif', CARI = '';
-  var KH = { H: 'Hadir', I: 'Izin', S: 'Sakit', A: 'Alpa' };
+  var KH = { H: 'Hadir', I: 'Izin', S: 'Sakit', A: 'Alpa', G: 'Guru izin' };
   var PROGRAM = ['Pra Tahsin', 'Tahsin', 'Ziyadah', "Muroja'ah"];
   var KELAS = ['silver', 'gold', 'platinum'];
   var LINK_MEET_RE = /^https:\/\/meet\.google\.com\/[a-z0-9-]+/i;
@@ -119,11 +119,12 @@
         '<div class="gk-nama"><b>' + esc(namaRapi(m.nama)) + '</b><span>' + esc([k.program, kelasLabel(k.kelas)].filter(Boolean).join(' · ')) + '</span></div></div>' +
       '<p class="gk-jadwal">' + esc(jadwalTeks(m)) + '</p>' +
       '<div class="gk-angka">' +
-        '<span><b>' + (k.sesi ? k.h + '/' + k.sesi : '0') + '</b> hadir' + (pct !== null ? ' (' + pct + '%)' : '') + '</span>' +
+        '<span><b>' + (k.sesi ? k.h + '/' + (k.sesi - (k.g || 0)) : '0') + '</b> hadir' + (pct !== null ? ' (' + pct + '%)' : '') + '</span>' +
         '<span><b>' + (k.rata_nilai != null ? k.rata_nilai : '—') + '</b> rata nilai</span>' +
         '<span><b>' + (m.pertemuan || 0) + '/15</b> pertemuan</span>' +
       '</div>' +
       (pct !== null ? '<div class="mr-bar"><span style="width:' + pct + '%"></span></div>' : '') +
+      (k.utang_pengganti > 0 ? '<p class="gk-utang">Utang pertemuan pengganti: <b>' + k.utang_pengganti + '</b></p>' : '') +
       '<p class="gk-terakhir">' + (t ? 'Terakhir ' + esc(tgl(t.tanggal)) + ': ' + (t.kehadiran === 'H' ? esc(t.capaian || 'Hadir') : KH[t.kehadiran]) : 'Belum ada catatan sesi.') + '</p>' +
       '<div class="gk-aksi">' +
         '<button type="button" class="gk-tbl gk-utama" data-aksi="lapor">+ Lapor sesi</button>' +
@@ -168,6 +169,7 @@
         '<span><b>' + (k.rata_nilai != null ? k.rata_nilai : '—') + '</b> rata nilai</span>' +
         '<span><b>' + (k.sesi || 0) + '</b> sesi</span>' +
       '</div>' +
+      (k.utang_pengganti > 0 ? '<p class="gk-utang">Utang pertemuan pengganti: <b>' + k.utang_pengganti + '</b></p>' : '') +
       '<p class="gk-terakhir">' + (capaian ? 'Capaian terakhir: ' + esc(capaian) : (k.level_awal ? 'Level awal: ' + esc(k.level_awal) : 'Belum ada catatan capaian.')) + '</p>' +
       '<p class="gk-hubungi">' + (k.dihubungi_at ? 'Sudah dihubungi ' + esc(tgl(k.dihubungi_at)) : 'Belum dihubungi untuk periode baru') + '</p>' +
       '<div class="gk-aksi">' +
@@ -314,10 +316,11 @@
     f.innerHTML =
       '<b>' + (awal.id ? 'Ubah jurnal ' + esc(tgl(awal.tanggal, true)) : 'Isi jurnal sesi') + '</b>' +
       '<label>Tanggal<input type="date" name="tanggal" required value="' + esc(awal.tanggal || hariIni()) + '" max="' + hariIni() + '"' + (awal.id ? ' readonly' : '') + '></label>' +
-      '<div class="gk-kh" role="radiogroup" aria-label="Kehadiran">' + ['H', 'I', 'S', 'A'].map(function (x) {
+      '<div class="gk-kh" role="radiogroup" aria-label="Kehadiran">' + ['H', 'I', 'S', 'A', 'G'].map(function (x) {
         return '<label><input type="radio" name="kehadiran" value="' + x + '"' + ((awal.kehadiran || 'H') === x ? ' checked' : '') + '><span>' + KH[x] + '</span></label>';
       }).join('') + '</div>' +
       '<div class="gk-isi-hadir">' +
+        '<label class="gk-cek"><input type="checkbox" name="pengganti" value="1"' + (awal.pengganti ? ' checked' : '') + '> Sesi pengganti (menggantikan pertemuan guru izin)</label>' +
         '<div class="gk-sub">Setoran</div>' +
         '<div class="gk-chip" role="radiogroup" aria-label="Jenis setoran">' + PROGRAM.map(function (x) {
           return '<label><input type="radio" name="jenis_setoran" value="' + esc(x) + '"' + (jenisPilih === x ? ' checked' : '') + '><span>' + esc(x) + '</span></label>';
@@ -357,7 +360,7 @@
     function segarkan() {
       var h = f.querySelector('[name="kehadiran"]:checked').value === 'H';
       f.querySelector('.gk-isi-hadir').hidden = !h;
-      f.querySelector('.gk-lab-cat').textContent = h ? 'Catatan perbaikan' : 'Keterangan (alasan tidak hadir)';
+      f.querySelector('.gk-lab-cat').textContent = h ? 'Catatan perbaikan' : (f.querySelector('[name="kehadiran"]:checked').value === 'G' ? 'Keterangan (alasan guru izin; wajib diganti dengan sesi pengganti)' : 'Keterangan (alasan tidak hadir)');
       nilaiOto();
     }
     f.addEventListener('change', function (e) {
@@ -376,7 +379,7 @@
       var fd = new FormData(f), b = f.querySelector('[type="submit"]'), h = fd.get('kehadiran') === 'H';
       var data = { catatan_perbaikan: fd.get('catatan_perbaikan') || '' };
       if (h) {
-        ['jenis_setoran', 'surat', 'ayat_dari', 'ayat_sampai', 'jumlah_salah', 'capaian', 'nilai', 'jam_mulai', 'durasi_menit', 'target_pr', 'hasil_trial']
+        ['jenis_setoran', 'surat', 'ayat_dari', 'ayat_sampai', 'jumlah_salah', 'capaian', 'nilai', 'jam_mulai', 'durasi_menit', 'target_pr', 'hasil_trial', 'pengganti']
           .concat(ASPEK.map(function (a) { return a[0]; })).forEach(function (n) { var v = fd.get(n); if (v != null && v !== '') data[n] = String(v); });
         if (data.surat && !data.ayat_dari && data.ayat_sampai) data.ayat_dari = '1';
       }
@@ -422,7 +425,7 @@
       var p = persenHadir(r);
       var g = el('section', 'gk-periode');
       g.innerHTML = '<div class="gk-periode-kepala"><b>' + esc(r.periode) + '</b><span>' + esc([r.program, kelasLabel(r.kelas)].filter(Boolean).join(' · ')) +
-        (r.sesi ? ' · Hadir ' + r.h + '/' + r.sesi + ' (' + p + '%) · Nilai ' + (r.rata_nilai != null ? r.rata_nilai : '—') : '') + '</span>' + (r.r_tajwid != null ? '<small class="gk-rata">Rata-rata: K ' + r.r_kelancaran + ' · M ' + r.r_makhraj + ' · T ' + r.r_tajwid + ' · A ' + r.r_adab + '</small>' : '') + '</div>';
+        (r.sesi ? ' · Hadir ' + r.h + '/' + (r.sesi - (r.g || 0)) + ' (' + p + '%) · Nilai ' + (r.rata_nilai != null ? r.rata_nilai : '—') : '') + '</span>' + (r.r_tajwid != null ? '<small class="gk-rata">Rata-rata: K ' + r.r_kelancaran + ' · M ' + r.r_makhraj + ' · T ' + r.r_tajwid + ' · A ' + r.r_adab + '</small>' : '') + '</div>';
       var ul = el('ul', 'gk-sesi');
       (r.catatan_sesi || []).forEach(function (s) {
         var li = el('li', 'gk-sesi-baris');
@@ -430,7 +433,7 @@
           '<span class="gk-kh-tanda kh-' + esc(s.kehadiran) + '" title="' + esc(KH[s.kehadiran]) + '">' + esc(s.kehadiran) + '</span>' +
           '<span class="gk-cap">' + esc(s.capaian || (s.kehadiran === 'H' ? '—' : KH[s.kehadiran])) + '</span>' +
           '<span class="gk-nilai">' + (s.nilai != null ? esc(s.nilai) : '') + '</span>' +
-          detailSesi(s) +
+          (s.pengganti ? '<span class="gk-pgt">Pengganti</span>' : '') + detailSesi(s) +
           '<span class="gk-sesi-aksi"><button type="button" data-ubah aria-label="Ubah">Ubah</button><button type="button" data-hapus aria-label="Hapus">Hapus</button></span>';
         {
           li.querySelector('[data-ubah]').addEventListener('click', function () {
@@ -701,7 +704,7 @@
       var c = b.split(/\s*\|\s*|\t/);
       var tg = parseTgl(c[0]), kh = String(c[1] || '').trim().toUpperCase().charAt(0);
       if (!tg) throw new Error('Baris ' + (i + 1) + ': tanggal tidak valid atau di masa depan.');
-      if (!KH[kh]) throw new Error('Baris ' + (i + 1) + ': kehadiran harus H, I, S, atau A.');
+      if (!KH[kh]) throw new Error('Baris ' + (i + 1) + ': kehadiran harus H, I, S, A, atau G.');
       var nil = c[3] ? parseInt(c[3], 10) : null;
       if (nil !== null && (isNaN(nil) || nil < 1 || nil > 100)) throw new Error('Baris ' + (i + 1) + ': nilai harus 1 sampai 100.');
       out.push({ tanggal: tg, kehadiran: kh, capaian: (c[2] || '').trim() || null, nilai: kh === 'H' ? nil : null });
@@ -747,7 +750,7 @@
       '<div class="gk-absen-list">' + aktif.map(function (m, i) {
         var k = m.kelas || {};
         return '<div class="gk-absen-baris" data-i="' + i + '"><b>' + esc(namaRapi(m.nama)) + '</b><small>' + esc([k.program, kelasLabel(k.kelas)].filter(Boolean).join(' · ')) + '</small>' +
-          '<div class="gk-kh" role="radiogroup" aria-label="Kehadiran ' + esc(m.nama) + '">' + ['H', 'I', 'S', 'A'].map(function (x) {
+          '<div class="gk-kh" role="radiogroup" aria-label="Kehadiran ' + esc(m.nama) + '">' + ['H', 'I', 'S', 'A', 'G'].map(function (x) {
             return '<label><input type="radio" name="kh' + i + '" value="' + x + '"><span>' + KH[x] + '</span></label>';
           }).join('') + '</div>' +
           '<div class="gk-absen-isi"><input type="text" name="cap' + i + '" maxlength="200" placeholder="' + esc(contohCapaian(k.program)) + '" aria-label="Capaian">' +
