@@ -1,0 +1,5 @@
+-- Data asli dari sheet Ustadz Fauzan:
+--  * "Mahkota #P76 | Ikhwan | Ustadz Fauzan Zuhriaddin Falah" tab ABSENSI & PROGRESS (7 murid, sesi 2-10 Nov 2026) -> periode P76, selesai
+--  * "Mahkota #P78 | Ikhwan | Ustadz Fauzan Zuhriaddin Falah" tab Main Data (7 murid) -> periode P78, aktif
+-- Diterapkan langsung lewat SQL pada 2026-12-14 (lihat riwayat sesi). Ringkasan: 14 baris kelas_murid, 49 catatan_sesi.
+-- Muhammad Iqbal Al Kahfi hanya ada di P76 sehingga tampil sebagai murid lama.
