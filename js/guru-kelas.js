@@ -86,7 +86,7 @@
         (TAB === 'aktif' && aktif.length ? '<button type="button" class="mr-btn gk-absen-btn" data-aksi="absen">Absen semua murid</button>' : '') +
       '</div>' +
       (TAB === 'aktif'
-        ? '<p class="gk-ket">Periode ' + esc(DATA.periode || '-') + '. Ketuk Detail untuk riwayat sesi, Edit untuk ubah data murid.</p>'
+        ? '<p class="gk-ket">Periode ' + esc(DATA.periode || '-') + '. Ketuk Detail untuk riwayat sesi, Ubah waktu belajar untuk memindah hari atau jam, Edit catatan untuk data murid.</p>'
         : '<p class="gk-ket">Murid yang pernah belajar dengan Anda dan belum ikut lagi. Yang paling baru selesai tampil paling atas, karena paling mudah diajak kembali.</p>') +
       '<div class="gk-daftar"></div>';
     var daftar = wadah.querySelector('.gk-daftar');
