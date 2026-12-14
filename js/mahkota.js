@@ -82,7 +82,7 @@
       var ban = document.createElement('div');
       ban.className = 'lg-banner';
       ban.innerHTML = '<b>Mode lihat sebagai guru</b><span id="lgNama">' + esc(g) + '</span>' +
-        '<small>Ini tampilan yang dilihat guru tersebut. Tombol aksi dimatikan supaya data guru tidak berubah.</small>' +
+        '<small>Ini tampilan yang dilihat guru tersebut. Sebagai Pembina Anda bisa melaporkan sesi, absen, dan mengubah data murid atas nama guru ini. Jadwal kosong dan link Meet hanya bisa diubah guru sendiri.</small>' +
         '<button type="button" id="lgKembali">Kembali ke Admin</button>';
       pane.insertBefore(ban, pane.firstChild);
       $('lgKembali').addEventListener('click', function () {

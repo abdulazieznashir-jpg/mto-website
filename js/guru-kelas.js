@@ -81,7 +81,7 @@
       '</div>' +
       '<div class="gk-alat">' +
         '<input type="search" class="gk-cari" placeholder="Cari nama murid" value="' + esc(CARI) + '" aria-label="Cari nama murid">' +
-        (TAB === 'aktif' && aktif.length ? '<button type="button" class="mr-btn gk-absen-btn" data-aksi="absen"' + (LIHAT ? ' disabled' : '') + '>Absen sesi</button>' : '') +
+        (TAB === 'aktif' && aktif.length ? '<button type="button" class="mr-btn gk-absen-btn" data-aksi="absen">Absen semua murid</button>' : '') +
       '</div>' +
       (TAB === 'aktif'
         ? '<p class="gk-ket">Periode ' + esc(DATA.periode || '-') + '. Ketuk Detail untuk riwayat sesi, Edit untuk ubah data murid.</p>'
@@ -112,14 +112,17 @@
       (pct !== null ? '<div class="mr-bar"><span style="width:' + pct + '%"></span></div>' : '') +
       '<p class="gk-terakhir">' + (t ? 'Terakhir ' + esc(tgl(t.tanggal)) + ': ' + (t.kehadiran === 'H' ? esc(t.capaian || 'Hadir') : KH[t.kehadiran]) : 'Belum ada catatan sesi.') + '</p>' +
       '<div class="gk-aksi">' +
+        '<button type="button" class="gk-tbl gk-utama" data-aksi="lapor">+ Lapor sesi</button>' +
         '<button type="button" class="gk-tbl" data-aksi="detail">Detail</button>' +
-        '<button type="button" class="gk-tbl" data-aksi="edit"' + (LIHAT ? ' disabled' : '') + '>Edit</button>' +
+        '<button type="button" class="gk-tbl" data-aksi="edit">Edit</button>' +
         (m.wa ? '<a class="gk-tbl gk-wa" href="' + esc(waLink(m.wa)) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
       '</div>';
     c.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-aksi]');
       if (!b || b.disabled) return;
-      bukaDetail(m, b.getAttribute('data-aksi') === 'edit' ? 'edit' : 'ringkas');
+      var a = b.getAttribute('data-aksi');
+      if (a === 'lapor') bukaLapor(m);
+      else bukaDetail(m, a === 'edit' ? 'edit' : (a === 'sesi' ? 'sesi' : 'ringkas'));
     });
     return c;
   }
@@ -155,7 +158,7 @@
       '<p class="gk-hubungi">' + (k.dihubungi_at ? 'Sudah dihubungi ' + esc(tgl(k.dihubungi_at)) : 'Belum dihubungi untuk periode baru') + '</p>' +
       '<div class="gk-aksi">' +
         (m.wa ? '<a class="gk-tbl gk-utama" data-aksi="ajak" href="' + esc(waLink(m.wa, pesanAjak(m))) + '" target="_blank" rel="noopener">Ajak lagi via WA</a>' : '<span class="gk-ket">Nomor WA belum ada</span>') +
-        '<button type="button" class="gk-tbl" data-aksi="hubungi"' + (LIHAT ? ' disabled' : '') + '>' + (k.dihubungi_at ? 'Tandai lagi' : 'Tandai sudah dihubungi') + '</button>' +
+        '<button type="button" class="gk-tbl" data-aksi="hubungi">' + (k.dihubungi_at ? 'Tandai lagi' : 'Tandai sudah dihubungi') + '</button>' +
         '<button type="button" class="gk-tbl" data-aksi="detail">Detail</button>' +
       '</div>';
     c.addEventListener('click', function (e) {
@@ -164,7 +167,6 @@
       var a = b.getAttribute('data-aksi');
       if (a === 'detail') { bukaDetail(m, 'ringkas'); return; }
       if (a === 'ajak') {
-        if (LIHAT) return;
         /* Buka WA lalu catat bahwa murid sudah dihubungi */
         rpc('guru_tandai_dihubungi', { p_kelas_id: k.kelas_id }).then(function () { muat(); }).catch(function () { /* tetap buka WA */ });
         return;
@@ -188,7 +190,7 @@
       '<div class="gk-seg gk-seg-kecil" role="tablist">' +
         '<button type="button" role="tab" data-t="ringkas">Ringkasan</button>' +
         '<button type="button" role="tab" data-t="sesi">Sesi &amp; progres</button>' +
-        (LIHAT ? '' : '<button type="button" role="tab" data-t="edit">Edit</button>') +
+        '<button type="button" role="tab" data-t="edit">Edit</button>' +
       '</div><div class="gk-panel-badan"><p class="mr-kosong">Memuat…</p></div></div>';
     document.body.appendChild(dlg);
     function tutup() { dlg.close(); dlg.remove(); }
@@ -196,7 +198,7 @@
     dlg.addEventListener('click', function (e) { if (e.target === dlg) tutup(); });
     dlg.addEventListener('close', function () { if (dlg.parentNode) dlg.remove(); });
     dlg.showModal();
-    var badan = dlg.querySelector('.gk-panel-badan'), D = null, tab = tabAwal === 'edit' && LIHAT ? 'ringkas' : tabAwal;
+    var badan = dlg.querySelector('.gk-panel-badan'), D = null, tab = tabAwal;
     function pilihTab(t) {
       tab = t;
       dlg.querySelectorAll('[data-t]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-t') === t)); });
@@ -321,7 +323,8 @@
   function tabSesi(badan, D, muatUlang) {
     var riw = D.riwayat || [];
     var akt = kelasSekarang(D);
-    if (!LIHAT && akt.kelas_id) badan.appendChild(formSesi(akt, null, function (ok) { if (ok) { muatUlang(); muat(); } }));
+    if (akt.kelas_id) badan.appendChild(formSesi(akt, null, function (ok) { if (ok) { muatUlang(); muat(); } }));
+    if (riw.length) badan.appendChild(kotakImpor(riw, muatUlang));
     if (!riw.length) { badan.appendChild(el('p', 'mr-kosong', 'Belum ada catatan.')); return; }
     riw.forEach(function (r) {
       var p = persenHadir(r);
@@ -335,8 +338,8 @@
           '<span class="gk-kh-tanda kh-' + esc(s.kehadiran) + '" title="' + esc(KH[s.kehadiran]) + '">' + esc(s.kehadiran) + '</span>' +
           '<span class="gk-cap">' + esc(s.capaian || (s.kehadiran === 'H' ? '—' : KH[s.kehadiran])) + '</span>' +
           '<span class="gk-nilai">' + (s.nilai != null ? esc(s.nilai) : '') + '</span>' +
-          (LIHAT ? '' : '<span class="gk-sesi-aksi"><button type="button" data-ubah aria-label="Ubah">Ubah</button><button type="button" data-hapus aria-label="Hapus">Hapus</button></span>');
-        if (!LIHAT) {
+          '<span class="gk-sesi-aksi"><button type="button" data-ubah aria-label="Ubah">Ubah</button><button type="button" data-hapus aria-label="Hapus">Hapus</button></span>';
+        {
           li.querySelector('[data-ubah]').addEventListener('click', function () {
             var f = formSesi(r, s, function (ok) { if (ok) { muatUlang(); muat(); } else f.replaceWith(li); });
             li.replaceWith(f);
@@ -385,6 +388,81 @@
         .catch(function (er) { b.disabled = false; toast(er.message, true); });
     });
     badan.appendChild(f);
+  }
+
+  /* ---------- Lapor sesi cepat dari kartu murid ---------- */
+  function bukaLapor(m) {
+    var k = m.kelas || {};
+    var dlg = el('dialog', 'gk-panel');
+    dlg.setAttribute('aria-label', 'Lapor sesi ' + (m.nama || ''));
+    dlg.innerHTML = '<div class="gk-panel-isi"><div class="gk-panel-kepala"><div class="gk-kepala"><span class="gk-ava">' + esc(inisial(m.nama)) + '</span>' +
+      '<div class="gk-nama"><b>' + esc(namaRapi(m.nama)) + '</b><span>' + esc([k.program, kelasLabel(k.kelas)].filter(Boolean).join(' · ')) + '</span></div></div>' +
+      '<button type="button" class="gk-tutup" aria-label="Tutup">×</button></div><div class="gk-panel-badan"></div></div>';
+    document.body.appendChild(dlg);
+    function tutup() { dlg.close(); dlg.remove(); }
+    dlg.querySelector('.gk-tutup').addEventListener('click', tutup);
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) tutup(); });
+    dlg.addEventListener('close', function () { if (dlg.parentNode) dlg.remove(); });
+    var f = formSesi(k, null, function (ok) { if (ok) { tutup(); muat(); } });
+    f.style.marginBottom = '0';
+    dlg.querySelector('.gk-panel-badan').appendChild(f);
+    dlg.showModal();
+  }
+
+  /* ---------- Tempel banyak sesi sekaligus (mis. dari sheet absensi) ---------- */
+  function parseTgl(t) {
+    t = String(t || '').trim();
+    var y, mo, d, m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else {
+      m = t.match(/^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?$/);
+      if (!m) return null;
+      d = +m[1]; mo = +m[2]; y = m[3] ? +m[3] : new Date().getFullYear(); if (y < 100) y += 2000;
+    }
+    var dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+    var iso = dt.toISOString().slice(0, 10);
+    return iso > hariIni() ? null : iso;
+  }
+  function parseBaris(teks) {
+    var out = [], baris = String(teks || '').split(/\r?\n/);
+    for (var i = 0; i < baris.length; i++) {
+      var b = baris[i].trim(); if (!b) continue;
+      var c = b.split(/\s*\|\s*|\t/);
+      var tg = parseTgl(c[0]), kh = String(c[1] || '').trim().toUpperCase().charAt(0);
+      if (!tg) throw new Error('Baris ' + (i + 1) + ': tanggal tidak valid atau di masa depan.');
+      if (!KH[kh]) throw new Error('Baris ' + (i + 1) + ': kehadiran harus H, I, S, atau A.');
+      var nil = c[3] ? parseInt(c[3], 10) : null;
+      if (nil !== null && (isNaN(nil) || nil < 1 || nil > 100)) throw new Error('Baris ' + (i + 1) + ': nilai harus 1 sampai 100.');
+      out.push({ tanggal: tg, kehadiran: kh, capaian: (c[2] || '').trim() || null, nilai: kh === 'H' ? nil : null });
+    }
+    if (!out.length) throw new Error('Belum ada baris yang diisi.');
+    return out;
+  }
+  function kotakImpor(riw, muatUlang) {
+    var box = el('details', 'gk-impor');
+    box.innerHTML = '<summary>Tempel banyak sesi sekaligus</summary>' +
+      '<p class="gk-ket">Satu baris satu sesi: <b>tanggal | H/I/S/A | capaian | nilai</b>. Contoh:<br><code>2/11/2026 | H | Melancarkan juz 2 hal 33 | 80</code><br><code>5/11/2026 | I</code><br>Berguna untuk memasukkan laporan lama dari sheet.</p>' +
+      '<label>Masuk ke periode<select name="kelas">' + riw.map(function (r) {
+        return '<option value="' + esc(r.kelas_id) + '">' + esc(r.periode + (r.status === 'aktif' ? ' (berjalan)' : ' (selesai)')) + '</option>';
+      }).join('') + '</select></label>' +
+      '<textarea rows="6" placeholder="2/11/2026 | H | Murojaah juz 30 | 75"></textarea>' +
+      '<div class="gk-aksi"><button type="button" class="mr-btn">Simpan semua</button></div>';
+    var btn = box.querySelector('button');
+    btn.addEventListener('click', function () {
+      var data;
+      try { data = parseBaris(box.querySelector('textarea').value); } catch (er) { toast(er.message, true); return; }
+      var kid = Number(box.querySelector('select').value);
+      if (!window.confirm('Simpan ' + data.length + ' catatan sesi? Catatan di tanggal yang sama akan diganti.')) return;
+      btn.disabled = true;
+      var rantai = Promise.resolve();
+      data.forEach(function (d) {
+        rantai = rantai.then(function () { return rpc('guru_sesi_simpan', { p_kelas_id: kid, p_tanggal: d.tanggal, p_kehadiran: d.kehadiran, p_capaian: d.capaian, p_nilai: d.nilai }); });
+      });
+      rantai.then(function () { toast(data.length + ' catatan sesi tersimpan.'); muatUlang(); muat(); })
+        .catch(function (er) { btn.disabled = false; toast(er.message + ' (sebagian baris mungkin sudah tersimpan)', true); muatUlang(); });
+    });
+    return box;
   }
 
   /* ---------- Absen sesi untuk semua murid aktif ---------- */
