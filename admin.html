@@ -751,6 +751,14 @@
   .dg-meta { display: block; color: #6E6E73; font-size: 12px; margin-top: 2px; }
   .dg-murid-bawah { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .dg-tag-kuning { background: #FFF4C2; color: #7A5A00; border-radius: 999px; padding: 3px 8px; font-size: 12px; white-space: nowrap; }
+  .bd-sorot-info{margin:0 0 12px;padding:12px 14px;border:1px solid #E5A3A3;border-left:5px solid #C0392B;border-radius:12px;background:#FDF0EF;color:#6B1F17;font-size:13px}
+  .bd-sorot-info p{margin:6px 0 0}.bd-sorot-saran{color:#7A3B33}.bd-sorot-ket{font-weight:700}
+  .bd-edit-field.bd-sorot{position:relative;padding:8px;border:2px solid #C0392B;border-radius:12px;background:#FDF0EF;color:#9B2C20}
+  .bd-edit-field.bd-sorot input,.bd-edit-field.bd-sorot select,.bd-edit-field.bd-sorot textarea{border-color:#C0392B;background:#fff}
+  .bd-edit-field.bd-sorot-ok{padding:8px;border:2px solid #2E8B57;border-radius:12px;background:#EEF8F1;color:#1E6B42}
+  .bd-sorot-tag{font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+  .dg-murid.dg-sorot{border:2px solid #C0392B;background:#FDF0EF}
+  .dg-sorot-tag{display:block;margin-top:4px;color:#9B2C20;font-weight:700}
   .dg-perlu { background: #FBF3E4; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
   .dg-perlu-baris { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 4px 0; }
   .dg-murid-kanan { display: flex; align-items: center; gap: 8px; margin-left: auto; }
@@ -2640,15 +2648,30 @@
       muatIsu();
     }).catch(function () { if (tombol) tombol.disabled = false; bdToast('Gagal mengubah status masalah.', false); });
   }
+  /* Bidang yang harus diperbaiki per jenis masalah (dipakai untuk menyorot merah saat Tinjau) */
+  function isuBidang(jenis) {
+    var j = String(jenis || '');
+    if (j.indexOf('manual:p78_kembar_') === 0 || j.indexOf('manual:p78_dobel_sheet_') === 0) return ['pengampu_nama'];
+    if (j === 'manual:p78_jadwal_anne' || j === 'waktu_kosong' || j.indexOf('manual:p78_tanpa_jadwal_') === 0) return ['hari_diminta', 'jam_diminta'];
+    if (j === 'manual:p78_label_enjang') return ['periode_label', 'durasi'];
+    if (j.indexOf('manual:p78_label_berakhir_') === 0) return ['periode_label', 'durasi', 'tanggal_halaqah'];
+    if (j.indexOf('manual:p78_bukti_bayar_') === 0) return ['total', 'bank_pembayaran', 'ringkasan'];
+    if (j === 'wa_tidak_valid') return ['wa'];
+    if (j === 'paket_hampir_habis') return ['durasi', 'periode_label'];
+    return [];
+  }
+  var SOROT_GURU = null;
   function isuTinjau(i, tombol) {
-    if (i.entitas === 'peserta') { bukaEditAfterSales({ id: i.rujukan }, tombol); return; }
+    var sorot = { jenis: i.jenis, judul: i.judul, detail: i.detail, saran: i.saran, bidang: isuBidang(i.jenis) };
+    if (i.entitas === 'peserta') { bukaEditAfterSales({ id: i.rujukan }, tombol, sorot); return; }
+    SOROT_GURU = sorot;
     window.location.hash = '#pengajar';
     var coba = 0;
     var tunggu = setInterval(function () {
       coba++;
       var g = (PENGAJAR || []).filter(function (x) { return String(x.email || '').toLowerCase() === String(i.rujukan).toLowerCase(); })[0];
       if (g) { clearInterval(tunggu); bukaDetailPengajar(g); }
-      else if (coba > 20) { clearInterval(tunggu); bdToast('Data pengajar belum dimuat. Buka dari halaman Halaqoh.', false); }
+      else if (coba > 20) { clearInterval(tunggu); SOROT_GURU = null; bdToast('Data pengajar belum dimuat. Buka dari halaman Halaqoh.', false); }
     }, 300);
   }
   function gambarIsu() {
@@ -3794,7 +3817,7 @@
     });
     segarkan();
   }
-  function bukaEditAfterSales(p,tombol) {
+  function bukaEditAfterSales(p,tombol,sorot) {
     if(!p||!p.id)return;
     if(tombol)tombol.disabled=true;
     sb.rpc('admin_detail_after_sales',{p_id:Number(p.id)}).then(function(r){
@@ -3827,7 +3850,10 @@
       add('Paket / kelas','kelas','select',String(x.kelas||'').toLowerCase(),[['','Pilih paket'],['silver','Silver'],['gold','Gold'],['platinum','Platinum']]);
       var g=String(x.jenis_kelamin||'').toLowerCase();g=g.charAt(0)==='p'?'P':(g.charAt(0)==='l'?'L':'');
       add('Jenis kelamin','jenis_kelamin','select',g,[['','Pilih'],['P','Perempuan'],['L','Laki-laki']]);
-      add('Durasi','durasi','select',x.durasi||1,[['1','1 bulan'],['3','3 bulan'],['36','3 tahun (36 bulan)']]);
+      var opsDurasi=[['1','1 bulan'],['3','3 bulan'],['36','3 tahun (36 bulan)']];
+      if(x.durasi&&!opsDurasi.some(function(o){return o[0]===String(x.durasi);}))opsDurasi.push([String(x.durasi),x.durasi+' bulan']);
+      opsDurasi.sort(function(a,b){return Number(a[0])-Number(b[0]);});
+      add('Durasi','durasi','select',x.durasi||1,opsDurasi);
       add('Kota','kota','text',x.kota);
       add('Hari belajar','hari_diminta','select',x.hari_diminta||'',[['','Pilih'],['weekday','Weekdays'],['weekend','Weekend']]);
       add('Jam mulai','jam_diminta','time',x.jam_diminta?String(x.jam_diminta).slice(0,5):'');
@@ -3841,6 +3867,36 @@
       add('Link grup','link_grup','url',x.link_grup);
       add('Catatan','ringkasan','textarea',x.ringkasan);
       form.appendChild(grid);
+      if(sorot){
+        var bidang=(sorot.bidang||[]).slice();
+        var kotakSorot=document.createElement('div');kotakSorot.className='bd-sorot-info';
+        var jdl=document.createElement('b');jdl.textContent='Yang perlu dibereskan: '+(sorot.judul||'');kotakSorot.appendChild(jdl);
+        if(sorot.detail){var dt=document.createElement('p');dt.textContent=sorot.detail;kotakSorot.appendChild(dt);}
+        if(sorot.saran){var sr=document.createElement('p');sr.className='bd-sorot-saran';sr.textContent='Saran: '+sorot.saran;kotakSorot.appendChild(sr);}
+        var ket=document.createElement('p');ket.className='bd-sorot-ket';
+        ket.textContent=bidang.length?'Kolom bertanda merah di bawah yang perlu diisi atau diubah.':'Masalah ini tidak terkait kolom tertentu. Cek datanya, lalu tandai selesai di daftar Masalah.';
+        kotakSorot.appendChild(ket);
+        form.insertBefore(kotakSorot,grid);
+        /* kolom wajib yang masih kosong ikut disorot */
+        ['nama','email','wa','program','kelas','jenis_kelamin','tanggal_lahir','peserta','durasi','total','jam_diminta','bank_pembayaran'].forEach(function(n){var el=form.querySelector('[name="'+n+'"]');if(el&&!String(el.value||'').trim()&&bidang.indexOf(n)<0)bidang.push(n);});
+        var pertama=null;
+        bidang.forEach(function(n){
+          var el=form.querySelector('[name="'+n+'"]');if(!el)return;
+          var lab=el.closest('label');if(!lab)return;
+          var awal=String(el.value||'');
+          var tag=document.createElement('em');tag.className='bd-sorot-tag';lab.appendChild(tag);
+          function segarkan(){
+            var kini=String(el.value||'').trim();
+            lab.classList.remove('bd-sorot','bd-sorot-ok');
+            if(!kini){lab.classList.add('bd-sorot');tag.textContent='Belum diisi';}
+            else if(String(el.value||'')!==awal){lab.classList.add('bd-sorot-ok');tag.textContent='Sudah diubah';}
+            else{lab.classList.add('bd-sorot');tag.textContent=sorot.bidang&&sorot.bidang.indexOf(n)>=0?'Perlu dicek / diubah':'Belum diisi';}
+          }
+          segarkan();el.addEventListener('input',segarkan);el.addEventListener('change',segarkan);
+          if(!pertama)pertama=el;
+        });
+        setTimeout(function(){if(pertama){pertama.scrollIntoView({block:'center'});try{pertama.focus({preventScroll:true});}catch(e){}}},60);
+      }
       pasangTotalOtomatis(form,x);
       ['nama','email','wa','program','kelas','jenis_kelamin','tanggal_lahir','peserta','durasi','total','jam_diminta','bank_pembayaran'].forEach(function(n){var input=form.querySelector('[name="'+n+'"]');if(input)input.required=true;});
       var status=document.createElement('p');status.className='bd-detail-status';status.setAttribute('role','status');form.appendChild(status);
@@ -5182,6 +5238,7 @@
     angka.appendChild(kartuMurid);
     angka.appendChild(kartuJam);
     wadah.appendChild(angka);
+    var sorotG = SOROT_GURU; SOROT_GURU = null;
     var tabs = pkEl('div', 'dg-tab');
     var bJadwal = pkEl('button', 'dg-tab-btn dg-aktif', 'Jadwal');
     var bPeserta = pkEl('button', 'dg-tab-btn', 'Peserta');
@@ -5208,7 +5265,7 @@
     }
     if (!murid.length) secPeserta.appendChild(pkEl('p', 'hq-catatan', 'Belum ada murid di halaqoh ini.'));
     murid.forEach(function (m) {
-      var kartu = pkEl('div', 'dg-murid');
+      var kartu = pkEl('div', 'dg-murid' + (sorotG && sorotG.jenis.indexOf('manual:p78_tanpa_jadwal_') === 0 && m.menunggu ? ' dg-sorot' : ''));
       var atas = pkEl('div', 'dg-murid-atas');
       atas.appendChild(pkEl('span', 'dg-murid-nama', m.nama || '—'));
       var kananAtas = pkEl('div', 'dg-murid-kanan');
@@ -5256,7 +5313,7 @@
       var bDetailM = pkEl('button', 'dg-aksi-kecil', 'Detail'); bDetailM.type = 'button';
       bDetailM.addEventListener('click', function () { bukaDetailAfterSales(m, bDetailM); });
       var bEditM = pkEl('button', 'dg-aksi-kecil', 'Edit'); bEditM.type = 'button';
-      bEditM.addEventListener('click', function () { bukaEditAfterSales(m, bEditM); });
+      bEditM.addEventListener('click', function () { bukaEditAfterSales(m, bEditM, sorotG && sorotG.bidang.length && m.menunggu ? sorotG : null); });
       kananAtas.appendChild(bDetailM);
       kananAtas.appendChild(bEditM);
       kananAtas.appendChild(lepas);
@@ -5264,6 +5321,7 @@
       kartu.appendChild(atas);
       var jadwal = m.menunggu ? dgDiminta(m) : (m.blok ? (m.blok === 'weekday' ? 'Sen–Jum' : 'Sab–Min') + (m.jam ? ' · ' + String(m.jam) : '') : 'Jadwal belum diisi');
       kartu.appendChild(pkEl('small', 'dg-meta', jadwal));
+      if (kartu.classList.contains('dg-sorot')) kartu.appendChild(pkEl('small', 'dg-sorot-tag', 'Jam belum diisi: tekan Edit lalu isi hari dan jam mulai'));
       var sisa = m.sisa_hari === null || m.sisa_hari === undefined ? 'Sisa paket: menunggu data' : (Number(m.sisa_hari) < 0 ? 'Paket habis' : 'Sisa ' + m.sisa_hari + ' hari');
       var bawah = pkEl('div', 'dg-murid-bawah');
       bawah.appendChild(pkEl('small', 'dg-meta', sisa));
@@ -5279,6 +5337,22 @@
       bPeserta.classList.add('dg-aktif'); bJadwal.classList.remove('dg-aktif');
       secPeserta.hidden = false; secJadwal.hidden = true;
     });
+    if (sorotG) {
+      var info = pkEl('div', 'bd-sorot-info');
+      info.appendChild(pkEl('b', '', 'Yang perlu dibereskan: ' + (sorotG.judul || '')));
+      if (sorotG.detail) info.appendChild(pkEl('p', '', sorotG.detail));
+      if (sorotG.saran) info.appendChild(pkEl('p', 'bd-sorot-saran', 'Saran: ' + sorotG.saran));
+      var perluJam = sorotG.jenis.indexOf('manual:p78_tanpa_jadwal_') === 0;
+      if (perluJam) {
+        var nBelum = murid.filter(function (m) { return m.menunggu; }).length;
+        info.appendChild(pkEl('p', 'bd-sorot-ket', nBelum ? nBelum + ' murid bertanda merah di tab Peserta belum punya jam. Edit tiap murid untuk mengisinya.' : 'Semua murid sudah punya jam. Masalah ini bisa ditandai selesai.'));
+        bPeserta.classList.add('dg-aktif'); bJadwal.classList.remove('dg-aktif');
+        secPeserta.hidden = false; secJadwal.hidden = true;
+      } else {
+        info.appendChild(pkEl('p', 'bd-sorot-ket', 'Cek tab Jadwal pengajar ini lalu lengkapi jam dan blok yang kosong.'));
+      }
+      wadah.insertBefore(info, tabs);
+    }
     wadah.appendChild(tabs);
     wadah.appendChild(secJadwal);
     wadah.appendChild(secPeserta);
