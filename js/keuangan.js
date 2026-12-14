@@ -107,12 +107,37 @@
       .catch(function (er) { pesan(er.message, true); $('kgRek').close(); });
   });
 
+
+  /* ---------- Notifikasi ---------- */
+  function waktuRelatif(iso) {
+    try { var d = new Date(iso), m = Math.round((Date.now() - d.getTime()) / 60000); if (m < 1) return 'baru saja'; if (m < 60) return m + ' menit lalu'; if (m < 1440) return Math.round(m / 60) + ' jam lalu'; return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }); } catch (e) { return ''; }
+  }
+  function muatLencana() {
+    rpc('keu_notifikasi_saya').then(function (r) {
+      var n = (r || []).filter(function (x) { return !x.dibaca_at; }).length, l = $('kgLencana');
+      l.hidden = !n; l.textContent = String(n);
+    }).catch(function () { /* lencana tidak wajib */ });
+  }
+  function muatNt() {
+    rpc('keu_notifikasi_saya').then(function (r) {
+      r = r || []; var belum = r.filter(function (x) { return !x.dibaca_at; }).length;
+      $('kgNtRingkas').textContent = r.length ? belum + ' belum dibaca dari ' + r.length + ' notifikasi' : 'Belum ada notifikasi.';
+      $('kgNtSemua').disabled = !belum;
+      $('kgNtDaftar').innerHTML = r.map(function (x) {
+        return '<div class="kg-nt-item' + (x.dibaca_at ? '' : ' baru') + '"><b>' + esc(x.judul) + '</b><span>' + esc(x.isi || '') + '</span><small>' + esc(waktuRelatif(x.dibuat_at)) + '</small></div>';
+      }).join('');
+      var l = $('kgLencana'); l.hidden = !belum; l.textContent = String(belum);
+    }).catch(function (e) { $('kgNtRingkas').textContent = e.message; });
+  }
+  $('kgNtSemua').addEventListener('click', function () { rpc('keu_notifikasi_baca').then(muatNt).catch(function (e) { pesan(e.message, true); }); });
+
   /* ---------- Tab dan mulai ---------- */
   document.querySelector('.kg-tabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-t]'); if (!b) return;
     document.querySelectorAll('.kg-tabs button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
-    var mk = b.getAttribute('data-t') === 'mk'; $('kgMk').hidden = !mk; $('kgGj').hidden = mk;
-    if (!mk) muatGj();
+    var tt = b.getAttribute('data-t'); $('kgMk').hidden = tt !== 'mk'; $('kgGj').hidden = tt !== 'gj'; $('kgNt').hidden = tt !== 'nt';
+    if (tt === 'gj') muatGj();
+    if (tt === 'nt') muatNt();
   });
   $('kgPeriode').addEventListener('change', function () { PER = JSON.parse(this.value); muatMk(); });
   $('kgCari').addEventListener('input', gambarMk);
@@ -125,7 +150,9 @@
       OWNER = false;
       return rpc('akses_saya').then(function (a) {
         if (!a.some(function (x) { return x.kunci === 'finance'; })) { pesan('Akun ini tidak punya akses Keuangan.', true); return; }
-        if (window.MTO_PINDAH_AKUN) window.MTO_PINDAH_AKUN(sb);
+        if (window.MTO_PINDAH_AKUN) window.MTO_PINDAH_AKUN(sb, $('kgAksi'));
+        if (window.MTO_PUSH) window.MTO_PUSH.bangun(sb, '#kgNtKartu', '.none', '/keuangan');
+        muatLencana();
         return rpc('keu_saya').then(function (k) { OWNER = !!(k && k.owner); })
           .then(function () { return rpc('keu_periode_daftar'); }).then(function (p) {
           $('kgPeriode').innerHTML = (p || []).map(function (x) { return '<option value="' + esc(JSON.stringify(x)) + '">' + esc(x.periode + ' · ' + x.gelombang) + '</option>'; }).join('');

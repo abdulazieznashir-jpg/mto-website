@@ -1,7 +1,7 @@
 /* Menu "Pindah akun" untuk orang yang punya lebih dari satu panel (mis. Pengajar + HRD, HRD + Finance).
  * Daftar panel dari RPC akses_saya; menu hanya muncul bila ada 2 panel atau lebih. */
 (function () {
-  function pasang(sb) {
+  function pasang(sb, host) {
     if (!sb || document.getElementById('pdMenu')) return;
     sb.rpc('akses_saya').then(function (r) {
       var daftar = (r && r.data) || [];
@@ -18,7 +18,8 @@
       });
       b.addEventListener('click', function () { u.hidden = !u.hidden; b.setAttribute('aria-expanded', String(!u.hidden)); });
       document.addEventListener('click', function (e) { if (!w.contains(e.target)) { u.hidden = true; b.setAttribute('aria-expanded', 'false'); } });
-      w.appendChild(b); w.appendChild(u); document.body.appendChild(w);
+      w.appendChild(b); w.appendChild(u);
+      if (host) { w.classList.add('pd-inline'); host.insertBefore(w, host.firstChild); } else document.body.appendChild(w);
     }, function () {});
   }
   window.MTO_PINDAH_AKUN = pasang;

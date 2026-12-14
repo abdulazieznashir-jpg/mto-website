@@ -13,9 +13,11 @@
     var br = /Edg\//.test(ua) ? 'Edge' : /Firefox/.test(ua) ? 'Firefox' : /Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : '';
     return os + (br ? ' · ' + br : '');
   }
-  function bangun(sb) {
-    var induk = document.querySelector('[data-view="notifikasi"] .nt-wrap');
+  var URL_BUKA = '/admin';
+  function bangun(sb, indukPilih, sebelumPilih, urlBuka) {
+    var induk = indukPilih ? document.querySelector(indukPilih) : document.querySelector('[data-view="notifikasi"] .nt-wrap');
     if (!induk || document.getElementById('puKartu')) return;
+    if (urlBuka) URL_BUKA = urlBuka;
     var kartu = el('section', 'pu-kartu'); kartu.id = 'puKartu';
     kartu.appendChild(el('h2', '', 'Notifikasi di HP dan laptop'));
     kartu.appendChild(el('p', '', 'Nyalakan agar kabar penting (pembayaran masuk, peserta baru, masalah) muncul di perangkat ini walaupun situs sedang tidak dibuka.'));
@@ -30,10 +32,11 @@
     /* tutorial */
     var tab = el('div', 'pu-tab'); tab.setAttribute('role', 'tablist');
     var isi = el('div', '');
+    var alamat = 'mahkotatahfizh.com' + (indukPilih ? '/keuangan' : '/admin');
     var panduan = {
-      Android: { l: ['Buka situs di <b>Chrome</b>: mahkotatahfizh.com/admin, lalu masuk.', 'Buka menu <b>Notifikasi</b> di admin, tekan <b>Nyalakan notifikasi</b>.', 'Saat muncul pertanyaan "Izinkan notifikasi?", pilih <b>Izinkan</b>.', 'Tekan <b>Kirim tes</b>. Notifikasi akan muncul di bagian atas layar.', 'Agar lebih rapi: menu titik tiga di Chrome → <b>Tambahkan ke layar utama</b>.'], c: 'Kalau tidak muncul: Pengaturan HP → Aplikasi → Chrome → Notifikasi, pastikan menyala. Matikan juga mode hemat baterai untuk Chrome.' },
-      iPhone: { l: ['Pastikan iPhone memakai <b>iOS 16.4 atau lebih baru</b> (Pengaturan → Umum → Info).', 'Buka situs di <b>Safari</b> (bukan Chrome): mahkotatahfizh.com/admin.', 'Tekan tombol <b>Bagikan</b> (kotak dengan panah ke atas) → <b>Tambah ke Layar Utama</b> → <b>Tambah</b>.', 'Tutup Safari. Buka <b>ikon Mahkota di layar utama</b>, lalu masuk.', 'Di menu <b>Notifikasi</b>, tekan <b>Nyalakan notifikasi</b> dan pilih <b>Izinkan</b>.', 'Tekan <b>Kirim tes</b>.'], c: 'Di iPhone, notifikasi hanya bisa dinyalakan dari ikon di layar utama, bukan dari Safari biasa. Kalau tombol Nyalakan tidak berfungsi, cek langkah 3 dan 4.' },
-      Laptop: { l: ['Buka situs di <b>Chrome, Edge, atau Firefox</b>: mahkotatahfizh.com/admin, lalu masuk.', 'Buka menu <b>Notifikasi</b>, tekan <b>Nyalakan notifikasi</b>.', 'Pilih <b>Izinkan</b> pada kotak di dekat bilah alamat.', 'Tekan <b>Kirim tes</b>. Notifikasi muncul di pojok layar.'], c: 'Kalau sudah terlanjur memilih Blokir: klik ikon gembok di bilah alamat → Notifikasi → Izinkan. Pastikan Windows/macOS tidak dalam mode Jangan Ganggu.' }
+      Android: { l: ['Buka situs di <b>Chrome</b>: ' + alamat + ', lalu masuk.', 'Buka menu <b>Notifikasi</b> di admin, tekan <b>Nyalakan notifikasi</b>.', 'Saat muncul pertanyaan "Izinkan notifikasi?", pilih <b>Izinkan</b>.', 'Tekan <b>Kirim tes</b>. Notifikasi akan muncul di bagian atas layar.', 'Agar lebih rapi: menu titik tiga di Chrome → <b>Tambahkan ke layar utama</b>.'], c: 'Kalau tidak muncul: Pengaturan HP → Aplikasi → Chrome → Notifikasi, pastikan menyala. Matikan juga mode hemat baterai untuk Chrome.' },
+      iPhone: { l: ['Pastikan iPhone memakai <b>iOS 16.4 atau lebih baru</b> (Pengaturan → Umum → Info).', 'Buka situs di <b>Safari</b> (bukan Chrome): ' + alamat + '.', 'Tekan tombol <b>Bagikan</b> (kotak dengan panah ke atas) → <b>Tambah ke Layar Utama</b> → <b>Tambah</b>.', 'Tutup Safari. Buka <b>ikon Mahkota di layar utama</b>, lalu masuk.', 'Di menu <b>Notifikasi</b> (tab Notifikasi), tekan <b>Nyalakan notifikasi</b> dan pilih <b>Izinkan</b>.', 'Tekan <b>Kirim tes</b>.'], c: 'Di iPhone, notifikasi hanya bisa dinyalakan dari ikon di layar utama, bukan dari Safari biasa. Kalau tombol Nyalakan tidak berfungsi, cek langkah 3 dan 4.' },
+      Laptop: { l: ['Buka situs di <b>Chrome, Edge, atau Firefox</b>: ' + alamat + ', lalu masuk.', 'Buka menu <b>Notifikasi</b>, tekan <b>Nyalakan notifikasi</b>.', 'Pilih <b>Izinkan</b> pada kotak di dekat bilah alamat.', 'Tekan <b>Kirim tes</b>. Notifikasi muncul di pojok layar.'], c: 'Kalau sudah terlanjur memilih Blokir: klik ikon gembok di bilah alamat → Notifikasi → Izinkan. Pastikan Windows/macOS tidak dalam mode Jangan Ganggu.' }
     };
     function tampil(nama) {
       var btn = tab.querySelectorAll('button'); for (var i = 0; i < btn.length; i++) btn[i].setAttribute('aria-selected', String(btn[i].textContent === nama));
@@ -43,7 +46,8 @@
     Object.keys(panduan).forEach(function (n) { var b = el('button', '', n); b.type = 'button'; b.setAttribute('role', 'tab'); b.addEventListener('click', function () { tampil(n); }); tab.appendChild(b); });
     kartu.appendChild(el('p', '', 'Cara menyalakan:')); kartu.appendChild(tab); kartu.appendChild(isi);
     tampil(iOS ? 'iPhone' : /Android/.test(ua) ? 'Android' : 'Laptop');
-    induk.insertBefore(kartu, induk.querySelector('.nt-bar'));
+    var sebelum = induk.querySelector(sebelumPilih || '.nt-bar');
+    if (sebelum) induk.insertBefore(kartu, sebelum); else induk.appendChild(kartu);
 
     function setStatus(teks, kelas) { status.textContent = teks; status.className = 'pu-status' + (kelas ? ' ' + kelas : ''); }
     function lapor(t) { pesan.textContent = t || ''; }
@@ -79,7 +83,7 @@
     });
     bTes.addEventListener('click', function () {
       bTes.disabled = true; lapor('Mengirim tes…');
-      sb.functions.invoke('push-kirim', { body: { tes: true } }).then(function (r) {
+      sb.functions.invoke('push-kirim', { body: { tes: true, url: URL_BUKA } }).then(function (r) {
         bTes.disabled = false;
         var d = r && r.data;
         if (r && r.error) { lapor('Tes gagal dikirim.'); return; }
@@ -97,6 +101,8 @@
     });
     segarkan();
   }
+  window.MTO_PUSH = { bangun: bangun };
+  if (!document.querySelector('[data-view="notifikasi"]')) return;
   var coba = 0;
   var t = setInterval(function () {
     coba++;

@@ -9,12 +9,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/pindah-akun.css?v=20261214a">
-<link rel="stylesheet" href="css/keuangan.css?v=20261214a">
+<link rel="stylesheet" href="css/keuangan.css?v=20261214b">
+<link rel="stylesheet" href="css/push.css?v=20261214a">
+<link rel="manifest" href="/manifest-keuangan.webmanifest">
+<link rel="apple-touch-icon" href="/img/ikon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#B8862B">
 </head>
 <body>
 <header class="kg-top">
   <a href="index.html" class="kg-logo"><img src="/img/logo-mahkota.png" alt="" width="26" height="29"><span>Mahkota Tahfizh · Keuangan</span></a>
-  <button type="button" class="kg-keluar" id="kgKeluar">Keluar</button>
+  <div class="kg-aksi" id="kgAksi"><button type="button" class="kg-keluar" id="kgKeluar">Keluar</button></div>
 </header>
 <main class="kg" id="kgIsi">
   <p class="kg-pesan" id="kgPesan" role="status">Memuat…</p>
@@ -24,12 +29,18 @@
     <div class="kg-tabs" role="tablist">
       <button type="button" role="tab" data-t="mk" aria-selected="true">Mukafaah Pengajar</button>
       <button type="button" role="tab" data-t="gj" aria-selected="false">Gaji Tim</button>
+      <button type="button" role="tab" data-t="nt" aria-selected="false">Notifikasi <span class="kg-lencana" id="kgLencana" hidden>0</span></button>
     </div>
     <div id="kgMk">
       <div class="kg-bar"><label>Periode <select id="kgPeriode"></select></label><input type="search" id="kgCari" placeholder="Cari nama" aria-label="Cari nama"></div>
       <div id="kgRekap" class="kg-rekap"></div>
       <div class="kg-wrap"><table class="kg-tabel"><thead><tr><th>No</th><th>Nama pengajar</th><th>Kategori</th><th>Skema</th><th class="k-n">Peserta</th><th class="k-n">Total gaji (Rp)</th><th>Bank</th><th>No. rekening</th><th>Status penyaluran</th><th>Tanggal</th></tr></thead><tbody id="kgMkBody"></tbody></table></div>
       <p class="kg-cat">Angka dihitung dari ketentuan Payroll MTO v2 (tarif per peserta per periode). Bonus rapat dan testimoni belum termasuk. Centang kolom Status setelah transfer; tanggal terisi otomatis hari ini.</p>
+    </div>
+    <div id="kgNt" class="kg-nt" hidden>
+      <div id="kgNtKartu"></div>
+      <div class="kg-bar"><span id="kgNtRingkas">Memuat…</span><button type="button" class="kg-sek" id="kgNtSemua" disabled>Tandai semua dibaca</button></div>
+      <div id="kgNtDaftar"></div>
     </div>
     <div id="kgGj" hidden>
       <div class="kg-bar"><label>Bulan <input type="month" id="kgBulan"></label></div>
@@ -46,7 +57,8 @@
   <label>Atas nama<input name="nama" required maxlength="80"></label>
   <div class="kg-dlg-aksi"><button type="button" id="kgRekBatal" class="kg-sek">Batal</button><button type="submit" class="kg-pri">Simpan</button></div>
 </form></dialog>
-<script src="js/pindah-akun.js?v=20261214a"></script>
-<script src="js/keuangan.js?v=20261214a"></script>
+<script src="js/pindah-akun.js?v=20261214b"></script>
+<script src="js/push.js?v=20261214b"></script>
+<script src="js/keuangan.js?v=20261214b"></script>
 </body>
 </html>

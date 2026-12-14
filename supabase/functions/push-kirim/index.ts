@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
     emails = [email];
     judul = 'Tes notifikasi Mahkota';
     isi = 'Berhasil. Notifikasi sudah aktif di perangkat ini.';
-    url = '/admin';
+    url = typeof body.url === 'string' && /^\/[a-z0-9\/_#.-]*$/i.test(body.url) ? body.url : '/admin';
   }
   if (!emails.length || !judul) return json({ terkirim: 0, gagal: 0, perangkat: 0 });
 
