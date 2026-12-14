@@ -94,7 +94,7 @@
   /* Di mode lihat, semua tombol dan isian di kotak guru dimatikan */
   function matikanAksiLihat() {
     if (!LIHAT_GURU) return;
-    var el = document.querySelectorAll('#pengajarBox button, #pengajarBox input, #pengajarBox select, #permintaanBox button');
+    var el = document.querySelectorAll('#pengajarBox .pj-blok button, #pengajarBox .pj-blok select, #permintaanBox button');
     for (var i = 0; i < el.length; i++) el[i].disabled = true;
   }
   // Link Google Meet: hanya tautan meet.google.com (kosong = hapus link)
@@ -161,8 +161,8 @@
     $('pbPaket').hidden = isPengajar;
     if (isPengajar) {
       $('pengajarNama').textContent = namaPengajar;
-      pasangMeetPengajar();
-      muatMurid();
+      if (window.MTO_GURU_KELAS) window.MTO_GURU_KELAS.init(sb, { lihat: LIHAT_GURU });
+      else { pasangMeetPengajar(); muatMurid(); }
       pasangJadwalEvents();
       pasangPermintaanEvents();
       muatPermintaan();

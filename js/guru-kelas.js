@@ -1,0 +1,459 @@
+/* Halaman guru: murid aktif, murid lama (bisa diajak lagi), detail, edit, dan absen + progres per sesi.
+ * Data dari RPC guru_kelas_saya / guru_kelas_detail (lihat supabase/migrations/20261214120000_kelas_murid_riwayat.sql).
+ * Pola UI: daftar + panel detail bertab, absen cepat dengan "Semua hadir" + konfirmasi, murid lama diurutkan dari yang terbaru.
+ */
+(function () {
+  var sb = null, LIHAT = '', wadah = null;
+  var DATA = { aktif: [], lama: [], guru: {}, periode: '' };
+  var TAB = 'aktif', CARI = '';
+  var KH = { H: 'Hadir', I: 'Izin', S: 'Sakit', A: 'Alpa' };
+  var PROGRAM = ['Pra Tahsin', 'Tahsin', 'Ziyadah', "Muroja'ah"];
+  var KELAS = ['silver', 'gold', 'platinum'];
+  var LINK_MEET_RE = /^https:\/\/meet\.google\.com\/[a-z0-9-]+/i;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function arg(x) { x = x || {}; if (LIHAT) x.p_lihat = LIHAT; return x; }
+  function hariIni() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+  function tgl(iso, panjang) {
+    if (!iso) return '';
+    try { return new Date(String(iso).slice(0, 10) + 'T00:00:00').toLocaleDateString('id-ID', panjang ? { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }); }
+    catch (e) { return iso; }
+  }
+  function kelasLabel(k) { k = String(k || ''); return k ? k.charAt(0).toUpperCase() + k.slice(1) : ''; }
+  function inisial(n) { return String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(function (k) { return k.charAt(0).toUpperCase(); }).join(''); }
+  function namaRapi(n) { return String(n || '').toLowerCase().replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }); }
+  function persenHadir(k) { var t = (k.h || 0) + (k.i || 0) + (k.s || 0) + (k.a || 0); return t ? Math.round(k.h / t * 100) : null; }
+  function jadwalTeks(m) {
+    var hari = m.hari === 'weekend' ? 'Weekend' : (m.hari === 'weekday' ? 'Weekdays' : '');
+    var jam = m.jam ? m.jam + ' WIB' : '';
+    var t = [hari, jam].filter(Boolean).join(' · ');
+    if (!t) return 'Jadwal belum diatur';
+    return m.jadwal_pasti ? t : t + ' (pilihan saat daftar)';
+  }
+  function waLink(wa, pesan) {
+    var n = String(wa || '').replace(/\D/g, '');
+    if (n.charAt(0) === '0') n = '62' + n.slice(1);
+    return n ? 'https://wa.me/' + n + (pesan ? '?text=' + encodeURIComponent(pesan) : '') : '';
+  }
+  function toast(msg, buruk) {
+    var t = el('div', 'gk-toast' + (buruk ? ' buruk' : ''), esc(msg));
+    t.setAttribute('role', 'status');
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add('pergi'); }, 2600);
+    setTimeout(function () { t.remove(); }, 3100);
+  }
+  function rpc(nama, args) {
+    return sb.rpc(nama, args).then(function (r) {
+      if (r.error) throw new Error(r.error.message || 'Gagal');
+      return r.data;
+    });
+  }
+
+  /* ---------- Daftar ---------- */
+  function muat() {
+    if (!wadah) return;
+    rpc('guru_kelas_saya', arg()).then(function (d) {
+      DATA = d || DATA;
+      render();
+    }).catch(function () {
+      wadah.innerHTML = '<p class="mr-kosong">Daftar murid belum bisa dimuat. Muat ulang halaman.</p>';
+    });
+  }
+
+  function render() {
+    var aktif = DATA.aktif || [], lama = DATA.lama || [];
+    var pctList = aktif.map(function (m) { return persenHadir(m.kelas || {}); }).filter(function (x) { return x !== null; });
+    var rataHadir = pctList.length ? Math.round(pctList.reduce(function (a, b) { return a + b; }, 0) / pctList.length) + '%' : '—';
+    wadah.innerHTML =
+      '<div class="gk-stat">' +
+        '<div><b>' + aktif.length + '</b><span>Murid aktif</span></div>' +
+        '<div><b>' + rataHadir + '</b><span>Rata-rata hadir</span></div>' +
+        '<div><b>' + lama.length + '</b><span>Murid lama</span></div>' +
+      '</div>' +
+      '<div class="gk-seg" role="tablist" aria-label="Jenis murid">' +
+        '<button type="button" role="tab" data-tab="aktif" aria-selected="' + (TAB === 'aktif') + '">Murid aktif <small>' + aktif.length + '</small></button>' +
+        '<button type="button" role="tab" data-tab="lama" aria-selected="' + (TAB === 'lama') + '">Murid lama <small>' + lama.length + '</small></button>' +
+      '</div>' +
+      '<div class="gk-alat">' +
+        '<input type="search" class="gk-cari" placeholder="Cari nama murid" value="' + esc(CARI) + '" aria-label="Cari nama murid">' +
+        (TAB === 'aktif' && aktif.length ? '<button type="button" class="mr-btn gk-absen-btn" data-aksi="absen"' + (LIHAT ? ' disabled' : '') + '>Absen sesi</button>' : '') +
+      '</div>' +
+      (TAB === 'aktif'
+        ? '<p class="gk-ket">Periode ' + esc(DATA.periode || '-') + '. Ketuk Detail untuk riwayat sesi, Edit untuk ubah data murid.</p>'
+        : '<p class="gk-ket">Murid yang pernah belajar dengan Anda dan belum ikut lagi. Yang paling baru selesai tampil paling atas, karena paling mudah diajak kembali.</p>') +
+      '<div class="gk-daftar"></div>';
+    var daftar = wadah.querySelector('.gk-daftar');
+    var list = (TAB === 'aktif' ? aktif : lama).filter(function (m) {
+      return !CARI || String(m.nama || '').toLowerCase().indexOf(CARI.toLowerCase()) !== -1;
+    });
+    if (!list.length) {
+      daftar.innerHTML = '<p class="mr-kosong">' + (CARI ? 'Tidak ada murid dengan nama itu.' : (TAB === 'aktif' ? 'Belum ada murid aktif di periode ini.' : 'Belum ada murid lama.')) + '</p>';
+    }
+    list.forEach(function (m) { daftar.appendChild(TAB === 'aktif' ? kartuAktif(m) : kartuLama(m)); });
+  }
+
+  function kartuAktif(m) {
+    var k = m.kelas || {}, pct = persenHadir(k), t = k.terakhir;
+    var c = el('article', 'gk-kartu');
+    c.innerHTML =
+      '<div class="gk-kepala"><span class="gk-ava" aria-hidden="true">' + esc(inisial(m.nama)) + '</span>' +
+        '<div class="gk-nama"><b>' + esc(namaRapi(m.nama)) + '</b><span>' + esc([k.program, kelasLabel(k.kelas)].filter(Boolean).join(' · ')) + '</span></div></div>' +
+      '<p class="gk-jadwal">' + esc(jadwalTeks(m)) + '</p>' +
+      '<div class="gk-angka">' +
+        '<span><b>' + (k.sesi ? k.h + '/' + k.sesi : '0') + '</b> hadir' + (pct !== null ? ' (' + pct + '%)' : '') + '</span>' +
+        '<span><b>' + (k.rata_nilai != null ? k.rata_nilai : '—') + '</b> rata nilai</span>' +
+        '<span><b>' + (m.pertemuan || 0) + '/15</b> pertemuan</span>' +
+      '</div>' +
+      (pct !== null ? '<div class="mr-bar"><span style="width:' + pct + '%"></span></div>' : '') +
+      '<p class="gk-terakhir">' + (t ? 'Terakhir ' + esc(tgl(t.tanggal)) + ': ' + (t.kehadiran === 'H' ? esc(t.capaian || 'Hadir') : KH[t.kehadiran]) : 'Belum ada catatan sesi.') + '</p>' +
+      '<div class="gk-aksi">' +
+        '<button type="button" class="gk-tbl" data-aksi="detail">Detail</button>' +
+        '<button type="button" class="gk-tbl" data-aksi="edit"' + (LIHAT ? ' disabled' : '') + '>Edit</button>' +
+        (m.wa ? '<a class="gk-tbl gk-wa" href="' + esc(waLink(m.wa)) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+      '</div>';
+    c.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-aksi]');
+      if (!b || b.disabled) return;
+      bukaDetail(m, b.getAttribute('data-aksi') === 'edit' ? 'edit' : 'ringkas');
+    });
+    return c;
+  }
+
+  function pesanAjak(m) {
+    var k = m.kelas || {}, t = k.terakhir;
+    var capaian = '';
+    if (t && t.capaian) capaian = ' dan terakhir sudah sampai "' + t.capaian + '"';
+    else if (k.level_awal) capaian = ' (' + k.level_awal + ')';
+    return 'Assalamu\'alaikum warahmatullah. Saya ' + (DATA.guru && DATA.guru.nama ? DATA.guru.nama : 'pengajar') +
+      ', pengajar ' + namaRapi(m.nama) + ' di Mahkota Tahfizh Online. Alhamdulillah, di periode ' + (k.periode || 'lalu') + ' kemarin ' +
+      namaRapi(m.nama) + ' belajar ' + (k.program || 'Al-Qur\'an') + capaian + '. Periode baru sudah dibuka, insyaAllah kita bisa lanjutkan lagi bersama. Apakah berkenan ikut kembali?';
+  }
+
+  function kartuLama(m) {
+    var k = m.kelas || {}, pct = persenHadir(k), t = k.terakhir;
+    var c = el('article', 'gk-kartu gk-lama');
+    var capaian = '';
+    (function () { /* capaian terakhir yang hadir */
+      if (t && t.kehadiran === 'H' && t.capaian) capaian = t.capaian;
+    })();
+    c.innerHTML =
+      '<div class="gk-kepala"><span class="gk-ava" aria-hidden="true">' + esc(inisial(m.nama)) + '</span>' +
+        '<div class="gk-nama"><b>' + esc(namaRapi(m.nama)) + '</b><span>Terakhir ' + esc(k.periode || '-') + ' · ' + esc([k.program, kelasLabel(k.kelas)].filter(Boolean).join(' · ')) +
+        (m.jumlah_periode > 1 ? ' · ' + m.jumlah_periode + ' periode' : '') + '</span></div>' +
+        (k.predikat ? '<span class="mr-paket">' + esc(k.predikat) + '</span>' : '') + '</div>' +
+      '<div class="gk-angka">' +
+        '<span><b>' + (pct !== null ? pct + '%' : '—') + '</b> hadir</span>' +
+        '<span><b>' + (k.rata_nilai != null ? k.rata_nilai : '—') + '</b> rata nilai</span>' +
+        '<span><b>' + (k.sesi || 0) + '</b> sesi</span>' +
+      '</div>' +
+      '<p class="gk-terakhir">' + (capaian ? 'Capaian terakhir: ' + esc(capaian) : (k.level_awal ? 'Level awal: ' + esc(k.level_awal) : 'Belum ada catatan capaian.')) + '</p>' +
+      '<p class="gk-hubungi">' + (k.dihubungi_at ? 'Sudah dihubungi ' + esc(tgl(k.dihubungi_at)) : 'Belum dihubungi untuk periode baru') + '</p>' +
+      '<div class="gk-aksi">' +
+        (m.wa ? '<a class="gk-tbl gk-utama" data-aksi="ajak" href="' + esc(waLink(m.wa, pesanAjak(m))) + '" target="_blank" rel="noopener">Ajak lagi via WA</a>' : '<span class="gk-ket">Nomor WA belum ada</span>') +
+        '<button type="button" class="gk-tbl" data-aksi="hubungi"' + (LIHAT ? ' disabled' : '') + '>' + (k.dihubungi_at ? 'Tandai lagi' : 'Tandai sudah dihubungi') + '</button>' +
+        '<button type="button" class="gk-tbl" data-aksi="detail">Detail</button>' +
+      '</div>';
+    c.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-aksi]');
+      if (!b || b.disabled) return;
+      var a = b.getAttribute('data-aksi');
+      if (a === 'detail') { bukaDetail(m, 'ringkas'); return; }
+      if (a === 'ajak') {
+        if (LIHAT) return;
+        /* Buka WA lalu catat bahwa murid sudah dihubungi */
+        rpc('guru_tandai_dihubungi', { p_kelas_id: k.kelas_id }).then(function () { muat(); }).catch(function () { /* tetap buka WA */ });
+        return;
+      }
+      if (a === 'hubungi') {
+        b.disabled = true;
+        rpc('guru_tandai_dihubungi', { p_kelas_id: k.kelas_id }).then(function () { toast('Ditandai sudah dihubungi.'); muat(); })
+          .catch(function (er) { b.disabled = false; toast(er.message, true); });
+      }
+    });
+    return c;
+  }
+
+  /* ---------- Panel detail (Ringkasan · Sesi · Edit) ---------- */
+  function bukaDetail(m, tabAwal) {
+    var dlg = el('dialog', 'gk-panel');
+    dlg.setAttribute('aria-label', 'Detail ' + (m.nama || 'murid'));
+    dlg.innerHTML = '<div class="gk-panel-isi"><div class="gk-panel-kepala"><div class="gk-kepala"><span class="gk-ava">' + esc(inisial(m.nama)) + '</span>' +
+      '<div class="gk-nama"><b>' + esc(namaRapi(m.nama)) + '</b><span>' + esc((m.kelas && m.kelas.status === 'selesai') ? 'Murid lama' : 'Murid aktif · ' + (DATA.periode || '')) + '</span></div></div>' +
+      '<button type="button" class="gk-tutup" aria-label="Tutup">×</button></div>' +
+      '<div class="gk-seg gk-seg-kecil" role="tablist">' +
+        '<button type="button" role="tab" data-t="ringkas">Ringkasan</button>' +
+        '<button type="button" role="tab" data-t="sesi">Sesi &amp; progres</button>' +
+        (LIHAT ? '' : '<button type="button" role="tab" data-t="edit">Edit</button>') +
+      '</div><div class="gk-panel-badan"><p class="mr-kosong">Memuat…</p></div></div>';
+    document.body.appendChild(dlg);
+    function tutup() { dlg.close(); dlg.remove(); }
+    dlg.querySelector('.gk-tutup').addEventListener('click', tutup);
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) tutup(); });
+    dlg.addEventListener('close', function () { if (dlg.parentNode) dlg.remove(); });
+    dlg.showModal();
+    var badan = dlg.querySelector('.gk-panel-badan'), D = null, tab = tabAwal === 'edit' && LIHAT ? 'ringkas' : tabAwal;
+    function pilihTab(t) {
+      tab = t;
+      dlg.querySelectorAll('[data-t]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-t') === t)); });
+      if (!D) return;
+      badan.innerHTML = '';
+      if (t === 'ringkas') tabRingkas(badan, D, m, tutup);
+      else if (t === 'sesi') tabSesi(badan, D, muatUlang);
+      else tabEdit(badan, D, function () { muatUlang(); muat(); });
+    }
+    dlg.querySelectorAll('[data-t]').forEach(function (b) { b.addEventListener('click', function () { pilihTab(b.getAttribute('data-t')); }); });
+    function muatUlang() {
+      return rpc('guru_kelas_detail', arg({ p_peserta: m.email })).then(function (d) { D = d; pilihTab(tab); })
+        .catch(function (er) { badan.innerHTML = '<p class="mr-kosong">' + esc(er.message || 'Detail belum bisa dimuat.') + '</p>'; });
+    }
+    pilihTab(tab);
+    muatUlang();
+  }
+
+  function kelasSekarang(D) {
+    var r = D.riwayat || [];
+    for (var i = 0; i < r.length; i++) if (r[i].status === 'aktif') return r[i];
+    return r[0] || {};
+  }
+
+  function tabRingkas(badan, D, m, tutup) {
+    var k = kelasSekarang(D), pct = persenHadir(k);
+    var dl = el('dl', 'gk-info');
+    [
+      ['WhatsApp', D.wa ? '+' + D.wa : '—'],
+      ['Domisili', D.domisili || '—'],
+      ['Program', [k.program, kelasLabel(k.kelas)].filter(Boolean).join(' · ') || '—'],
+      ['Periode', (k.periode || '—') + (k.periode_label && k.periode_label !== k.periode ? ' (' + k.periode_label + ')' : '')],
+      ['Jadwal', jadwalTeks(D)],
+      ['Level awal', k.level_awal || '—'],
+      ['Target', k.target || '—'],
+      ['Predikat', k.predikat || '—'],
+      ['Kehadiran', k.sesi ? k.h + ' hadir, ' + k.i + ' izin, ' + k.s + ' sakit, ' + k.a + ' alpa' + (pct !== null ? ' (' + pct + '%)' : '') : 'Belum ada sesi'],
+      ['Rata-rata nilai', k.rata_nilai != null ? String(k.rata_nilai) : '—'],
+      ['Catatan guru', k.catatan || '—']
+    ].forEach(function (p) { dl.appendChild(el('dt', '', esc(p[0]))); dl.appendChild(el('dd', '', esc(p[1]))); });
+    badan.appendChild(dl);
+    if ((D.riwayat || []).length > 1) {
+      var rw = el('div', 'gk-riwayat-ringkas', '<b>Riwayat periode</b>');
+      D.riwayat.forEach(function (r) {
+        var p = persenHadir(r);
+        rw.appendChild(el('p', '', esc(r.periode + ' · ' + [r.program, kelasLabel(r.kelas)].filter(Boolean).join(' ') + ' · ' + (r.status === 'aktif' ? 'berjalan' : 'selesai') +
+          (r.sesi ? ' · hadir ' + p + '% · nilai ' + (r.rata_nilai != null ? r.rata_nilai : '—') : ''))));
+      });
+      badan.appendChild(rw);
+    }
+    var aksi = el('div', 'gk-aksi');
+    if (D.wa) aksi.appendChild(el('a', 'gk-tbl gk-wa', 'Chat WhatsApp')).href = waLink(D.wa);
+    aksi.querySelectorAll('a').forEach(function (a) { a.target = '_blank'; a.rel = 'noopener'; });
+    badan.appendChild(aksi);
+    if (k.status === 'aktif') {
+      /* Link Google Meet + keluarkan murid (fitur lama tetap ada) */
+      var meet = el('div', 'gk-meet', '<label>Link Google Meet<input type="url" placeholder="https://meet.google.com/..." value="' + esc(D.link_meet || '') + '"' + (LIHAT ? ' disabled' : '') + '></label>' +
+        '<button type="button" class="gk-tbl"' + (LIHAT ? ' disabled' : '') + '>Simpan link</button>');
+      meet.querySelector('button').addEventListener('click', function () {
+        var link = (meet.querySelector('input').value || '').trim();
+        if (link && !LINK_MEET_RE.test(link)) { toast('Link harus tautan Google Meet, contoh https://meet.google.com/abc-defg-hij', true); return; }
+        rpc('atur_link_meet', { p_peserta_email: D.email, p_link: link || null }).then(function () { toast(link ? 'Link Meet tersimpan.' : 'Link Meet dihapus.'); })
+          .catch(function (er) { toast(er.message, true); });
+      });
+      badan.appendChild(meet);
+      var kel = el('div', 'gk-aksi gk-bahaya');
+      if (D.keluar_status === 'menunggu') kel.appendChild(el('span', 'mr-tunggu', 'Permintaan keluarkan murid menunggu persetujuan admin'));
+      else {
+        var bk = el('button', 'gk-tbl gk-merah', 'Keluarkan dari murid');
+        bk.type = 'button'; bk.disabled = !!LIHAT;
+        bk.addEventListener('click', function () {
+          if (!window.confirm('Ajukan agar ' + namaRapi(D.nama) + ' dikeluarkan dari daftar murid Anda? Admin harus menyetujui terlebih dahulu.')) return;
+          bk.disabled = true;
+          rpc('minta_keluar_murid', { p_peserta: D.email }).then(function () { toast('Permintaan dikirim ke admin.'); tutup(); muat(); })
+            .catch(function (er) { bk.disabled = false; toast(er.message, true); });
+        });
+        kel.appendChild(bk);
+      }
+      badan.appendChild(kel);
+    }
+  }
+
+  function formSesi(k, awal, selesai) {
+    awal = awal || {};
+    var f = el('form', 'gk-form-sesi');
+    f.innerHTML =
+      '<b>' + (awal.id ? 'Ubah catatan ' + esc(tgl(awal.tanggal, true)) : 'Catat sesi') + '</b>' +
+      '<label>Tanggal<input type="date" name="tanggal" required value="' + esc(awal.tanggal || hariIni()) + '" max="' + hariIni() + '"' + (awal.id ? ' readonly' : '') + '></label>' +
+      '<div class="gk-kh" role="radiogroup" aria-label="Kehadiran">' + ['H', 'I', 'S', 'A'].map(function (x) {
+        return '<label><input type="radio" name="kehadiran" value="' + x + '"' + ((awal.kehadiran || 'H') === x ? ' checked' : '') + '><span>' + KH[x] + '</span></label>';
+      }).join('') + '</div>' +
+      '<label>Capaian<input type="text" name="capaian" maxlength="200" placeholder="' + esc(contohCapaian(k.program)) + '" value="' + esc(awal.capaian || '') + '"></label>' +
+      '<label>Nilai (1–100)<input type="number" name="nilai" min="1" max="100" inputmode="numeric" value="' + esc(awal.nilai || '') + '"></label>' +
+      '<div class="gk-aksi"><button type="submit" class="mr-btn">Simpan</button>' + (awal.id ? '<button type="button" class="gk-tbl" data-batal>Batal</button>' : '') + '</div>';
+    function segarkan() {
+      var h = f.querySelector('[name="kehadiran"]:checked').value === 'H';
+      f.querySelector('[name="nilai"]').disabled = !h;
+    }
+    f.addEventListener('change', segarkan); segarkan();
+    var batal = f.querySelector('[data-batal]');
+    if (batal) batal.addEventListener('click', function () { selesai(false); });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!f.reportValidity()) return;
+      var fd = new FormData(f), b = f.querySelector('[type="submit"]');
+      b.disabled = true;
+      rpc('guru_sesi_simpan', { p_kelas_id: k.kelas_id, p_tanggal: fd.get('tanggal'), p_kehadiran: fd.get('kehadiran'),
+        p_capaian: fd.get('capaian') || null, p_nilai: fd.get('nilai') ? Number(fd.get('nilai')) : null })
+        .then(function () { toast('Catatan sesi tersimpan.'); selesai(true); })
+        .catch(function (er) { b.disabled = false; toast(er.message, true); });
+    });
+    return f;
+  }
+  function contohCapaian(p) {
+    p = String(p || '').toLowerCase();
+    if (p.indexOf('pra') !== -1) return "Contoh: Iqro' 3 hal 12";
+    if (p.indexOf('tahsin') !== -1) return 'Contoh: Tahsin Al-Muthaffifin 1-6';
+    if (p.indexOf('muroja') !== -1) return 'Contoh: Murojaah juz 30 hal 2-3';
+    return 'Contoh: Setoran Al-Baqarah 1-8';
+  }
+
+  function tabSesi(badan, D, muatUlang) {
+    var riw = D.riwayat || [];
+    var akt = kelasSekarang(D);
+    if (!LIHAT && akt.kelas_id) badan.appendChild(formSesi(akt, null, function (ok) { if (ok) { muatUlang(); muat(); } }));
+    if (!riw.length) { badan.appendChild(el('p', 'mr-kosong', 'Belum ada catatan.')); return; }
+    riw.forEach(function (r) {
+      var p = persenHadir(r);
+      var g = el('section', 'gk-periode');
+      g.innerHTML = '<div class="gk-periode-kepala"><b>' + esc(r.periode) + '</b><span>' + esc([r.program, kelasLabel(r.kelas)].filter(Boolean).join(' · ')) +
+        (r.sesi ? ' · Hadir ' + r.h + '/' + r.sesi + ' (' + p + '%) · Nilai ' + (r.rata_nilai != null ? r.rata_nilai : '—') : '') + '</span></div>';
+      var ul = el('ul', 'gk-sesi');
+      (r.catatan_sesi || []).forEach(function (s) {
+        var li = el('li', 'gk-sesi-baris');
+        li.innerHTML = '<span class="gk-tgl">' + esc(tgl(s.tanggal)) + '</span>' +
+          '<span class="gk-kh-tanda kh-' + esc(s.kehadiran) + '" title="' + esc(KH[s.kehadiran]) + '">' + esc(s.kehadiran) + '</span>' +
+          '<span class="gk-cap">' + esc(s.capaian || (s.kehadiran === 'H' ? '—' : KH[s.kehadiran])) + '</span>' +
+          '<span class="gk-nilai">' + (s.nilai != null ? esc(s.nilai) : '') + '</span>' +
+          (LIHAT ? '' : '<span class="gk-sesi-aksi"><button type="button" data-ubah aria-label="Ubah">Ubah</button><button type="button" data-hapus aria-label="Hapus">Hapus</button></span>');
+        if (!LIHAT) {
+          li.querySelector('[data-ubah]').addEventListener('click', function () {
+            var f = formSesi(r, s, function (ok) { if (ok) { muatUlang(); muat(); } else f.replaceWith(li); });
+            li.replaceWith(f);
+          });
+          li.querySelector('[data-hapus]').addEventListener('click', function () {
+            if (!window.confirm('Hapus catatan ' + tgl(s.tanggal, true) + '?')) return;
+            rpc('guru_sesi_hapus', { p_id: s.id }).then(function () { toast('Catatan dihapus.'); muatUlang(); muat(); }).catch(function (er) { toast(er.message, true); });
+          });
+        }
+        ul.appendChild(li);
+      });
+      if (!(r.catatan_sesi || []).length) ul.appendChild(el('li', 'mr-kosong', 'Belum ada catatan sesi di periode ini.'));
+      g.appendChild(ul);
+      badan.appendChild(g);
+    });
+  }
+
+  function tabEdit(badan, D, selesai) {
+    var k = kelasSekarang(D);
+    var f = el('form', 'gk-form-edit');
+    function pilihan(nama, nilai, opsi, label) {
+      return '<label>' + label + '<select name="' + nama + '"><option value="">Pilih</option>' + opsi.map(function (o) {
+        var v = o[0] !== undefined && Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : o;
+        return '<option value="' + esc(v) + '"' + (String(nilai || '').toLowerCase() === String(v).toLowerCase() ? ' selected' : '') + '>' + esc(t) + '</option>';
+      }).join('') + '</select></label>';
+    }
+    f.innerHTML =
+      '<p class="gk-ket">Mengubah data murid untuk periode ' + esc(k.periode || '') + '.</p>' +
+      pilihan('program', k.program, PROGRAM, 'Program') +
+      pilihan('kelas', k.kelas, KELAS.map(function (x) { return [x, kelasLabel(x)]; }), 'Kelas') +
+      '<label>Nomor WhatsApp<input type="tel" name="wa" inputmode="tel" value="' + esc(D.wa || '') + '"></label>' +
+      '<label>Level awal / capaian saat mulai<input type="text" name="level_awal" maxlength="200" value="' + esc(k.level_awal || '') + '" placeholder="Contoh: Selesai Juz 30"></label>' +
+      '<label>Target periode ini<input type="text" name="target" maxlength="200" value="' + esc(k.target || '') + '" placeholder="Contoh: Selesai Juz 29 hal 1-10"></label>' +
+      pilihan('predikat', k.predikat, ['Mumtaz', 'Jayyid Jiddan', 'Jayyid', 'Maqbul'], 'Predikat') +
+      '<label>Catatan guru<textarea name="catatan" rows="3" maxlength="1000">' + esc(k.catatan || '') + '</textarea></label>' +
+      pilihan('status', k.status, [['aktif', 'Aktif (sedang belajar)'], ['selesai', 'Selesai (jadi murid lama)']], 'Status periode') +
+      '<div class="gk-aksi"><button type="submit" class="mr-btn">Simpan perubahan</button></div>';
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fd = new FormData(f), data = {};
+      ['program', 'kelas', 'wa', 'level_awal', 'target', 'predikat', 'catatan', 'status'].forEach(function (n) { data[n] = fd.get(n) || ''; });
+      if (data.status === 'selesai' && k.status === 'aktif' &&
+          !window.confirm('Selesaikan periode ' + (k.periode || '') + ' untuk ' + namaRapi(D.nama) + '? Murid pindah ke daftar Murid lama.')) return;
+      var b = f.querySelector('[type="submit"]'); b.disabled = true;
+      rpc('guru_kelas_ubah', { p_kelas_id: k.kelas_id, p_data: data }).then(function () { toast('Data murid tersimpan.'); selesai(); })
+        .catch(function (er) { b.disabled = false; toast(er.message, true); });
+    });
+    badan.appendChild(f);
+  }
+
+  /* ---------- Absen sesi untuk semua murid aktif ---------- */
+  function bukaAbsen() {
+    var aktif = DATA.aktif || [];
+    var dlg = el('dialog', 'gk-panel');
+    dlg.setAttribute('aria-label', 'Absen sesi');
+    dlg.innerHTML = '<form class="gk-panel-isi"><div class="gk-panel-kepala"><div class="gk-nama"><b>Absen sesi</b><span>Pilih kehadiran tiap murid, isi capaian dan nilai.</span></div>' +
+      '<button type="button" class="gk-tutup" aria-label="Tutup">×</button></div>' +
+      '<div class="gk-alat"><label class="gk-tgl-absen">Tanggal<input type="date" name="tanggal" required value="' + hariIni() + '" max="' + hariIni() + '"></label>' +
+      '<button type="button" class="gk-tbl" data-semua>Semua hadir</button></div>' +
+      '<div class="gk-absen-list">' + aktif.map(function (m, i) {
+        var k = m.kelas || {};
+        return '<div class="gk-absen-baris" data-i="' + i + '"><b>' + esc(namaRapi(m.nama)) + '</b><small>' + esc([k.program, kelasLabel(k.kelas)].filter(Boolean).join(' · ')) + '</small>' +
+          '<div class="gk-kh" role="radiogroup" aria-label="Kehadiran ' + esc(m.nama) + '">' + ['H', 'I', 'S', 'A'].map(function (x) {
+            return '<label><input type="radio" name="kh' + i + '" value="' + x + '"><span>' + KH[x] + '</span></label>';
+          }).join('') + '</div>' +
+          '<div class="gk-absen-isi"><input type="text" name="cap' + i + '" maxlength="200" placeholder="' + esc(contohCapaian(k.program)) + '" aria-label="Capaian">' +
+          '<input type="number" name="nil' + i + '" min="1" max="100" inputmode="numeric" placeholder="Nilai" aria-label="Nilai"></div></div>';
+      }).join('') + '</div>' +
+      '<p class="gk-ket">Murid yang tidak dipilih kehadirannya tidak dicatat.</p>' +
+      '<div class="gk-aksi gk-kaki"><button type="submit" class="mr-btn">Simpan absen</button></div></form>';
+    document.body.appendChild(dlg);
+    var f = dlg.querySelector('form');
+    function tutup() { dlg.close(); dlg.remove(); }
+    dlg.querySelector('.gk-tutup').addEventListener('click', tutup);
+    dlg.addEventListener('close', function () { if (dlg.parentNode) dlg.remove(); });
+    dlg.querySelector('[data-semua]').addEventListener('click', function () {
+      aktif.forEach(function (m, i) { var r = f.querySelector('[name="kh' + i + '"][value="H"]'); if (r && !f.querySelector('[name="kh' + i + '"]:checked')) r.checked = true; });
+    });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!f.reportValidity()) return;
+      var fd = new FormData(f), data = [];
+      aktif.forEach(function (m, i) {
+        var kh = fd.get('kh' + i);
+        if (!kh) return;
+        data.push({ kelas_id: m.kelas.kelas_id, kehadiran: kh, capaian: fd.get('cap' + i) || null, nilai: kh === 'H' ? (fd.get('nil' + i) || null) : null });
+      });
+      if (!data.length) { toast('Pilih kehadiran minimal satu murid.', true); return; }
+      if (!window.confirm('Simpan absen ' + tgl(fd.get('tanggal'), true) + ' untuk ' + data.length + ' murid?')) return;
+      var b = f.querySelector('[type="submit"]'); b.disabled = true;
+      rpc('guru_absen_massal', { p_tanggal: fd.get('tanggal'), p_data: data }).then(function () { toast('Absen ' + data.length + ' murid tersimpan.'); tutup(); muat(); })
+        .catch(function (er) { b.disabled = false; toast(er.message, true); });
+    });
+    dlg.showModal();
+  }
+
+  function init(client, opsi) {
+    sb = client; LIHAT = (opsi && opsi.lihat) || '';
+    wadah = document.getElementById('gkApp');
+    if (!wadah) return;
+    if (!wadah.dataset.ikat) {
+      wadah.dataset.ikat = '1';
+      wadah.addEventListener('click', function (e) {
+        var t = e.target.closest && e.target.closest('[data-tab]');
+        if (t) { TAB = t.getAttribute('data-tab'); render(); return; }
+        var a = e.target.closest && e.target.closest('[data-aksi="absen"]');
+        if (a && !a.disabled) bukaAbsen();
+      });
+      wadah.addEventListener('input', function (e) {
+        if (!e.target.classList.contains('gk-cari')) return;
+        CARI = e.target.value; var pos = e.target.selectionStart;
+        render();
+        var c = wadah.querySelector('.gk-cari'); if (c) { c.focus(); try { c.setSelectionRange(pos, pos); } catch (er) { /* abaikan */ } }
+      });
+    }
+    muat();
+  }
+
+  window.MTO_GURU_KELAS = { init: init, muat: function () { muat(); } };
+})();

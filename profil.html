@@ -729,6 +729,7 @@
   .profil-switch[hidden] { display: none !important; }
 </style>
   <link rel="stylesheet" href="css/premium-ui.css?v=20261207f">
+  <link rel="stylesheet" href="css/guru-kelas.css?v=20261214a">
   <style>
   /* Switch Account Pembina > Guru: hanya bagian guru yang tampil */
   body.lihat-guru .pf-tabs, body.lihat-guru .pf-tabbar { display: none !important; }
@@ -848,8 +849,8 @@
 
   <section class="sy-card sy-pengajar" id="pengajarBox" hidden>
     <div class="mr-judul"><span class="mr-label">Pengajar</span><b id="pengajarNama"></b></div>
-    <p class="mr-sub">Murid yang ditetapkan kepada Anda. Tekan "Catat Pertemuan" setelah sesi selesai; angka di akun murid berubah otomatis.</p>
-    <div id="muridList"><p class="mr-kosong">Memuat murid…</p></div>
+    <div id="gkApp"><p class="mr-kosong">Memuat murid…</p></div>
+    <div id="muridList" hidden></div>
 
     <div class="pj-blok">
       <b class="pj-judul">Jadwal Kosong</b>
@@ -1340,7 +1341,8 @@
 </nav>
 
 <script src="js/pw.js?v=9b8aff0"></script>
-<script src="js/mahkota.js?v=20261214b"></script>
+<script src="js/guru-kelas.js?v=20261214a"></script>
+<script src="js/mahkota.js?v=20261214c"></script>
 <script src="js/bank-pilih.js?v=1"></script>
 <script src="js/afiliasi.js?v=9b8aff0"></script>
 <script src="js/profil.js?v=20261214a"></script>
