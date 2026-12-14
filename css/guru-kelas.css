@@ -188,3 +188,6 @@ body.gk-baca .gk-tulis, body.gk-baca .gk-meet, body.gk-baca .gk-bahaya, body.gk-
 .gk-cek { display: flex; gap: 8px; align-items: center; font-size: 14px; }
 .gk-cek input { width: auto; }
 body.gk-baca .gk-cek { pointer-events: none; }
+.gk-waktu-baris { padding: 10px 0; border-bottom: 1px solid #ececf0; }
+.gk-waktu-baris > b { display: block; font-size: 13.5px; margin-bottom: 8px; }
+.gk-waktu-baris select, .gk-waktu-baris input { width: 100%; }

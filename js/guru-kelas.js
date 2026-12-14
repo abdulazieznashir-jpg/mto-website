@@ -129,7 +129,8 @@
       '<div class="gk-aksi">' +
         '<button type="button" class="gk-tbl gk-utama" data-aksi="lapor">+ Lapor sesi</button>' +
         '<button type="button" class="gk-tbl" data-aksi="detail">Detail</button>' +
-        '<button type="button" class="gk-tbl" data-aksi="edit">Edit</button>' +
+        '<button type="button" class="gk-tbl gk-tulis" data-aksi="waktu">Ubah waktu belajar</button>' +
+        '<button type="button" class="gk-tbl" data-aksi="edit">Edit catatan</button>' +
         (m.wa ? '<a class="gk-tbl gk-wa" href="' + esc(waLink(m.wa)) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
       '</div>';
     c.addEventListener('click', function (e) {
@@ -137,6 +138,7 @@
       if (!b || b.disabled) return;
       var a = b.getAttribute('data-aksi');
       if (a === 'lapor') bukaLapor(m);
+      else if (a === 'waktu') bukaUbahWaktu(m);
       else bukaDetail(m, a === 'edit' ? 'edit' : (a === 'sesi' ? 'sesi' : 'ringkas'));
     });
     return c;
@@ -206,7 +208,7 @@
       '<div class="gk-seg gk-seg-kecil" role="tablist">' +
         '<button type="button" role="tab" data-t="ringkas">Ringkasan</button>' +
         '<button type="button" role="tab" data-t="sesi">Sesi &amp; progres</button>' +
-        '<button type="button" role="tab" data-t="edit">Edit</button>' +
+        '<button type="button" role="tab" data-t="edit">Edit catatan</button>' +
       '</div><div class="gk-panel-badan"><p class="mr-kosong">Memuat…</p></div></div>';
     document.body.appendChild(dlg);
     function tutup() { dlg.close(); dlg.remove(); }
@@ -661,6 +663,50 @@
         .catch(function (er) { b.disabled = false; toast(er.message, true); });
     });
     dlg.showModal();
+  }
+
+  /* ---------- Ubah waktu belajar murid (hari dan jam), langsung dari kartu murid ---------- */
+  function bukaUbahWaktu(m) {
+    var dlg = el('dialog', 'gk-panel');
+    dlg.setAttribute('aria-label', 'Ubah waktu belajar ' + (m.nama || ''));
+    dlg.innerHTML = '<form class="gk-panel-isi"><div class="gk-panel-kepala"><div class="gk-nama"><b>Ubah waktu belajar</b><span>' + esc(namaRapi(m.nama)) + '</span></div>' +
+      '<button type="button" class="gk-tutup" aria-label="Tutup">×</button></div><div class="gk-form-edit"><p class="mr-kosong">Memuat jadwal…</p></div></form>';
+    document.body.appendChild(dlg);
+    function tutup() { dlg.close(); dlg.remove(); }
+    dlg.querySelector('.gk-tutup').addEventListener('click', tutup);
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) tutup(); });
+    dlg.addEventListener('close', function () { if (dlg.parentNode) dlg.remove(); });
+    dlg.showModal();
+    var isi = dlg.querySelector('.gk-form-edit'), f = dlg.querySelector('form');
+    rpc('guru_waktu_murid', arg({ p_peserta: m.email })).then(function (rows) {
+      rows = rows || [];
+      if (!rows.length) { isi.innerHTML = '<p class="mr-kosong">Murid ini belum punya jadwal tetap. Jadwal awal ditempatkan oleh After Sales.</p>'; return; }
+      isi.innerHTML = rows.map(function (r, i) {
+        return '<div class="gk-waktu-baris" data-i="' + i + '"><b>Sesi ' + (i + 1) + ' · sekarang ' + esc(HARI_NAMA[r.hari]) + ' ' + esc(r.jam) + ' (' + r.menit + ' menit)</b>' +
+          '<div class="gk-dua"><label>Hari<select name="hari' + i + '">' + [1, 2, 3, 4, 5, 6, 7].map(function (h) { return '<option value="' + h + '"' + (h === Number(r.hari) ? ' selected' : '') + '>' + HARI_NAMA[h] + '</option>'; }).join('') + '</select></label>' +
+          '<label>Jam mulai<input type="time" name="jam' + i + '" step="60" required value="' + esc(r.jam) + '"></label></div></div>';
+      }).join('') +
+        '<p class="gk-ket">Sebaiknya sudah disepakati dengan murid atau orang tua. Sistem menolak jam yang bentrok dengan murid lain. Perubahan langsung tampil di After Sales dan tercatat di riwayat. Memindahkan antara hari kerja dan akhir pekan memengaruhi tarif mukafaah.</p>' +
+        '<div class="gk-aksi"><button type="submit" class="mr-btn">Simpan waktu belajar</button></div>';
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var fd = new FormData(f), b = f.querySelector('[type="submit"]'), ubah = [];
+        rows.forEach(function (r, i) {
+          var h = Number(fd.get('hari' + i)), j = fd.get('jam' + i);
+          if (h !== Number(r.hari) || j !== r.jam) ubah.push({ lama: Number(r.hari), baru: h, jam: j });
+        });
+        if (!ubah.length) { toast('Belum ada yang diubah.', true); return; }
+        b.disabled = true;
+        var luar = false, rantai = Promise.resolve();
+        ubah.forEach(function (u) {
+          rantai = rantai.then(function () { return rpc('guru_ubah_waktu', arg({ p_peserta: m.email, p_hari_lama: u.lama, p_hari_baru: u.baru, p_jam: u.jam })).then(function (r) { if (r && r.di_luar_jam_kosong) luar = true; }); });
+        });
+        rantai.then(function () {
+          toast(luar ? 'Tersimpan. Catatan: ada jam di luar jam kosong Anda, cek "Atur jam kosong".' : 'Waktu belajar tersimpan.', false);
+          tutup(); muat();
+        }).catch(function (er) { b.disabled = false; toast(er.message, true); });
+      });
+    }).catch(function (er) { isi.innerHTML = '<p class="mr-kosong">' + esc(er.message) + '</p>'; });
   }
 
   /* ---------- Lapor sesi cepat dari kartu murid ---------- */
