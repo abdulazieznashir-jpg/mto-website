@@ -60,37 +60,16 @@
 <main class="tm" id="konten">
   <div class="tm-atas"><a href="admin.html">Mahkota Tahfizh</a><a class="kembali" href="admin.html">Kembali ke admin</a></div>
   <h1>Tim</h1>
-  <p class="sub">Undang orang masuk sebagai guru, HRD, atau Deal Maker. Tiap undangan hanya untuk 1 orang, sekali pakai, berlaku 7 hari.</p>
+  <p class="sub">Satu link untuk tiap tim: guru, HRD, dan Deal Maker. Kirim link yang sesuai; siapa pun yang daftar lewat link itu masuk ke tim tersebut.</p>
   <p class="pesan" id="tmStatus" role="status">Memuat…</p>
 
   <div id="tmIsi" class="hidden">
-    <section class="k" aria-labelledby="jBuat">
-      <h2 id="jBuat">Buat undangan</h2>
-      <p>Pilih peran, isi nama, lalu kirim link-nya lewat WA.</p>
-      <div class="seg" role="group" aria-label="Peran">
-        <button type="button" data-peran="guru" aria-pressed="true">Guru</button>
-        <button type="button" data-peran="hrd" aria-pressed="false">HRD</button>
-        <button type="button" data-peran="dealmaker" aria-pressed="false">Deal Maker</button>
-      </div>
-      <form class="baris" id="tmForm" autocomplete="off">
-        <select id="tmGuru" aria-label="Nama guru"></select>
-        <input id="tmNama" class="hidden" type="text" placeholder="Nama orangnya" aria-label="Nama orang yang diundang" maxlength="80">
-        <button type="submit" class="btn u" id="tmBuat">Buat link</button>
-      </form>
-      <p class="catat" id="tmCatat">Nama guru terkunci di link. Murid dan jadwalnya langsung tersambung ke akun yang dibuat.</p>
-      <p class="pesan" id="tmPesan" role="status"></p>
-      <div class="hasil hidden" id="tmHasil"></div>
-    </section>
+    <div id="tmLink"></div>
 
     <section class="k hidden" id="tmKlaimKartu" aria-labelledby="jKlaim">
       <h2 id="jKlaim">Permintaan akun guru</h2>
       <p>Guru yang daftar sendiri lewat halaman guru. Periksa email dan namanya. Setelah disetujui, murid dan jadwal guru itu tersambung ke akun tersebut.</p>
       <div id="tmKlaim"></div>
-    </section>
-
-    <section class="k" aria-labelledby="jUndangan">
-      <h2 id="jUndangan">Undangan terkirim</h2>
-      <div id="tmUndangan"></div>
     </section>
 
     <section class="k" aria-labelledby="jAnggota">
@@ -99,6 +78,6 @@
     </section>
   </div>
 </main>
-<script src="js/tim.js?v=20261213c"></script>
+<script src="js/tim.js?v=20261214a"></script>
 </body>
 </html>
