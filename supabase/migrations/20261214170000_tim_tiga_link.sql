@@ -17,7 +17,7 @@ grant execute on function public.tim_anggota() to authenticated;
 -- Nama pengajar di daftar pendaftaran diberi sebutan Ustadz/Ustadzah menurut jenis kelamin.
 create or replace function public._nama_sebutan(p_nama text, p_jk text)
 returns text language sql immutable as $f$
-  select case when btrim(p_nama) ~* '^(ustadz|ustadzah|ustazah|ustaz|ummi|umi|abi|ust\.?)\M' then btrim(p_nama)
+  select case when btrim(p_nama) ~* '^(ustadz|ustadzah|ustazah|ustaz|ust\.?)\M' then btrim(p_nama)
               when p_jk = 'P' then 'Ustadzah ' || btrim(p_nama)
               else 'Ustadz ' || btrim(p_nama) end $f$;
 
