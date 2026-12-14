@@ -216,9 +216,9 @@
         setMode('daftar');
         muatNamaGuru();
         $('lgSub').textContent = (undang && undangAlasan !== 'dipakai' ? 'Link undangan ini sudah tidak berlaku, tapi Anda tetap bisa daftar di bawah. ' : '') +
-          'Portal pengajar Mahkota Tahfizh Online. Pilih nama Anda untuk mengajukan akun; akses diaktifkan setelah disetujui admin.';
+          'Portal pengajar Mahkota Tahfizh Online. Pilih nama Anda, isi email dan password, lalu langsung masuk.';
         var hg = $('fldHintGuru');
-        if (hg) hg.textContent = 'Pilih nama sesuai data pengajar. Setelah disetujui admin, murid dan jadwal Anda otomatis tersambung ke akun ini. Nama belum tersedia? Silakan hubungi admin.';
+        if (hg) hg.textContent = 'Pilih nama sesuai data pengajar. Setelah daftar, murid dan jadwal Anda otomatis tersambung ke akun ini. Nama belum tersedia? Silakan hubungi admin.';
       } else if (!ok) {
         /* Tanpa link berkode: hanya bisa masuk (untuk tim yang sudah terdaftar). */
         $('tabWrap').classList.add('hidden');
