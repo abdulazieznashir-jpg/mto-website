@@ -88,3 +88,4 @@
 .gk-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 9999; max-width: calc(100vw - 32px); background: #1D1D1F; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.25); transition: opacity .4s; }
 .gk-toast.buruk { background: #B3261E; }
 .gk-toast.pergi { opacity: 0; }
+.gk-lama .gk-nama b { white-space: normal; }
