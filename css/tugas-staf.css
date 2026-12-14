@@ -250,3 +250,12 @@ body.mto-mode-lihat #ksLembar select,
 body.mto-mode-lihat #tsHalaman input,
 body.mto-mode-lihat #tsHalaman textarea,
 body.mto-mode-lihat #tsHalaman select { cursor: not-allowed; opacity: .6; }
+
+/* Jam paten: rekap bulanan dan tautan izin sesi */
+.ts-paten-rekap { margin: 12px 0 16px; }
+.ts-tabel-gulir { overflow-x: auto; }
+.ts-tabel { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ts-tabel th, .ts-tabel td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--adm-garis, #E5E5EA); white-space: nowrap; }
+.ts-tabel th { font-weight: 600; color: var(--adm-muted, #6E6E73); }
+.ts-tabel .ts-merah { color: #B3261E; font-weight: 700; }
+.ts-sesi-item small .ts-tautan-tombol { padding: 6px 0; text-decoration: underline; }
