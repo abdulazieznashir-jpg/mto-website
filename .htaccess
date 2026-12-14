@@ -26,3 +26,5 @@ RewriteRule ^ /%1 [R=301,L]
 </IfModule>
 
 # Diunggah ulang 14 Des 2026 agar aturan alamat tanpa .html aktif kembali.
+
+AddType application/manifest+json .webmanifest
