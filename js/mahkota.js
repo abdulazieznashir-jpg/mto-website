@@ -75,7 +75,7 @@
     if (emailSaya !== OWNER || t !== 'guru' || !g) return;
     LIHAT_GURU = g;
     document.body.classList.add('lihat-guru');
-    var pane = document.querySelector('.pf-pane[data-pane="pencapaian"]');
+    var pane = document.querySelector('.pf-pane[data-pane="saya"]');
     if (pane) {
       var semua = document.querySelectorAll('.pf-pane');
       for (var i = 0; i < semua.length; i++) semua[i].classList.toggle('is-on', semua[i] === pane);
