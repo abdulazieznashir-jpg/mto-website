@@ -84,21 +84,21 @@
           var st = r && r.data && r.data.staf;
           if (st && st.peran === PERAN) return PERAN === 'dealmaker' ? 'admin.html' : 'hrd.html';
           if (st) return st.peran === 'hrd' || st.peran === 'qc' ? 'hrd.html' : 'admin.html';
-          throw new Error('Akun ini belum terdaftar sebagai ' + SEBUTAN + '. Minta link pendaftaran ke Pembina, lalu buka link itu.');
+          throw new Error('Akun ini belum terdaftar sebagai ' + SEBUTAN + '. Minta link pendaftaran ke admin, lalu buka link itu.');
         });
     lanjut.then(function (tujuan) {
       window.location.replace(tujuan || 'admin.html');
     }, function (e) {
       sedangProses = false;
       if (e && e.menunggu) {
-        info('Menunggu persetujuan Pembina', 'Akun Anda sudah dibuat dan diajukan sebagai guru ' + e.nama + '. Pembina akan memeriksa lalu menyambungkan akun ini ke data murid dan jadwal Anda. Setelah disetujui, masuk lagi di halaman ini.', true);
+        info('Menunggu persetujuan admin', 'Akun Anda sudah dibuat dan diajukan sebagai guru ' + e.nama + '. Admin akan memeriksa lalu menyambungkan akun ini ke data murid dan jadwal Anda. Setelah disetujui, masuk lagi di halaman ini.', true);
         return;
       }
       info('Belum bisa masuk', pesanError(e), true);
     });
   }
 
-  /* Guru daftar sendiri (tanpa link undangan): ajukan nama yang dipilih, tunggu persetujuan Pembina. */
+  /* Guru daftar sendiri (tanpa link undangan): ajukan nama yang dipilih, tunggu persetujuan admin. */
   function guruKlaim(meta) {
     return sb.rpc('profil_pengajar_saya').then(function (r) {
       if (r && r.data && r.data.is_pengajar) return { status: 'tersambung', tujuan: 'profil.html' };
@@ -110,8 +110,8 @@
     }).then(function (d) {
       if (d.status === 'tersambung') return d.tujuan || 'profil.html';
       if (d.status === 'menunggu') { var e = new Error('menunggu'); e.menunggu = true; e.nama = d.nama || ''; throw e; }
-      if (d.status === 'ditolak') throw new Error('Pengajuan akun guru Anda tidak disetujui Pembina. Hubungi Pembina Mahkota Tahfizh Online.');
-      throw new Error('Akun ini belum terdaftar sebagai guru. Pilih tab "Daftar", pilih nama Anda, lalu daftar dengan email lain, atau hubungi Pembina.');
+      if (d.status === 'ditolak') throw new Error('Pengajuan akun guru Anda tidak disetujui admin. Hubungi admin Mahkota Tahfizh Online.');
+      throw new Error('Akun ini belum terdaftar sebagai guru. Pilih tab "Daftar", pilih nama Anda, lalu daftar dengan email lain, atau hubungi admin.');
     });
   }
 
@@ -129,7 +129,7 @@
     }
     var wa = f.wa ? (f.wa.value || '').trim() : '';
     if (mode === 'daftar') {
-      if (!kodeOk && !undangOk && !GURU) { note('Link pendaftaran tidak berlaku. Minta link terbaru ke Pembina.', true); return; }
+      if (!kodeOk && !undangOk && !GURU) { note('Link pendaftaran tidak berlaku. Minta link terbaru ke admin.', true); return; }
       if (nama.length < 2) { note('Tulis nama lengkap Anda.', true); return; }
       if (f.wa && wa.replace(/\D/g, '').length < 9) { note('Tulis nomor WhatsApp yang aktif.', true); return; }
     }
@@ -190,22 +190,22 @@
         $('lgSub').textContent = 'Undangan untuk ' + undangNama + '. Buat akun dengan email dan password Anda sendiri. Link ini hanya bisa dipakai sekali.';
       }
       if (!ok && GURU) {
-        /* Guru tanpa link undangan: boleh daftar sendiri, disambungkan setelah Pembina menyetujui. */
+        /* Guru tanpa link undangan: boleh daftar sendiri, disambungkan setelah admin menyetujui. */
         setMode('daftar');
         muatNamaGuru();
         $('lgSub').textContent = (undang && undangAlasan !== 'dipakai' ? 'Link undangan ini sudah tidak berlaku, tapi Anda tetap bisa daftar di bawah. ' : '') +
-          'Portal pengajar Mahkota Tahfizh Online. Pilih nama Anda untuk mengajukan akun; akses diaktifkan setelah disetujui Pembina.';
+          'Portal pengajar Mahkota Tahfizh Online. Pilih nama Anda untuk mengajukan akun; akses diaktifkan setelah disetujui admin.';
         var hg = $('fldHintGuru');
-        if (hg) hg.textContent = 'Pilih nama sesuai data pengajar. Setelah disetujui Pembina, murid dan jadwal Anda otomatis tersambung ke akun ini. Nama belum tersedia? Silakan hubungi Pembina.';
+        if (hg) hg.textContent = 'Pilih nama sesuai data pengajar. Setelah disetujui admin, murid dan jadwal Anda otomatis tersambung ke akun ini. Nama belum tersedia? Silakan hubungi admin.';
       } else if (!ok) {
         /* Tanpa link berkode: hanya bisa masuk (untuk tim yang sudah terdaftar). */
         $('tabWrap').classList.add('hidden');
         setMode('masuk');
         $('lgSub').textContent = undang
-          ? (undangAlasan === 'dipakai' ? 'Undangan ini sudah dipakai untuk membuat akun. Silakan masuk di bawah.' : 'Link undangan ini sudah tidak berlaku. Minta link baru ke Pembina. Tim yang sudah terdaftar tetap bisa masuk di bawah.')
+          ? (undangAlasan === 'dipakai' ? 'Undangan ini sudah dipakai untuk membuat akun. Silakan masuk di bawah.' : 'Link undangan ini sudah tidak berlaku. Minta link baru ke admin. Tim yang sudah terdaftar tetap bisa masuk di bawah.')
           : kode
-          ? 'Link pendaftaran ini sudah tidak berlaku. Minta link terbaru ke Pembina. Tim yang sudah terdaftar tetap bisa masuk di bawah.'
-          : 'Masuk dengan akun ' + SEBUTAN + ' Anda. Untuk mendaftar, minta link pendaftaran ke Pembina.';
+          ? 'Link pendaftaran ini sudah tidak berlaku. Minta link terbaru ke admin. Tim yang sudah terdaftar tetap bisa masuk di bawah.'
+          : 'Masuk dengan akun ' + SEBUTAN + ' Anda. Untuk mendaftar, minta link pendaftaran ke admin.';
       } else {
         setMode('daftar');
         if (GURU && !undangOk) muatNamaGuru();
