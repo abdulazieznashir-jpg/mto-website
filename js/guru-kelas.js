@@ -456,7 +456,7 @@
     var kh = d.kosong.filter(function (x) { return Number(x.hari) === hr; });
     var kolom = el('section', 'gk-hari');
     var kepala = el('div', 'gk-hari-kepala', '<b>' + esc(HARI_NAMA[hr]) + (hr === hariIniNomor() ? ' · hari ini' : '') + '</b><span>' + (sh.length ? sh.length + ' sesi' : 'belum ada sesi') + '</span>');
-    var atur = el('button', 'gk-tbl', 'Atur jam kosong'); atur.type = 'button';
+    var atur = el('button', 'gk-tbl gk-tulis', 'Atur jam kosong'); atur.type = 'button';
     atur.addEventListener('click', function () { editorKosong(kolom, atur, hr, kh, tempat); });
     kepala.appendChild(atur);
     kolom.appendChild(kepala);
@@ -474,7 +474,7 @@
       r.appendChild(el('span', 'gk-slot-jam', esc(jamStr(b.mulai) + '–' + jamStr(b.selesai))));
       if (b.jenis === 'sesi') {
         r.appendChild(el('span', 'gk-slot-isi', '<b>' + esc(namaRapi(b.o.nama)) + '</b><small>' + esc(kelasLabel(b.o.kelas)) + ' · ' + b.o.menit + ' menit' + (bentrok ? ' · BENTROK' : '') + '</small>'));
-        var kb = el('button', 'gk-tbl', 'Koreksi jam'); kb.type = 'button';
+        var kb = el('button', 'gk-tbl gk-tulis', 'Koreksi jam'); kb.type = 'button';
         kb.addEventListener('click', function () { bukaKoreksi(b.o, hr, tempat); });
         r.appendChild(kb);
       } else {

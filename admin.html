@@ -6520,8 +6520,9 @@
       var opsiOwner = menu.querySelector('[data-tampilan="owner"]');
       if (opsiOwner) opsiOwner.hidden = true;
       var opsiGuru = menu.querySelectorAll('[data-guru]');
-      for (var og = 0; og < opsiGuru.length; og++) opsiGuru[og].hidden = true;
       var emailSaya = ((window.MTO_ADMIN.user && window.MTO_ADMIN.user.email) || '').toLowerCase();
+      /* Rahadi (admin Deal Maker) boleh melihat tampilan guru, hanya baca */
+      for (var og = 0; og < opsiGuru.length; og++) opsiGuru[og].hidden = emailSaya !== 'mahkota.to15@gmail.com';
       var semuaOpsi = menu.querySelectorAll('[data-pic]');
       for (var q = 0; q < semuaOpsi.length; q++) { if (semuaOpsi[q].getAttribute('data-pic') !== emailSaya) semuaOpsi[q].hidden = true; }
     }
@@ -6542,6 +6543,11 @@
       if (!pilih) return;
       if (pilih.getAttribute('data-tautan')) { window.location.href = pilih.getAttribute('data-tautan'); return; }
       var t = pilih.getAttribute('data-tampilan');
+      if (t === 'guru') {
+        try { sessionStorage.setItem('mto_tampilan', 'guru'); sessionStorage.setItem('mto_guru', pilih.getAttribute('data-guru')); sessionStorage.removeItem('mto_pic'); } catch (e) { /* abaikan */ }
+        window.location.href = 'profil';
+        return;
+      }
       if (window.MTO_ADMIN.peran !== 'owner') {
         /* Rahadi: pindah tampilan memuat ulang halaman supaya data dimuat sesuai peran yang dipilih */
         var sudahAktif = window.MTO_ADMIN.peran === t || (window.MTO_ADMIN.peran === 'aftersales' && t === 'aftersales');

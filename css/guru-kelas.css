@@ -128,3 +128,8 @@
 .gk-menunggu-baris small { color: #6E6E73; font-size: 12px; }
 @media (max-width: 380px) { .gk-slot { grid-template-columns: 78px 1fr; } .gk-slot .gk-tbl { grid-column: 1 / -1; } }
 .gk-salin input[type="checkbox"], .gk-form-edit .gk-salin input { width: 20px !important; min-height: 20px !important; height: 20px; flex: none; padding: 0 !important; }
+
+/* Mode hanya-baca (admin Deal Maker yang melihat tampilan guru): semua tombol yang mengubah data disembunyikan */
+body.gk-baca [data-aksi="absen"], body.gk-baca [data-aksi="lapor"], body.gk-baca [data-aksi="edit"], body.gk-baca [data-aksi="hubungi"],
+body.gk-baca [data-t="edit"], body.gk-baca .gk-form-sesi, body.gk-baca [data-ubah], body.gk-baca [data-hapus], body.gk-baca .gk-impor,
+body.gk-baca .gk-tulis, body.gk-baca .gk-meet, body.gk-baca .gk-bahaya, body.gk-baca .gk-form-edit { display: none !important; }

@@ -33,3 +33,13 @@ begin
   if not public.tim_cek_kode('guru', p_kode) then return '[]'::jsonb; end if;
   return public.guru_nama_daftar();
 end $f$;
+
+-- Admin Deal Maker (Rahadi) boleh melihat tampilan guru (hanya baca).
+create or replace function public._boleh_lihat_guru(p_email text) returns boolean
+language sql stable security definer set search_path to 'public' as $f$
+  select public.staf_owner(p_email)
+      or exists (select 1 from staf where lower(email) = lower(coalesce(p_email,'')) and peran = 'dealmaker' and aktif
+                 and lower(email) = 'mahkota.to15@gmail.com');
+$f$;
+-- _email_lihat memakai _boleh_lihat_guru; guru_koreksi_sesi dan guru_set_jam_kosong menolak p_lihat selain Pembina
+-- (diterapkan langsung ke database lewat patch fungsi).

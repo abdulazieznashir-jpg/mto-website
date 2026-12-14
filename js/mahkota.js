@@ -67,13 +67,15 @@
   /* ---------- Pengajar: murid saya dan catat pertemuan ---------- */
   var isPengajar = false, namaPengajar = '';
   /* Switch Account Pembina > Guru: lihat halaman guru memakai data akun guru itu (hanya baca). */
-  var LIHAT_GURU = '';
+  var LIHAT_GURU = '', LIHAT_BACA = false;
   function argGuru() { return LIHAT_GURU ? { p_lihat: LIHAT_GURU } : {}; }
   function pasangLihatGuru() {
     var t = '', g = '';
     try { t = sessionStorage.getItem('mto_tampilan') || ''; g = sessionStorage.getItem('mto_guru') || ''; } catch (e) { /* abaikan */ }
-    if (emailSaya !== OWNER || t !== 'guru' || !g) return;
-    LIHAT_GURU = g;
+    var BACA_SAJA = emailSaya !== OWNER;
+    if ((emailSaya !== OWNER && emailSaya !== 'mahkota.to15@gmail.com') || t !== 'guru' || !g) return;
+    LIHAT_GURU = g; LIHAT_BACA = BACA_SAJA;
+    if (BACA_SAJA) document.body.classList.add('gk-baca');
     document.body.classList.add('lihat-guru');
     var pane = document.querySelector('.pf-pane[data-pane="saya"]');
     if (pane) {
@@ -82,11 +84,11 @@
       var ban = document.createElement('div');
       ban.className = 'lg-banner';
       ban.innerHTML = '<b>Mode lihat sebagai guru</b><span id="lgNama">' + esc(g) + '</span>' +
-        '<small>Ini tampilan yang dilihat guru tersebut. Sebagai Pembina Anda bisa melaporkan sesi, absen, dan mengubah data murid atas nama guru ini. Jadwal kosong dan link Meet hanya bisa diubah guru sendiri.</small>' +
+        '<small>' + (LIHAT_BACA ? 'Ini tampilan yang dilihat guru tersebut. Anda hanya bisa melihat; data tidak bisa diubah dari sini.' : 'Ini tampilan yang dilihat guru tersebut. Sebagai Pembina Anda bisa melaporkan sesi, absen, dan mengubah data murid atas nama guru ini. Jadwal kosong dan link Meet hanya bisa diubah guru sendiri.') + '</small>' +
         '<button type="button" id="lgKembali">Kembali ke Admin</button>';
       pane.insertBefore(ban, pane.firstChild);
       $('lgKembali').addEventListener('click', function () {
-        try { sessionStorage.setItem('mto_tampilan', 'owner'); sessionStorage.removeItem('mto_guru'); } catch (e) { /* abaikan */ }
+        try { if (LIHAT_BACA) sessionStorage.removeItem('mto_tampilan'); else sessionStorage.setItem('mto_tampilan', 'owner'); sessionStorage.removeItem('mto_guru'); } catch (e) { /* abaikan */ }
         window.location.href = 'admin';
       });
     }
