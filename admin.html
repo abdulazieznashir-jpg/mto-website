@@ -1660,6 +1660,7 @@
   .adm-topbar-aksi > .adm-switch .adm-switch-btn { width: 40px; height: 40px; min-height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #E6C9A0; border-radius: 12px; background: #FBF3E4; color: #8A6A1F; cursor: pointer; }
   </style>
 <link rel="stylesheet" href="css/tugas-staf.css?v=20261214a">
+<link rel="stylesheet" href="css/switch-akun.css?v=20261214a">
 <link rel="stylesheet" href="css/kesepakatan.css?v=20261213a">
 </head>
 <body>
@@ -1706,21 +1707,37 @@
         <a href="keuangan.html" class="adm-keluar adm-hrd" id="admKeu" hidden>Keuangan</a>
         <button type="button" class="adm-keluar" id="admKeluar">Keluar</button>
         <div class="adm-switch" id="admSwitch" hidden>
-          <button type="button" class="adm-switch-btn" id="admSwitchBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="admSwitchMenu" aria-label="Switch Account" title="Switch Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg></button>
-          <div class="adm-switch-menu" id="admSwitchMenu" role="menu" hidden>
-            <button type="button" role="menuitemradio" aria-checked="true" data-tampilan="owner">Owner</button>
-            <button type="button" role="menuitemradio" aria-checked="false" data-tampilan="aftersales">Idris (AS)</button>
-            <button type="button" role="menuitem" data-tautan="hrd.html">HRD (pelamar)</button>
-            <button type="button" role="menuitemradio" aria-checked="false" data-tampilan="dealmaker" data-pic="mahkota.to15@gmail.com">Rahadi (DM)</button>
-            <button type="button" role="menuitemradio" aria-checked="false" data-tampilan="dealmaker" data-pic="nurushofwilcans@gmail.com">Nuru (DM)</button>
-            <button type="button" role="menuitemradio" aria-checked="false" data-tampilan="dealmaker" data-pic="nafaaliffauziah@gmail.com">Nafa (DM)</button>
-            <button type="button" role="menuitemradio" aria-checked="false" data-tampilan="dealmaker" data-pic="dzikrymaoelana@gmail.com">Zikri (DM)</button>
-            <button type="button" role="menuitemradio" aria-checked="false" data-tampilan="peserta">Peserta (testing)</button>
-            <button type="button" role="menuitem" data-tampilan="guru" data-guru="fauzanzuh4@gmail.com">Fauzan (Guru)</button>
+          <button type="button" class="adm-switch-btn" id="admSwitchBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="admSwitchMenu" aria-label="Pindah tampilan" title="Pindah tampilan"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg><span class="sw-label" id="admSwitchLabel">Owner</span></button>
+          <div class="sw-latar" id="admSwitchLatar" hidden></div>
+          <div class="adm-switch-menu" id="admSwitchMenu" role="menu" aria-label="Pindah tampilan" hidden>
+            <div class="sw-kepala"><b>Pindah tampilan</b><small>Lihat Mahkota seperti yang dilihat tiap orang. Hak akses data tetap dijaga server.</small></div>
+            <div class="sw-grup" data-grup="saya">
+              <p class="sw-judul">Akun saya</p>
+              <button type="button" class="sw-item" role="menuitemradio" aria-checked="false" data-tampilan="owner"><span class="sw-ava" aria-hidden="true">O</span><span class="sw-teks"><b>Owner (Pembina)</b><small>Semua panel dan data usaha</small></span><span class="sw-cek" aria-hidden="true">✓</span></button>
+            </div>
+            <div class="sw-grup" data-grup="tim">
+              <p class="sw-judul">Tim admin</p>
+              <button type="button" class="sw-item" role="menuitemradio" aria-checked="false" data-tampilan="aftersales"><span class="sw-ava" aria-hidden="true">I</span><span class="sw-teks"><b>Idris</b><small>After Sales</small></span><span class="sw-cek" aria-hidden="true">✓</span></button>
+              <button type="button" class="sw-item" role="menuitemradio" aria-checked="false" data-tampilan="dealmaker" data-pic="mahkota.to15@gmail.com"><span class="sw-ava" aria-hidden="true">R</span><span class="sw-teks"><b>Rahadi</b><small>Deal Maker</small></span><span class="sw-cek" aria-hidden="true">✓</span></button>
+              <button type="button" class="sw-item" role="menuitemradio" aria-checked="false" data-tampilan="dealmaker" data-pic="nurushofwilcans@gmail.com"><span class="sw-ava" aria-hidden="true">N</span><span class="sw-teks"><b>Nuru</b><small>Deal Maker</small></span><span class="sw-cek" aria-hidden="true">✓</span></button>
+              <button type="button" class="sw-item" role="menuitemradio" aria-checked="false" data-tampilan="dealmaker" data-pic="nafaaliffauziah@gmail.com"><span class="sw-ava" aria-hidden="true">N</span><span class="sw-teks"><b>Nafa</b><small>Deal Maker</small></span><span class="sw-cek" aria-hidden="true">✓</span></button>
+              <button type="button" class="sw-item" role="menuitemradio" aria-checked="false" data-tampilan="dealmaker" data-pic="dzikrymaoelana@gmail.com"><span class="sw-ava" aria-hidden="true">Z</span><span class="sw-teks"><b>Zikri</b><small>Deal Maker</small></span><span class="sw-cek" aria-hidden="true">✓</span></button>
+            </div>
+            <div class="sw-grup" data-grup="guru">
+              <p class="sw-judul">Pengajar <span id="swJumlahGuru"></span></p>
+              <input type="search" class="sw-cari" id="swCariGuru" placeholder="Cari nama pengajar" aria-label="Cari pengajar" autocomplete="off">
+              <div class="sw-daftar-guru" id="swDaftarGuru" role="group" aria-label="Daftar pengajar"><p class="sw-kosong">Memuat pengajar…</p></div>
+            </div>
+            <div class="sw-grup" data-grup="lain">
+              <p class="sw-judul">Panel lain</p>
+              <button type="button" class="sw-item" role="menuitem" data-tautan="hrd.html"><span class="sw-ava sw-ava-n" aria-hidden="true">H</span><span class="sw-teks"><b>HRD</b><small>Pelamar kerja</small></span></button>
+              <button type="button" class="sw-item" role="menuitemradio" aria-checked="false" data-tampilan="peserta"><span class="sw-ava sw-ava-n" aria-hidden="true">P</span><span class="sw-teks"><b>Peserta</b><small>Untuk uji coba tampilan murid</small></span><span class="sw-cek" aria-hidden="true">✓</span></button>
+            </div>
           </div>
         </div>
       </div>
     </header>
+    <div class="sw-banner" id="admLihatBanner" hidden><span id="admLihatTeks"></span><button type="button" id="admLihatKembali">Kembali ke Owner</button></div>
     <div class="adm-kerangka" id="admKerangka">Memuat halaman admin…</div>
     <section class="adm-view" data-view="dashboard" hidden>
       <div class="adm-dash-wrap bd-wrap ob-beranda" id="obBeranda">
@@ -6568,6 +6585,7 @@
     if (typeof tampilTranskrip === 'function') tampilTranskrip();
     if (typeof muatFollowUp === 'function') muatFollowUp();
     if (typeof muatDaftarDm === 'function') muatDaftarDm();
+    segarkanPenandaSwitch(t);
     kabarLihatSebagai();
   }
   /* Mode "lihat sebagai": Owner yang switch ke Deal Maker/After Sales melihat halaman staf itu (data asli, tombol mati). */
@@ -6585,6 +6603,62 @@
     if (x === lihatTerakhir) return;
     lihatTerakhir = x;
     try { document.dispatchEvent(new CustomEvent('mto-lihat-ganti', { detail: { email: x } })); } catch (e) { /* abaikan */ }
+  }
+  /* Isi daftar pengajar di menu pindah tampilan (sekali, saat menu dibuka) */
+  var SW_GURU_TERISI = false;
+  function swIsiItem(btn, nama, sub, ava, kelas) {
+    var a = document.createElement('span'); a.className = 'sw-ava' + (kelas ? ' ' + kelas : ''); a.setAttribute('aria-hidden', 'true'); a.textContent = ava;
+    var t = document.createElement('span'); t.className = 'sw-teks';
+    var b = document.createElement('b'); b.textContent = nama; var sm = document.createElement('small'); sm.textContent = sub;
+    t.appendChild(b); t.appendChild(sm);
+    var c = document.createElement('span'); c.className = 'sw-cek'; c.setAttribute('aria-hidden', 'true'); c.textContent = '✓';
+    btn.appendChild(a); btn.appendChild(t); btn.appendChild(c);
+  }
+  function isiGuruSwitch() {
+    if (SW_GURU_TERISI) return;
+    var wadahG = document.getElementById('swDaftarGuru'); if (!wadahG) return;
+    var sbx = window.MTO_ADMIN && window.MTO_ADMIN.sb; if (!sbx) return;
+    SW_GURU_TERISI = true;
+    sbx.rpc('admin_daftar_pengajar').then(function (r) {
+      wadahG.textContent = '';
+      var data = (!r.error && Array.isArray(r.data)) ? r.data.filter(function (g) { return g.aktif !== false; }) : [];
+      if (!data.length) { SW_GURU_TERISI = false; var k = document.createElement('p'); k.className = 'sw-kosong'; k.textContent = 'Daftar pengajar belum bisa dimuat.'; wadahG.appendChild(k); return; }
+      function punyaAkun(g) { return !(/^pending\+/.test(g.email) || /@pengajar\.mto\.local$/.test(g.email)); }
+      data.sort(function (x, y) { return (punyaAkun(y) - punyaAkun(x)) || String(x.nama).localeCompare(String(y.nama), 'id'); });
+      var nAkun = 0;
+      data.forEach(function (g) {
+        var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'sw-item'; bt.setAttribute('role', 'menuitem');
+        bt.setAttribute('data-tampilan', 'guru'); bt.setAttribute('data-guru', g.email);
+        bt.setAttribute('data-nama', String(g.nama || '').toLowerCase());
+        var ak = punyaAkun(g); if (ak) nAkun++;
+        var nm = String(g.nama || '').replace(/^(Ustadzah|Ustadz)\s+/i, '');
+        swIsiItem(bt, g.nama || g.email, ak ? 'Sudah punya akun' : 'Belum daftar akun', nm.charAt(0).toUpperCase() || 'G', ak ? 'sw-ava-g' : 'sw-ava-n');
+        bt.removeChild(bt.lastChild);
+        wadahG.appendChild(bt);
+      });
+      var ko = document.createElement('p'); ko.className = 'sw-kosong'; ko.id = 'swGuruKosong'; ko.hidden = true; ko.textContent = 'Pengajar tidak ditemukan.'; wadahG.appendChild(ko);
+      var jml = document.getElementById('swJumlahGuru'); if (jml) jml.textContent = '· ' + nAkun + ' dari ' + data.length + ' sudah punya akun';
+    }).catch(function () { SW_GURU_TERISI = false; wadahG.textContent = 'Daftar pengajar belum bisa dimuat.'; });
+  }
+  /* Label tombol dan banner "sedang melihat sebagai" */
+  function segarkanPenandaSwitch(t) {
+    var lab = document.getElementById('admSwitchLabel'), tomb = document.getElementById('admSwitchBtn');
+    var ban = document.getElementById('admLihatBanner'), teks = document.getElementById('admLihatTeks');
+    if (!lab || !window.MTO_ADMIN) return;
+    var nama = 'Owner', lain = false;
+    if (window.MTO_ADMIN.peran === 'owner') {
+      if (t === 'aftersales') { nama = 'Idris · After Sales'; lain = true; }
+      else if (t === 'dealmaker') { nama = (NAMA_SINGKAT[DM_PIC_AKTIF] || 'Deal Maker') + ' · Deal Maker'; lain = true; }
+    } else {
+      var em = String((window.MTO_ADMIN.user && window.MTO_ADMIN.user.email) || '').toLowerCase();
+      nama = (NAMA_SINGKAT[em] || 'Admin') + (t === 'aftersales' ? ' · After Sales' : ' · Deal Maker');
+    }
+    lab.textContent = nama;
+    if (tomb) { if (lain) tomb.setAttribute('data-lain', '1'); else tomb.removeAttribute('data-lain'); }
+    if (ban && teks) {
+      ban.hidden = !lain;
+      teks.textContent = lain ? 'Sedang melihat sebagai ' + nama + '. Tombol aksi dimatikan; yang tampil adalah data asli.' : '';
+    }
   }
   function pasangSwitch() {
     var wadah = document.getElementById('admSwitch');
@@ -6610,10 +6684,34 @@
       try { var picSimpan = sessionStorage.getItem('mto_pic') || ''; if (picSimpan) DM_PIC_AKTIF = picSimpan; } catch (e) { /* abaikan */ }
       terapkanTampilan(TAMPILAN.indexOf(simpan) !== -1 ? simpan : 'owner');
     }
-    tombol.addEventListener('click', function () {
-      var buka = menu.hidden;
-      menu.hidden = !buka;
-      tombol.setAttribute('aria-expanded', String(buka));
+    var latar = document.getElementById('admSwitchLatar');
+    function tutupSwitch() { document.body.classList.remove('sw-terbuka'); menu.hidden = true; if (latar) latar.hidden = true; tombol.setAttribute('aria-expanded', 'false'); }
+    function bukaSwitch() {
+      document.body.classList.add('sw-terbuka'); menu.hidden = false; if (latar) latar.hidden = false; tombol.setAttribute('aria-expanded', 'true');
+      isiGuruSwitch();
+      var sembunyiGrup = menu.querySelectorAll('.sw-grup');
+      for (var sg = 0; sg < sembunyiGrup.length; sg++) {
+        if (sembunyiGrup[sg].getAttribute('data-grup') === 'guru') continue;
+        var ada = sembunyiGrup[sg].querySelectorAll('.sw-item:not([hidden])').length;
+        sembunyiGrup[sg].hidden = !ada;
+      }
+      var aktifItem = menu.querySelector('.sw-item[aria-checked="true"]');
+      if (aktifItem && aktifItem.scrollIntoView) aktifItem.scrollIntoView({ block: 'nearest' });
+    }
+    tombol.addEventListener('click', function () { if (menu.hidden) bukaSwitch(); else tutupSwitch(); });
+    if (latar) latar.addEventListener('click', tutupSwitch);
+    document.addEventListener('click', function (e) { if (!menu.hidden && !wadah.contains(e.target)) tutupSwitch(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { tutupSwitch(); tombol.focus(); } });
+    var cariGuru = document.getElementById('swCariGuru');
+    if (cariGuru) cariGuru.addEventListener('input', function () {
+      var q = cariGuru.value.trim().toLowerCase(), n = 0;
+      var baris = menu.querySelectorAll('#swDaftarGuru .sw-item');
+      for (var bi = 0; bi < baris.length; bi++) { var cocokG = !q || (baris[bi].getAttribute('data-nama') || '').indexOf(q) !== -1; baris[bi].hidden = !cocokG; if (cocokG) n++; }
+      var kosongG = document.getElementById('swGuruKosong'); if (kosongG) kosongG.hidden = n > 0;
+    });
+    var kembaliBtn = document.getElementById('admLihatKembali');
+    if (kembaliBtn) kembaliBtn.addEventListener('click', function () {
+      var ow = menu.querySelector('[data-tampilan="owner"]'); if (ow) ow.click();
     });
     menu.addEventListener('click', function (e) {
       var pilih = e.target.closest ? e.target.closest('[data-tampilan],[data-tautan]') : null;
@@ -6628,7 +6726,7 @@
       if (window.MTO_ADMIN.peran !== 'owner') {
         /* Rahadi: pindah tampilan memuat ulang halaman supaya data dimuat sesuai peran yang dipilih */
         var sudahAktif = window.MTO_ADMIN.peran === t || (window.MTO_ADMIN.peran === 'aftersales' && t === 'aftersales');
-        if (sudahAktif) { menu.hidden = true; tombol.setAttribute('aria-expanded', 'false'); return; }
+        if (sudahAktif) { tutupSwitch(); return; }
         try { sessionStorage.setItem('mto_tampilan', t); } catch (err) { /* storage diblokir */ }
         window.location.reload();
         return;
@@ -6657,8 +6755,7 @@
       if (pic && pilihPic) pilihPic.value = pic;
       terapkanTampilan(t);
       if (pic && t === 'dealmaker' && typeof muatDealMaker === 'function') muatDealMaker();
-      menu.hidden = true;
-      tombol.setAttribute('aria-expanded', 'false');
+      tutupSwitch();
     });
   }
   /* Peran yang sedang berlaku: Owner yang memilih Deal Maker di Switch Account memakai tampilan Deal Maker */
@@ -6766,11 +6863,11 @@
         if (menuSw) DM_PIC_LIST.forEach(function (p) {
           if (menuSw.querySelector('[data-pic="' + p.email + '"]')) return;
           var bt = document.createElement('button');
-          bt.type = 'button'; bt.setAttribute('role', 'menuitemradio'); bt.setAttribute('aria-checked', 'false');
+          bt.type = 'button'; bt.className = 'sw-item'; bt.setAttribute('role', 'menuitemradio'); bt.setAttribute('aria-checked', 'false');
           bt.setAttribute('data-tampilan', 'dealmaker'); bt.setAttribute('data-pic', p.email);
-          bt.textContent = p.nama + ' (DM)';
-          var akhir = menuSw.querySelector('[data-pic]:last-of-type');
-          if (akhir && akhir.parentNode) akhir.parentNode.insertBefore(bt, akhir.nextSibling); else menuSw.appendChild(bt);
+          swIsiItem(bt, String(p.nama || '').split(' ')[0], 'Deal Maker', String(p.nama || '?').charAt(0).toUpperCase());
+          var akhir = menuSw.querySelector('[data-grup="tim"] [data-pic]:last-of-type');
+          if (akhir && akhir.parentNode) akhir.parentNode.insertBefore(bt, akhir.nextSibling); else { var gt = menuSw.querySelector('[data-grup="tim"]'); (gt || menuSw).appendChild(bt); }
           if (!NAMA_DM_LENGKAP[p.email]) NAMA_DM_LENGKAP[p.email] = p.nama;
         });
         if (DM_PIC_LIST.some(function (p) { return p.email === DM_PIC_AKTIF; })) pilih.value = DM_PIC_AKTIF;
