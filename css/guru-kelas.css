@@ -127,3 +127,4 @@
 .gk-menunggu-baris { display: flex; flex-direction: column; gap: 1px; margin: 8px 0 0; font-size: 14px; overflow-wrap: anywhere; }
 .gk-menunggu-baris small { color: #6E6E73; font-size: 12px; }
 @media (max-width: 380px) { .gk-slot { grid-template-columns: 78px 1fr; } .gk-slot .gk-tbl { grid-column: 1 / -1; } }
+.gk-salin input[type="checkbox"], .gk-form-edit .gk-salin input { width: 20px !important; min-height: 20px !important; height: 20px; flex: none; padding: 0 !important; }
