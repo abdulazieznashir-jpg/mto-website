@@ -295,33 +295,94 @@
     }
   }
 
+  /* 114 surat: nama dan jumlah ayat (untuk pilihan surat dan batas ayat) */
+  var SURAT = [['Al-Fatihah',7],['Al-Baqarah',286],['Ali Imran',200],['An-Nisa',176],['Al-Maidah',120],['Al-Anam',165],['Al-Araf',206],['Al-Anfal',75],['At-Taubah',129],['Yunus',109],['Hud',123],['Yusuf',111],['Ar-Rad',43],['Ibrahim',52],['Al-Hijr',99],['An-Nahl',128],['Al-Isra',111],['Al-Kahfi',110],['Maryam',98],['Thaha',135],['Al-Anbiya',112],['Al-Hajj',78],['Al-Muminun',118],['An-Nur',64],['Al-Furqan',77],['Asy-Syuara',227],['An-Naml',93],['Al-Qashash',88],['Al-Ankabut',69],['Ar-Rum',60],['Luqman',34],['As-Sajdah',30],['Al-Ahzab',73],['Saba',54],['Fathir',45],['Yasin',83],['Ash-Shaffat',182],['Shad',88],['Az-Zumar',75],['Ghafir',85],['Fushshilat',54],['Asy-Syura',53],['Az-Zukhruf',89],['Ad-Dukhan',59],['Al-Jatsiyah',37],['Al-Ahqaf',35],['Muhammad',38],['Al-Fath',29],['Al-Hujurat',18],['Qaf',45],['Adz-Dzariyat',60],['Ath-Thur',49],['An-Najm',62],['Al-Qamar',55],['Ar-Rahman',78],['Al-Waqiah',96],['Al-Hadid',29],['Al-Mujadilah',22],['Al-Hasyr',24],['Al-Mumtahanah',13],['Ash-Shaff',14],['Al-Jumuah',11],['Al-Munafiqun',11],['At-Taghabun',18],['Ath-Thalaq',12],['At-Tahrim',12],['Al-Mulk',30],['Al-Qalam',52],['Al-Haqqah',52],['Al-Maarij',44],['Nuh',28],['Al-Jinn',28],['Al-Muzzammil',20],['Al-Muddatstsir',56],['Al-Qiyamah',40],['Al-Insan',31],['Al-Mursalat',50],['An-Naba',40],['An-Naziat',46],['Abasa',42],['At-Takwir',29],['Al-Infithar',19],['Al-Muthaffifin',36],['Al-Insyiqaq',25],['Al-Buruj',22],['Ath-Thariq',17],['Al-Ala',19],['Al-Ghasyiyah',26],['Al-Fajr',30],['Al-Balad',20],['Asy-Syams',15],['Al-Lail',21],['Adh-Dhuha',11],['Asy-Syarh',8],['At-Tin',8],['Al-Alaq',19],['Al-Qadr',5],['Al-Bayyinah',8],['Az-Zalzalah',8],['Al-Adiyat',11],['Al-Qariah',11],['At-Takatsur',8],['Al-Ashr',3],['Al-Humazah',9],['Al-Fil',5],['Quraisy',4],['Al-Maun',7],['Al-Kautsar',3],['Al-Kafirun',6],['An-Nashr',3],['Al-Lahab',5],['Al-Ikhlas',4],['Al-Falaq',5],['An-Nas',6]];
+  var ASPEK = [['n_kelancaran', 'Kelancaran'], ['n_makhraj', 'Makhraj'], ['n_tajwid', 'Tajwid'], ['n_adab', 'Adab & fokus']];
+  function jenisAwal(program) {
+    var p = String(program || '').toLowerCase();
+    if (p.indexOf('+') !== -1 || p.indexOf('&') !== -1) return '';
+    if (p.indexOf('pra') !== -1) return 'Pra Tahsin';
+    if (p.indexOf('tahsin') !== -1) return 'Tahsin';
+    if (p.indexOf('ziyadah') !== -1) return 'Ziyadah';
+    if (p.indexOf('muroja') !== -1) return "Muroja'ah";
+    return '';
+  }
   function formSesi(k, awal, selesai) {
     awal = awal || {};
     var f = el('form', 'gk-form-sesi');
+    var jenisPilih = awal.jenis_setoran || (awal.id ? '' : jenisAwal(k.program));
     f.innerHTML =
-      '<b>' + (awal.id ? 'Ubah catatan ' + esc(tgl(awal.tanggal, true)) : 'Catat sesi') + '</b>' +
+      '<b>' + (awal.id ? 'Ubah jurnal ' + esc(tgl(awal.tanggal, true)) : 'Isi jurnal sesi') + '</b>' +
       '<label>Tanggal<input type="date" name="tanggal" required value="' + esc(awal.tanggal || hariIni()) + '" max="' + hariIni() + '"' + (awal.id ? ' readonly' : '') + '></label>' +
       '<div class="gk-kh" role="radiogroup" aria-label="Kehadiran">' + ['H', 'I', 'S', 'A'].map(function (x) {
         return '<label><input type="radio" name="kehadiran" value="' + x + '"' + ((awal.kehadiran || 'H') === x ? ' checked' : '') + '><span>' + KH[x] + '</span></label>';
       }).join('') + '</div>' +
-      '<label>Capaian<input type="text" name="capaian" maxlength="200" placeholder="' + esc(contohCapaian(k.program)) + '" value="' + esc(awal.capaian || '') + '"></label>' +
-      '<label>Nilai (1–100)<input type="number" name="nilai" min="1" max="100" inputmode="numeric" value="' + esc(awal.nilai || '') + '"></label>' +
-      '<div class="gk-aksi"><button type="submit" class="mr-btn">Simpan</button>' + (awal.id ? '<button type="button" class="gk-tbl" data-batal>Batal</button>' : '') + '</div>';
+      '<div class="gk-isi-hadir">' +
+        '<div class="gk-sub">Setoran</div>' +
+        '<div class="gk-chip" role="radiogroup" aria-label="Jenis setoran">' + PROGRAM.map(function (x) {
+          return '<label><input type="radio" name="jenis_setoran" value="' + esc(x) + '"' + (jenisPilih === x ? ' checked' : '') + '><span>' + esc(x) + '</span></label>';
+        }).join('') + '</div>' +
+        '<label>Surat<select name="surat"><option value="">Pilih surat (bila ada)</option>' + SURAT.map(function (x, i) {
+          return '<option value="' + esc(x[0]) + '"' + (awal.surat === x[0] ? ' selected' : '') + '>' + (i + 1) + '. ' + esc(x[0]) + '</option>';
+        }).join('') + '</select></label>' +
+        '<div class="gk-dua"><label>Ayat dari<input type="number" name="ayat_dari" min="1" max="286" inputmode="numeric" value="' + esc(awal.ayat_dari || '') + '"></label>' +
+        '<label>Ayat sampai<input type="number" name="ayat_sampai" min="1" max="286" inputmode="numeric" value="' + esc(awal.ayat_sampai || '') + '"></label></div>' +
+        '<div class="gk-dua"><label>Jumlah salah<input type="number" name="jumlah_salah" min="0" max="500" inputmode="numeric" value="' + esc(awal.jumlah_salah == null ? '' : awal.jumlah_salah) + '"></label>' +
+        '<label>Capaian / materi lain<input type="text" name="capaian" maxlength="200" placeholder="' + esc(contohCapaian(k.program)) + '" value="' + esc(awal.capaian || '') + '"></label></div>' +
+        '<div class="gk-sub">Penilaian (1–5)</div>' +
+        ASPEK.map(function (a) {
+          return '<div class="gk-aspek"><span>' + a[1] + '</span><div class="gk-skala" role="radiogroup" aria-label="' + a[1] + '">' + [1, 2, 3, 4, 5].map(function (n) {
+            return '<label><input type="radio" name="' + a[0] + '" value="' + n + '"' + (Number(awal[a[0]]) === n ? ' checked' : '') + '><span>' + n + '</span></label>';
+          }).join('') + '</div></div>';
+        }).join('') +
+        '<label>Nilai akhir (1–100) <small class="gk-oto"></small><input type="number" name="nilai" min="1" max="100" inputmode="numeric" value="' + esc(awal.nilai || '') + '"></label>' +
+        '<div class="gk-dua"><label>Jam mulai<input type="time" name="jam_mulai" value="' + esc(awal.jam_mulai || '') + '"></label>' +
+        '<label>Durasi (menit)<input type="number" name="durasi_menit" min="1" max="180" inputmode="numeric" value="' + esc(awal.durasi_menit || '') + '"></label></div>' +
+        '<label>Target / PR pertemuan berikutnya<textarea name="target_pr" rows="2" maxlength="500">' + esc(awal.target_pr || '') + '</textarea></label>' +
+        '<details class="gk-trial"' + (awal.hasil_trial ? ' open' : '') + '><summary>Hasil trial (kelas Gold / Platinum)</summary><div class="gk-chip">' +
+          [['lanjut', 'Cocok, lanjut'], ['ragu', 'Masih ragu'], ['tidak_cocok', 'Tidak cocok']].map(function (x) {
+            return '<label><input type="radio" name="hasil_trial" value="' + x[0] + '"' + (awal.hasil_trial === x[0] ? ' checked' : '') + '><span>' + x[1] + '</span></label>';
+          }).join('') + '</div></details>' +
+      '</div>' +
+      '<label><span class="gk-lab-cat">Catatan perbaikan</span><textarea name="catatan_perbaikan" rows="2" maxlength="500" placeholder="Hal yang perlu diperbaiki murid">' + esc(awal.catatan_perbaikan || '') + '</textarea></label>' +
+      '<div class="gk-aksi"><button type="submit" class="mr-btn">Simpan jurnal</button>' + (awal.id ? '<button type="button" class="gk-tbl" data-batal>Batal</button>' : '') + '</div>';
+    function nilaiOto() {
+      var v = ASPEK.map(function (a) { var c = f.querySelector('[name="' + a[0] + '"]:checked'); return c ? Number(c.value) : null; });
+      var lengkap = v.every(function (x) { return x != null; });
+      var o = lengkap ? Math.round(v.reduce(function (a, b) { return a + b; }, 0) / 4 * 20) : null;
+      var n = f.querySelector('[name="nilai"]');
+      f.querySelector('.gk-oto').textContent = o != null ? '(otomatis ' + o + ' bila dikosongkan)' : '';
+      n.placeholder = o != null ? String(o) : '';
+    }
     function segarkan() {
       var h = f.querySelector('[name="kehadiran"]:checked').value === 'H';
-      f.querySelector('[name="nilai"]').disabled = !h;
+      f.querySelector('.gk-isi-hadir').hidden = !h;
+      f.querySelector('.gk-lab-cat').textContent = h ? 'Catatan perbaikan' : 'Keterangan (alasan tidak hadir)';
+      nilaiOto();
     }
-    f.addEventListener('change', segarkan); segarkan();
+    f.addEventListener('change', function (e) {
+      if (e.target.name === 'surat') {
+        var x = SURAT.filter(function (y) { return y[0] === e.target.value; })[0];
+        ['ayat_dari', 'ayat_sampai'].forEach(function (n) { var i = f.querySelector('[name="' + n + '"]'); i.max = x ? x[1] : 286; });
+      }
+      segarkan();
+    });
+    segarkan();
     var batal = f.querySelector('[data-batal]');
     if (batal) batal.addEventListener('click', function () { selesai(false); });
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!f.reportValidity()) return;
-      var fd = new FormData(f), b = f.querySelector('[type="submit"]');
+      var fd = new FormData(f), b = f.querySelector('[type="submit"]'), h = fd.get('kehadiran') === 'H';
+      var data = { catatan_perbaikan: fd.get('catatan_perbaikan') || '' };
+      if (h) {
+        ['jenis_setoran', 'surat', 'ayat_dari', 'ayat_sampai', 'jumlah_salah', 'capaian', 'nilai', 'jam_mulai', 'durasi_menit', 'target_pr', 'hasil_trial']
+          .concat(ASPEK.map(function (a) { return a[0]; })).forEach(function (n) { var v = fd.get(n); if (v != null && v !== '') data[n] = String(v); });
+        if (data.surat && !data.ayat_dari && data.ayat_sampai) data.ayat_dari = '1';
+      }
       b.disabled = true;
-      rpc('guru_sesi_simpan', { p_kelas_id: k.kelas_id, p_tanggal: fd.get('tanggal'), p_kehadiran: fd.get('kehadiran'),
-        p_capaian: fd.get('capaian') || null, p_nilai: fd.get('nilai') ? Number(fd.get('nilai')) : null })
-        .then(function () { toast('Catatan sesi tersimpan.'); selesai(true); })
+      rpc('guru_sesi_lengkap', { p_kelas_id: k.kelas_id, p_tanggal: fd.get('tanggal'), p_kehadiran: fd.get('kehadiran'), p_data: data })
+        .then(function () { toast('Jurnal sesi tersimpan.'); selesai(true); })
         .catch(function (er) { b.disabled = false; toast(er.message, true); });
     });
     return f;
@@ -334,6 +395,23 @@
     return 'Contoh: Setoran Al-Baqarah 1-8';
   }
 
+  function detailSesi(s) {
+    var bag = [];
+    if (s.jenis_setoran) bag.push(esc(s.jenis_setoran));
+    if (s.surat) bag.push(esc(s.surat) + (s.ayat_dari ? ' ' + esc(s.ayat_dari) + (s.ayat_sampai && s.ayat_sampai !== s.ayat_dari ? '–' + esc(s.ayat_sampai) : '') : ''));
+    if (s.jumlah_salah != null) bag.push('salah ' + esc(s.jumlah_salah));
+    var asp = ASPEK.filter(function (a) { return s[a[0]] != null; }).map(function (a) { return a[1].charAt(0) + esc(s[a[0]]); });
+    if (asp.length) bag.push(asp.join(' · '));
+    if (s.durasi_menit) bag.push(esc(s.durasi_menit) + ' mnt');
+    if (s.jam_mulai) bag.push('pukul ' + esc(String(s.jam_mulai).replace(':', '.')));
+    var h = '';
+    if (bag.length) h += '<span class="gk-sesi-det">' + bag.join(' · ') + '</span>';
+    if (s.catatan_perbaikan) h += '<span class="gk-sesi-cat"><b>Perbaikan:</b> ' + esc(s.catatan_perbaikan) + '</span>';
+    if (s.target_pr) h += '<span class="gk-sesi-cat"><b>PR:</b> ' + esc(s.target_pr) + '</span>';
+    if (s.hasil_trial) h += '<span class="gk-sesi-cat"><b>Trial:</b> ' + esc({ lanjut: 'cocok, lanjut', ragu: 'masih ragu', tidak_cocok: 'tidak cocok' }[s.hasil_trial] || s.hasil_trial) + '</span>';
+    return h;
+  }
+
   function tabSesi(badan, D, muatUlang) {
     var riw = D.riwayat || [];
     var akt = kelasSekarang(D);
@@ -344,7 +422,7 @@
       var p = persenHadir(r);
       var g = el('section', 'gk-periode');
       g.innerHTML = '<div class="gk-periode-kepala"><b>' + esc(r.periode) + '</b><span>' + esc([r.program, kelasLabel(r.kelas)].filter(Boolean).join(' · ')) +
-        (r.sesi ? ' · Hadir ' + r.h + '/' + r.sesi + ' (' + p + '%) · Nilai ' + (r.rata_nilai != null ? r.rata_nilai : '—') : '') + '</span></div>';
+        (r.sesi ? ' · Hadir ' + r.h + '/' + r.sesi + ' (' + p + '%) · Nilai ' + (r.rata_nilai != null ? r.rata_nilai : '—') : '') + '</span>' + (r.r_tajwid != null ? '<small class="gk-rata">Rata-rata: K ' + r.r_kelancaran + ' · M ' + r.r_makhraj + ' · T ' + r.r_tajwid + ' · A ' + r.r_adab + '</small>' : '') + '</div>';
       var ul = el('ul', 'gk-sesi');
       (r.catatan_sesi || []).forEach(function (s) {
         var li = el('li', 'gk-sesi-baris');
@@ -352,6 +430,7 @@
           '<span class="gk-kh-tanda kh-' + esc(s.kehadiran) + '" title="' + esc(KH[s.kehadiran]) + '">' + esc(s.kehadiran) + '</span>' +
           '<span class="gk-cap">' + esc(s.capaian || (s.kehadiran === 'H' ? '—' : KH[s.kehadiran])) + '</span>' +
           '<span class="gk-nilai">' + (s.nilai != null ? esc(s.nilai) : '') + '</span>' +
+          detailSesi(s) +
           '<span class="gk-sesi-aksi"><button type="button" data-ubah aria-label="Ubah">Ubah</button><button type="button" data-hapus aria-label="Hapus">Hapus</button></span>';
         {
           li.querySelector('[data-ubah]').addEventListener('click', function () {
