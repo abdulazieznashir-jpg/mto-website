@@ -39,6 +39,7 @@
   function pesanError(e) {
     var m = (e && e.message) || '';
     if (/already registered|already been registered/i.test(m)) return 'Email ini sudah punya akun. Pilih "Sudah punya akun" lalu masuk.';
+    if (/rate limit|only request this after/i.test(m)) return 'Pengiriman email konfirmasi sedang penuh. Tunggu sekitar 1 jam lalu coba daftar lagi dengan data yang sama, atau hubungi admin.';
     if (/invalid login credentials/i.test(m)) return 'Email atau password salah.';
     if (/email not confirmed/i.test(m)) return 'Email belum dikonfirmasi. Buka link konfirmasi di email Anda dulu.';
     if (/password/i.test(m) && /6|8|short|weak/i.test(m)) return 'Password minimal 8 karakter.';
