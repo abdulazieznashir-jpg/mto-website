@@ -139,6 +139,26 @@
     aksiSaya = true;
     var btn = $('btnKirim'); btn.disabled = true; btn.textContent = 'Memproses…'; note('');
     var selesai = function () { btn.disabled = false; btn.textContent = mode === 'daftar' ? 'Daftar' : 'Masuk'; };
+    if (mode === 'daftar' && GURU && !kodeOk && !undangOk) {
+      /* Guru daftar mandiri: akun dibuat langsung terkonfirmasi di server, jadi tidak bergantung pada email konfirmasi. Bila gagal karena jaringan atau server, jatuh ke cara lama. */
+      fetch(SUPABASE_URL + '/functions/v1/guru-daftar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY },
+        body: JSON.stringify({ email: email, password: pass, kunci: kunciDipilih, website: (f.website && f.website.value) || '' })
+      }).then(function (res) { return res.json().then(function (j) { return { s: res.status, j: j || {} }; }); })
+        .then(function (r) {
+          if (r.s === 200 && r.j.ok) {
+            return sb.auth.signInWithPassword({ email: email, password: pass }).then(function (x) { selesai(); if (x.error) note(pesanError(x.error), true); });
+          }
+          selesai();
+          if (r.s === 409 || r.s === 400) { note(r.j.error || 'Pendaftaran belum bisa diproses.', true); return; }
+          daftarEmail();
+        }, function () { daftarEmail(); });
+      return;
+    }
+    daftarEmail();
+    return;
+    function daftarEmail() {
     if (mode === 'daftar') {
       sb.auth.signUp({
         email: email, password: pass,
@@ -156,6 +176,7 @@
         selesai();
         if (r.error) note(pesanError(r.error), true);
       });
+    }
     }
   }
 
