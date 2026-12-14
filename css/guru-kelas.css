@@ -133,3 +133,23 @@
 body.gk-baca [data-aksi="absen"], body.gk-baca [data-aksi="lapor"], body.gk-baca [data-aksi="edit"], body.gk-baca [data-aksi="hubungi"],
 body.gk-baca [data-t="edit"], body.gk-baca .gk-form-sesi, body.gk-baca [data-ubah], body.gk-baca [data-hapus], body.gk-baca .gk-impor,
 body.gk-baca .gk-tulis, body.gk-baca .gk-meet, body.gk-baca .gk-bahaya, body.gk-baca .gk-form-edit { display: none !important; }
+
+/* Mukafaah */
+.gk-mk-hero { background: #1D3A2B; color: #fff; border-radius: 18px; padding: 18px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+.gk-mk-hero b { font-size: 30px; letter-spacing: -0.02em; line-height: 1.15; }
+.gk-mk-hero small { color: rgba(255,255,255,.75); font-size: 13px; }
+.gk-mk-skema { align-self: flex-start; background: rgba(255,255,255,.14); border-radius: 999px; padding: 3px 11px; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+.gk-mk-kartu, .gk-mk-tarif { background: #fff; border: 1px solid #EFEFF2; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+.gk-mk-kepala { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 4px; }
+.gk-mk-kepala small { display: block; color: #6E6E73; font-size: 12px; margin-top: 2px; }
+.gk-mk-tag { flex-shrink: 0; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #F2F2F5; color: #6E6E73; }
+.gk-mk-tag.lunas { background: #E8F5EC; color: #1E7A3C; }
+.gk-mk-tag.jadwal { background: #FDF1DC; color: #8B5E00; }
+.gk-mk-tag.jalan { background: #E7EEF9; color: #1F4E8C; }
+.gk-mk-baris { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #F1F1F4; font-size: 14px; }
+.gk-mk-baris > div { min-width: 0; display: flex; flex-direction: column; }
+.gk-mk-baris span { overflow-wrap: anywhere; }
+.gk-mk-baris small { color: #6E6E73; font-size: 12px; }
+.gk-mk-baris b { white-space: nowrap; font-weight: 600; }
+.gk-mk-total { display: flex; justify-content: space-between; padding: 11px 0 0; border-top: 1px solid #E3E3E8; font-weight: 700; }
+.gk-mk-tarif summary { cursor: pointer; font-weight: 600; font-size: 14px; }

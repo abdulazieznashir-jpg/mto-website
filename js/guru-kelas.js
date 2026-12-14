@@ -79,6 +79,7 @@
         '<button type="button" role="tab" data-tab="aktif" aria-selected="' + (TAB === 'aktif') + '">Murid aktif <small>' + aktif.length + '</small></button>' +
         '<button type="button" role="tab" data-tab="lama" aria-selected="' + (TAB === 'lama') + '">Murid lama <small>' + lama.length + '</small></button>' +
         '<button type="button" role="tab" data-tab="jadwal" aria-selected="' + (TAB === 'jadwal') + '">Jadwal</button>' +
+        (document.body.classList.contains('gk-baca') ? '' : '<button type="button" role="tab" data-tab="mukafaah" aria-selected="' + (TAB === 'mukafaah') + '">Mukafaah</button>') +
       '</div>' +
       '<div class="gk-alat">' +
         '<input type="search" class="gk-cari" placeholder="Cari nama murid" value="' + esc(CARI) + '" aria-label="Cari nama murid">' +
@@ -89,6 +90,12 @@
         : '<p class="gk-ket">Murid yang pernah belajar dengan Anda dan belum ikut lagi. Yang paling baru selesai tampil paling atas, karena paling mudah diajak kembali.</p>') +
       '<div class="gk-daftar"></div>';
     var daftar = wadah.querySelector('.gk-daftar');
+    if (TAB === 'mukafaah') {
+      var al2 = wadah.querySelector('.gk-alat'); if (al2) al2.remove();
+      var kt2 = wadah.querySelector('.gk-ket'); if (kt2) kt2.remove();
+      muatMukafaah(daftar);
+      return;
+    }
     if (TAB === 'jadwal') {
       var al = wadah.querySelector('.gk-alat'); if (al) al.remove();
       var kt = wadah.querySelector('.gk-ket'); if (kt) kt.remove();
@@ -693,6 +700,55 @@
         .catch(function (er) { b.disabled = false; toast(er.message, true); });
     });
     dlg.showModal();
+  }
+
+  /* ---------- Mukafaah (gaji) ---------- */
+  var MK = null;
+  function rp(n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); }
+  function muatMukafaah(tempat) {
+    tempat.innerHTML = '<p class="mr-kosong">Memuat mukafaah…</p>';
+    rpc('guru_mukafaah', arg()).then(function (d) { MK = d; gambarMukafaah(tempat); })
+      .catch(function (er) { tempat.innerHTML = '<p class="mr-kosong">' + esc(er.message || 'Mukafaah belum bisa dimuat.') + '</p>'; });
+  }
+  function labelBayar(p) {
+    var b = p.bayar;
+    if (b && b.status === 'lunas') return ['Sudah dibayar' + (b.dibayar_tgl ? ' ' + tgl(b.dibayar_tgl) : ''), 'lunas'];
+    if (b && b.status === 'dijadwalkan') return ['Dijadwalkan ' + tgl(p.cair), 'jadwal'];
+    return p.berjalan ? ['Berjalan · estimasi', 'jalan'] : ['Menunggu pembayaran', 'tunggu'];
+  }
+  function gambarMukafaah(tempat) {
+    var d = MK || { periode: [], tarif: [] };
+    tempat.innerHTML = '';
+    var skemaTeks = d.skema === 'baru' ? 'Skema fee baru' : (d.skema === 'lama' ? 'Skema fee lama' : 'Skema fee belum ditetapkan');
+    var berjalan = d.periode.filter(function (p) { return p.berjalan; })[0] || d.periode[0];
+    var hero = el('section', 'gk-mk-hero');
+    if (berjalan) {
+      hero.innerHTML = '<span class="gk-mk-skema">' + esc(skemaTeks) + '</span>' +
+        '<small>' + (berjalan.berjalan ? 'Estimasi mukafaah ' : 'Mukafaah ') + esc(berjalan.periode) + ' · ' + esc(berjalan.gelombang) + '</small>' +
+        '<b>' + rp(berjalan.total) + '</b>' +
+        '<small>' + (berjalan.rincian || []).length + ' murid · cair ' + esc(tgl(berjalan.cair, true)) + '</small>';
+    } else {
+      hero.innerHTML = '<span class="gk-mk-skema">' + esc(skemaTeks) + '</span><small>Belum ada murid yang tercatat, jadi belum ada mukafaah yang dihitung.</small>';
+    }
+    tempat.appendChild(hero);
+    d.periode.forEach(function (p) {
+      var lb = labelBayar(p);
+      var k = el('section', 'gk-mk-kartu');
+      k.innerHTML = '<div class="gk-mk-kepala"><div><b>' + esc(p.periode) + ' · ' + esc(p.gelombang) + '</b><small>' + esc(tgl(p.mulai)) + ' – ' + esc(tgl(p.berakhir)) + '</small></div>' +
+        '<span class="gk-mk-tag ' + lb[1] + '">' + esc(lb[0]) + '</span></div>';
+      (p.rincian || []).forEach(function (r) {
+        k.appendChild(el('div', 'gk-mk-baris', '<div><span>' + esc(namaRapi(r.nama)) + '</span><small>' + esc(kelasLabel(r.kelas) + ' · ' + (r.jadwal === 'weekend' ? 'Weekend' : 'Weekday') + ' · ' + (r.tipe === 'PB' ? 'Peserta baru' : 'Peserta lanjut')) + '</small></div><b>' + rp(r.tarif) + '</b>'));
+      });
+      k.appendChild(el('div', 'gk-mk-total', '<span>Total ' + (p.berjalan ? '(estimasi)' : '') + '</span><b>' + rp(p.total) + '</b>'));
+      tempat.appendChild(k);
+    });
+    var tb = el('details', 'gk-mk-tarif');
+    var baris = (d.tarif || []).map(function (t) {
+      return '<div class="gk-mk-baris"><div><span>' + esc(kelasLabel(t.kelas)) + ' · ' + (t.jadwal === 'weekend' ? 'Weekend' : 'Weekday') + '</span><small>' + (t.tipe === 'PB' ? 'Peserta baru' : 'Peserta lanjut') + '</small></div><b>' + rp(t.tarif) + '</b></div>';
+    }).join('');
+    tb.innerHTML = '<summary>Tarif per murid per periode (' + esc(skemaTeks.toLowerCase()) + ')</summary>' + baris;
+    tempat.appendChild(tb);
+    tempat.appendChild(el('p', 'gk-ket', 'Mukafaah dihitung per murid per periode, dibayarkan sehari setelah periode berakhir. Angka ini belum termasuk bonus kehadiran rapat dan bonus testimoni yang dicatat Pembina. Tipe murid baru atau lanjut dan hasil akhir dikonfirmasi Pembina; bila ada yang keliru, hubungi admin.'));
   }
 
   function init(client, opsi) {
