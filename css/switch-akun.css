@@ -49,3 +49,5 @@
 @keyframes swNaik { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #admSwitchMenu.adm-switch-menu { animation: none; } }
 @media (max-width: 640px) { body.sw-terbuka .adm-bottomnav { display: none !important; } body.sw-terbuka { overflow: hidden; } }
+/* Tombol panel di header pindah ke menu bila menu pindah tampilan tersedia */
+body.sw-ada .adm-topbar-aksi > .adm-hrd { display: none !important; }

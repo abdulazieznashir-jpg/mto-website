@@ -1730,7 +1730,9 @@
             </div>
             <div class="sw-grup" data-grup="lain">
               <p class="sw-judul">Panel lain</p>
-              <button type="button" class="sw-item" role="menuitem" data-tautan="hrd.html"><span class="sw-ava sw-ava-n" aria-hidden="true">H</span><span class="sw-teks"><b>HRD</b><small>Pelamar kerja</small></span></button>
+              <button type="button" class="sw-item" role="menuitem" data-tautan="keuangan.html" data-asal="admKeu"><span class="sw-ava sw-ava-n" aria-hidden="true">K</span><span class="sw-teks"><b>Keuangan</b><small>Gaji tim, rekening, arus kas</small></span></button>
+              <button type="button" class="sw-item" role="menuitem" data-tautan="tim" data-asal="admTim"><span class="sw-ava sw-ava-n" aria-hidden="true">T</span><span class="sw-teks"><b>Tim</b><small>Pengajar dan staf</small></span></button>
+              <button type="button" class="sw-item" role="menuitem" data-tautan="hrd.html" data-asal="admHrd"><span class="sw-ava sw-ava-n" aria-hidden="true">H</span><span class="sw-teks"><b>HRD</b><small>Pelamar kerja</small></span></button>
               <button type="button" class="sw-item" role="menuitemradio" aria-checked="false" data-tampilan="peserta"><span class="sw-ava sw-ava-n" aria-hidden="true">P</span><span class="sw-teks"><b>Peserta</b><small>Untuk uji coba tampilan murid</small></span><span class="sw-cek" aria-hidden="true">✓</span></button>
             </div>
           </div>
@@ -6666,6 +6668,7 @@
     var menu = document.getElementById('admSwitchMenu');
     if (!wadah || !tombol || !menu || !window.MTO_ADMIN || !window.MTO_ADMIN.bisaSwitch) return;
     wadah.hidden = false;
+    document.body.classList.add('sw-ada');
     var bukanOwner = window.MTO_ADMIN.peran !== 'owner';
     if (bukanOwner) {
       var opsiOwner = menu.querySelector('[data-tampilan="owner"]');
@@ -6689,6 +6692,8 @@
     function bukaSwitch() {
       document.body.classList.add('sw-terbuka'); menu.hidden = false; if (latar) latar.hidden = false; tombol.setAttribute('aria-expanded', 'true');
       isiGuruSwitch();
+      var asalItem = menu.querySelectorAll('[data-asal]');
+      for (var ai = 0; ai < asalItem.length; ai++) { var hl = document.getElementById(asalItem[ai].getAttribute('data-asal')); asalItem[ai].hidden = !hl || hl.hidden; }
       var sembunyiGrup = menu.querySelectorAll('.sw-grup');
       for (var sg = 0; sg < sembunyiGrup.length; sg++) {
         if (sembunyiGrup[sg].getAttribute('data-grup') === 'guru') continue;
