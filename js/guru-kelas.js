@@ -78,6 +78,7 @@
       '<div class="gk-seg" role="tablist" aria-label="Jenis murid">' +
         '<button type="button" role="tab" data-tab="aktif" aria-selected="' + (TAB === 'aktif') + '">Murid aktif <small>' + aktif.length + '</small></button>' +
         '<button type="button" role="tab" data-tab="lama" aria-selected="' + (TAB === 'lama') + '">Murid lama <small>' + lama.length + '</small></button>' +
+        '<button type="button" role="tab" data-tab="jadwal" aria-selected="' + (TAB === 'jadwal') + '">Jadwal</button>' +
       '</div>' +
       '<div class="gk-alat">' +
         '<input type="search" class="gk-cari" placeholder="Cari nama murid" value="' + esc(CARI) + '" aria-label="Cari nama murid">' +
@@ -88,6 +89,12 @@
         : '<p class="gk-ket">Murid yang pernah belajar dengan Anda dan belum ikut lagi. Yang paling baru selesai tampil paling atas, karena paling mudah diajak kembali.</p>') +
       '<div class="gk-daftar"></div>';
     var daftar = wadah.querySelector('.gk-daftar');
+    if (TAB === 'jadwal') {
+      var al = wadah.querySelector('.gk-alat'); if (al) al.remove();
+      var kt = wadah.querySelector('.gk-ket'); if (kt) kt.remove();
+      muatJadwal(daftar);
+      return;
+    }
     var list = (TAB === 'aktif' ? aktif : lama).filter(function (m) {
       return !CARI || String(m.nama || '').toLowerCase().indexOf(CARI.toLowerCase()) !== -1;
     });
@@ -388,6 +395,183 @@
         .catch(function (er) { b.disabled = false; toast(er.message, true); });
     });
     badan.appendChild(f);
+  }
+
+  /* ---------- Jadwal mingguan: sesi murid, jam kosong, kapasitas (data sama dengan After Sales) ---------- */
+  var JD = null, HARI_PILIH = 0;
+  var HARI_NAMA = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+  function mnt(j) { var p = String(j).split(':'); return (+p[0]) * 60 + (+p[1]); }
+  function jamStr(m) { return ('0' + Math.floor(m / 60)).slice(-2) + '.' + ('0' + (m % 60)).slice(-2); }
+  function kurangi(rentang, sesi) {
+    var hasil = [rentang];
+    sesi.forEach(function (x) {
+      var baru = [];
+      hasil.forEach(function (r) {
+        if (x.selesai <= r[0] || x.mulai >= r[1]) { baru.push(r); return; }
+        if (x.mulai > r[0]) baru.push([r[0], x.mulai]);
+        if (x.selesai < r[1]) baru.push([x.selesai, r[1]]);
+      });
+      hasil = baru;
+    });
+    return hasil;
+  }
+  function hariIniNomor() { return (new Date().getDay() + 6) % 7 + 1; }
+  function muatJadwal(tempat) {
+    tempat.innerHTML = '<p class="mr-kosong">Memuat jadwal…</p>';
+    rpc('guru_jadwal_mingguan', arg()).then(function (d) { JD = d; if (!HARI_PILIH) HARI_PILIH = hariIniNomor(); gambarJadwal(tempat); })
+      .catch(function (er) { tempat.innerHTML = '<p class="mr-kosong">' + esc(er.message || 'Jadwal belum bisa dimuat.') + '</p>'; });
+  }
+  function gambarJadwal(tempat) {
+    var d = JD || { sesi: [], kosong: [], menunggu: [], log: [] };
+    var kap = Number(d.kapasitas_menit) || 420, isi = Number(d.terisi_menit) || 0, pct = Math.min(100, Math.round(isi / kap * 100));
+    var status = pct >= 90 ? ['Penuh', 'penuh'] : (pct >= 70 ? ['Hampir penuh', 'hampir'] : ['Masih bisa tambah murid', 'bisa']);
+    var murid = {}; d.sesi.forEach(function (x) { murid[x.peserta_email] = 1; });
+    tempat.innerHTML = '';
+    var ring = el('section', 'gk-kap');
+    ring.innerHTML = '<div class="gk-kap-atas"><b>Kapasitas mengajar</b><span class="gk-kap-tag ' + status[1] + '">' + status[0] + '</span></div>' +
+      '<div class="mr-bar"><span style="width:' + pct + '%"></span></div>' +
+      '<p class="gk-ket">Terisi ' + isi + ' dari ' + kap + ' menit per hari kerja (' + pct + '%). Sisa ' + Math.max(0, kap - isi) + ' menit. ' +
+      Object.keys(murid).length + ' murid terjadwal, ' + d.sesi.length + ' sesi per minggu.</p>' +
+      '<p class="gk-ket">Hijau = jam kosong yang bisa diisi murid baru oleh After Sales. Koreksi di sini langsung tampil di After Sales.</p>';
+    tempat.appendChild(ring);
+
+    var tab = el('div', 'gk-hari-tab'); tab.setAttribute('role', 'tablist');
+    for (var h = 1; h <= 7; h++) {
+      (function (hh) {
+        var n = d.sesi.filter(function (x) { return Number(x.hari) === hh; }).length;
+        var b = el('button', '', esc(HARI_NAMA[hh].slice(0, 3)) + '<small>' + (n || '–') + '</small>');
+        b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(hh === HARI_PILIH));
+        if (hh === hariIniNomor()) b.classList.add('ini');
+        b.addEventListener('click', function () { HARI_PILIH = hh; gambarJadwal(tempat); });
+        tab.appendChild(b);
+      })(h);
+    }
+    tempat.appendChild(tab);
+
+    var hr = HARI_PILIH;
+    var sh = d.sesi.filter(function (x) { return Number(x.hari) === hr; }).map(function (x) {
+      var a = mnt(x.jam), m = Number(x.menit) || 10;
+      return { mulai: a, selesai: a + m, menit: m, nama: x.nama, kelas: x.kelas, email: x.peserta_email, jam: x.jam };
+    });
+    var kh = d.kosong.filter(function (x) { return Number(x.hari) === hr; });
+    var kolom = el('section', 'gk-hari');
+    var kepala = el('div', 'gk-hari-kepala', '<b>' + esc(HARI_NAMA[hr]) + (hr === hariIniNomor() ? ' · hari ini' : '') + '</b><span>' + (sh.length ? sh.length + ' sesi' : 'belum ada sesi') + '</span>');
+    var atur = el('button', 'gk-tbl', 'Atur jam kosong'); atur.type = 'button';
+    atur.addEventListener('click', function () { editorKosong(kolom, atur, hr, kh, tempat); });
+    kepala.appendChild(atur);
+    kolom.appendChild(kepala);
+    var baris = sh.map(function (x) { return { jenis: 'sesi', mulai: x.mulai, selesai: x.selesai, o: x }; });
+    kh.forEach(function (r) {
+      kurangi([mnt(r.mulai), mnt(r.selesai)], sh).forEach(function (f) { if (f[1] - f[0] >= 10) baris.push({ jenis: 'kosong', mulai: f[0], selesai: f[1] }); });
+    });
+    baris.sort(function (a, b) { return a.mulai - b.mulai; });
+    if (!baris.length) kolom.appendChild(el('p', 'mr-kosong', 'Belum ada sesi maupun jam kosong di hari ini. Tekan "Atur jam kosong" untuk menandai jam Anda tersedia.'));
+    var akhirSebelum = -1;
+    baris.forEach(function (b) {
+      var bentrok = b.jenis === 'sesi' && b.mulai < akhirSebelum;
+      if (b.jenis === 'sesi' && b.selesai > akhirSebelum) akhirSebelum = b.selesai;
+      var r = el('div', 'gk-slot ' + (b.jenis === 'sesi' ? 'sesi k-' + (['silver', 'gold', 'platinum'].indexOf(b.o.kelas) >= 0 ? b.o.kelas : 'silver') : 'kosong') + (bentrok ? ' bentrok' : ''));
+      r.appendChild(el('span', 'gk-slot-jam', esc(jamStr(b.mulai) + '–' + jamStr(b.selesai))));
+      if (b.jenis === 'sesi') {
+        r.appendChild(el('span', 'gk-slot-isi', '<b>' + esc(namaRapi(b.o.nama)) + '</b><small>' + esc(kelasLabel(b.o.kelas)) + ' · ' + b.o.menit + ' menit' + (bentrok ? ' · BENTROK' : '') + '</small>'));
+        var kb = el('button', 'gk-tbl', 'Koreksi jam'); kb.type = 'button';
+        kb.addEventListener('click', function () { bukaKoreksi(b.o, hr, tempat); });
+        r.appendChild(kb);
+      } else {
+        r.appendChild(el('span', 'gk-slot-isi', '<b>Kosong</b><small>' + (b.selesai - b.mulai) + ' menit, bisa diisi murid</small>'));
+      }
+      kolom.appendChild(r);
+    });
+    tempat.appendChild(kolom);
+
+    if ((d.menunggu || []).length) {
+      var mt = el('section', 'gk-menunggu', '<b>Menunggu jadwal (' + d.menunggu.length + ')</b><p class="gk-ket">Murid aktif Anda yang jamnya belum ditempatkan After Sales. Jam di bawah adalah pilihan saat mendaftar.</p>');
+      d.menunggu.forEach(function (m) {
+        var hr2 = m.hari_diminta === 'weekend' ? 'Weekend' : (m.hari_diminta === 'weekday' ? 'Weekdays' : '');
+        mt.appendChild(el('p', 'gk-menunggu-baris', '<span>' + esc(namaRapi(m.nama)) + '</span><small>' + esc([kelasLabel(m.kelas), hr2, m.jam_diminta ? m.jam_diminta.replace(':', '.') + ' WIB' : ''].filter(Boolean).join(' · ') || 'Belum ada pilihan jam') + '</small>'));
+      });
+      tempat.appendChild(mt);
+    }
+    if ((d.log || []).length) {
+      var lg = el('section', 'gk-log', '<b>Perubahan jadwal terakhir</b>');
+      var gu = String((DATA.guru && DATA.guru.email) || '').toLowerCase();
+      d.log.slice(0, 8).forEach(function (x) {
+        lg.appendChild(el('p', 'gk-menunggu-baris', '<span>' + esc(x.detail) + '</span><small>' + esc(tgl(x.dibuat_at)) + ' · ' + (String(x.oleh).toLowerCase() === gu ? 'Guru' : 'Pembina') + '</small>'));
+      });
+      tempat.appendChild(lg);
+    }
+  }
+
+  function editorKosong(kolom, tombol, hari, rentangAda, tempat) {
+    var lama = kolom.querySelector('.gk-editor');
+    if (lama) { lama.remove(); tombol.hidden = false; return; }
+    tombol.hidden = true;
+    var f = el('form', 'gk-editor');
+    var daftar = el('div', 'gk-rentang');
+    function baris(a, b) {
+      var r = el('div', 'gk-rentang-baris');
+      r.innerHTML = '<input type="time" step="60" required aria-label="Jam mulai" value="' + esc(a || '') + '"><span>–</span><input type="time" step="60" required aria-label="Jam selesai" value="' + esc(b || '') + '">' +
+        '<button type="button" class="gk-x" aria-label="Hapus rentang">×</button>';
+      r.querySelector('.gk-x').addEventListener('click', function () { r.remove(); });
+      daftar.appendChild(r);
+    }
+    rentangAda.forEach(function (r) { baris(r.mulai, r.selesai); });
+    f.appendChild(daftar);
+    var tambah = el('button', 'gk-tbl', '+ Tambah jam'); tambah.type = 'button';
+    tambah.addEventListener('click', function () { baris('', ''); });
+    f.appendChild(tambah);
+    var weekday = hari <= 5;
+    var lab = el('label', 'gk-salin', '<input type="checkbox"> ' + (weekday ? 'Samakan untuk Senin–Jumat' : 'Samakan untuk Sabtu dan Minggu'));
+    f.appendChild(lab);
+    f.appendChild(el('p', 'gk-ket', 'Kosongkan semua rentang untuk menandai hari ini tidak bisa mengajar. Jam yang sudah dipakai murid tidak bisa dihapus dari sini; koreksi jam murid dulu.'));
+    var aksi = el('div', 'gk-aksi', '<button type="submit" class="mr-btn">Simpan</button><button type="button" class="gk-tbl" data-batal>Batal</button>');
+    f.appendChild(aksi);
+    aksi.querySelector('[data-batal]').addEventListener('click', function () { f.remove(); tombol.hidden = false; });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var rentang = [].slice.call(daftar.querySelectorAll('.gk-rentang-baris')).map(function (r) { var v = r.querySelectorAll('input'); return { mulai: v[0].value, selesai: v[1].value }; });
+      for (var i = 0; i < rentang.length; i++) if (mnt(rentang[i].selesai) - mnt(rentang[i].mulai) < 10) { toast('Jam selesai harus setelah jam mulai (minimal 10 menit).', true); return; }
+      var target = lab.querySelector('input').checked ? (weekday ? [1, 2, 3, 4, 5] : [6, 7]) : [hari];
+      var b = aksi.querySelector('[type="submit"]'); b.disabled = true;
+      var rantai = Promise.resolve();
+      target.forEach(function (h) { rantai = rantai.then(function () { return rpc('guru_set_jam_kosong', arg({ p_hari: h, p_rentang: rentang })); }); });
+      rantai.then(function () { toast('Jam kosong tersimpan.'); muatJadwal(tempat); })
+        .catch(function (er) { b.disabled = false; toast(er.message, true); });
+    });
+    kolom.insertBefore(f, tombol.parentNode.nextSibling);
+    var pertama = daftar.querySelector('input'); if (pertama) pertama.focus();
+  }
+
+  function bukaKoreksi(o, hari, tempat) {
+    var semuaHari = JD.sesi.filter(function (x) { return x.peserta_email === o.email; });
+    var dlg = el('dialog', 'gk-panel');
+    dlg.setAttribute('aria-label', 'Koreksi jam ' + (o.nama || ''));
+    dlg.innerHTML = '<form class="gk-panel-isi"><div class="gk-panel-kepala"><div class="gk-nama"><b>Koreksi jam</b><span>' + esc(namaRapi(o.nama)) + '</span></div>' +
+      '<button type="button" class="gk-tutup" aria-label="Tutup">×</button></div>' +
+      '<p class="gk-ket">Jam sekarang: <b>' + esc(HARI_NAMA[hari]) + ' ' + esc(jamStr(mnt(o.jam))) + '–' + esc(jamStr(mnt(o.jam) + o.menit)) + '</b> (' + o.menit + ' menit).</p>' +
+      '<div class="gk-form-edit"><label>Jam mulai yang benar<input type="time" name="jam" step="60" required value="' + esc(o.jam) + '"></label>' +
+      (semuaHari.length > 1 ? '<label class="gk-salin"><input type="checkbox" name="semua" checked> Ubah di semua hari belajarnya (' + semuaHari.length + ' hari)</label>' : '') +
+      '<p class="gk-ket">Sistem menolak jam yang bentrok dengan murid lain. Perubahan langsung tampil di After Sales dan tercatat di riwayat.</p>' +
+      '<div class="gk-aksi"><button type="submit" class="mr-btn">Simpan koreksi</button></div></div></form>';
+    document.body.appendChild(dlg);
+    function tutup() { dlg.close(); dlg.remove(); }
+    dlg.querySelector('.gk-tutup').addEventListener('click', tutup);
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) tutup(); });
+    dlg.addEventListener('close', function () { if (dlg.parentNode) dlg.remove(); });
+    var f = dlg.querySelector('form');
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fd = new FormData(f), semua = semuaHari.length <= 1 || fd.get('semua');
+      if (fd.get('jam') === o.jam) { toast('Jam belum diubah.', true); return; }
+      var b = f.querySelector('[type="submit"]'); b.disabled = true;
+      rpc('guru_koreksi_sesi', arg({ p_peserta: o.email, p_jam: fd.get('jam'), p_hari: semua ? null : hari }))
+        .then(function (r) {
+          toast(r && r.di_luar_jam_kosong ? 'Tersimpan. Catatan: jam baru di luar jam kosong Anda, cek "Atur jam kosong".' : 'Koreksi jam tersimpan.', false);
+          tutup(); muatJadwal(tempat); muat();
+        })
+        .catch(function (er) { b.disabled = false; toast(er.message, true); });
+    });
+    dlg.showModal();
   }
 
   /* ---------- Lapor sesi cepat dari kartu murid ---------- */

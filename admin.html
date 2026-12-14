@@ -5301,6 +5301,18 @@
       wadah.innerHTML = '';
       if (r.error || !r.data) { wadah.appendChild(pkEl('p', 'hq-catatan', 'Detail guru belum bisa dimuat.')); return; }
       renderDetailGuru(wadah, r.data, daftar, g.email);
+      sb.rpc('admin_log_jadwal', { p_email: g.email }).then(function (lg) {
+        if (lg.error || !Array.isArray(lg.data) || !lg.data.length) return;
+        var kt = pkEl('div', 'dg-perlu');
+        kt.appendChild(pkEl('h4', 'dg-judul', 'Perubahan jadwal terakhir'));
+        lg.data.slice(0, 8).forEach(function (x) {
+          var b = pkEl('div', 'dg-perlu-baris');
+          b.appendChild(pkEl('span', 'dg-murid-nama', x.detail));
+          b.appendChild(pkEl('small', '', tanggalSingkat(x.dibuat_at) + ' · ' + (String(x.oleh).toLowerCase() === String(g.email).toLowerCase() ? 'oleh guru' : 'oleh Pembina/admin')));
+          kt.appendChild(b);
+        });
+        wadah.appendChild(kt);
+      }).catch(function () { /* catatan jadwal tidak wajib */ });
     }).catch(function () { wadah.innerHTML = ''; wadah.appendChild(pkEl('p', 'hq-catatan', 'Detail guru belum bisa dimuat.')); });
   }
   document.addEventListener('keydown', function (e) {
