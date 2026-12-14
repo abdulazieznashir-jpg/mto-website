@@ -163,7 +163,7 @@
     (kodeOk ? sb.rpc('tim_guru_nama', { p_kode: kode }) : sb.rpc('guru_nama_daftar')).then(function (r) {
       var list = (!r.error && r.data) || [];
       sel.innerHTML = '';
-      var o = document.createElement('option'); o.value = ''; o.textContent = list.length ? 'Pilih nama Anda' : 'Semua guru sudah punya akun'; sel.appendChild(o);
+      var o = document.createElement('option'); o.value = ''; o.textContent = list.length ? 'Pilih nama Anda' : 'Semua pengajar sudah memiliki akun'; sel.appendChild(o);
       list.forEach(function (x) { var op = document.createElement('option'); op.value = x.kunci; op.textContent = x.nama; sel.appendChild(op); });
     });
   }
@@ -194,9 +194,9 @@
         setMode('daftar');
         muatNamaGuru();
         $('lgSub').textContent = (undang && undangAlasan !== 'dipakai' ? 'Link undangan ini sudah tidak berlaku, tapi Anda tetap bisa daftar di bawah. ' : '') +
-          'Halaman ini khusus guru Mahkota Tahfizh Online, bukan untuk murid.';
+          'Portal pengajar Mahkota Tahfizh Online. Pilih nama Anda untuk mengajukan akun; akses diaktifkan setelah disetujui Pembina.';
         var hg = $('fldHintGuru');
-        if (hg) hg.textContent = 'Pilih nama Anda. Setelah Pembina menyetujui, murid dan jadwal Anda otomatis tersambung ke akun ini. Nama tidak ada? Hubungi Pembina.';
+        if (hg) hg.textContent = 'Pilih nama sesuai data pengajar. Setelah disetujui Pembina, murid dan jadwal Anda otomatis tersambung ke akun ini. Nama belum tersedia? Silakan hubungi Pembina.';
       } else if (!ok) {
         /* Tanpa link berkode: hanya bisa masuk (untuk tim yang sudah terdaftar). */
         $('tabWrap').classList.add('hidden');
