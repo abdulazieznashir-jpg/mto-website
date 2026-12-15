@@ -1467,6 +1467,11 @@
   .dmv-periode-pil[aria-pressed="true"], .dmv-periode-pil.is-aktif { background: #FBF7EF; border-color: #A9801F; color: #55421C; font-weight: 700; }
   .dmv-periode-tgl { min-height: 40px; padding: 0 12px; border: 1px solid #E5DED1; border-radius: 999px; background: #FFFFFF; font: 14px Inter, system-ui, sans-serif; }
   .dmv-periode-tgl[hidden] { display: none; }
+  .dmv-gaji-nav { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; padding: 0 4px; border: 1px solid #A9801F; border-radius: 999px; background: #FBF7EF; color: #55421C; flex: 0 0 auto; }
+  .dmv-gaji-nav[hidden] { display: none; }
+  .dmv-gaji-teks { font: 700 13px Inter, system-ui, sans-serif; white-space: nowrap; padding: 0 4px; }
+  .dmv-gaji-panah { width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: #55421C; font: 700 20px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+  .dmv-gaji-panah:disabled { opacity: .35; cursor: default; }
   @media (max-width: 639px) {
     .dmv-periode { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 4px; scrollbar-width: none; }
     .dmv-periode::-webkit-scrollbar { display: none; }
@@ -1841,9 +1846,15 @@
           <div class="dmv-pilihan">
             <select id="dmPilihPic" aria-label="Pilih Deal Maker" hidden></select>
             <div class="dmv-periode" role="group" aria-label="Pilih periode">
+              <button type="button" class="dmv-periode-pil is-aktif" data-dmp="gaji" aria-pressed="true">Periode gaji</button>
+              <span class="dmv-gaji-nav" id="dmGajiNav" role="group" aria-label="Geser periode gaji">
+                <button type="button" class="dmv-gaji-panah" id="dmGajiSebelum" aria-label="Periode gaji sebelumnya">&#8249;</button>
+                <span class="dmv-gaji-teks" id="dmGajiTeks" aria-live="polite"></span>
+                <button type="button" class="dmv-gaji-panah" id="dmGajiSesudah" aria-label="Periode gaji berikutnya">&#8250;</button>
+              </span>
               <button type="button" class="dmv-periode-pil" data-dmp="hari" aria-pressed="false">Hari ini</button>
               <button type="button" class="dmv-periode-pil" data-dmp="7" aria-pressed="false">7 hari</button>
-              <button type="button" class="dmv-periode-pil is-aktif" data-dmp="30" aria-pressed="true">30 hari</button>
+              <button type="button" class="dmv-periode-pil" data-dmp="30" aria-pressed="false">30 hari</button>
               <button type="button" class="dmv-periode-pil" data-dmp="bulan" aria-pressed="false">Bulan ini</button>
               <button type="button" class="dmv-periode-pil" data-dmp="tanggal" aria-pressed="false">Pilih tanggal</button>
               <input type="date" class="dmv-periode-tgl" id="dmPeriodeTanggal" aria-label="Pilih tanggal" hidden>
@@ -7094,12 +7105,28 @@
     if (li && !li.classList.contains('is-selesai')) li.classList.toggle('is-isi', n > 0);
   }
   /* Periode: hitung rentang tanggal (zona Asia/Jakarta), lalu saring daftar lead di browser */
-  var DM_PERIODE = { kode: '30', dari: '', sampai: '' };
-  var DM_PERIODE_NAMA = { hari: 'Hari ini', '7': '7 hari terakhir', '30': '30 hari terakhir', bulan: 'Bulan ini', tanggal: 'Tanggal dipilih' };
+  var DM_PERIODE = { kode: 'gaji', dari: '', sampai: '' };
+  var DM_GAJI_GESER = 0; /* 0 = periode gaji berjalan, -1 = sebelumnya, dst. */
+  var DM_BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  /* Gajian tanggal 10: periode gaji = tanggal 10 bulan ini sampai tanggal 9 bulan berikutnya */
+  function periodeGaji(geser) {
+    var hari = ymdJakarta(new Date());
+    var y = +hari.slice(0, 4), m = +hari.slice(5, 7) - 1;
+    if (+hari.slice(8, 10) < 10) m -= 1;
+    m += (geser || 0);
+    var a = new Date(Date.UTC(y, m, 10)), b = new Date(Date.UTC(y, m + 1, 9));
+    return { dari: a.toISOString().slice(0, 10), sampai: b.toISOString().slice(0, 10) };
+  }
+  function labelGaji(r) {
+    var f = function (ymd) { return +ymd.slice(8, 10) + ' ' + DM_BULAN[+ymd.slice(5, 7) - 1]; };
+    return f(r.dari) + ' – ' + f(r.sampai);
+  }
+  var DM_PERIODE_NAMA = { hari: 'Hari ini', '7': '7 hari terakhir', '30': '30 hari terakhir', bulan: 'Bulan ini', tanggal: 'Tanggal dipilih', gaji: 'Periode gaji' };
   function ymdJakarta(d) { return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }); }
   function ymdKurang(ymd, n) { var t = new Date(ymd + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); }
   function hitungPeriodeDm(kode, tanggal) {
     var sampai = ymdJakarta(new Date());
+    if (kode === 'gaji') return periodeGaji(DM_GAJI_GESER);
     if (kode === 'hari') return { dari: sampai, sampai: sampai };
     if (kode === '7') return { dari: ymdKurang(sampai, 6), sampai: sampai };
     if (kode === '30') return { dari: ymdKurang(sampai, 29), sampai: sampai };
@@ -7128,13 +7155,22 @@
       if (kode === 'tanggal' && !tgl.value) tgl.value = sampai;
       var r = hitungPeriodeDm(kode, tgl.value);
       DM_PERIODE.dari = r.dari; DM_PERIODE.sampai = r.sampai;
+      var nav = document.getElementById('dmGajiNav');
+      if (nav) {
+        nav.hidden = kode !== 'gaji';
+        var teks = document.getElementById('dmGajiTeks'); if (teks) teks.textContent = labelGaji(r);
+        var sesudah = document.getElementById('dmGajiSesudah'); if (sesudah) sesudah.disabled = DM_GAJI_GESER >= 0;
+      }
       if (typeof gambarDaftarDm === 'function' && DM_SEMUA) gambarDaftarDm();
     };
     wadah.querySelectorAll('[data-dmp]').forEach(function (b) {
       b.addEventListener('click', function () { ubah(b.getAttribute('data-dmp')); });
     });
     tgl.addEventListener('change', function () { ubah('tanggal'); });
-    ubah('30');
+    var sb = document.getElementById('dmGajiSebelum'), ss = document.getElementById('dmGajiSesudah');
+    if (sb) sb.addEventListener('click', function () { DM_GAJI_GESER -= 1; ubah('gaji'); });
+    if (ss) ss.addEventListener('click', function () { if (DM_GAJI_GESER < 0) { DM_GAJI_GESER += 1; ubah('gaji'); } });
+    ubah('gaji');
   }
 
   function gambarDaftarDm() {
@@ -7163,7 +7199,8 @@
     /* Bar target selalu tampil. Angka periode dibandingkan dengan target bulanan Rp 17.000.000. */
     var target = document.getElementById('dmTargetTeks'), bar = document.getElementById('dmBar');
     var persen = Math.min(100, Math.round(omset / 17000000 * 100));
-    if (target) target.innerHTML = 'Target bulanan Rp 17 juta · <span style="white-space:nowrap">' + persen + '%</span>';
+    var namaTarget = DM_PERIODE.kode === 'gaji' ? 'Target periode gaji (' + labelGaji(DM_PERIODE) + ') Rp 17 juta' : 'Target bulanan Rp 17 juta';
+    if (target) target.innerHTML = namaTarget + ' · <span style="white-space:nowrap">' + persen + '%</span>';
     if (bar) { bar.style.width = persen + '%'; bar.setAttribute('aria-valuenow', String(persen)); bar.parentNode.hidden = false; }
     dmIsi('dmPerluVerif', String(verif.length));
     var baris = document.querySelector('[data-dm-ke="verifikasi"]');
