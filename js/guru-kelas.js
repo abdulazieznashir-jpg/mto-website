@@ -65,8 +65,30 @@
     });
   }
 
+  /* Murid yang masa sekarangnya belum habis tapi sudah punya kelas lanjutan tampil satu kartu; kelas lanjutan jadi keterangan. */
+  function gabungLanjut(arr) {
+    var per = {}, urut = [];
+    arr.forEach(function (m) {
+      var e = String(m.email || '').toLowerCase();
+      if (!per[e]) { per[e] = []; urut.push(e); }
+      per[e].push(m);
+    });
+    return urut.map(function (e) {
+      var g = per[e].slice().sort(function (a, b) { return String(((a.kelas || {}).masa || {}).mulai || '').localeCompare(String(((b.kelas || {}).masa || {}).mulai || '')); });
+      var utama = g[0]; utama.lanjut = g.slice(1).map(function (x) { return x.kelas || {}; });
+      return utama;
+    });
+  }
+  function lanjutHtml(m) {
+    return (m.lanjut || []).map(function (k) {
+      var ms = k.masa || {};
+      return '<p class="gk-lanjut">Lanjut <b>' + esc(k.periode || '') + ' · Gel. ' + esc(String(ms.gelombang || '').replace(/\D/g, '')) + '</b> mulai ' + esc(tglPendek(ms.mulai)) +
+        (k.fee ? ' · fee ' + rp(k.fee.tarif) : '') + '</p>';
+    }).join('');
+  }
+
   function render() {
-    var aktif = DATA.aktif || [], lama = DATA.lama || [];
+    var aktif = gabungLanjut(DATA.aktif || []), lama = DATA.lama || [];
     var pctList = aktif.map(function (m) { return persenHadir(m.kelas || {}); }).filter(function (x) { return x !== null; });
     var rataHadir = pctList.length ? Math.round(pctList.reduce(function (a, b) { return a + b; }, 0) / pctList.length) + '%' : '—';
     var petunjukPush = (window.Notification && Notification.permission !== 'granted' && !LIHAT)
@@ -156,7 +178,7 @@
     c.innerHTML =
       '<div class="gk-kepala"><span class="gk-ava" aria-hidden="true">' + esc(inisial(m.nama)) + '</span>' +
         '<div class="gk-nama"><b>' + esc(namaRapi(m.nama)) + '</b><span>' + esc([k.program, kelasLabel(k.kelas)].filter(Boolean).join(' · ')) + '</span></div></div>' +
-      masaHtml(k) +
+      masaHtml(k) + lanjutHtml(m) +
       '<p class="gk-jadwal">' + esc(jadwalTeks(m)) + '</p>' +
       feeHtml(k) +
       '<div class="gk-angka">' +
@@ -828,7 +850,7 @@
 
   /* ---------- Absen sesi untuk semua murid aktif ---------- */
   function bukaAbsen() {
-    var aktif = DATA.aktif || [];
+    var aktif = gabungLanjut(DATA.aktif || []);
     var dlg = el('dialog', 'gk-panel');
     dlg.setAttribute('aria-label', 'Absen sesi');
     dlg.innerHTML = '<form class="gk-panel-isi"><div class="gk-panel-kepala"><div class="gk-nama"><b>Absen sesi</b><span>Pilih kehadiran tiap murid, isi capaian dan nilai.</span></div>' +
