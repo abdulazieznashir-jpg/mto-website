@@ -32,7 +32,7 @@
     /* tutorial */
     var tab = el('div', 'pu-tab'); tab.setAttribute('role', 'tablist');
     var isi = el('div', '');
-    var alamat = 'mahkotatahfizh.com' + (indukPilih ? '/keuangan' : '/admin');
+    var alamat = 'mahkotatahfizh.com' + URL_BUKA;
     var panduan = {
       Android: { l: ['Buka situs di <b>Chrome</b>: ' + alamat + ', lalu masuk.', 'Buka menu <b>Notifikasi</b> di admin, tekan <b>Nyalakan notifikasi</b>.', 'Saat muncul pertanyaan "Izinkan notifikasi?", pilih <b>Izinkan</b>.', 'Tekan <b>Kirim tes</b>. Notifikasi akan muncul di bagian atas layar.', 'Agar lebih rapi: menu titik tiga di Chrome → <b>Tambahkan ke layar utama</b>.'], c: 'Kalau tidak muncul: Pengaturan HP → Aplikasi → Chrome → Notifikasi, pastikan menyala. Matikan juga mode hemat baterai untuk Chrome.' },
       iPhone: { l: ['Pastikan iPhone memakai <b>iOS 16.4 atau lebih baru</b> (Pengaturan → Umum → Info).', 'Buka situs di <b>Safari</b> (bukan Chrome): ' + alamat + '.', 'Tekan tombol <b>Bagikan</b> (kotak dengan panah ke atas) → <b>Tambah ke Layar Utama</b> → <b>Tambah</b>.', 'Tutup Safari. Buka <b>ikon Mahkota di layar utama</b>, lalu masuk.', 'Di menu <b>Notifikasi</b> (tab Notifikasi), tekan <b>Nyalakan notifikasi</b> dan pilih <b>Izinkan</b>.', 'Tekan <b>Kirim tes</b>.'], c: 'Di iPhone, notifikasi hanya bisa dinyalakan dari ikon di layar utama, bukan dari Safari biasa. Kalau tombol Nyalakan tidak berfungsi, cek langkah 3 dan 4.' },

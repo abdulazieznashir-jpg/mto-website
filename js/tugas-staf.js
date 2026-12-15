@@ -162,6 +162,12 @@
     }
     return out;
   }
+  function teksBersih(a) {
+    if (!a || !a.masuk_at || !a.pulang_at) return '';
+    var m = Math.round((Date.parse(a.pulang_at) - Date.parse(a.masuk_at)) / 60000) - ((a.jeda && a.jeda.menit) || 0);
+    if (m < 0) m = 0;
+    return 'kerja bersih ' + Math.floor(m / 60) + ' jam ' + (m % 60) + ' menit';
+  }
   function ringkasJeda(a) {
     var jd = a && a.jeda; if (!jd || (!jd.menit && !jd.aktif)) return '';
     var per = {}; (jd.daftar || []).forEach(function (j) {
@@ -170,7 +176,7 @@
     });
     var rinci = Object.keys(per).map(function (k) { return (ALASAN_JEDA[k] || k) + ' ' + per[k] + 'm'; }).join(', ');
     return (jd.aktif ? '<span class="ts-chip ts-chip-tunda">Sedang jeda (' + esc((ALASAN_JEDA[jd.aktif.alasan] || jd.aktif.alasan).toLowerCase()) + ')</span> ' : '') +
-      '<span class="ts-waktu">Jeda ' + (jd.menit || 0) + ' menit' + (rinci ? ' (' + esc(rinci) + ')' : '') + '</span>';
+      '<span class="ts-waktu">Jeda ' + (jd.menit || 0) + ' menit' + (rinci ? ' (' + esc(rinci) + ')' : '') + (teksBersih(a) ? ' · ' + teksBersih(a) : '') + '</span>';
   }
   function hadir(a) { return !!(a && a.masuk_at); }
   function kodeIzin(a) { return a && !a.masuk_at && KODE_IZIN[a.kode] ? a.kode : null; }
@@ -691,7 +697,7 @@
     } else {
       var jmS = (a.jeda && a.jeda.menit) || 0;
       isi = '<b>Selesai kerja ' + esc(jam(a.pulang_at)) + '</b><div class="ts-meta">' + chip(infoMasuk(a)) + chip(infoPulang(a)) + '</div>' +
-        '<span>Masuk ' + esc(jam(a.masuk_at)) + ' · total ' + esc(lama(a.masuk_at, a.pulang_at)) + (jmS ? ' · jeda ' + jmS + ' menit' : '') + '</span>' + info;
+        '<span>Masuk ' + esc(jam(a.masuk_at)) + ' · total ' + esc(lama(a.masuk_at, a.pulang_at)) + (jmS ? ' · jeda ' + jmS + ' menit' : '') + ' · ' + esc(teksBersih(a)) + '</span>' + info;
     }
     return '<section class="bd-kartu ts-absen" aria-label="Absen hari ini"><div class="ts-absen-teks">' + isi + '</div>' + tombol + '</section>';
   }

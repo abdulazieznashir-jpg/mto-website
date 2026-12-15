@@ -222,6 +222,7 @@
         try { mauPeserta = ['peserta', 'guru'].indexOf(sessionStorage.getItem('mto_tampilan')) !== -1; } catch (e) { /* abaikan */ }
         if (adalahAdmin && !mauPeserta && Date.now() - pantulTerakhir > 15000) { window.location.replace('admin'); return; }
         render();
+        if (window.MTO_PUSH) window.MTO_PUSH.bangun(sb, '#puProfil', '.none', '/profil');
         muatKontak();
         if (window.MTO_MAHKOTA) window.MTO_MAHKOTA.init(sb, user);
         if (window.MTO_AFILIASI) window.MTO_AFILIASI.init(sb, user);
