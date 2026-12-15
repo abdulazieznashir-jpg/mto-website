@@ -729,7 +729,7 @@
   .profil-switch[hidden] { display: none !important; }
 </style>
   <link rel="stylesheet" href="css/premium-ui.css?v=20261207f">
-  <link rel="stylesheet" href="css/guru-kelas.css?v=20261215b">
+  <link rel="stylesheet" href="css/guru-kelas.css?v=20261215c">
   <style>
   /* Switch Account Pembina > Guru: hanya bagian guru yang tampil */
   body.lihat-guru .pf-tabs, body.lihat-guru .pf-tabbar { display: none !important; }
@@ -737,6 +737,10 @@
   body.lihat-guru .pf-pane[data-pane="saya"] { display: block !important; }
   body.lihat-guru .pf-pane[data-pane="saya"] > :not(#permintaanBox):not(#pengajarBox):not(.lg-banner) { display: none !important; }
   /* Akun guru: kartu khusus murid disembunyikan */
+  /* Guru tidak punya Pencapaian (itu milik murid): tab dan layarnya disembunyikan */
+  body.mode-guru .pf-tab[data-tab="pencapaian"], body.mode-guru .pf-pane[data-pane="pencapaian"] { display: none !important; }
+  body.mode-guru .pf-tabbar { grid-template-columns: repeat(3, 1fr); }
+  body.mode-guru #pbPaket { display: none !important; }
   body.mode-guru .sy-runtun, body.mode-guru .sy-grup, body.mode-guru .sy-jadwal#jadwalMurid, body.mode-guru .sy-tahap, body.mode-guru .sy-garansi, body.mode-guru #daftarSayaBox, body.mode-guru #notifJadwal { display: none !important; }
   .lg-banner { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; padding: 14px 16px; border: 1px solid #E6C9A0; border-radius: 14px; background: #FBF3E4; color: #5C4614; }
   .lg-banner b { font-size: 15px; }
@@ -1349,9 +1353,9 @@
 </nav>
 
 <script src="js/pw.js?v=9b8aff0"></script>
-<script src="js/guru-kelas.js?v=20261214i"></script>
+<script src="js/guru-kelas.js?v=20261215a"></script>
 <script src="js/pindah-akun.js?v=20261214a"></script>
-<script src="js/mahkota.js?v=20261214g"></script>
+<script src="js/mahkota.js?v=20261215a"></script>
 <script src="js/bank-pilih.js?v=1"></script>
 <script src="js/afiliasi.js?v=9b8aff0"></script>
 <script src="js/push.js?v=20261215a"></script>
@@ -1359,7 +1363,7 @@
 <script src="js/tanggal-lahir.js?v=9b8aff0"></script>
 <script src="js/notifikasi.js?v=20261208a"></script>
 <script src="js/verifikasi.js?v=9b8aff0"></script>
-<script src="js/profil-tabs.js?v=9b8aff0"></script>
+<script src="js/profil-tabs.js?v=20261215a"></script>
 <script src="js/bantuan.js?v=9b8aff0"></script>
 </body>
 </html>

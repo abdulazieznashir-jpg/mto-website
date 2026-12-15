@@ -162,6 +162,11 @@
     box.hidden = !isPengajar;
     $('pbPaket').hidden = isPengajar;
     document.body.classList.toggle('mode-guru', isPengajar);
+    /* Guru tidak punya layar Pencapaian: kalau sedang di sana, pindah ke Saya */
+    if (isPengajar && !LIHAT_GURU && window.MTO_TAMPILKAN_TAB) {
+      var pc = document.querySelector('.pf-pane[data-pane="pencapaian"]');
+      if (pc && pc.classList.contains('is-on')) window.MTO_TAMPILKAN_TAB('saya');
+    }
     if (isPengajar) {
       $('pengajarNama').textContent = namaPengajar;
       if (window.MTO_GURU_KELAS) window.MTO_GURU_KELAS.init(sb, { lihat: LIHAT_GURU });

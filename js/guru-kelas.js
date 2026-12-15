@@ -5,7 +5,7 @@
 (function () {
   var sb = null, LIHAT = '', wadah = null;
   var DATA = { aktif: [], lama: [], guru: {}, periode: '' };
-  var TAB = 'aktif', CARI = '';
+  var TAB = 'aktif', CARI = '', LAMA_BUKA = false;
   var KH = { H: 'Hadir', I: 'Izin', S: 'Sakit', A: 'Alpa', G: 'Guru izin' };
   var PROGRAM = ['Pra Tahsin', 'Tahsin', 'Ziyadah', "Muroja'ah"];
   var KELAS = ['silver', 'gold', 'platinum'];
@@ -69,7 +69,9 @@
     var aktif = DATA.aktif || [], lama = DATA.lama || [];
     var pctList = aktif.map(function (m) { return persenHadir(m.kelas || {}); }).filter(function (x) { return x !== null; });
     var rataHadir = pctList.length ? Math.round(pctList.reduce(function (a, b) { return a + b; }, 0) / pctList.length) + '%' : '—';
-    wadah.innerHTML =
+    var petunjukPush = (window.Notification && Notification.permission !== 'granted' && !LIHAT)
+      ? '<button type="button" class="gk-push" data-go="notifikasi"><b>Nyalakan notifikasi</b><span>Dapat pengingat sesi dan kabar penting langsung di HP. Ketuk di sini.</span></button>' : '';
+    wadah.innerHTML = petunjukPush +
       '<div class="gk-stat">' +
         '<div><b>' + aktif.length + '</b><span>Murid aktif</span></div>' +
         '<div><b>' + rataHadir + '</b><span>Rata-rata hadir</span></div>' +
@@ -77,7 +79,6 @@
       '</div>' +
       '<div class="gk-seg" role="tablist" aria-label="Jenis murid">' +
         '<button type="button" role="tab" data-tab="aktif" aria-selected="' + (TAB === 'aktif') + '">Murid aktif <small>' + aktif.length + '</small></button>' +
-        '<button type="button" role="tab" data-tab="lama" aria-selected="' + (TAB === 'lama') + '">Murid lama <small>' + lama.length + '</small></button>' +
         '<button type="button" role="tab" data-tab="jadwal" aria-selected="' + (TAB === 'jadwal') + '">Jadwal</button>' +
         (document.body.classList.contains('gk-baca') ? '' : '<button type="button" role="tab" data-tab="mukafaah" aria-selected="' + (TAB === 'mukafaah') + '">Mukafaah</button>') +
       '</div>' +
@@ -85,9 +86,7 @@
         '<input type="search" class="gk-cari" placeholder="Cari nama murid" value="' + esc(CARI) + '" aria-label="Cari nama murid">' +
         (TAB === 'aktif' && aktif.length ? '<button type="button" class="mr-btn gk-absen-btn" data-aksi="absen">Absen semua murid</button>' : '') +
       '</div>' +
-      (TAB === 'aktif'
-        ? '<p class="gk-ket">Periode ' + esc(DATA.periode || '-') + '. Ketuk Detail untuk riwayat sesi, Ubah waktu belajar untuk memindah hari atau jam, Edit catatan untuk data murid.</p>'
-        : '<p class="gk-ket">Murid yang pernah belajar dengan Anda dan belum ikut lagi. Yang paling baru selesai tampil paling atas, karena paling mudah diajak kembali.</p>') +
+      '<p class="gk-ket">Periode ' + esc(DATA.periode || '-') + '. Ketuk Detail untuk riwayat sesi, Ubah waktu belajar untuk memindah hari atau jam, Edit catatan untuk data murid.</p>' +
       '<div class="gk-daftar"></div>';
     var daftar = wadah.querySelector('.gk-daftar');
     if (TAB === 'mukafaah') {
@@ -102,13 +101,26 @@
       muatJadwal(daftar);
       return;
     }
-    var list = (TAB === 'aktif' ? aktif : lama).filter(function (m) {
-      return !CARI || String(m.nama || '').toLowerCase().indexOf(CARI.toLowerCase()) !== -1;
-    });
+    var cocok = function (m) { return !CARI || String(m.nama || '').toLowerCase().indexOf(CARI.toLowerCase()) !== -1; };
+    var list = aktif.filter(cocok);
     if (!list.length) {
-      daftar.innerHTML = '<p class="mr-kosong">' + (CARI ? 'Tidak ada murid dengan nama itu.' : (TAB === 'aktif' ? 'Belum ada murid aktif di periode ini.' : 'Belum ada murid lama.')) + '</p>';
+      daftar.innerHTML = '<p class="mr-kosong">' + (CARI ? 'Tidak ada murid aktif dengan nama itu.' : 'Belum ada murid aktif di periode ini.') + '</p>';
     }
-    list.forEach(function (m) { daftar.appendChild(TAB === 'aktif' ? kartuAktif(m) : kartuLama(m)); });
+    list.forEach(function (m) { daftar.appendChild(kartuAktif(m)); });
+    /* Murid lama: di bawah daftar murid aktif, tertutup sampai ditekan */
+    var listLama = lama.filter(cocok);
+    if (lama.length) {
+      var seksi = el('section', 'gk-lama-seksi',
+        '<button type="button" class="gk-lama-tog" data-aksi="lama" aria-expanded="' + LAMA_BUKA + '"><span>Murid lama <small>' + (CARI ? listLama.length + ' dari ' + lama.length : lama.length) + '</small></span><i aria-hidden="true">' + (LAMA_BUKA ? '▴' : '▾') + '</i></button>');
+      if (LAMA_BUKA) {
+        seksi.appendChild(el('p', 'gk-ket', 'Murid yang pernah belajar dengan Anda dan belum ikut lagi. Yang paling baru selesai tampil paling atas, karena paling mudah diajak kembali.'));
+        var dl = el('div', 'gk-daftar gk-daftar-lama');
+        if (!listLama.length) dl.innerHTML = '<p class="mr-kosong">Tidak ada murid lama dengan nama itu.</p>';
+        listLama.forEach(function (m) { dl.appendChild(kartuLama(m)); });
+        seksi.appendChild(dl);
+      }
+      wadah.appendChild(seksi);
+    }
   }
 
   function kartuAktif(m) {
@@ -888,6 +900,8 @@
       wadah.addEventListener('click', function (e) {
         var t = e.target.closest && e.target.closest('[data-tab]');
         if (t) { TAB = t.getAttribute('data-tab'); render(); return; }
+        var lm = e.target.closest && e.target.closest('[data-aksi="lama"]');
+        if (lm) { LAMA_BUKA = !LAMA_BUKA; render(); return; }
         var a = e.target.closest && e.target.closest('[data-aksi="absen"]');
         if (a && !a.disabled) bukaAbsen();
       });

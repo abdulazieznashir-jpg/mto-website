@@ -52,6 +52,7 @@
     tampilkan(a.getAttribute('data-go'));
   });
 
+  window.MTO_TAMPILKAN_TAB = tampilkan;
   window.addEventListener('hashchange', dariHash);
   dariHash();
 })();
