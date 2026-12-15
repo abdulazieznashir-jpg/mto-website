@@ -186,7 +186,7 @@
       sb.auth.getSession().then(function (r) {
         if (!r.data || !r.data.session) { window.location.replace('login'); return; }
         user = r.data.session.user;
-        var adminEmail = ['abdulaziez.nashir@gmail.com', 'mahkota.to3@gmail.com', 'dzikrymaoelana@gmail.com', 'mahkota.to15@gmail.com', 'nurushofwilcans@gmail.com', 'nafaaliffauziah@gmail.com'];
+        var adminEmail = ['abdulaziez.nashir@gmail.com', 'muhidris632@gmail.com', 'dzikrymaoelana@gmail.com', 'mahkota.to15@gmail.com', 'nurushofwilcans@gmail.com', 'nafaaliffauziah@gmail.com'];
         var pantulTerakhir = 0;
         try { pantulTerakhir = Number(sessionStorage.getItem('mto_pantul') || 0); } catch (e) { /* abaikan */ }
         var adalahAdmin = adminEmail.indexOf((user.email || '').toLowerCase()) !== -1;

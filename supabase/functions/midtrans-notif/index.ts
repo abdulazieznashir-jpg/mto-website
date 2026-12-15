@@ -128,7 +128,7 @@ Deno.serve(async (req: Request) => {
         if (row?.[0]) {
           await db('notifikasi_admin', {
             method: 'POST',
-            body: JSON.stringify({ penerima: 'mahkota.to3@gmail.com', jenis: 'pembayaran_cek', judul: 'Refund Midtrans', isi: `Order ${orderId} (pendaftaran #${row[0].pendaftaran_id}) di-refund lewat Midtrans.`, rujukan: String(row[0].pendaftaran_id) }),
+            body: JSON.stringify({ penerima: 'muhidris632@gmail.com', jenis: 'pembayaran_cek', judul: 'Refund Midtrans', isi: `Order ${orderId} (pendaftaran #${row[0].pendaftaran_id}) di-refund lewat Midtrans.`, rujukan: String(row[0].pendaftaran_id) }),
           }).catch((e) => console.error('notif refund gagal', String(e).slice(0, 200)));
         }
       }
