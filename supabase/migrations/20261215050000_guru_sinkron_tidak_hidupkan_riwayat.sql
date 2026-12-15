@@ -1,0 +1,3 @@
+-- Sinkron otomatis hanya untuk murid yang belum pernah tercatat di pengajar ini; riwayat selesai tidak dihidupkan lagi.
+-- (Fungsi _guru_sinkron diganti lewat apply_migration; syarat "not exists" tidak lagi membatasi status = 'aktif'.)
+-- Baris otomatis salah (id 351-355, P78 tanpa gelombang milik Nura) dihapus.
