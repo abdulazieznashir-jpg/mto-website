@@ -259,3 +259,9 @@ body.mto-mode-lihat #tsHalaman select { cursor: not-allowed; opacity: .6; }
 .ts-tabel th { font-weight: 600; color: var(--adm-muted, #6E6E73); }
 .ts-tabel .ts-merah { color: #B3261E; font-weight: 700; }
 .ts-sesi-item small .ts-tautan-tombol { padding: 6px 0; text-decoration: underline; }
+
+/* Jeda kerja */
+.ts-strip-jeda { background: #FFF4DC; border-color: #E6C9A0; }
+.ts-jeda-pilih { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.ts-jeda-pilih small { flex-basis: 100%; color: #6E6E73; font-size: 12.5px; }
+.ts-jeda-pilih .ts-tombol { min-height: 44px; }
