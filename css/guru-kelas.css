@@ -191,3 +191,29 @@ body.gk-baca .gk-cek { pointer-events: none; }
 .gk-waktu-baris { padding: 10px 0; border-bottom: 1px solid #ececf0; }
 .gk-waktu-baris > b { display: block; font-size: 13.5px; margin-bottom: 8px; }
 .gk-waktu-baris select, .gk-waktu-baris input { width: 100%; }
+
+/* ---- Konsistensi tampilan semua HP, tablet, dan PC ----
+   Teks tidak ikut diperbesar otomatis oleh browser; kotak statistik dan tab tetap ramping
+   walau layar sempit atau ukuran huruf HP diperbesar. */
+html { -webkit-text-size-adjust: 100%; -moz-text-size-adjust: 100%; text-size-adjust: 100%; }
+.gk-stat > div { padding: 8px 4px; display: flex; flex-direction: column; justify-content: center; gap: 2px; border-radius: 12px; }
+.gk-stat b { font-size: clamp(17px, 5.4vw, 20px); line-height: 1.15; }
+.gk-stat span { font-size: clamp(10.5px, 3.1vw, 12px); line-height: 1.25; overflow-wrap: anywhere; }
+/* Tab: satu baris, bisa digeser ke samping bila tidak muat; tidak pernah memecah jadi dua baris */
+.gk-seg { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.gk-seg::-webkit-scrollbar { display: none; }
+.gk-seg button { flex: 1 0 auto; white-space: nowrap; padding: 0 12px; font-size: clamp(13px, 3.6vw, 14px); }
+/* Kolom cari dan tombol: di layar sempit tombol turun ke bawah, lebar penuh */
+@media (max-width: 440px) {
+  .gk-alat .gk-cari { flex: 1 1 100%; }
+  .gk-alat .gk-absen-btn { flex: 1 1 100%; }
+}
+/* Tablet dan PC: daftar murid dua kolom supaya tidak melar */
+@media (min-width: 900px) {
+  .gk-daftar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  .gk-daftar > * { margin: 0; }
+}
+/* Menu bawah profil: di tablet dan PC dibuat ramping di tengah, tidak melebar sepanjang layar */
+@media (min-width: 768px) {
+  .pf-tabbar { left: 50%; right: auto; transform: translateX(-50%); width: min(560px, calc(100vw - 32px)); bottom: 12px; border: 1px solid var(--pf-sep); border-radius: 20px; padding-bottom: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.10); }
+}
