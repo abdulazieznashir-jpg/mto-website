@@ -123,13 +123,42 @@
     }
   }
 
+  function tglPendek(iso) { var p = String(iso || '').split('-'); var B = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']; return p.length === 3 ? Number(p[2]) + ' ' + B[Number(p[1]) - 1] : ''; }
+  function masaHtml(k) {
+    var ms = k.masa; if (!ms) return '';
+    var sisa = Number(ms.sisa), total = Math.max(1, Number(ms.total) || 1), lewat = Math.max(0, Math.min(total, Number(ms.lewat) || 0));
+    var belum = Number(ms.lewat) <= 0 && String(ms.mulai) > hariIni();
+    var st = belum ? 'belum' : sisa < 0 ? 'habis' : sisa <= 3 ? 'merah' : sisa <= 7 ? 'kuning' : 'hijau';
+    var besar = belum ? 'Mulai ' + tglPendek(ms.mulai) : sisa < 0 ? 'Sudah berakhir' : sisa === 0 ? 'Hari terakhir' : sisa + ' hari lagi';
+    return '<div class="gk-masa gk-masa-' + st + '" role="group" aria-label="Masa belajar">' +
+      '<div class="gk-masa-atas"><span class="gk-masa-per">' + esc(k.periode || '') + ' · Gel. ' + esc(String(ms.gelombang || 'G1').replace(/\D/g, '')) + '</span><b>' + esc(besar) + '</b></div>' +
+      '<div class="gk-masa-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + lewat + '"><span style="width:' + Math.round(lewat / total * 100) + '%"></span></div>' +
+      '<div class="gk-masa-bawah"><span>' + esc(tglPendek(ms.mulai)) + '</span><span>Hari ke-' + lewat + ' dari ' + total + '</span><span>' + esc(tglPendek(ms.berakhir)) + '</span></div></div>';
+  }
+  function feeHtml(k) {
+    var f = k.fee; if (!f) return '';
+    return '<div class="gk-fee"><div><small>Fee periode ini</small><b>' + rp(f.tarif) + '</b></div>' +
+      '<span>' + esc(kelasLabel(k.kelas) + ' · ' + (f.jadwal === 'weekend' ? 'Weekend' : 'Weekday') + ' · ' + (f.tipe === 'PB' ? 'Peserta baru' : 'Peserta lanjut')) + '</span>' +
+      '<button type="button" class="gk-fee-salah" data-aksi="fee">Fee keliru?</button></div>';
+  }
+  function laporFee(k, tombol) {
+    var cat = window.prompt('Apa yang keliru pada fee murid ini? (contoh: seharusnya peserta baru / kelas Gold / jadwal weekend)');
+    if (cat == null) return;
+    cat = cat.trim(); if (!cat) { toast('Tulis dulu apa yang keliru.', true); return; }
+    tombol.disabled = true;
+    rpc('guru_lapor_fee', { p_kelas_id: k.kelas_id, p_catatan: cat }).then(function () { toast('Laporan terkirim ke Pembina.'); tombol.disabled = false; })
+      .catch(function (er) { tombol.disabled = false; toast(er.message || 'Gagal mengirim.', true); });
+  }
+
   function kartuAktif(m) {
     var k = m.kelas || {}, pct = persenHadir(k), t = k.terakhir;
     var c = el('article', 'gk-kartu');
     c.innerHTML =
       '<div class="gk-kepala"><span class="gk-ava" aria-hidden="true">' + esc(inisial(m.nama)) + '</span>' +
         '<div class="gk-nama"><b>' + esc(namaRapi(m.nama)) + '</b><span>' + esc([k.program, kelasLabel(k.kelas)].filter(Boolean).join(' · ')) + '</span></div></div>' +
+      masaHtml(k) +
       '<p class="gk-jadwal">' + esc(jadwalTeks(m)) + '</p>' +
+      feeHtml(k) +
       '<div class="gk-angka">' +
         '<span><b>' + (k.sesi ? k.h + '/' + (k.sesi - (k.g || 0)) : '0') + '</b> hadir' + (pct !== null ? ' (' + pct + '%)' : '') + '</span>' +
         '<span><b>' + (k.rata_nilai != null ? k.rata_nilai : '—') + '</b> rata nilai</span>' +
@@ -149,7 +178,8 @@
       var b = e.target.closest && e.target.closest('[data-aksi]');
       if (!b || b.disabled) return;
       var a = b.getAttribute('data-aksi');
-      if (a === 'lapor') bukaLapor(m);
+      if (a === 'fee') laporFee(k, b);
+      else if (a === 'lapor') bukaLapor(m);
       else if (a === 'waktu') bukaUbahWaktu(m);
       else bukaDetail(m, a === 'edit' ? 'edit' : (a === 'sesi' ? 'sesi' : 'ringkas'));
     });
