@@ -100,9 +100,11 @@
     } else if (d.jenis === 'bonus') {
       h += pasal('Pasal 1 · Syarat bonus',
         (s.trial ? '<p>Selama masa trial Pihak Kedua <b>tidak menerima bonus</b>. Bonus mulai berlaku setelah Pihak Kedua lulus trial.</p>' : '') +
-        '<p>Pihak Kedua menerima bonus <b>' + esc(rupiah(s.bonus)) + '</b> untuk setiap bulan omzet closing yang ditanganinya mencapai <b>' + esc(rupiah(s.target_omzet)) + '</b>.</p>');
+        ((d.status === 'berlaku' && s.bonus && !s.bonus_persen)
+          ? '<p>Pihak Kedua menerima bonus <b>' + esc(rupiah(s.bonus)) + '</b> untuk setiap bulan omzet closing yang ditanganinya mencapai <b>' + esc(rupiah(s.target_omzet)) + '</b>.</p>'
+          : '<p>Target Pihak Kedua adalah omzet <b>peserta baru</b> sebesar <b>' + esc(rupiah(s.target_omzet)) + '</b> per bulan. Setelah target itu tercapai, Pihak Kedua menerima bonus sebesar <b>' + esc(s.bonus_persen || 1) + '%</b> dari total omzet bulan tersebut, yaitu omzet peserta baru ditambah omzet pendaftar ulang.</p>'));
       h += pasal('Pasal 2 · Perhitungan',
-        '<p>Omzet dihitung dari closing yang tercatat lunas atas nama Pihak Kedua di sistem Mahkota Tahfizh Online pada bulan berjalan.</p>' +
+        '<p>Omzet dihitung dari closing yang tercatat lunas atas nama Pihak Kedua di sistem Mahkota Tahfizh Online pada bulan berjalan, dipisah menjadi omzet peserta baru dan omzet pendaftar ulang. Hanya omzet peserta baru yang dihitung untuk mengejar target; omzet pendaftar ulang ikut dihitung dalam dasar bonus.</p>' +
         (s.catatan ? '<p>' + esc(s.catatan) + '</p>' : ''));
       h += pasal('Pasal 3 · Pembayaran', '<p>Bonus dibayarkan bersama mukafa\'ah bulan berikutnya.</p>');
     } else if (d.jenis === 'pilihan') {
@@ -342,9 +344,9 @@
   function templat(jenis, s, varian) {
     var nama = NAMA_LENGKAP[s.email] || s.nama, posisi = POSISI[s.peran] || 'Admin';
     if (jenis === 'kerja') return { nama_lengkap: nama, posisi: posisi, mulai: varian === 'trial' ? '2026-12-10' : hariIni() };
-    if (jenis === 'mukafaah' && varian === 'trial') return { nama_lengkap: nama, posisi: posisi, status: 'trial', gaji: 1000000, mulai: '2026-12-10', trial_bulan: 3, selesai: tambahBulan('2026-12-10', 3), target_omzet: 17000000, gaji_setelah: 2000000, bonus_target: 1500000, tanggal_bayar: '' };
+    if (jenis === 'mukafaah' && varian === 'trial') return { nama_lengkap: nama, posisi: posisi, status: 'trial', gaji: 1000000, mulai: '2026-12-10', trial_bulan: 3, selesai: tambahBulan('2026-12-10', 3), target_omzet: 17000000, gaji_setelah: 2000000, tanggal_bayar: '' };
     if (jenis === 'mukafaah') return { nama_lengkap: nama, posisi: posisi, status: 'tetap', gaji: 2000000, mulai: hariIni(), tanggal_bayar: '' };
-    if (jenis === 'bonus') return { nama_lengkap: nama, posisi: posisi, trial: varian === 'trial', target_omzet: 17000000, bonus: 1500000, catatan: '' };
+    if (jenis === 'bonus') return { nama_lengkap: nama, posisi: posisi, trial: varian === 'trial', target_omzet: 17000000, bonus_persen: 1, catatan: '' };
     if (jenis === 'kontrak') { var m = hariIni(); return { nama_lengkap: nama, posisi: posisi, mulai: m, lama_bulan: 12, selesai: tambahBulan(m, 12), gaji: 2000000 }; }
     return {};
   }
@@ -352,7 +354,7 @@
     nama_lengkap: ['Nama lengkap', 'text'], posisi: ['Posisi', 'text'], mulai: ['Tanggal mulai', 'date'],
     gaji: ["Mukafa'ah per bulan (Rp)", 'number'], trial_bulan: ['Lama trial (bulan)', 'number'], selesai: ['Tanggal selesai', 'date'],
     target_omzet: ['Target omzet closing per bulan (Rp)', 'number'], gaji_setelah: ["Mukafa'ah pokok setelah lulus trial (Rp)", 'number'],
-    bonus_target: ['Bonus saat target tercapai (Rp)', 'number'], bonus: ['Bonus per bulan target tercapai (Rp)', 'number'],
+    bonus_target: ['Bonus saat target tercapai (Rp)', 'number'], bonus: ['Bonus tetap per bulan (Rp) — dokumen lama', 'number'], bonus_persen: ['Bonus (% dari omzet baru + daftar ulang)', 'number'],
     tanggal_bayar: ['Tanggal pembayaran tiap bulan (mis. 1 atau 25)', 'text'], lama_bulan: ['Lama kerja sama (bulan)', 'number'], catatan: ['Catatan tambahan', 'text']
   };
   function renderOwner() {
