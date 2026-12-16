@@ -909,37 +909,60 @@
     rpc('guru_mukafaah', arg()).then(function (d) { MK = d; gambarMukafaah(tempat); })
       .catch(function (er) { tempat.innerHTML = '<p class="mr-kosong">' + esc(er.message || 'Mukafaah belum bisa dimuat.') + '</p>'; });
   }
-  function labelBayar(p) {
+  /* Status periode ditentukan dari tanggal, bukan dari kolom server:
+     selesai (tanggal berakhir sudah lewat) / berjalan (hari ini di dalam periode) / akan datang (belum mulai). */
+  function hariIni() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function fase(p) { var h = hariIni(); return p.berakhir < h ? 'selesai' : (p.mulai > h ? 'depan' : 'jalan'); }
+  function labelBayar(p, f) {
     var b = p.bayar;
     if (b && b.status === 'lunas') return ['Sudah dibayar' + (b.dibayar_tgl ? ' ' + tgl(b.dibayar_tgl) : ''), 'lunas'];
+    if (f === 'jalan') return ['Sedang berjalan', 'jalan'];
+    if (f === 'depan') return ['Akan datang', 'depan'];
     if (b && b.status === 'dijadwalkan') return ['Dijadwalkan ' + tgl(p.cair), 'jadwal'];
-    return p.berjalan ? ['Berjalan · estimasi', 'jalan'] : ['Menunggu pembayaran', 'tunggu'];
+    return ['Menunggu pembayaran', 'tunggu'];
+  }
+  function kartuPeriode(p, f) {
+    var lb = labelBayar(p, f);
+    var k = el('section', 'gk-mk-kartu gk-mk-' + f);
+    k.innerHTML = '<div class="gk-mk-kepala"><div><b>' + esc(p.periode) + ' · ' + esc(p.gelombang) + '</b><small>' + esc(tgl(p.mulai)) + ' – ' + esc(tgl(p.berakhir)) + ' · cair ' + esc(tgl(p.cair)) + '</small></div>' +
+      '<span class="gk-mk-tag ' + lb[1] + '">' + esc(lb[0]) + '</span></div>';
+    (p.rincian || []).forEach(function (r) {
+      k.appendChild(el('div', 'gk-mk-baris', '<div><span>' + esc(namaRapi(r.nama)) + '</span><small>' + esc(kelasLabel(r.kelas) + ' · ' + (r.jadwal === 'weekend' ? 'Weekend' : 'Weekday') + ' · ' + (r.tipe === 'PB' ? 'Peserta baru' : 'Peserta lanjut')) + '</small></div><b>' + rp(r.tarif) + '</b>'));
+    });
+    k.appendChild(el('div', 'gk-mk-total', '<span>Total' + (f === 'selesai' ? '' : ' (estimasi)') + '</span><b>' + rp(p.total) + '</b>'));
+    return k;
   }
   function gambarMukafaah(tempat) {
     var d = MK || { periode: [], tarif: [] };
-    tempat.innerHTML = '';
+    tempat.innerHTML = ''; tempat.className = 'gk-mk-wadah';
     var skemaTeks = d.skema === 'baru' ? 'Skema fee baru' : (d.skema === 'lama' ? 'Skema fee lama' : 'Skema fee belum ditetapkan');
-    var berjalan = d.periode.filter(function (p) { return p.berjalan; })[0] || d.periode[0];
+    var urut = function (a, b) { return a.mulai < b.mulai ? 1 : -1; };
+    var jalan = [], depan = [], tunggu = [], riwayat = [];
+    d.periode.slice().sort(urut).forEach(function (p) {
+      var f = fase(p), lunas = p.bayar && p.bayar.status === 'lunas';
+      if (f === 'jalan') jalan.push(p); else if (f === 'depan') depan.push(p); else if (lunas) riwayat.push(p); else tunggu.push(p);
+    });
+    /* Satu sorotan: periode yang sedang berjalan; bila tidak ada, periode terdekat yang akan datang. */
+    var sorot = jalan[0] || depan[depan.length - 1] || null;
     var hero = el('section', 'gk-mk-hero');
-    if (berjalan) {
-      hero.innerHTML = '<span class="gk-mk-skema">' + esc(skemaTeks) + '</span>' +
-        '<small>' + (berjalan.berjalan ? 'Estimasi mukafaah ' : 'Mukafaah ') + esc(berjalan.periode) + ' · ' + esc(berjalan.gelombang) + '</small>' +
-        '<b>' + rp(berjalan.total) + '</b>' +
-        '<small>' + (berjalan.rincian || []).length + ' murid · cair ' + esc(tgl(berjalan.cair, true)) + '</small>';
+    var sisa = tunggu.reduce(function (a, p) { return a + (p.total || 0); }, 0);
+    if (sorot) {
+      var fs = fase(sorot);
+      hero.innerHTML = '<div><span class="gk-mk-skema">' + esc(skemaTeks) + '</span>' +
+        '<small>' + (fs === 'jalan' ? 'Periode berjalan' : 'Periode berikutnya') + ' · ' + esc(sorot.periode) + ' · ' + esc(sorot.gelombang) + ' (estimasi)</small>' +
+        '<b>' + rp(sorot.total) + '</b>' +
+        '<small>' + (sorot.rincian || []).length + ' murid · cair ' + esc(tgl(sorot.cair, true)) + '</small></div>' +
+        (tunggu.length ? '<div class="gk-mk-sisa"><small>Menunggu pembayaran</small><b>' + rp(sisa) + '</b><small>' + tunggu.length + ' periode sudah selesai</small></div>' : '');
     } else {
-      hero.innerHTML = '<span class="gk-mk-skema">' + esc(skemaTeks) + '</span><small>Belum ada murid yang tercatat, jadi belum ada mukafaah yang dihitung.</small>';
+      hero.innerHTML = '<div><span class="gk-mk-skema">' + esc(skemaTeks) + '</span><small>Belum ada murid yang tercatat, jadi belum ada mukafaah yang dihitung.</small></div>';
     }
     tempat.appendChild(hero);
-    d.periode.forEach(function (p) {
-      var lb = labelBayar(p);
-      var k = el('section', 'gk-mk-kartu');
-      k.innerHTML = '<div class="gk-mk-kepala"><div><b>' + esc(p.periode) + ' · ' + esc(p.gelombang) + '</b><small>' + esc(tgl(p.mulai)) + ' – ' + esc(tgl(p.berakhir)) + '</small></div>' +
-        '<span class="gk-mk-tag ' + lb[1] + '">' + esc(lb[0]) + '</span></div>';
-      (p.rincian || []).forEach(function (r) {
-        k.appendChild(el('div', 'gk-mk-baris', '<div><span>' + esc(namaRapi(r.nama)) + '</span><small>' + esc(kelasLabel(r.kelas) + ' · ' + (r.jadwal === 'weekend' ? 'Weekend' : 'Weekday') + ' · ' + (r.tipe === 'PB' ? 'Peserta baru' : 'Peserta lanjut')) + '</small></div><b>' + rp(r.tarif) + '</b>'));
-      });
-      k.appendChild(el('div', 'gk-mk-total', '<span>Total ' + (p.berjalan ? '(estimasi)' : '') + '</span><b>' + rp(p.total) + '</b>'));
-      tempat.appendChild(k);
+    [['Sedang berjalan', jalan, 'jalan'], ['Akan datang', depan, 'depan'], ['Menunggu pembayaran', tunggu, 'selesai'], ['Sudah dibayar', riwayat, 'selesai']].forEach(function (g) {
+      if (!g[1].length) return;
+      var sec = el('div', 'gk-mk-grup', '<h3>' + g[0] + '</h3>');
+      var gr = el('div', 'gk-mk-grid');
+      g[1].forEach(function (p) { gr.appendChild(kartuPeriode(p, g[2])); });
+      sec.appendChild(gr); tempat.appendChild(sec);
     });
     var tb = el('details', 'gk-mk-tarif');
     var baris = (d.tarif || []).map(function (t) {

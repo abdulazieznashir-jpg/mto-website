@@ -40,7 +40,12 @@ const DATA = {
   guru_mukafaah: {
     skema: 'lama', tarif: [{ kelas: 'silver', jadwal: 'weekday', tipe: 'PB', tarif: 30000 }, { kelas: 'platinum', jadwal: 'weekday', tipe: 'PL', tarif: 200000 }],
     periode: [{ periode: 'P77', gelombang: 'G1', mulai: '2026-11-12', berakhir: '2026-12-10', cair: '2026-12-11', berjalan: false, total: 1120000, bayar: { status: 'lunas', dibayar_tgl: '2026-12-11' },
-      rincian: [{ nama: 'ARFIKA', kelas: 'platinum', jadwal: 'weekday', tipe: 'PL', tarif: 200000 }, { nama: 'Azra Nur Hafidzah', kelas: 'silver', jadwal: 'weekday', tipe: 'PL', tarif: 70000 }] }]
+      rincian: [{ nama: 'ARFIKA', kelas: 'platinum', jadwal: 'weekday', tipe: 'PL', tarif: 200000 }, { nama: 'Azra Nur Hafidzah', kelas: 'silver', jadwal: 'weekday', tipe: 'PL', tarif: 70000 }] },
+      /* tanggal relatif ke hari ini: satu berjalan, satu akan datang, satu selesai belum dibayar */
+      ...(function () { const d = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); const r = [{ nama: 'Afla Bianca', kelas: 'platinum', jadwal: 'weekday', tipe: 'PL', tarif: 200000 }, { nama: 'Dina Ardhiani', kelas: 'platinum', jadwal: 'weekday', tipe: 'PL', tarif: 200000 }];
+        return [{ periode: 'P78', gelombang: 'G2', mulai: d(10), berakhir: d(39), cair: d(40), berjalan: true, total: 400000, bayar: null, rincian: r },
+                { periode: 'P77', gelombang: 'G2', mulai: d(-10), berakhir: d(19), cair: d(20), berjalan: true, total: 400000, bayar: null, rincian: r },
+                { periode: 'P76', gelombang: 'G2', mulai: d(-50), berakhir: d(-21), cair: d(-20), berjalan: false, total: 70000, bayar: null, rincian: [r[0]] }]; })()]
   }
 };
 DATA.guru_kelas_saya.aktif[1].kelas = mk(2, 'x', 'Ziyadah', 'silver').kelas;

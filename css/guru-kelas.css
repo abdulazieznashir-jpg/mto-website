@@ -341,3 +341,26 @@ body.gk-baca .gk-tulis, body.gk-baca .gk-meet, body.gk-baca .gk-bahaya, body.gk-
 @media (prefers-reduced-motion: reduce) {
   .gk-panel[open], .gk-masa-bar span, .gk-tbl, .gk-seg button { animation: none !important; transition: none !important; }
 }
+
+/* Mukafaah: satu sorotan, periode dikelompokkan menurut status */
+.gk-mk-wadah { display: flex; flex-direction: column; gap: 6px; }
+.gk-mk-hero { margin: 0 0 8px; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 32px; }
+.gk-mk-hero > div { display: flex; flex-direction: column; gap: 4px; }
+.gk-mk-sisa { align-items: flex-start; border-left: 1px solid rgba(255, 255, 255, .22); padding-left: 24px; }
+.gk-mk-sisa b { font-size: 22px; }
+@media (max-width: 559px) { .gk-mk-sisa { border-left: 0; padding-left: 0; border-top: 1px solid rgba(255, 255, 255, .22); padding-top: 12px; width: 100%; } }
+.gk-mk-grup h3 { font-size: 13px; font-weight: 600; color: var(--gk-ink2); text-transform: uppercase; letter-spacing: .04em; margin: 14px 4px 8px; }
+.gk-mk-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+@media (min-width: 700px) { .gk-mk-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .gk-mk-grid { grid-template-columns: repeat(3, 1fr); } }
+.gk-mk-grid .gk-mk-kartu { margin: 0; }
+.gk-mk-depan { background: transparent; box-shadow: none; border: 1px dashed var(--gk-line); }
+.gk-mk-tag.depan { background: var(--gk-fill2); color: var(--gk-ink2); }
+.gk-mk-tarif { margin-top: 14px; }
+/* Kelompok mukafaah berjajar sebagai kolom di layar lebar */
+@media (min-width: 700px) {
+  .gk-mk-wadah { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); column-gap: 14px; align-items: start; }
+  .gk-mk-hero, .gk-mk-tarif, .gk-mk-wadah > .gk-ket { grid-column: 1 / -1; }
+  .gk-mk-grid, .gk-mk-grid .gk-mk-kartu { grid-template-columns: 1fr; }
+}
+@media (min-width: 700px) { .gk-mk-grid { grid-template-columns: 1fr !important; } }
