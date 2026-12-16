@@ -1,0 +1,5 @@
+-- Catatan: sudah diterapkan di database lewat apply_migration.
+-- public._cek_data_lead(): daftar kejanggalan data lead/closing/pendaftaran (internal).
+-- public.owner_cek_data_lead(): pembungkus khusus Pembina (ks_owner()).
+-- Jenis cek: closing_tanpa_pic, closing_tanpa_nominal, nominal_tidak_lazim, hp_closing_beda_pic,
+--   pendaftaran_beda_pic_dengan_sheet, pendaftaran_diterima_tanpa_pic, closing_belum_di_data_pusat, lead_ganda_hari_sama.

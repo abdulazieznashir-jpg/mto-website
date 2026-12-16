@@ -1,0 +1,5 @@
+-- Catatan: sudah diterapkan di database lewat apply_migration.
+-- PIC pendaftar baru kini mengikuti Leads MTO (deal_maker_lead) berdasarkan 9 digit terakhir WA:
+--   1) PIC dari Leads MTO (closing didahulukan), 2) PIC pendaftaran sebelumnya (daftar ulang),
+--   3) pendaftar website tanpa jejak: bergilir (pilih_pic_untuk_pendaftar), 4) input/import admin tanpa jejak: dibiarkan kosong.
+-- Lihat definisi lengkap fungsi public.trg_tetapkan_pic() di database.
