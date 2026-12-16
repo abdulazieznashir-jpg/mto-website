@@ -1894,6 +1894,7 @@
               <b class="dmv-omset-angka" id="dmOmsetBulan">—</b>
             </div>
             <div class="dmv-bar" role="progressbar" aria-label="Progres target minimal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="dmBar"></span></div>
+            <p class="dmv-catatan" id="dmOmsetUlang" style="margin:8px 0 0" hidden></p>
             <ul class="dmv-ringkas">
               <li><button type="button" class="dmv-ringkas-baris" data-dm-ke="verifikasi"><span>Perlu verifikasi</span><b id="dmPerluVerif">0</b><i aria-hidden="true">›</i></button></li>
               <li><button type="button" class="dmv-ringkas-baris" data-dm-ke="followup"><span>Belum tindak lanjut</span><b id="dmBelumFu">0</b><i aria-hidden="true">›</i></button></li>
@@ -7192,10 +7193,24 @@
         x.setAttribute('aria-selected', aktif ? 'true' : 'false');
       });
     }
-    var omset = closing.reduce(function (acc, l) { return acc + Number(l.total || l.harga || 0); }, 0);
+    /* Omset dipisah: peserta baru (masuk target) dan daftar ulang (tidak masuk target, ditampilkan sendiri). */
+    function dmUlang(l) {
+      var t = String(l.tipe_customer || '').toLowerCase();
+      return t === 'pu' || t === 'repeat' || t === 'ulang' || t.indexOf('lama') >= 0 || t.indexOf('renewal') >= 0;
+    }
+    var closingBaru = closing.filter(function (l) { return !dmUlang(l); });
+    var closingUlang = closing.filter(dmUlang);
+    function jumlahOmset(arr) { return arr.reduce(function (acc, l) { return acc + Number(l.total || l.harga || 0); }, 0); }
+    var omset = jumlahOmset(closingBaru);
+    var omsetUlang = jumlahOmset(closingUlang);
     dmIsi('dmOmsetBulan', 'Rp ' + omset.toLocaleString('id-ID'));
     var judul = document.getElementById('dmJudulOmset');
-    if (judul) judul.textContent = 'Omset';
+    if (judul) judul.textContent = 'Omset peserta baru';
+    var elUlang = document.getElementById('dmOmsetUlang');
+    if (elUlang) {
+      elUlang.hidden = false;
+      elUlang.textContent = 'Daftar ulang: Rp ' + omsetUlang.toLocaleString('id-ID') + ' · ' + closingUlang.length + ' peserta (tidak masuk target) · Peserta baru: ' + closingBaru.length;
+    }
     /* Bar target selalu tampil. Angka periode dibandingkan dengan target bulanan Rp 17.000.000. */
     var target = document.getElementById('dmTargetTeks'), bar = document.getElementById('dmBar');
     var persen = Math.min(100, Math.round(omset / 17000000 * 100));
