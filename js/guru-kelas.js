@@ -159,10 +159,12 @@
   }
   function feeHtml(k) {
     var f = k.fee; if (!f) return '';
-    return '<div class="gk-fee"><div><small>Fee periode ini</small><b>' + rp(f.tarif) + '</b></div>' +
-      '<span>' + esc(kelasLabel(k.kelas) + ' · ' + (f.jadwal === 'weekend' ? 'Weekend' : 'Weekday') + ' · ' + (f.tipe === 'PB' ? 'Peserta baru' : 'Peserta lanjut')) + '</span>' +
-      '<button type="button" class="gk-fee-salah" data-aksi="fee">Fee keliru?</button></div>';
+    return '<div><dt>Fee periode ini</dt><dd>' + rp(f.tarif) +
+      '<small>' + esc(kelasLabel(k.kelas) + ' · ' + (f.jadwal === 'weekend' ? 'Weekend' : 'Weekday') + ' · ' + (f.tipe === 'PB' ? 'Peserta baru' : 'Peserta lanjut')) + '</small>' +
+      '<button type="button" class="gk-fee-salah" data-aksi="fee">Fee keliru?</button></dd></div>';
   }
+  var IKON_WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-1.5-.7-2.4-1.3-3.4-3-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.7.7-1 1.600-1 2.600.1 1.200.6 2.300 1.300 3.200 1.500 1.900 3.400 3.300 5.800 3.900.9.200 1.700.200 2.300.1.700-.1 1.700-.7 1.900-1.400.2-.6.2-1.200.2-1.400-.1-.2-.2-.2-.5-.4z"/></svg>';
+  function kelasKey(k) { k = String(k || '').toLowerCase(); return KELAS.indexOf(k) >= 0 ? k : 'silver'; }
   function laporFee(k, tombol) {
     var cat = window.prompt('Apa yang keliru pada fee murid ini? (contoh: seharusnya peserta baru / kelas Gold / jadwal weekend)');
     if (cat == null) return;
@@ -173,28 +175,33 @@
   }
 
   function kartuAktif(m) {
-    var k = m.kelas || {}, pct = persenHadir(k), t = k.terakhir;
-    var c = el('article', 'gk-kartu');
+    var k = m.kelas || {}, pct = persenHadir(k), t = k.terakhir, kk = kelasKey(k.kelas);
+    var c = el('article', 'gk-kartu k-' + kk);
+    var sesiHadir = k.sesi ? k.h + '/' + (k.sesi - (k.g || 0)) : '0';
     c.innerHTML =
       '<div class="gk-kepala"><span class="gk-ava" aria-hidden="true">' + esc(inisial(m.nama)) + '</span>' +
-        '<div class="gk-nama"><b>' + esc(namaRapi(m.nama)) + '</b><span>' + esc([k.program, kelasLabel(k.kelas)].filter(Boolean).join(' · ')) + '</span></div></div>' +
+        '<div class="gk-nama"><b>' + esc(namaRapi(m.nama)) + '</b><span>' + esc(k.program || 'Program belum diisi') + '</span></div>' +
+        '<span class="gk-kls kls-' + kk + '">' + esc(kelasLabel(k.kelas)) + '</span></div>' +
       masaHtml(k) + lanjutHtml(m) +
-      '<p class="gk-jadwal">' + esc(jadwalTeks(m)) + '</p>' +
-      feeHtml(k) +
-      '<div class="gk-angka">' +
-        '<span><b>' + (k.sesi ? k.h + '/' + (k.sesi - (k.g || 0)) : '0') + '</b> hadir' + (pct !== null ? ' (' + pct + '%)' : '') + '</span>' +
-        '<span><b>' + (k.rata_nilai != null ? k.rata_nilai : '—') + '</b> rata nilai</span>' +
-        '<span><b>' + (m.pertemuan || 0) + '/15</b> pertemuan</span>' +
+      '<div class="gk-ringkas">' +
+        '<div><b>' + (pct !== null ? pct + '%' : '—') + '</b><span>Hadir ' + sesiHadir + '</span></div>' +
+        '<div><b>' + (k.rata_nilai != null ? k.rata_nilai : '—') + '</b><span>Rata nilai</span></div>' +
+        '<div><b>' + (m.pertemuan || 0) + '/15</b><span>Pertemuan</span></div>' +
       '</div>' +
-      (pct !== null ? '<div class="mr-bar"><span style="width:' + pct + '%"></span></div>' : '') +
+      '<dl class="gk-rinci">' +
+        '<div><dt>Jadwal</dt><dd>' + esc(jadwalTeks(m)) + '</dd></div>' +
+        feeHtml(k) +
+        '<div><dt>Terakhir</dt><dd>' + (t ? esc(tgl(t.tanggal)) + '<small>' + (t.kehadiran === 'H' ? esc(t.capaian || 'Hadir') : esc(KH[t.kehadiran])) + '</small>' : 'Belum ada catatan sesi') + '</dd></div>' +
+      '</dl>' +
       (k.utang_pengganti > 0 ? '<p class="gk-utang">Utang pertemuan pengganti: <b>' + k.utang_pengganti + '</b></p>' : '') +
-      '<p class="gk-terakhir">' + (t ? 'Terakhir ' + esc(tgl(t.tanggal)) + ': ' + (t.kehadiran === 'H' ? esc(t.capaian || 'Hadir') : KH[t.kehadiran]) : 'Belum ada catatan sesi.') + '</p>' +
-      '<div class="gk-aksi">' +
-        '<button type="button" class="gk-tbl gk-utama" data-aksi="lapor">+ Lapor sesi</button>' +
+      '<div class="gk-aksi-utama">' +
+        '<button type="button" class="gk-tbl gk-utama" data-aksi="lapor">Lapor sesi</button>' +
+        (m.wa ? '<a class="gk-tbl gk-wa gk-ikon" href="' + esc(waLink(m.wa)) + '" target="_blank" rel="noopener" aria-label="Kirim WhatsApp ke ' + esc(namaRapi(m.nama)) + '">' + IKON_WA + '</a>' : '') +
+      '</div>' +
+      '<div class="gk-aksi-sek">' +
         '<button type="button" class="gk-tbl" data-aksi="detail">Detail</button>' +
-        '<button type="button" class="gk-tbl gk-tulis" data-aksi="waktu">Ubah waktu belajar</button>' +
-        '<button type="button" class="gk-tbl" data-aksi="edit">Edit catatan</button>' +
-        (m.wa ? '<a class="gk-tbl gk-wa" href="' + esc(waLink(m.wa)) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+        '<button type="button" class="gk-tbl gk-tulis" data-aksi="waktu">Ubah waktu</button>' +
+        '<button type="button" class="gk-tbl" data-aksi="edit">Catatan</button>' +
       '</div>';
     c.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-aksi]');
@@ -220,7 +227,7 @@
 
   function kartuLama(m) {
     var k = m.kelas || {}, pct = persenHadir(k), t = k.terakhir;
-    var c = el('article', 'gk-kartu gk-lama');
+    var c = el('article', 'gk-kartu gk-lama k-' + kelasKey(k.kelas));
     var capaian = '';
     (function () { /* capaian terakhir yang hadir */
       if (t && t.kehadiran === 'H' && t.capaian) capaian = t.capaian;
