@@ -7209,9 +7209,11 @@
     var elUlang = document.getElementById('dmOmsetUlang');
     if (elUlang) {
       elUlang.hidden = false;
-      var bonusDm = omset >= 17000000 ? Math.round((omset + omsetUlang) * 0.01) : 0;
+      var bonusTarget = omset >= 17000000 ? 1500000 : 0;
+      var bonusPersen = Math.round((omset + omsetUlang) * 0.01);
       elUlang.textContent = 'Daftar ulang: Rp ' + omsetUlang.toLocaleString('id-ID') + ' · ' + closingUlang.length + ' peserta (tidak masuk target) · Peserta baru: ' + closingBaru.length +
-        ' · Bonus 1% (omset baru + ulang): ' + (omset >= 17000000 ? 'Rp ' + bonusDm.toLocaleString('id-ID') : 'aktif setelah target tercapai');
+        ' · Bonus target: Rp ' + bonusTarget.toLocaleString('id-ID') + ' + 1% omset baru & ulang: Rp ' + bonusPersen.toLocaleString('id-ID') +
+        ' = total Rp ' + (bonusTarget + bonusPersen).toLocaleString('id-ID');
     }
     /* Bar target selalu tampil. Angka periode dibandingkan dengan target bulanan Rp 17.000.000. */
     var target = document.getElementById('dmTargetTeks'), bar = document.getElementById('dmBar');
