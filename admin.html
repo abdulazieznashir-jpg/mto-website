@@ -624,6 +624,40 @@
   .hqv-filter-aktif { background: #1D1D1F; border-color: #1D1D1F; color: #FFFFFF; }
   .hqv-info { font-size: 13px; color: #6E6E73; margin: 0 2px 10px; }
   .hqv-daftar { display: flex; flex-direction: column; gap: 10px; }
+  .hqv-seg { display: flex; gap: 2px; padding: 3px; background: #ECEBEA; border-radius: 14px; margin: 0 0 12px; overflow-x: auto; scrollbar-width: none; }
+  .hqv-seg::-webkit-scrollbar { display: none; }
+  .hqv-seg button { flex: 1 0 auto; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: #4A4740; padding: 9px 14px; border-radius: 11px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .hqv-seg button[aria-selected="true"] { background: #FFFFFF; color: #1D1D1F; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .hqv-seg .hqv-n { font-size: 12px; font-weight: 700; background: #D9D5CC; color: #4A4740; border-radius: 999px; padding: 1px 8px; }
+  .hqv-seg button[aria-selected="true"] .hqv-n { background: #1D1D1F; color: #fff; }
+  .hqv-seg .hqv-n-merah { background: #F6D3CF; color: #A2271E; }
+  .hqv-sisa-baris { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 0 0 10px; }
+  .hqv-sisa-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hqv-sisa-chip { border: 1px solid #EEE6D8; background: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; color: #4A4740; cursor: pointer; }
+  .hqv-sisa-chip b { margin-left: 4px; font-weight: 700; }
+  .hqv-sisa-chip[aria-pressed="true"] { background: #1D1D1F; border-color: #1D1D1F; color: #fff; }
+  .hqv-urut { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #6E6E73; }
+  .hqv-urut select { font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid #EEE6D8; border-radius: 12px; background: #fff; color: #1D1D1F; }
+  .hqv-aktif-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
+  .hqv-aktif-chips:empty { display: none; }
+  .hqv-aktif-chip { display: inline-flex; align-items: center; gap: 6px; border: 0; background: #FBEBD0; color: #6B4A00; border-radius: 999px; padding: 5px 6px 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .hqv-aktif-chip i { font-style: normal; background: rgba(0,0,0,.1); border-radius: 50%; width: 18px; height: 18px; display: inline-grid; place-items: center; font-size: 12px; }
+  .hqv-aktif-hapus { border: 0; background: none; color: #0B4FA8; font: inherit; font-size: 13px; cursor: pointer; padding: 5px 6px; }
+  .hqv-bar.b-merah > i { background: #C0392B; }
+  .hqv-bar.b-jingga > i { background: #D9822B; }
+  .hqv-bar.b-kuning > i { background: #C9A227; }
+  .hqv-bar.b-hijau > i { background: #4C9A5B; }
+  .hqv-durasi.d-merah { color: #A2271E; font-weight: 600; }
+  .hqv-durasi.d-jingga { color: #9A5A12; font-weight: 600; }
+  .hqv-aksi { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; align-items: stretch; min-width: 150px; }
+  .hqv-aksi-btn { border: 0; border-radius: 12px; padding: 9px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; display: block; min-height: 38px; box-sizing: border-box; line-height: 20px; }
+  .hqv-aksi-utama { background: #1D1D1F; color: #fff; }
+  .hqv-aksi-wa { background: #E3F5EA; color: #11683A; }
+  .hqv-aksi-mati { background: #F0F0F3; color: #8E8E93; cursor: default; }
+  .hqv-aksi-btn:disabled { opacity: .6; cursor: wait; }
+  .hqv-du-lencana { display: inline-block; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; text-align: center; }
+  .hqv-du-sudah { background: #E3F5EA; color: #11683A; }
+  .hqv-du-tunggu { background: #FFF4D6; color: #7A5600; }
   .hqv-murid { display: flex; align-items: center; gap: 14px; background: #FFFFFF; border: 1px solid #EEE6D8; border-radius: 18px; padding: 14px 16px; box-sizing: border-box; min-width: 0; }
   .hqv-inisial { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; background: #FBEBD0; color: #A9801F; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; }
   .hqv-murid-isi { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -659,6 +693,8 @@
     .hqv-murid-isi { flex: 1 1 calc(100% - 60px); }
     .hqv-murid-jadwal { flex: 1 1 100%; border-left: 0; padding-left: 0; padding-top: 10px; border-top: 1px solid #EEE6D8; }
     .hqv-panah { display: none; }
+    .hqv-aksi { flex: 1 1 100%; flex-direction: row; min-width: 0; }
+    .hqv-aksi > * { flex: 1 1 0; }
     .hqv-retensi { grid-template-columns: 1fr; }
   }
   .pk-wrap { padding-bottom: 24px; }
@@ -2126,7 +2162,7 @@
             <div class="hqv-metrik">
               <div class="hqv-metrik-sel"><span>Murid aktif</span><b id="hqvMuridAktif">—</b></div>
               <div class="hqv-metrik-sel"><span>Kapasitas terisi</span><b id="hqKapasitasAngka" class="hq-ringkas-tunggu">Menunggu data</b><small id="hqKapasitasKet">Isi kapasitas dulu</small></div>
-              <div class="hqv-metrik-sel"><span>Daftar ulang</span><b class="hqv-tunggu">Belum ada data</b></div>
+              <div class="hqv-metrik-sel"><span>Daftar ulang</span><b class="hqv-tunggu" id="hqvDuRingkas">Belum ada data</b></div>
             </div>
           </section>
           <section class="hqv-kartu hqv-grafik" aria-labelledby="hqvGrafikJudul">
@@ -2140,6 +2176,7 @@
           <button type="button" role="tab" class="hqv-tab-pil" data-tab="retensi" aria-selected="false">Retensi</button>
         </div>
         <div class="hqv-pane" id="hqvPaneMurid" role="tabpanel">
+          <div class="hqv-seg" id="hqvDuSeg" role="tablist" aria-label="Status daftar ulang"></div>
           <div class="hqv-cari-baris">
             <label class="hqv-cari"><span class="sr-only">Cari murid atau ustadz</span>
               <input type="search" id="hqvCariMurid" placeholder="Cari murid atau ustadz" autocomplete="off">
@@ -2152,6 +2189,18 @@
             <button type="button" class="hqv-filter-pil" data-paket="gold" aria-pressed="false">Gold</button>
             <button type="button" class="hqv-filter-pil" data-paket="silver" aria-pressed="false">Silver</button>
           </div>
+          <div class="hqv-sisa-baris">
+            <div class="hqv-sisa-chips" id="hqvSisaChips" role="group" aria-label="Filter sisa masa belajar"></div>
+            <label class="hqv-urut"><span>Urutkan</span>
+              <select id="hqvUrut" aria-label="Urutkan daftar murid">
+                <option value="sisa_asc">Sisa durasi paling sedikit</option>
+                <option value="sisa_desc">Sisa durasi paling lama</option>
+                <option value="nama">Nama murid A–Z</option>
+                <option value="guru">Nama ustadz A–Z</option>
+              </select>
+            </label>
+          </div>
+          <div class="hqv-aktif-chips" id="hqvAktifChips" aria-label="Filter yang dipakai"></div>
           <p class="hqv-info" id="hqMuridAktifInfo">Pilih periode untuk melihat murid aktif.</p>
           <div class="hqv-daftar" id="hqMuridAktifDaftar" aria-label="Daftar murid aktif"></div>
         </div>
@@ -4103,7 +4152,7 @@
         }
         var d = z.data; d.durasi = durasi; d.peserta = peserta; d.bank_pembayaran = bank; d.status = 'menunggu_bayar';
         tampilInvoice(d);
-        muatMurid(); muatMenungguMasukGrup();
+        muatMurid(); if (window.MTO_HQV_SEGAR) window.MTO_HQV_SEGAR(); muatMenungguMasukGrup();
       }).catch(function () {
         box.querySelectorAll('.du-opsi').forEach(function (b) { b.disabled = false; });
         status.textContent = 'Invoice belum berhasil dibuat. Coba lagi.';
@@ -4179,7 +4228,7 @@
             box.appendChild(pkEl('p', 'du-selesai', (x.nama || 'Peserta') + ' lanjut ' + periodeDU(d.periode_label) + ' (' + gelDU(d.gelombang) + ')' + (x.pengampu_nama ? ' bersama ' + x.pengampu_nama : '') + '.'));
             var ok = pkEl('button', 'du-tombol du-tombol-utama', 'Selesai'); ok.type = 'button'; ok.addEventListener('click', tutup);
             box.appendChild(ok);
-            muatMurid(); muatMenungguMasukGrup();
+            muatMurid(); if (window.MTO_HQV_SEGAR) window.MTO_HQV_SEGAR(); muatMenungguMasukGrup();
           }).catch(function () { bayar.disabled = false; status.textContent = 'Belum bisa diverifikasi. Coba lagi.'; });
         });
       });
@@ -4590,7 +4639,7 @@
   }
   var KELAS_NAMA = { silver: 'Silver', gold: 'Gold', platinum: 'Platinum' };
   var HQV_CACHE = {};
-  var HQV = { tab: 'murid', paket: 'semua', cari: '', gel: '' };
+  var HQV = { tab: 'murid', paket: 'semua', cari: '', gel: '', du: 'perlu', sisa: 'semua', urut: 'sisa_asc' };
   function nomorPeriode(p) { return parseInt(String(p || '').replace(/\D/g, ''), 10) || 0; }
   function hqvMuatMurid(periode) {
     if (HQV_CACHE[periode]) return Promise.resolve(HQV_CACHE[periode]);
@@ -4612,6 +4661,68 @@
     if (!total || d.sisa_hari === null || d.sisa_hari === undefined) return 0;
     return Math.max(0, Math.min(100, Math.round((Number(d.sisa_hari) / total) * 100)));
   }
+  /* ---- Murid: fokus ke masa belajar dan ajakan daftar ulang ---- */
+  var SISA_BUCKET = [
+    { k: 'habis', label: 'Sudah habis', cek: function (n) { return n <= 0; } },
+    { k: '7', label: '1–7 hari', cek: function (n) { return n >= 1 && n <= 7; } },
+    { k: '14', label: '8–14 hari', cek: function (n) { return n >= 8 && n <= 14; } },
+    { k: '30', label: '15–30 hari', cek: function (n) { return n >= 15 && n <= 30; } },
+    { k: 'lama', label: 'Lebih dari 30 hari', cek: function (n) { return n > 30; } }
+  ];
+  function hqvSisa(d) { return d.sisa_hari === null || d.sisa_hari === undefined ? null : Number(d.sisa_hari); }
+  /* Satu murid masuk tepat satu kelompok: sudah/menunggu (sudah ditangani), perlu (habis atau <= 30 hari, belum daftar ulang), lama */
+  function hqvKelompok(d) {
+    if (d.du_status === 'sudah') return 'sudah';
+    if (d.du_status === 'menunggu') return 'menunggu';
+    var n = hqvSisa(d), x = nomorPeriode(HQ_PILIH);
+    if ((n !== null && n <= 30) || (Number(d.akhir_n) && Number(d.akhir_n) <= x && n === null)) return 'perlu';
+    return 'lama';
+  }
+  function hqvTanggalBerakhir(d) {
+    var n = hqvSisa(d); if (n === null) return '';
+    var t = new Date(Date.now() + n * 86400000);
+    try { return t.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }); } catch (e) { return ''; }
+  }
+  function hqvTeksSisa(d) {
+    var n = hqvSisa(d);
+    if (n === null) return 'masa belajar belum diketahui';
+    if (n < 0) return 'Habis ' + teksSisa(-n) + ' lalu';
+    if (n === 0) return 'Habis hari ini';
+    return 'Sisa ' + teksSisa(n);
+  }
+  function hqvWarna(d) {
+    var n = hqvSisa(d);
+    if (n === null) return 'hijau';
+    if (n <= 0) return 'merah'; if (n <= 7) return 'merah'; if (n <= 14) return 'jingga'; if (n <= 30) return 'kuning'; return 'hijau';
+  }
+  function hqvLinkWa(d) {
+    var nomor = String(d.wa || '').replace(/\D/g, '');
+    if (nomor.indexOf('0') === 0) nomor = '62' + nomor.slice(1);
+    else if (nomor.indexOf('8') === 0) nomor = '62' + nomor;
+    if (!nomor) return null;
+    var n = hqvSisa(d), tgl = hqvTanggalBerakhir(d);
+    var kabar;
+    if (n === null) kabar = 'masa belajar paket';
+    else if (n < 0) kabar = 'masa belajar paket sudah berakhir pada ' + tgl;
+    else if (n === 0) kabar = 'masa belajar paket berakhir hari ini';
+    else kabar = 'masa belajar paket akan berakhir pada ' + tgl + ' (' + n + ' hari lagi)';
+    var pesan = 'Assalamu\'alaikum warahmatullahi wabarakatuh, Bapak/Ibu.\n\n'
+      + 'Kami dari Mahkota Tahfizh Online. Kami ingin menginformasikan bahwa atas nama ' + rapikanNama(d.nama)
+      + ' (paket ' + (KELAS_NAMA[d.kelas] || d.kelas || '-') + ', ' + d.durasi + ' bulan' + (d.guru ? ', bersama ' + d.guru : '') + '), '
+      + kabar + '.\n\n'
+      + 'Apakah ingin melanjutkan belajar (daftar ulang) di periode berikutnya? Jika berkenan, kami bantu prosesnya. Jazakumullahu khairan.';
+    return 'https://wa.me/' + nomor + '?text=' + encodeURIComponent(pesan);
+  }
+  function hqvBukaDaftarUlang(d, tombol) {
+    tombol.disabled = true;
+    var asal = tombol.textContent;
+    tombol.textContent = 'Memuat…';
+    sb.rpc('admin_detail_after_sales', { p_id: Number(d.id) }).then(function (r) {
+      tombol.disabled = false; tombol.textContent = asal;
+      if (r.error || !r.data) { bdToast((r.error && r.error.message) || 'Data murid belum bisa dimuat.', false); return; }
+      bukaFormDaftarUlang(r.data, tombol);
+    }).catch(function () { tombol.disabled = false; tombol.textContent = asal; bdToast('Data murid belum bisa dimuat. Coba lagi.', false); });
+  }
   function hqvBuatBaris(d) {
     var art = document.createElement('article');
     art.className = 'hqv-murid';
@@ -4626,40 +4737,142 @@
     isi.appendChild(pkEl('span', 'hqv-murid-guru', d.guru || 'Belum ada ustadz'));
     art.appendChild(isi);
     var jadwal = pkEl('div', 'hqv-murid-jadwal');
-    var durasi = pkEl('div', 'hqv-durasi', d.durasi + ' bulan · sisa ' + teksSisa(d.sisa_hari));
-    var bar = pkEl('div', 'hqv-bar');
+    var warna = hqvWarna(d);
+    var durasi = pkEl('div', 'hqv-durasi' + (warna === 'merah' ? ' d-merah' : (warna === 'jingga' ? ' d-jingga' : '')), d.durasi + ' bulan · ' + hqvTeksSisa(d));
+    var bar = pkEl('div', 'hqv-bar b-' + warna);
     bar.setAttribute('aria-hidden', 'true');
     var isiBar = document.createElement('i');
-    isiBar.style.width = hqvSisaPersen(d) + '%';
+    var n = hqvSisa(d);
+    isiBar.style.width = (n !== null && n <= 0 ? 100 : Math.max(4, hqvSisaPersen(d))) + '%';
     bar.appendChild(isiBar);
     durasi.appendChild(bar);
     jadwal.appendChild(durasi);
     jadwal.appendChild(pkEl('span', 'hqv-jam', (d.hari && d.hari.length) ? rentangHari(d.hari) + ' · ' + jamRentang(d.jam, d.menit) : 'Belum ada jadwal'));
     art.appendChild(jadwal);
-    var panah = pkEl('span', 'hqv-panah', '›');
-    panah.setAttribute('aria-hidden', 'true');
-    art.appendChild(panah);
+    var aksi = pkEl('div', 'hqv-aksi');
+    if (d.du_status === 'sudah') {
+      aksi.appendChild(pkEl('span', 'hqv-du-lencana hqv-du-sudah', 'Sudah daftar ulang'));
+    } else {
+      if (d.du_status === 'menunggu') aksi.appendChild(pkEl('span', 'hqv-du-lencana hqv-du-tunggu', 'Menunggu pembayaran'));
+      var du = pkEl('button', 'hqv-aksi-btn hqv-aksi-utama', d.du_status === 'menunggu' ? 'Lihat invoice' : 'Daftar ulang');
+      du.type = 'button';
+      du.addEventListener('click', function () { hqvBukaDaftarUlang(d, du); });
+      aksi.appendChild(du);
+      var link = hqvLinkWa(d);
+      if (link) {
+        var wa = pkEl('a', 'hqv-aksi-btn hqv-aksi-wa', 'WhatsApp');
+        wa.href = link; wa.target = '_blank'; wa.rel = 'noopener';
+        wa.setAttribute('aria-label', 'Kirim WhatsApp ke ' + rapikanNama(d.nama));
+        aksi.appendChild(wa);
+      } else {
+        aksi.appendChild(pkEl('span', 'hqv-aksi-btn hqv-aksi-mati', 'WA belum ada'));
+      }
+    }
+    art.appendChild(aksi);
     return art;
   }
+  var DU_SEG = [
+    { k: 'perlu', label: 'Perlu diajak' }, { k: 'menunggu', label: 'Menunggu bayar' },
+    { k: 'sudah', label: 'Sudah daftar ulang' }, { k: 'lama', label: 'Masih lama' }, { k: 'semua', label: 'Semua' }
+  ];
   function hqvRenderMurid() {
     var wadah = document.getElementById('hqMuridAktifDaftar');
     var info = document.getElementById('hqMuridAktifInfo');
     var baris = HQV_CACHE[HQ_PILIH];
     if (!wadah || !info || !baris) return;
-    var hasil = baris.filter(function (d) {
+    var cari = function (d) { return !HQV.cari || (String(d.nama || '') + ' ' + String(d.guru || '')).toLowerCase().indexOf(HQV.cari) >= 0; };
+    var dasar = baris.filter(function (d) {
       if (HQV.gel && d.gelombang !== HQV.gel) return false;
       if (HQV.paket !== 'semua' && d.kelas !== HQV.paket) return false;
-      if (!HQV.cari) return true;
-      return (String(d.nama || '') + ' ' + String(d.guru || '')).toLowerCase().indexOf(HQV.cari) >= 0;
+      return cari(d);
     });
+    // kelompok (segmen) dihitung dari dasar; chip sisa dihitung dari dasar di dalam kelompok terpilih
+    var hit = { perlu: 0, menunggu: 0, sudah: 0, lama: 0, semua: dasar.length };
+    dasar.forEach(function (d) { hit[hqvKelompok(d)]++; });
+    var seg = document.getElementById('hqvDuSeg');
+    if (seg) {
+      seg.textContent = '';
+      DU_SEG.forEach(function (o) {
+        var b = pkEl('button', '', ''); b.type = 'button'; b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', HQV.du === o.k ? 'true' : 'false');
+        b.appendChild(document.createTextNode(o.label));
+        b.appendChild(pkEl('span', 'hqv-n' + (o.k === 'perlu' && hit.perlu ? ' hqv-n-merah' : ''), String(hit[o.k])));
+        b.addEventListener('click', function () { HQV.du = o.k; hqvRenderMurid(); });
+        seg.appendChild(b);
+      });
+    }
+    var dalamSeg = dasar.filter(function (d) { return HQV.du === 'semua' || hqvKelompok(d) === HQV.du; });
+    var chips = document.getElementById('hqvSisaChips');
+    if (chips) {
+      chips.textContent = '';
+      SISA_BUCKET.forEach(function (bk) {
+        var n = dalamSeg.filter(function (d) { var v = hqvSisa(d); return v !== null && bk.cek(v); }).length;
+        var c = pkEl('button', 'hqv-sisa-chip', bk.label); c.type = 'button';
+        c.setAttribute('aria-pressed', HQV.sisa === bk.k ? 'true' : 'false');
+        c.appendChild(pkEl('b', '', String(n)));
+        c.addEventListener('click', function () { HQV.sisa = HQV.sisa === bk.k ? 'semua' : bk.k; hqvRenderMurid(); });
+        chips.appendChild(c);
+      });
+    }
+    var hasil = dalamSeg.filter(function (d) {
+      if (HQV.sisa === 'semua') return true;
+      var v = hqvSisa(d), bk = SISA_BUCKET.filter(function (x) { return x.k === HQV.sisa; })[0];
+      return v !== null && bk && bk.cek(v);
+    });
+    var urutSisa = function (d) { var v = hqvSisa(d); return v === null ? 99999 : v; };
+    var nm = function (d) { return String(d.nama || '').toLowerCase(); };
+    hasil.sort(function (x, y) {
+      if (HQV.urut === 'sisa_desc') return urutSisa(y) - urutSisa(x) || (nm(x) < nm(y) ? -1 : 1);
+      if (HQV.urut === 'nama') return nm(x) < nm(y) ? -1 : (nm(x) > nm(y) ? 1 : 0);
+      if (HQV.urut === 'guru') { var gx = String(x.guru || '').toLowerCase(), gy = String(y.guru || '').toLowerCase(); return gx < gy ? -1 : (gx > gy ? 1 : (nm(x) < nm(y) ? -1 : 1)); }
+      return urutSisa(x) - urutSisa(y) || (nm(x) < nm(y) ? -1 : 1);
+    });
+    // chip filter yang sedang dipakai (bisa dihapus satu per satu)
+    var ac = document.getElementById('hqvAktifChips');
+    if (ac) {
+      ac.textContent = '';
+      var daftar = [];
+      if (HQV.gel) daftar.push([namaGelombang(HQV.gel), function () { var k = document.querySelector('#hqGelombangBaris .hq-gel-kartu[data-kode="' + HQV.gel + '"]'); if (k) k.click(); }]);
+      if (HQV.paket !== 'semua') daftar.push(['Paket ' + (KELAS_NAMA[HQV.paket] || HQV.paket), function () { var b = document.querySelector('.hqv-filter-pil[data-paket="semua"]'); if (b) b.click(); }]);
+      if (HQV.sisa !== 'semua') daftar.push([(SISA_BUCKET.filter(function (x) { return x.k === HQV.sisa; })[0] || {}).label, function () { HQV.sisa = 'semua'; hqvRenderMurid(); }]);
+      if (HQV.cari) daftar.push(['“' + HQV.cari + '”', function () { var i = document.getElementById('hqvCariMurid'); if (i) { i.value = ''; } HQV.cari = ''; hqvRenderMurid(); }]);
+      daftar.forEach(function (x) {
+        var c = pkEl('button', 'hqv-aktif-chip', x[0]); c.type = 'button'; c.setAttribute('aria-label', 'Hapus filter ' + x[0]);
+        c.appendChild(pkEl('i', '', '✕')); c.addEventListener('click', x[1]); ac.appendChild(c);
+      });
+      if (daftar.length > 1) {
+        var semuaHapus = pkEl('button', 'hqv-aktif-hapus', 'Hapus semua'); semuaHapus.type = 'button';
+        semuaHapus.addEventListener('click', function () {
+          HQV.sisa = 'semua'; HQV.cari = ''; var i = document.getElementById('hqvCariMurid'); if (i) i.value = '';
+          var b = document.querySelector('.hqv-filter-pil[data-paket="semua"]'); if (HQV.paket !== 'semua' && b) b.click();
+          if (HQV.gel) { var k = document.querySelector('#hqGelombangBaris .hq-gel-kartu[data-kode="' + HQV.gel + '"]'); if (k) k.click(); }
+          hqvRenderMurid();
+        });
+        ac.appendChild(semuaHapus);
+      }
+    }
     wadah.textContent = '';
-    info.textContent = HQ_PILIH + (HQV.gel ? ' · ' + namaGelombang(HQV.gel) : '') + ': ' + (HQV.gel ? hasil.length : baris.length) + ' murid aktif' + (hasil.length !== baris.length ? ' · ditampilkan ' + hasil.length : '');
+    var label = (DU_SEG.filter(function (o) { return o.k === HQV.du; })[0] || {}).label || '';
+    info.textContent = HQ_PILIH + (HQV.gel ? ' · ' + namaGelombang(HQV.gel) : '') + ' · ' + label.toLowerCase() + ': ' + hasil.length + ' murid' + (dasar.length !== hasil.length ? ' dari ' + dasar.length : '');
+    var kartuDu = document.getElementById('hqvDuRingkas');
+    if (kartuDu) {
+      var tot = hit.semua || 0, sudahN = hit.sudah + hit.menunggu;
+      kartuDu.textContent = tot ? hit.sudah + ' dari ' + tot : 'Belum ada data';
+      kartuDu.className = tot ? '' : 'hqv-tunggu';
+      var ketDu = document.getElementById('hqvDuKet');
+      if (!ketDu) { ketDu = document.createElement('small'); ketDu.id = 'hqvDuKet'; kartuDu.parentNode.appendChild(ketDu); }
+      ketDu.textContent = tot ? 'sudah daftar ulang · ' + hit.perlu + ' perlu diajak' : '';
+    }
     if (!hasil.length) {
-      wadah.appendChild(pkEl('p', 'hqv-info', baris.length ? 'Tidak ada murid yang cocok dengan pencarian atau filter.' : 'Belum ada murid aktif di periode ini.'));
+      var kosong = dasar.length
+        ? (HQV.du === 'perlu' && HQV.sisa === 'semua' ? 'Tidak ada murid yang perlu diajak daftar ulang dengan filter ini. Alhamdulillah.' : 'Tidak ada murid yang cocok dengan filter ini.')
+        : (baris.length ? 'Tidak ada murid yang cocok dengan pencarian atau filter.' : 'Belum ada murid aktif di periode ini.');
+      wadah.appendChild(pkEl('p', 'hqv-info', kosong));
       return;
     }
     hasil.forEach(function (d) { wadah.appendChild(hqvBuatBaris(d)); });
   }
+  window.MTO_HQV_SEGAR = function () { HQV_CACHE = {}; hqvTampilkanMurid(); };
   function hqvTampilkanMurid() {
     var p = HQ_PILIH;
     var wadah = document.getElementById('hqMuridAktifDaftar');
@@ -4762,6 +4975,8 @@
       HQV.cari = cariMurid.value.trim().toLowerCase();
       hqvRenderMurid();
     });
+    var urutSel = document.getElementById('hqvUrut');
+    if (urutSel) urutSel.addEventListener('change', function () { HQV.urut = urutSel.value; hqvRenderMurid(); });
     var filterBuka = document.getElementById('hqvFilterBuka');
     var filterPanel = document.getElementById('hqvFilterPanel');
     if (filterBuka && filterPanel) filterBuka.addEventListener('click', function () {
