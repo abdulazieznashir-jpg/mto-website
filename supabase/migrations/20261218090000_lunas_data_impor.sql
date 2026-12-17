@@ -4,6 +4,7 @@
 -- Data TIDAK diubah: lunas_at yang kosong dipakai pend_impor_sheet() untuk mengenali data impor
 -- (dm_daftar_lead, _cek_data_lead). Yang diubah hanya cara admin membacanya:
 --  * kolom baru tanpa_tagihan = data impor admin tanpa total dan belum lunas -> dianggap dibayar di luar sistem;
+--    hanya untuk data yang diimpor 14-15 Des 2026 (sebelum 16 Des), agar entri manual baru tanpa nominal tetap tampil belum bayar;
 --  * pendaftar yang sudah dihapus atau ada di sampah Deal Maker tidak ikut daftar.
 -- Tipe hasil berubah (tambah kolom), jadi fungsi di-drop lalu dibuat ulang; hak EXECUTE dipulihkan.
 
@@ -23,7 +24,8 @@ begin
   end if;
   return query
   select p.id, p.email, p.nama, p.kelas, p.gelombang, p.total, p.batas_bayar, p.bukti_at, p.lunas_at,
-         (p.lunas_at is null and p.total is null and p.sumber = 'admin') as tanpa_tagihan
+         (p.lunas_at is null and p.total is null and p.sumber = 'admin'
+          and p.dibuat_at < timestamptz '2026-12-16 00:00+07') as tanpa_tagihan
   from pendaftaran p
   where p.status = 'diterima'
     and p.dihapus_at is null

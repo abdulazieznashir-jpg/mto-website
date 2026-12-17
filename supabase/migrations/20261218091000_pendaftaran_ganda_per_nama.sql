@@ -69,7 +69,8 @@ begin
   where regexp_replace(wa, '\D', '', 'g') = wnorm
     and lower(regexp_replace(trim(coalesce(nama, '')), '\s+', ' ', 'g')) = v_nama_kunci
     and dihapus_at is null
-    and (status = 'menunggu_verifikasi' or (status = 'menunggu_bayar' and batas_bayar > now()))
+    -- menunggu_bayar hanya dipakai ulang bila emailnya sama: email lain tidak boleh mengambil alih pendaftaran orang lain
+    and (status = 'menunggu_verifikasi' or (status = 'menunggu_bayar' and batas_bayar > now() and lower(coalesce(email, '')) = mail))
   order by dibuat_at desc limit 1;
   if found then
     dup := true;
