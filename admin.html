@@ -2555,6 +2555,8 @@
   var SUPABASE_ANON_KEY = 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g';
   var OWNER = 'abdulaziez.nashir@gmail.com';
   var AFTERSALES = 'mahkota.to3@gmail.com';
+  /* Akun staf After Sales yang dipakai absen dan tugas (tabel staf). Beda dari AFTERSALES di atas yang dipakai untuk label lama. */
+  var AFTERSALES_STAF = 'muhidris632@gmail.com';
   // Semua PIC Deal Maker aktif. Tambahkan email PIC baru di sini dan di tabel deal_maker_pic.
   var DAFTAR_PIC = ['dzikrymaoelana@gmail.com', 'mahkota.to15@gmail.com', 'nurushofwilcans@gmail.com', 'nafaaliffauziah@gmail.com'];
   var NAMA_DM_LENGKAP = { 'dzikrymaoelana@gmail.com': 'Dzikry Maulana', 'mahkota.to15@gmail.com': 'Rahadi', 'nurushofwilcans@gmail.com': 'Nuru Shofwil Khoiriyah', 'nafaaliffauziah@gmail.com': 'Nafa Alif Fauziah' };
@@ -6881,7 +6883,7 @@
     if (!window.MTO_ADMIN || window.MTO_ADMIN.peran !== 'owner') return null;
     var t = document.body.getAttribute('data-tampilan');
     if (t === 'dealmaker') return DM_PIC_AKTIF || null;
-    if (t === 'aftersales') return AFTERSALES;
+    if (t === 'aftersales') return AFTERSALES_STAF;
     return null;
   }
   window.MTO_LIHAT_SEBAGAI = lihatSebagai;
@@ -8519,7 +8521,7 @@
   window.MTO_TAMPIL_RUTE = tampilRute;
 })();
 </script>
-<script src="js/tugas-staf.js?v=20261215b"></script>
+<script src="js/tugas-staf.js?v=20261217b"></script>
 <script src="js/push.js?v=20261214a"></script>
 <script src="js/kesepakatan.js?v=20261217d"></script>
 </body>

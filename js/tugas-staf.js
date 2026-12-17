@@ -1251,7 +1251,7 @@
   function aturNav() {
     var t = document.body.getAttribute('data-tampilan');
     var peran = window.MTO_ADMIN && window.MTO_ADMIN.peran;
-    var dm = peran === 'dealmaker' || t === 'dealmaker' || peran === 'staf';
+    var dm = peran === 'dealmaker' || t === 'dealmaker' || t === 'aftersales' || peran === 'aftersales' || peran === 'staf';
     var hp = $('navTugasHp');
     if (hp) hp.classList.toggle('ts-sembunyi', !dm);
     var sisi = document.querySelector('#navTugas a');
