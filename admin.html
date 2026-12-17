@@ -998,6 +998,110 @@
   .ob-tautan-blok { display: inline-block; margin-top: 10px; color: #8A6100; font-weight: 700; font-size: 13px; text-decoration: none; min-height: 32px; }
   @media (max-width: 420px) { .ob-stat3 b { font-size: 19px; } .ob-hero-rinci b { font-size: 16px; } }
   @media (max-width: 420px) { .ob-uang { grid-template-columns: 1fr; } .ob-kotak, .ob-iklan { grid-template-columns: 1fr 1fr; } }
+  /* Beranda owner v3: gaya Apple. Token, tipografi 3 tingkat, kartu datar, daftar bersekat, gerak halus. */
+  .ob-beranda { --ob-ink: #1D1D1F; --ob-ink2: #6E6E73; --ob-line: rgba(60, 60, 67, .16); --ob-fill: #F2F2F7;
+    --ob-accent: #A9801F; --ob-accent-ink: #8A6100; --ob-accent-bg: rgba(169, 128, 31, .12); --ob-ok: #1E7A3C; --ob-bad: #B42318; --ob-warn: #C2570C;
+    --ob-kartu: 0 0 0 .5px rgba(60, 60, 67, .10), 0 1px 3px rgba(0, 0, 0, .04);
+    gap: 0; padding-top: 20px; }
+  .ob-beranda .adm-dash-judul { font-size: 34px; font-weight: 700; line-height: 1.12; letter-spacing: -.022em; color: var(--ob-ink); }
+  .ob-beranda .adm-dash-sub { font-size: 15px; line-height: 1.4; color: var(--ob-ink2); margin: 4px 0 20px; }
+  .ob-beranda .bd-kartu, .ob-beranda .ob-hero { background: #FFFFFF; border: 0; border-radius: 20px; box-shadow: var(--ob-kartu); padding: 20px 16px 16px; margin: 0 0 16px; }
+  .ob-beranda .bd-judul { font-size: 20px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; margin: 0 0 4px; }
+  .ob-beranda .ob-catatan, .ob-beranda .bd-catatan { font-size: 13px; line-height: 1.45; color: var(--ob-ink2); }
+  .ob-beranda .ob-label { font-size: 15px; color: var(--ob-ink); }
+  .ob-beranda .ob-sub { font-size: 15px; font-weight: 600; margin: 20px 0 4px; }
+  .ob-beranda .ob-gagal { margin: 0 0 16px; }
+  /* Hero */
+  .ob-beranda .ob-hero-atas { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ob-beranda .ob-hero-label { font-size: 15px; font-weight: 600; color: var(--ob-ink2); letter-spacing: 0; }
+  .ob-hero-rentang { margin: 2px 0 0; font-size: 13px; color: var(--ob-ink2); }
+  .ob-info-btn { width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--ob-fill); color: var(--ob-ink2); font: italic 700 14px/1 Georgia, serif; cursor: pointer; position: relative; }
+  .ob-info-btn::after { content: ""; position: absolute; inset: -8px; }
+  .ob-info-btn[aria-expanded="true"] { background: var(--ob-accent-bg); color: var(--ob-accent-ink); }
+  .ob-info-isi { margin: 10px 0 0; padding: 12px; border-radius: 12px; background: var(--ob-fill); font-size: 13px; line-height: 1.5; color: var(--ob-ink2); }
+  .ob-info-isi[hidden] { display: none; }
+  .ob-beranda .ob-hero-angka { display: block; font-size: clamp(40px, 12vw, 56px); font-weight: 700; line-height: 1.04; letter-spacing: -.03em; margin: 12px 0 6px; color: var(--ob-ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .ob-rp { font-size: .5em; font-weight: 600; color: var(--ob-ink2); letter-spacing: 0; margin-right: .12em; vertical-align: .38em; }
+  .ob-beranda .ob-hero-banding { margin: 0 0 4px; font-size: 15px; font-weight: 500; line-height: 1.4; color: var(--ob-ink2); }
+  .ob-beranda .ob-hero-banding.naik { color: var(--ob-ok); } .ob-beranda .ob-hero-banding.turun { color: var(--ob-bad); }
+  /* Grafik tren */
+  .ob-tren { margin: 14px 0 6px; }
+  .ob-tren[hidden] { display: none; }
+  .ob-tren-gambar svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .ob-tren-sumbu { display: flex; justify-content: space-between; margin-top: 2px; font-size: 13px; color: var(--ob-ink2); }
+  .ob-tren-legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 13px; color: var(--ob-ink2); }
+  .ob-tren-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .ob-tren-legenda i { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--ob-accent); border-radius: 2px; }
+  .ob-tren-legenda i.lalu { border-top: 2px dashed #C7C7CC; } .ob-tren-legenda i.tgt { border-top: 2px dashed var(--ob-accent); opacity: .6; }
+  .ob-tren-garis { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .ob-gerak .ob-tren-garis { animation: ob-gambar .8s cubic-bezier(.2, .7, .2, 1) both; }
+  @keyframes ob-gambar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  /* Rincian: daftar bersekat */
+  .ob-beranda .ob-hero-rinci { display: block; margin: 12px -16px 0; border-top: .5px solid var(--ob-line); }
+  .ob-beranda .ob-hero-rinci > div { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: none; border: 0; border-radius: 0; position: relative; min-height: 52px; }
+  .ob-beranda .ob-hero-rinci > div + div::before { content: ""; position: absolute; left: 16px; right: 0; top: 0; border-top: .5px solid var(--ob-line); }
+  .ob-baris-k { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .ob-beranda .ob-hero-rinci small { font-size: 13px; color: var(--ob-ink2); }
+  .ob-beranda .ob-hero-rinci b { font-size: 17px; font-weight: 600; text-align: right; }
+  /* Target dan bonus */
+  .ob-beranda .ob-target { margin: 0 -16px; border-top: .5px solid var(--ob-line); padding: 12px 16px 0; }
+  .ob-beranda .ob-progres-atas { font-size: 15px; color: var(--ob-ink); }
+  .ob-beranda .ob-batang { height: 8px; background: var(--ob-fill); }
+  .ob-beranda .ob-laju { font-size: 15px; }
+  .ob-beranda .ob-tautan { text-decoration: none; font-size: 15px; font-weight: 600; color: var(--ob-accent-ink); min-height: 44px; }
+  .ob-beranda .ob-kosong-target { background: none; padding: 0; font-size: 15px; color: var(--ob-ink); min-height: 52px; }
+  .ob-tint { min-height: 44px; border: 0; border-radius: 999px; padding: 0 18px; background: var(--ob-accent-bg); color: var(--ob-accent-ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .ob-tint:active { opacity: .7; }
+  .ob-cincin-baris { display: flex; align-items: center; gap: 14px; padding: 8px 0 12px; }
+  .ob-cincin-baris + .ob-progres { margin-top: 4px; }
+  .ob-cincin { position: relative; width: 64px; height: 64px; flex-shrink: 0; }
+  .ob-cincin svg { width: 64px; height: 64px; transform: rotate(-90deg); }
+  .ob-cincin circle { fill: none; stroke-width: 8; stroke-linecap: round; }
+  .ob-cincin .ob-c-latar { stroke: var(--ob-accent-bg); } .ob-cincin .ob-c-isi { stroke: var(--ob-accent); transition: stroke-dashoffset .8s cubic-bezier(.2, .7, .2, 1); } .ob-cincin .ob-c-isi.ok { stroke: var(--ob-ok); }
+  .ob-cincin b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--ob-ink); font-variant-numeric: tabular-nums; }
+  .ob-cincin-teks { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .ob-cincin-teks strong { font-size: 17px; font-weight: 600; }
+  .ob-cincin-teks span { font-size: 15px; color: var(--ob-ink); font-variant-numeric: tabular-nums; }
+  .ob-cincin-teks small { font-size: 13px; color: var(--ob-ink2); }
+  .ob-beranda .ob-target-form { border: 0; background: var(--ob-fill); border-radius: 14px; margin: 12px 0 0; }
+  .ob-beranda .ob-target-form label { font-size: 13px; color: var(--ob-ink2); }
+  .ob-beranda .ob-tombol { background: var(--ob-accent); border-radius: 999px; font-size: 15px; }
+  .ob-beranda .ob-tombol-dua { border: 0; background: var(--ob-fill); border-radius: 999px; font-size: 15px; }
+  /* Perlu perhatian: daftar bersekat, seluruh baris dapat diketuk */
+  .ob-beranda .ob-grup { margin: 8px -16px -8px; }
+  .ob-beranda .ob-grup > .ob-skel { margin: 16px 16px; }
+  .ob-beranda .ob-perhatian { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 16px; border: 0; background: none; font: inherit; font-size: 16px; text-align: left; color: var(--ob-ink); text-decoration: none; position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ob-beranda .ob-perhatian + .ob-perhatian::before { content: ""; position: absolute; left: 37px; right: 0; top: 0; border-top: .5px solid var(--ob-line); }
+  .ob-beranda .ob-perhatian:active { background: rgba(60, 60, 67, .06); }
+  .ob-beranda .ob-perhatian .ob-p-titik { width: 10px; height: 10px; }
+  .ob-beranda .ob-perhatian .ob-p-teks { font-size: 16px; line-height: 1.35; padding: 10px 0; }
+  .ob-beranda .ob-perhatian .ob-p-n, .ob-beranda .ob-perhatian.tinggi .ob-p-n, .ob-beranda .ob-perhatian.sedang .ob-p-n { background: none; padding: 0; min-width: 0; font-size: 16px; font-weight: 500; color: var(--ob-ink2); font-variant-numeric: tabular-nums; }
+  .ob-beranda .ob-perhatian.tinggi .ob-p-n { color: var(--ob-bad); }
+  .ob-beranda .ob-perhatian .ob-p-panah { font-size: 24px; line-height: 1; color: #C7C7CC; margin-left: -4px; }
+  .ob-beranda .ob-aman { margin: 8px 16px 8px; }
+  /* Tipografi isi kartu: angka 600, keterangan 13px */
+  .ob-beranda .ob-stat3 > div, .ob-beranda .ob-kotak > div, .ob-beranda .ob-iklan > div { background: var(--ob-fill); border-radius: 14px; padding: 12px; }
+  .ob-beranda .ob-stat3 b, .ob-beranda .ob-kotak b, .ob-beranda .ob-iklan b { font-size: 26px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .ob-beranda .ob-stat3 small, .ob-beranda .ob-kotak span, .ob-beranda .ob-iklan span { font-size: 13px; line-height: 1.35; color: var(--ob-ink2); }
+  .ob-beranda .ob-kotak span, .ob-beranda .ob-iklan span { color: var(--ob-ink2); }
+  .ob-beranda .ob-tabel { font-size: 15px; }
+  .ob-beranda .ob-tabel th { font-size: 13px; font-weight: 500; color: var(--ob-ink2); border-bottom: .5px solid var(--ob-line); padding: 8px 10px 8px 0; }
+  .ob-beranda .ob-tabel td { padding: 12px 10px 12px 0; border-bottom: .5px solid var(--ob-line); font-weight: 400; }
+  .ob-beranda .ob-tabel td:first-child { font-weight: 600; }
+  .ob-beranda .ob-merah, .ob-beranda .ob-tabel td.ob-merah { color: var(--ob-bad); font-weight: 600; } .ob-beranda .ob-hijau, .ob-beranda .ob-tabel td.ob-hijau { color: var(--ob-ok); font-weight: 600; }
+  .ob-beranda .ob-tim { font-size: 15px; border-top: .5px solid var(--ob-line); } .ob-beranda .ob-tim small { font-size: 13px; }
+  .ob-beranda .ob-tautan-blok { min-height: 44px; display: inline-flex; align-items: center; font-size: 15px; font-weight: 600; color: var(--ob-accent-ink); }
+  /* Memuat: kerangka berdenyut, bukan teks "Memuat…" */
+  .ob-skel { display: block; border-radius: 8px; background: linear-gradient(90deg, #F2F2F7 25%, #E5E5EA 37%, #F2F2F7 63%); background-size: 400% 100%; animation: ob-kilau 1.4s ease infinite; }
+  @keyframes ob-kilau { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+  .ob-muat .ob-hero-angka { color: transparent; width: min(280px, 72%); height: 52px; border-radius: 12px; background: linear-gradient(90deg, #F2F2F7 25%, #E5E5EA 37%, #F2F2F7 63%); background-size: 400% 100%; animation: ob-kilau 1.4s ease infinite; }
+  .ob-muat .ob-hero-rinci b, .ob-muat .ob-stat3 b { color: transparent; border-radius: 6px; background: #F2F2F7; }
+  @media (prefers-reduced-motion: reduce) { .ob-skel, .ob-muat .ob-hero-angka { animation: none; } .ob-cincin .ob-c-isi { transition: none; } .ob-tren-garis { animation: none !important; } }
+  @media (min-width: 900px) { .ob-beranda .bd-kartu, .ob-beranda .ob-hero { padding: 24px 20px 20px; } .ob-beranda .ob-grup, .ob-beranda .ob-hero-rinci, .ob-beranda .ob-target { margin-left: -20px; margin-right: -20px; } .ob-beranda .ob-perhatian, .ob-beranda .ob-hero-rinci > div { padding-left: 20px; padding-right: 20px; } .ob-beranda .ob-target { padding-left: 20px; padding-right: 20px; } .ob-beranda .ob-perhatian + .ob-perhatian::before { left: 41px; } .ob-beranda .ob-hero-rinci > div + div::before { left: 20px; } }
+  /* Bilah atas: kaca buram, Keluar jadi tombol sekunder */
+  .adm-topbar { background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: .5px solid rgba(60, 60, 67, .16); }
+  .adm-keluar#admKeluar { background: transparent; border-color: transparent; color: #6E6E73; font-weight: 500; }
+  .adm-keluar#admKeluar:hover { background: rgba(60, 60, 67, .08); }
   /* Tampilan HP */
   @media (max-width: 899px) {
   .bd-wrap { padding-left: 16px; padding-right: 16px; }
@@ -1832,17 +1936,27 @@
     <div class="sw-banner" id="admLihatBanner" hidden><span id="admLihatTeks"></span><button type="button" id="admLihatKembali">Kembali ke Owner</button></div>
     <div class="adm-kerangka" id="admKerangka">Memuat halaman admin…</div>
     <section class="adm-view" data-view="dashboard" hidden>
-      <div class="adm-dash-wrap bd-wrap ob-beranda" id="obBeranda">
+      <div class="adm-dash-wrap bd-wrap ob-beranda ob-muat" id="obBeranda">
         <h1 class="adm-dash-judul">Beranda</h1>
         <p class="adm-dash-sub" id="obSub">Pantauan usaha bulan ini</p>
         <p class="ob-gagal" id="obGagal" hidden>Data beranda belum bisa dimuat. Coba muat ulang halaman.</p>
         <section class="ob-hero" aria-labelledby="obJudulHero">
-          <div class="ob-hero-atas"><h2 class="ob-hero-label" id="obJudulHero">Omset siklus ini</h2><span class="ob-hero-rentang" id="obSiklusRentang"></span></div>
+          <div class="ob-hero-atas">
+            <h2 class="ob-hero-label" id="obJudulHero">Omset siklus ini</h2>
+            <button type="button" class="ob-info-btn" id="obInfoBtn" aria-expanded="false" aria-controls="obUangCatatan" aria-label="Dari mana angka omset ini">i</button>
+          </div>
+          <p class="ob-hero-rentang" id="obSiklusRentang"></p>
+          <div class="ob-info-isi" id="obUangCatatan" hidden></div>
           <b class="ob-hero-angka" id="obOmset">—</b>
           <p class="ob-hero-banding" id="obOmsetBanding"></p>
+          <div class="ob-tren" id="obTrenWadah" hidden>
+            <div class="ob-tren-gambar" id="obTren" role="img" aria-label="Grafik omset kumulatif"></div>
+            <div class="ob-tren-sumbu"><span id="obTrenMulai"></span><span id="obTrenAkhir"></span></div>
+            <div class="ob-tren-legenda" id="obTrenLegenda"></div>
+          </div>
           <div class="ob-hero-rinci">
-            <div><span class="ob-label">Deal Maker · peserta baru</span><b id="obOmsetBaru">—</b><small id="obClosingBaru"></small></div>
-            <div><span class="ob-label">Daftar ulang</span><b id="obOmsetDu">—</b><small id="obClosingDu"></small></div>
+            <div><span class="ob-baris-k"><span class="ob-label">Peserta baru (Deal Maker)</span><small id="obClosingBaru"></small></span><b id="obOmsetBaru">—</b></div>
+            <div><span class="ob-baris-k"><span class="ob-label">Daftar ulang</span><small id="obClosingDu"></small></span><b id="obOmsetDu">—</b></div>
           </div>
           <div class="ob-target" id="obTarget"></div>
           <form class="ob-target-form" id="obTargetForm" hidden>
@@ -1852,12 +1966,11 @@
             <p class="ob-target-pesan" id="obTargetPesan" role="status"></p>
             <div class="ob-target-aksi"><button type="button" class="ob-tombol-dua" id="obTargetBatal">Batal</button><button type="submit" class="ob-tombol" id="obTargetSimpan">Simpan target</button></div>
           </form>
-          <p class="ob-catatan" id="obUangCatatan"></p>
         </section>
         <section class="bd-kartu ob-kartu" aria-labelledby="obJudulTunggu">
           <h2 class="bd-judul" id="obJudulTunggu">Perlu perhatian</h2>
-          <p class="ob-catatan" style="margin:0 0 6px">Hanya yang menyimpang. Urut dari yang paling mendesak.</p>
-          <div id="obTunggu"><p class="bd-kosong">Memuat…</p></div>
+          <p class="ob-catatan" style="margin:0">Hanya yang menyimpang, urut dari yang paling mendesak.</p>
+          <div class="ob-grup" id="obTunggu"><span class="ob-skel" style="height:16px;width:72%"></span><span class="ob-skel" style="height:16px;width:58%"></span><span class="ob-skel" style="height:16px;width:66%"></span></div>
         </section>
         <section class="bd-kartu ob-kartu" aria-labelledby="obJudulJual">
           <h2 class="bd-judul" id="obJudulJual">Penjualan siklus ini</h2>
@@ -2785,7 +2898,8 @@
     sb.rpc('admin_daftar_isu', { p_status: ISU.status }).then(function (r) {
       if (r.error || !r.data) { isuPesan('Daftar masalah belum bisa dimuat.'); return; }
       ISU.daftar = r.data.daftar || []; ISU.hitung = r.data.hitung || {};
-      isuLencana(Number(ISU.hitung.terbuka || 0));
+      /* Lencana = yang perlu diperbaiki (sama dengan 'Perlu perhatian' di Beranda); peringatan ringan tidak ikut dihitung. */
+      if (ISU.status === 'terbuka') isuLencana(Number(ISU.hitung.perlu_diperbaiki != null ? ISU.hitung.perlu_diperbaiki : ISU.hitung.terbuka || 0));
       gambarIsu();
     }).catch(function () { isuPesan('Daftar masalah belum bisa dimuat.'); });
   }
@@ -6343,26 +6457,50 @@
   var OB_KANAL = { iklan: 'Iklan Meta', website: 'Website', chat: 'WhatsApp langsung', admin: 'Input admin', lainnya: 'Lainnya' };
   function obRentang(sk) { return obTgl(sk.mulai) + ' – ' + obTgl(sk.akhir) + ' ' + String(sk.akhir).slice(0, 4); }
   function obIsi(id, teks) { var e = document.getElementById(id); if (e) e.textContent = teks; }
+  var OB_GERAK = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var OB_SUDAH = false;
+  if (OB_GERAK) document.documentElement.classList.add('ob-gerak');
+  function obTulisRp(el, n) {
+    el.textContent = '';
+    var rp = document.createElement('span'); rp.className = 'ob-rp'; rp.textContent = 'Rp';
+    el.appendChild(rp); el.appendChild(document.createTextNode((Number(n) || 0).toLocaleString('id-ID')));
+  }
+  /* Angka naik dari 0 ke nilai akhir (~450 ms) hanya pada pemuatan pertama; mati bila pengguna memilih kurangi gerakan. */
+  function obHitung(el, nilai, tulis) {
+    if (!OB_GERAK || OB_SUDAH || !window.requestAnimationFrame || document.hidden || !nilai) { tulis(el, nilai); return; }
+    var t0 = null, dur = 450;
+    function langkah(t) {
+      if (t0 === null) t0 = t;
+      var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      tulis(el, Math.round(nilai * e));
+      if (p < 1) window.requestAnimationFrame(langkah);
+    }
+    window.requestAnimationFrame(langkah);
+    setTimeout(function () { tulis(el, nilai); }, dur + 150);
+  }
   function renderOwnerBeranda(d) {
     var sk = d.siklus || {}, u = d.uang || {}, ini = u.ini || {}, sd = u.lalu_sd || {}, lalu = u.lalu || {}, cr = d.corong || {};
     obIsi('obSub', 'Siklus ' + obRentang(sk) + ' · hari ke-' + sk.hari_ke + ' dari ' + sk.hari_total);
 
     /* 1. Omset siklus (paling penting, paling atas) */
-    obIsi('obSiklusRentang', 'hari ke-' + sk.hari_ke + ' dari ' + sk.hari_total + ' · sisa ' + (sk.hari_total - sk.hari_ke) + ' hari');
-    obIsi('obOmset', obRpPenuh(ini.omset));
+    document.getElementById('obBeranda').classList.remove('ob-muat');
+    obIsi('obSiklusRentang', obRentang(sk) + ' · hari ke-' + sk.hari_ke + ' dari ' + sk.hari_total + ' · sisa ' + (sk.hari_total - sk.hari_ke) + ' hari');
+    obHitung(document.getElementById('obOmset'), Number(ini.omset) || 0, obTulisRp);
     var bd = document.getElementById('obOmsetBanding');
-    bd.textContent = obBanding(ini.omset, sd.omset, obRp);
-    bd.className = 'ob-hero-banding' + (Number(ini.omset) > Number(sd.omset) && sd.omset ? ' naik' : (Number(ini.omset) < Number(sd.omset) ? ' turun' : ''));
+    var naik = Number(ini.omset) > Number(sd.omset) && sd.omset, turun = Number(ini.omset) < Number(sd.omset);
+    bd.textContent = (naik ? '↑ ' : (turun ? '↓ ' : '')) + obBanding(ini.omset, sd.omset, obRp);
+    bd.className = 'ob-hero-banding' + (naik ? ' naik' : (turun ? ' turun' : ''));
     obIsi('obOmsetBaru', obRpPenuh(ini.omset_baru));
     obIsi('obClosingBaru', (ini.closing_baru || 0) + ' closing');
-    obIsi('obOmsetDu', obRpPenuh(ini.omset_du));
-    obIsi('obClosingDu', ini.closing_du ? ini.closing_du + ' daftar ulang' : 'Belum ada daftar ulang tercatat');
+    obIsi('obOmsetDu', Number(ini.omset_du) ? obRpPenuh(ini.omset_du) : 'Rp0');
+    obIsi('obClosingDu', ini.closing_du ? ini.closing_du + ' daftar ulang' : 'Belum ada yang tercatat');
     var cat = [];
     cat.push('Siklus lalu penuh: ' + obRpPenuh(lalu.omset) + ' dari ' + (lalu.closing || 0) + ' closing.');
     if (u.closing_terakhir) cat.push('Closing terakhir tercatat ' + obTgl(u.closing_terakhir) + '.');
     cat.push('Siklus dihitung tanggal 10 sampai 9 bulan berikutnya. Sumber: log closing Deal Maker (peserta baru dan lama) ditambah pembayaran lunas di website yang belum ada di log.');
     obIsi('obUangCatatan', cat.join(' '));
     renderTarget(d);
+    OB_SUDAH = true;
 
     /* 2. Perlu perhatian: hanya yang menyimpang */
     var t = document.getElementById('obTunggu'); t.textContent = '';
@@ -6371,12 +6509,19 @@
       var aman = obEl('div', 'ob-aman'); aman.appendChild(obEl('span', '', '✓')); aman.appendChild(obEl('span', '', 'Tidak ada yang perlu perhatian Bapak saat ini.')); t.appendChild(aman);
     } else {
       daftar.forEach(function (m) {
-        var a = obEl(m.tautan ? 'a' : 'div', 'ob-perhatian ' + (m.tingkat || 'rendah'));
+        var a = obEl(m.tautan ? 'a' : 'button', 'ob-perhatian ' + (m.tingkat || 'rendah'));
         if (m.tautan) a.href = m.tautan;
+        else {
+          a.type = 'button';
+          a.addEventListener('click', function () {
+            var tujuan = document.getElementById('obJudulJual');
+            if (tujuan) tujuan.scrollIntoView({ behavior: OB_GERAK ? 'smooth' : 'auto', block: 'start' });
+          });
+        }
         a.appendChild(obEl('span', 'ob-p-titik')).setAttribute('aria-hidden', 'true');
         a.appendChild(obEl('span', 'ob-p-teks', m.label));
         a.appendChild(obEl('b', 'ob-p-n', m.n));
-        if (m.tautan) a.appendChild(obEl('span', 'ob-p-panah', '›')).setAttribute('aria-hidden', 'true');
+        a.appendChild(obEl('span', 'ob-p-panah', '›')).setAttribute('aria-hidden', 'true');
         t.appendChild(a);
       });
     }
@@ -6463,7 +6608,7 @@
     var omset = Number(ini.omset) || 0, closing = Number(ini.closing) || 0;
     if (!tg) {
       var k = obEl('div', 'ob-kosong-target'); k.appendChild(obEl('span', '', 'Target omset siklus ini belum diatur.'));
-      var b = obEl('button', 'ob-tautan', 'Atur target'); b.type = 'button'; b.addEventListener('click', bukaFormTarget); k.appendChild(b);
+      var b = obEl('button', 'ob-tint', 'Atur target'); b.type = 'button'; b.addEventListener('click', bukaFormTarget); k.appendChild(b);
       wadah.appendChild(k);
     } else {
       wadah.appendChild(obBatang('Target omset', omset, Number(tg.omset), obRp, waktu));
@@ -6478,7 +6623,70 @@
       var ubah = obEl('button', 'ob-tautan', 'Ubah target'); ubah.type = 'button'; ubah.addEventListener('click', bukaFormTarget); wadah.appendChild(ubah);
     }
     var bonus = Number(u.target_bonus_baru) || 0;
-    if (bonus) wadah.appendChild(obBatang('Omset peserta baru vs target bonus', Number(ini.omset_baru) || 0, bonus, obRp, waktu));
+    if (bonus) wadah.appendChild(obCincin(Number(ini.omset_baru) || 0, bonus));
+  }
+  /* Cincin kemajuan (gaya Activity Rings): omset peserta baru terhadap target bonus. */
+  function obSvg(nama, attr) {
+    var e = document.createElementNS('http://www.w3.org/2000/svg', nama);
+    Object.keys(attr || {}).forEach(function (k) { e.setAttribute(k, attr[k]); });
+    return e;
+  }
+  function obCincin(kini, target) {
+    var pct = Math.min(100, Math.round(kini / target * 100)), r = 26, keliling = 2 * Math.PI * r;
+    var baris = obEl('div', 'ob-cincin-baris'), c = obEl('div', 'ob-cincin');
+    var svg = obSvg('svg', { viewBox: '0 0 64 64', 'aria-hidden': 'true' });
+    svg.appendChild(obSvg('circle', { class: 'ob-c-latar', cx: 32, cy: 32, r: r }));
+    var isi = obSvg('circle', { class: 'ob-c-isi' + (pct >= 100 ? ' ok' : ''), cx: 32, cy: 32, r: r, 'stroke-dasharray': keliling.toFixed(2), 'stroke-dashoffset': (OB_GERAK && !OB_SUDAH) ? keliling.toFixed(2) : (keliling * (1 - pct / 100)).toFixed(2) });
+    svg.appendChild(isi); c.appendChild(svg); c.appendChild(obEl('b', '', pct + '%')); baris.appendChild(c);
+    if (OB_GERAK && !OB_SUDAH) window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { isi.setAttribute('stroke-dashoffset', (keliling * (1 - pct / 100)).toFixed(2)); }); });
+    var t = obEl('div', 'ob-cincin-teks');
+    t.appendChild(obEl('strong', '', 'Target bonus Deal Maker'));
+    t.appendChild(obEl('span', '', obRp(kini) + ' dari ' + obRp(target)));
+    t.appendChild(obEl('small', '', kini >= target ? 'Target omset peserta baru tercapai.' : 'Kurang ' + obRp(target - kini) + ' untuk omset peserta baru.'));
+    baris.appendChild(t);
+    return baris;
+  }
+  /* Grafik omset kumulatif: garis siklus ini (emas) dan bayangan siklus lalu pada hari yang sama (abu putus-putus). */
+  var OB_TREN_ARGS = null, OB_TREN_LEBAR = 0;
+  window.addEventListener('resize', function () {
+    var b = document.getElementById('obTren');
+    if (OB_TREN_ARGS && b && b.clientWidth && Math.abs(b.clientWidth - OB_TREN_LEBAR) > 8) { OB_TREN_LEBAR = b.clientWidth; obGambarTren.apply(null, OB_TREN_ARGS); }
+  });
+  function obGambarTren(t, sk, tg) {
+    var wadah = document.getElementById('obTrenWadah'), box = document.getElementById('obTren');
+    if (!wadah || !box) return;
+    var ini = (t && t.ini) || [], lalu = (t && t.lalu) || [], K = ini.length, N = Math.max(sk.hari_total || 0, K, 2);
+    if (!K) { wadah.hidden = true; return; }
+    wadah.hidden = false;
+    var laluK = lalu.slice(0, K), W = Math.max(240, Math.round(box.clientWidth || 320)), H = 132, x0 = 8, x1 = W - 8, yb = 120, yt = 12;
+    OB_TREN_ARGS = [t, sk, tg];
+    var atas = Math.max(Number(ini[K - 1]) || 0, Number(laluK[laluK.length - 1]) || 0, tg ? Number(tg.omset) || 0 : 0, 1) * 1.1;
+    function X(i) { return x0 + i / (N - 1) * (x1 - x0); }
+    function Y(v) { return yb - (Number(v) || 0) / atas * (yb - yt); }
+    function lintasan(arr) { return arr.map(function (v, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); }).join(' '); }
+    box.textContent = '';
+    var svg = obSvg('svg', { viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', focusable: 'false' });
+    var defs = obSvg('defs'), g = obSvg('linearGradient', { id: 'obGrad', x1: 0, y1: 0, x2: 0, y2: 1 });
+    g.appendChild(obSvg('stop', { offset: '0%', 'stop-color': '#A9801F', 'stop-opacity': '.22' }));
+    g.appendChild(obSvg('stop', { offset: '100%', 'stop-color': '#A9801F', 'stop-opacity': '0' }));
+    defs.appendChild(g); svg.appendChild(defs);
+    svg.appendChild(obSvg('line', { x1: x0, x2: x1, y1: yb, y2: yb, stroke: 'rgba(60,60,67,.16)', 'stroke-width': .75 }));
+    if (tg && Number(tg.omset) && Y(tg.omset) >= yt) svg.appendChild(obSvg('line', { x1: x0, x2: x1, y1: Y(tg.omset), y2: Y(tg.omset), stroke: '#A9801F', 'stroke-opacity': .55, 'stroke-width': 1.25, 'stroke-dasharray': '4 4' }));
+    if (laluK.length > 1) svg.appendChild(obSvg('path', { d: lintasan(laluK), fill: 'none', stroke: '#C7C7CC', 'stroke-width': 2, 'stroke-dasharray': '3 4', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    if (K > 1) {
+      svg.appendChild(obSvg('path', { d: lintasan(ini) + ' L' + X(K - 1).toFixed(1) + ' ' + yb + ' L' + X(0).toFixed(1) + ' ' + yb + ' Z', fill: 'url(#obGrad)', stroke: 'none' }));
+      svg.appendChild(obSvg('path', { class: 'ob-tren-garis', pathLength: 1, d: lintasan(ini), fill: 'none', stroke: '#A9801F', 'stroke-width': 2.75, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    }
+    svg.appendChild(obSvg('circle', { cx: X(K - 1).toFixed(1), cy: Y(ini[K - 1]).toFixed(1), r: 5, fill: '#A9801F', stroke: '#FFFFFF', 'stroke-width': 2.5 }));
+    box.appendChild(svg);
+    box.setAttribute('aria-label', 'Grafik omset kumulatif siklus ini ' + obRp(ini[K - 1]) + (laluK.length ? ', siklus lalu pada hari yang sama ' + obRp(laluK[laluK.length - 1]) : ''));
+    obIsi('obTrenMulai', obTgl(sk.mulai)); obIsi('obTrenAkhir', obTgl(sk.akhir));
+    var lg = document.getElementById('obTrenLegenda'); lg.textContent = '';
+    [['', 'Siklus ini'], ['lalu', 'Siklus lalu']].concat(tg && Number(tg.omset) ? [['tgt', 'Target']] : []).forEach(function (x) {
+      var sp = obEl('span'); sp.appendChild(obEl('i', x[0])); sp.appendChild(document.createTextNode(x[1])); lg.appendChild(sp);
+    });
+    wadah.hidden = false;
+    OB_TREN_LEBAR = box.clientWidth;
   }
   function bukaFormTarget() {
     var f = document.getElementById('obTargetForm'), tg = OB_DATA && OB_DATA.uang && OB_DATA.uang.target;
@@ -6488,6 +6696,11 @@
     document.getElementById('obTargetPesan').textContent = '';
     f.hidden = false; document.getElementById('obTargetOmset').focus();
   }
+  (function pasangInfo() {
+    var b = document.getElementById('obInfoBtn'), isi = document.getElementById('obUangCatatan');
+    if (!b || !isi) return;
+    b.addEventListener('click', function () { var buka = isi.hidden; isi.hidden = !buka; b.setAttribute('aria-expanded', buka ? 'true' : 'false'); });
+  })();
   (function pasangFormTarget() {
     var f = document.getElementById('obTargetForm'); if (!f) return;
     var inOmset = document.getElementById('obTargetOmset');
@@ -6578,12 +6791,15 @@
     if (!window.MTO_ADMIN || window.MTO_ADMIN.peran !== 'owner') return;
     muatRotasi();
     muatAdminOnline();
+    function gagal() { var g = document.getElementById('obGagal'); if (g) g.hidden = false; document.getElementById('obBeranda').classList.remove('ob-muat'); var tg = document.getElementById('obTunggu'); if (tg && tg.querySelector('.ob-skel')) tg.textContent = ''; }
+    var tren = sb.rpc('owner_beranda_tren').then(function (r) { return r.error ? null : r.data; }, function () { return null; });
     sb.rpc('owner_beranda').then(function (r) {
       var g = document.getElementById('obGagal');
-      if (r.error || !r.data) { if (g) g.hidden = false; return; }
+      if (r.error || !r.data) { gagal(); return; }
       if (g) g.hidden = true;
-      try { renderOwnerBeranda(r.data); } catch (e) { console.error('Beranda owner gagal ditampilkan', e); if (g) g.hidden = false; }
-    }).catch(function () { var g = document.getElementById('obGagal'); if (g) g.hidden = false; });
+      try { renderOwnerBeranda(r.data); } catch (e) { console.error('Beranda owner gagal ditampilkan', e); gagal(); return; }
+      tren.then(function (t) { try { obGambarTren(t, r.data.siklus || {}, (r.data.uang || {}).target); } catch (e) { console.error('Grafik tren gagal', e); } });
+    }).catch(gagal);
   }
   function muatDashboard() {
     muatOwnerBeranda();
