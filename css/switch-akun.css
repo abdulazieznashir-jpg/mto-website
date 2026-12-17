@@ -51,3 +51,5 @@
 @media (max-width: 640px) { body.sw-terbuka .adm-bottomnav { display: none !important; } body.sw-terbuka { overflow: hidden; } }
 /* Tombol panel di header pindah ke menu bila menu pindah tampilan tersedia */
 body.sw-ada .adm-topbar-aksi > .adm-hrd { display: none !important; }
+/* backdrop-filter pada bilah atas membuat bilah itu jadi 'induk' elemen fixed (menu dan latar terkurung di bilah, item tak bisa diklik). Saat menu terbuka, matikan efek kacanya. */
+body.sw-terbuka .adm-topbar, body.sw-terbuka .pf-top, body.sw-terbuka .hp-kepala { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
