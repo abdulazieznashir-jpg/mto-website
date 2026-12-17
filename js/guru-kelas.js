@@ -977,14 +977,6 @@
     sb = client; LIHAT = (opsi && opsi.lihat) || '';
     wadah = document.getElementById('gkApp');
     if (!wadah) return;
-    /* Pengajar yang juga HRD (mis. Ustadz Fauzan): tautan ke panel HRD. Akses sebenarnya diperiksa database (hrd_izin). */
-    if (!LIHAT && !document.getElementById('gkHrdLink') && sb && sb.rpc) {
-      sb.rpc('hrd_izin').then(function (r) {
-        if (!r || r.error || r.data !== true || document.getElementById('gkHrdLink')) return;
-        var a = document.createElement('a'); a.id = 'gkHrdLink'; a.className = 'mr-btn gk-hrd-link'; a.href = 'hrd.html'; a.textContent = 'Buka panel HRD (pelamar kerja)';
-        wadah.parentNode.insertBefore(a, wadah);
-      }, function () { /* abaikan */ });
-    }
     if (!wadah.dataset.ikat) {
       wadah.dataset.ikat = '1';
       wadah.addEventListener('click', function (e) {

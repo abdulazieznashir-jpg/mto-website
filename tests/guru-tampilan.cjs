@@ -37,6 +37,8 @@ const DATA = {
     sesi: [{ hari: 1, jam: '05:30', menit: 30, nama: 'ARFIKA', kelas: 'platinum', peserta_email: 'a@x.id' }, { hari: 1, jam: '06:10', menit: 10, nama: 'AZRA NUR', kelas: 'silver', peserta_email: 'b@x.id' }],
     menunggu: [], log: []
   },
+  profil_pengajar_saya: { is_pengajar: true, nama: 'Ustadz Fauzan' },
+  akses_saya: [{ kunci: 'guru', label: 'Pengajar', url: 'profil.html' }, { kunci: 'hrd', label: 'HRD', url: 'hrd.html' }],
   guru_mukafaah: {
     skema: 'lama', tarif: [{ kelas: 'silver', jadwal: 'weekday', tipe: 'PB', tarif: 30000 }, { kelas: 'platinum', jadwal: 'weekday', tipe: 'PL', tarif: 200000 }],
     periode: [{ periode: 'P77', gelombang: 'G1', mulai: '2026-11-12', berakhir: '2026-12-10', cair: '2026-12-11', berjalan: false, total: 1120000, bayar: { status: 'lunas', dibayar_tgl: '2026-12-11' },
