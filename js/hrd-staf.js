@@ -233,6 +233,8 @@
         }
       }).then(function () {
         if (ST.bukanStaf) return;
+        window.MTO_LIHAT_SEBAGAI = function () { return ST.lihat; };
+        window.MTO_ADMIN = { sb: sb, peran: 'hrd' };   // dipakai js/kesepakatan.js (kartu kontrak kerja sama)
         pasangTab();
         $('hpHariIni').hidden = false;
         return segarkan().then(function () {

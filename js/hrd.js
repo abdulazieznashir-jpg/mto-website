@@ -87,7 +87,6 @@
       $('hrdIsi').hidden = false;
       tampil();
     });
-    cekKesepakatan();
   }
 
   // Kesepakatan kerja yang menunggu diisi: tampilkan pengingat yang membuka halaman Tugas di admin.
