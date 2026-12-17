@@ -4994,7 +4994,11 @@
     art.appendChild(jadwal);
     var aksi = pkEl('div', 'hqv-aksi');
     if (d.du_status === 'sudah') {
-      aksi.appendChild(pkEl('span', 'hqv-du-lencana hqv-du-sudah', 'Sudah daftar ulang'));
+      var tglDu = '';
+      if (d.du_tanggal) { var tdu = new Date(d.du_tanggal + 'T00:00:00'); if (!isNaN(tdu)) tglDu = ' · ' + tdu.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][tdu.getMonth()]; }
+      var lenc = pkEl('span', 'hqv-du-lencana hqv-du-sudah', 'Sudah daftar ulang' + tglDu);
+      if (d.du_sumber) lenc.title = 'Sumber: ' + d.du_sumber;
+      aksi.appendChild(lenc);
     } else {
       if (d.du_status === 'menunggu') aksi.appendChild(pkEl('span', 'hqv-du-lencana hqv-du-tunggu', 'Menunggu pembayaran'));
       var du = pkEl('button', 'hqv-aksi-btn hqv-aksi-utama', d.du_status === 'menunggu' ? 'Lihat invoice' : 'Daftar ulang');
