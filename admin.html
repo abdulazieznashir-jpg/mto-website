@@ -3123,18 +3123,20 @@
       var nBelum = 0, nSudah = 0;
       BELUM = {}; LUNAS = {};
       r.data.forEach(function (d) {
-        if (d.lunas_at) LUNAS[d.id] = true; else BELUM[d.id] = true;
+        /* Data impor sheet tanpa nominal tagihan (tanpa_tagihan) dibayar di luar sistem: dihitung sudah bayar, tanpa tombol konfirmasi */
+        var sudahBayar = !!(d.lunas_at || d.tanpa_tagihan);
+        if (sudahBayar) LUNAS[d.id] = true; else BELUM[d.id] = true;
         var li = document.createElement('li');
         var nama = document.createElement('span');
         nama.textContent = d.nama || '(tanpa nama)';
         var ket = document.createElement('small');
         li.appendChild(nama);
-        if (d.lunas_at) {
-          ket.textContent = d.gelombang || '';
+        if (sudahBayar) {
+          ket.textContent = (d.gelombang || '') + (!d.lunas_at ? (d.gelombang ? ' · ' : '') + 'data lama' : '');
           li.appendChild(ket);
           sudah.appendChild(li); nSudah++;
         } else {
-          ket.textContent = d.batas_bayar ? 'batas ' + new Date(d.batas_bayar).toLocaleDateString('id-ID') : '';
+          ket.textContent = d.total ? 'Rp ' + Number(d.total).toLocaleString('id-ID') : '';
           li.appendChild(ket);
           var tombol = document.createElement('button');
           tombol.type = 'button';
@@ -9070,7 +9072,7 @@
   window.MTO_TAMPIL_RUTE = tampilRute;
 })();
 </script>
-<script src="js/tugas-staf.js?v=20261217c"></script>
+<script src="js/tugas-staf.js?v=20261218a"></script>
 <script src="js/push.js?v=20261214a"></script>
 <script src="js/kesepakatan.js?v=20261217d"></script>
 </body>

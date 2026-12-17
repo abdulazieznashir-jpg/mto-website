@@ -141,7 +141,7 @@
     catch (e) { return ymd; }
   }
   var KODE_IZIN = { I: 'Izin', S: 'Sakit', C: 'Cuti' };
-  var JENIS_AJU = { izin: 'Izin', sakit: 'Sakit', cuti: 'Cuti', koreksi_masuk: 'Koreksi absen masuk', koreksi_pulang: 'Koreksi absen pulang', izin_sesi: 'Izin tidak hadir sesi', izin_telat: 'Izin terlambat' };
+  var JENIS_AJU = { izin: 'Izin', sakit: 'Sakit', cuti: 'Cuti', koreksi_masuk: 'Koreksi absen masuk', koreksi_pulang: 'Koreksi absen pulang', izin_sesi: 'Izin tidak hadir sesi', izin_telat: 'Izin terlambat', koreksi_sesi: 'Koreksi sesi lupa dimulai' };
   var STATUS_AJU = { menunggu: ['tunda', 'Menunggu'], disetujui: ['ok', 'Disetujui'], ditolak: ['hambat', 'Ditolak'], dibatalkan: ['lewat', 'Dibatalkan'] };
   /* Hari-hari dalam bulan (sampai hari ini) untuk satu staf: hadir / izin / libur / tidak absen. */
   function hariHari(b, s) {
@@ -591,6 +591,9 @@
         if (x.wajib === false && !x.status) { ket = 'Bukan jam paten'; kanan = '<span class="ts-chip ts-chip-kosong">Bukan jam paten</span>'; }
         else if (c2) { ket = x.status === 'alpa' ? 'Tidak diabsen dan tidak ada izin' : (x.status === 'izin' ? 'Tidak hadir dengan izin' : ''); kanan = '<span class="ts-chip ts-chip-' + c2[0] + '">' + esc(c2[1]) + '</span>'; }
         else { ket = 'Tidak diabsen'; kanan = '<span class="ts-chip ts-chip-hambat">Terlewat</span>'; }
+        /* Lupa menekan Mulai sesi: ajukan jam mulai yang benar (berlaku setelah disetujui Pembina). */
+        if (!x.masuk_at && x.status !== 'izin' && !(x.wajib === false && !x.status))
+          ket += ' · <button type="button" class="ts-tautan ts-tautan-tombol" data-ts-koreksi="koreksi_sesi" data-ts-tgl="' + esc(tgl) + '" data-ts-sesi="' + x.no + '">Lupa menekan Mulai? Ajukan koreksi</button>';
       }
       else { ket = 'Bisa dimulai 60 menit sebelumnya'; kanan = '<span class="ts-chip ts-chip-kosong">Mulai ' + esc(jamTitik(x.mulai)) + '</span>'; }
       if ((k === 'nanti' || k === 'buka') && x.wajib !== false && !x.izin_sesi && !x.izin_hari) {
@@ -718,9 +721,19 @@
         '<label class="ts-penuh">Tugas yang diserahkan<textarea name="tugas" rows="2" maxlength="500" placeholder="Daftar tugas dan statusnya (opsional)"></textarea></label>' +
         '<div class="ts-penuh ts-tombol-grup"><button type="submit" class="ts-tombol ts-tombol-utama">Kirim pengajuan</button><button type="button" class="ts-tombol ts-tombol-kedua" data-ts-aju="">Batal</button></div></form>';
     } else if (f === 'koreksi') {
+      /* Staf absen per sesi: koreksi sesi yang lupa dimulai. Jenis harian tetap ada untuk tanggal sebelum absen per sesi. */
+      var pakaiSesi = !!ST.sesi, jenisK = pre.jenis || (pakaiSesi ? 'koreksi_sesi' : 'koreksi_masuk');
+      var opsiK = (pakaiSesi ? [['koreksi_sesi', 'Sesi lupa dimulai']] : []).concat([['koreksi_masuk', 'Jam absen masuk'], ['koreksi_pulang', 'Jam absen pulang']]).map(function (o) {
+        return '<option value="' + o[0] + '"' + (jenisK === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+      }).join('');
+      var opsiSesiK = pakaiSesi ? (ST.sesi.sesi || []).map(function (x) {
+        return '<option value="' + x.no + '"' + (String(pre.sesi) === String(x.no) ? ' selected' : '') + '>' + esc(x.nama) + ' (' + esc(jamTitik(x.mulai)) + '–' + esc(jamTitik(x.selesai)) + ')</option>';
+      }).join('') : '';
       isi = '<form class="ts-form-staf ts-form-aju" id="tsFormKoreksi" novalidate>' +
-        '<p class="ts-catatan-kecil ts-penuh">Untuk lupa absen atau jam yang salah, paling jauh 7 hari ke belakang. Jam baru berlaku setelah disetujui Pembina.</p>' +
-        '<label>Yang dikoreksi<select name="jenis"><option value="koreksi_masuk"' + (pre.jenis === 'koreksi_masuk' ? ' selected' : '') + '>Jam absen masuk</option><option value="koreksi_pulang"' + (pre.jenis === 'koreksi_pulang' ? ' selected' : '') + '>Jam absen pulang</option></select></label>' +
+        '<p class="ts-catatan-kecil ts-penuh">Untuk lupa absen atau jam yang salah, paling jauh 7 hari ke belakang. Jam baru berlaku setelah disetujui Pembina.' +
+        (pakaiSesi ? ' Sesi lupa dimulai: isi jam Anda mulai bekerja; keterlambatan tetap dihitung dari jam itu.' : '') + '</p>' +
+        '<label>Yang dikoreksi<select name="jenis">' + opsiK + '</select></label>' +
+        (pakaiSesi ? '<label>Sesi<select name="sesi">' + opsiSesiK + '</select></label>' : '') +
         '<label>Tanggal<input type="date" name="tanggal" required min="' + esc(minTgl) + '" max="' + esc(hariIni || '') + '" value="' + esc(pre.tanggal || hariIni || '') + '"></label>' +
         '<label>Jam yang benar<input type="time" name="jam" required></label>' +
         '<label class="ts-penuh">Alasan<textarea name="alasan" rows="2" required maxlength="300" placeholder="Misalnya: lupa menekan Selesai kerja, sinyal hilang"></textarea></label>' +
@@ -763,6 +776,10 @@
     } else {
       if (!form.tanggal.value || !form.jam.value) { pesan('Isi tanggal dan jam yang benar.', true); return; }
       args = { p_jenis: jenis, p_mulai: form.tanggal.value, p_selesai: form.tanggal.value, p_jam: form.jam.value, p_alasan: alasan, p_pengganti: null, p_tugas: null };
+      if (jenis === 'koreksi_sesi') {
+        if (!form.sesi || !form.sesi.value) { pesan('Pilih sesinya.', true); return; }
+        args.p_sesi = parseInt(form.sesi.value, 10);
+      }
     }
     if (!alasan) { pesan('Tulis alasannya dulu.', true); form.alasan.focus(); return; }
     var tombol = form.querySelector('button[type=submit]');
@@ -1344,7 +1361,7 @@
       }
       if ((b = e.target.closest('[data-ts-aju]'))) { ST.formAju = b.getAttribute('data-ts-aju') || null; ST.prefillAju = null; return renderHalaman(); }
       if ((b = e.target.closest('[data-ts-koreksi]'))) {
-        ST.formAju = 'koreksi'; ST.prefillAju = { jenis: b.getAttribute('data-ts-koreksi'), tanggal: b.getAttribute('data-ts-tgl') };
+        ST.formAju = 'koreksi'; ST.prefillAju = { jenis: b.getAttribute('data-ts-koreksi'), tanggal: b.getAttribute('data-ts-tgl'), sesi: b.getAttribute('data-ts-sesi') };
         renderHalaman();
         var fk = $('tsFormKoreksi'); if (fk) { fk.scrollIntoView({ behavior: 'smooth', block: 'center' }); fk.jam.focus(); }
         return;

@@ -2259,15 +2259,18 @@
   var SB_KEY = 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g';
   var SB_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';
   var sbKlien = null;
-  function sbSiap(cb) {
+  function sbSiap(cb, gagal) {
     if (sbKlien) return cb(sbKlien);
     if (window.supabase) { sbKlien = window.supabase.createClient(SB_URL, SB_KEY); return cb(sbKlien); }
     var s = document.createElement('script');
     s.src = SB_JS;
     s.onload = function () { sbKlien = window.supabase.createClient(SB_URL, SB_KEY); cb(sbKlien); };
+    // Skrip gagal dimuat (sinyal putus): kabari pemanggil agar tombol tidak macet di "Memproses…".
+    s.onerror = function () { s.remove(); if (gagal) gagal(); };
     document.head.appendChild(s);
   }
   // Data disimpan sekali per sesi isian: saat "Lanjut ke pembayaran" ditekan.
+  var PESAN_PUTUS = 'Koneksi terputus, pendaftaran belum tersimpan. Periksa internet lalu tekan tombol ini lagi.';
   function simpanPendaftaran(cb) {
     if (S.pid) return cb(null);
     sbSiap(function (sb) {
@@ -2283,8 +2286,8 @@
         S.pid = r.data.id;
         S.batas = r.data.batas_bayar;
         cb(null);
-      });
-    });
+      }, function () { cb(PESAN_PUTUS); });
+    }, function () { cb(PESAN_PUTUS); });
   }
   /* ---------- peserta yang sudah masuk: data diri dipakai ulang ---------- */
   var M = null; // data akun yang sedang masuk; null bila belum masuk
