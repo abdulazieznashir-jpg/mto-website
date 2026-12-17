@@ -364,3 +364,5 @@ body.gk-baca .gk-tulis, body.gk-baca .gk-meet, body.gk-baca .gk-bahaya, body.gk-
   .gk-mk-grid, .gk-mk-grid .gk-mk-kartu { grid-template-columns: 1fr; }
 }
 @media (min-width: 700px) { .gk-mk-grid { grid-template-columns: 1fr !important; } }
+
+.gk-hrd-link { display: flex; align-items: center; justify-content: center; margin: 0 0 12px; text-decoration: none; background: var(--gk-card); color: var(--gk-ink); box-shadow: var(--gk-bayang); }
