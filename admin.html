@@ -870,6 +870,20 @@
   .ob-sub { font-size: 13px; font-weight: 700; color: #1D1D1F; margin: 16px 0 2px; }
   .ob-rot { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid #F1EEE8; }
   .ob-rot:first-child { border-top: 0; }
+  .ob-online { display: flex; flex-direction: column; }
+  .ob-on-baris { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #ECECF0; }
+  .ob-on-baris:first-child { border-top: 0; }
+  .ob-on-titik { width: 10px; height: 10px; border-radius: 50%; background: #C7C7CC; flex-shrink: 0; }
+  .ob-on-baris.online .ob-on-titik { background: #34C759; box-shadow: 0 0 0 4px rgba(52,199,89,.18); }
+  .ob-on-baris.jeda .ob-on-titik { background: #FF9F0A; }
+  .ob-on-baris.izin .ob-on-titik { background: #FF3B30; }
+  .ob-on-info { flex: 1; min-width: 0; font-size: 14px; color: #1D1D1F; }
+  .ob-on-info b { font-weight: 650; }
+  .ob-on-info small { display: block; font-size: 12px; color: #6E6E73; margin-top: 2px; }
+  .ob-on-tag { font-size: 12px; font-weight: 650; padding: 4px 11px; border-radius: 999px; background: #F2F2F7; color: #6E6E73; white-space: nowrap; }
+  .ob-on-baris.online .ob-on-tag { background: #E3F6E8; color: #1B7F3A; }
+  .ob-on-baris.jeda .ob-on-tag { background: #FFF1DC; color: #9A5B00; }
+  .ob-on-baris.izin .ob-on-tag { background: #FDE8E6; color: #B42318; }
   .ob-rot-info { flex: 1; min-width: 0; font-size: 14px; color: #1D1D1F; }
   .ob-rot-info b { font-weight: 700; }
   .ob-rot-info small { display: block; font-size: 12px; color: #6E6E73; margin-top: 2px; }
@@ -1759,6 +1773,11 @@
         <section class="bd-kartu ob-kartu" aria-labelledby="obJudulTunggu">
           <h2 class="bd-judul" id="obJudulTunggu">Yang menunggu Bapak</h2>
           <div id="obTunggu"><p class="bd-kosong">Memuat…</p></div>
+        </section>
+        <section class="bd-kartu ob-kartu" aria-labelledby="obJudulOnline">
+          <h2 class="bd-judul" id="obJudulOnline">Admin online</h2>
+          <p class="ob-catatan" id="obOnlineRingkas">Memuat…</p>
+          <div id="obOnline" class="ob-online"></div>
         </section>
         <section class="bd-kartu ob-kartu" aria-labelledby="obJudulRotasi">
           <h2 class="bd-judul" id="obJudulRotasi">Giliran chat admin</h2>
@@ -6242,9 +6261,40 @@
       renderRotasi(r.data);
     });
   }
+  /* Admin online: status absen tiap staf hari ini, diperbarui tiap menit selama Beranda terbuka */
+  function jamWib(iso) { var d = new Date(iso); return isNaN(d.getTime()) ? '' : d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Jakarta' }).replace(':', '.'); }
+  function lamaOnline(iso) {
+    var m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+    return m < 60 ? m + ' menit' : Math.floor(m / 60) + ' jam' + (m % 60 ? ' ' + (m % 60) + ' menit' : '');
+  }
+  function muatAdminOnline() {
+    if (!window.MTO_ADMIN || window.MTO_ADMIN.peran !== 'owner') return;
+    var box = document.getElementById('obOnline'), rg = document.getElementById('obOnlineRingkas'); if (!box) return;
+    sb.rpc('owner_admin_online').then(function (r) {
+      if (r.error || !r.data) { rg.textContent = 'Status admin belum bisa dimuat.'; return; }
+      var daftar = r.data.staf || [], n = 0;
+      box.textContent = '';
+      daftar.forEach(function (st) {
+        var status = st.status, label, ket;
+        if (status === 'online') { n++; label = 'Online'; ket = 'Online sejak ' + jamWib(st.masuk_at) + ' WIB · ' + lamaOnline(st.masuk_at) + (st.selisih_masuk_menit > 0 ? ' · masuk terlambat ' + st.selisih_masuk_menit + ' menit' : ''); }
+        else if (status === 'jeda') { n++; label = 'Jeda'; ket = 'Masuk ' + jamWib(st.masuk_at) + ' WIB · jeda sejak ' + jamWib(st.jeda_sejak) + ' WIB'; }
+        else if (status === 'pulang') { label = 'Sudah pulang'; ket = 'Masuk ' + jamWib(st.masuk_at) + ' WIB · pulang ' + jamWib(st.pulang_at) + ' WIB'; }
+        else if (status === 'izin') { label = 'Tidak masuk'; ket = 'Tercatat ' + (st.kode || 'izin') + ' hari ini'; }
+        else { label = 'Belum absen'; ket = 'Belum ada absen masuk hari ini'; }
+        var baris = obEl('div', 'ob-on-baris ' + status);
+        baris.appendChild(obEl('span', 'ob-on-titik'));
+        var info = obEl('div', 'ob-on-info'); info.appendChild(obEl('b', '', st.nama)); info.appendChild(obEl('small', '', ket));
+        baris.appendChild(info); baris.appendChild(obEl('span', 'ob-on-tag', label));
+        box.appendChild(baris);
+      });
+      rg.textContent = daftar.length ? (n + ' dari ' + daftar.length + ' admin online sekarang.') : 'Belum ada staf terdaftar.';
+    }).catch(function () { rg.textContent = 'Status admin belum bisa dimuat.'; });
+  }
+  setInterval(function () { if (!document.hidden && (location.hash === '' || location.hash === '#dashboard')) muatAdminOnline(); }, 60000);
   function muatOwnerBeranda() {
     if (!window.MTO_ADMIN || window.MTO_ADMIN.peran !== 'owner') return;
     muatRotasi();
+    muatAdminOnline();
     sb.rpc('owner_beranda').then(function (r) {
       var g = document.getElementById('obGagal');
       if (r.error || !r.data) { if (g) g.hidden = false; return; }
@@ -6295,6 +6345,7 @@
   }
   function tujuanNotif(jenis) {
     if (jenis === 'lead_chat' || jenis === 'lead_formulir') return '#dealmaker';
+    if (jenis === 'absen_staf') return '#dashboard';
     return (jenis === 'pendaftar_baru' || jenis === 'pembayaran_masuk') ? '#dashboard' : null;
   }
   /* Label "untuk siapa" hanya tampil untuk owner. Admin lain hanya melihat notifikasi miliknya. */
