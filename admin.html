@@ -1098,6 +1098,45 @@
   .ob-muat .ob-hero-rinci b, .ob-muat .ob-stat3 b { color: transparent; border-radius: 6px; background: #F2F2F7; }
   @media (prefers-reduced-motion: reduce) { .ob-skel, .ob-muat .ob-hero-angka { animation: none; } .ob-cincin .ob-c-isi { transition: none; } .ob-tren-garis { animation: none !important; } }
   @media (min-width: 900px) { .ob-beranda .bd-kartu, .ob-beranda .ob-hero { padding: 24px 20px 20px; } .ob-beranda .ob-grup, .ob-beranda .ob-hero-rinci, .ob-beranda .ob-target { margin-left: -20px; margin-right: -20px; } .ob-beranda .ob-perhatian, .ob-beranda .ob-hero-rinci > div { padding-left: 20px; padding-right: 20px; } .ob-beranda .ob-target { padding-left: 20px; padding-right: 20px; } .ob-beranda .ob-perhatian + .ob-perhatian::before { left: 41px; } .ob-beranda .ob-hero-rinci > div + div::before { left: 20px; } }
+  /* Pemilih periode */
+  .ob-periode { margin: 0 0 16px; display: flex; flex-direction: column; gap: 12px; }
+  .ob-seg { display: flex; gap: 2px; padding: 2px; background: rgba(118, 118, 128, .12); border-radius: 10px; overflow-x: auto; scrollbar-width: none; }
+  .ob-seg::-webkit-scrollbar { display: none; }
+  .ob-seg button { flex: 1 1 0; min-width: max-content; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--ob-ink); cursor: pointer; white-space: nowrap; }
+  .ob-seg button[aria-selected="true"] { background: #FFFFFF; font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 0 0 .5px rgba(0, 0, 0, .04); }
+  .ob-stepper { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #FFFFFF; border-radius: 14px; box-shadow: var(--ob-kartu); padding: 4px; }
+  .ob-stepper[hidden], .ob-kustom[hidden] { display: none; }
+  .ob-stepper button { width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; font-size: 26px; line-height: 1; color: var(--ob-accent-ink); cursor: pointer; }
+  .ob-stepper button:active { background: var(--ob-fill); }
+  .ob-stepper button:disabled { color: #C7C7CC; cursor: default; }
+  .ob-stepper-isi { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; text-align: center; }
+  .ob-stepper-isi b { font-size: 16px; font-weight: 600; color: var(--ob-ink); }
+  .ob-stepper-isi small { font-size: 13px; color: var(--ob-ink2); }
+  .ob-kustom { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; background: #FFFFFF; border-radius: 14px; box-shadow: var(--ob-kartu); padding: 12px; }
+  .ob-kustom label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 130px; font-size: 13px; color: var(--ob-ink2); }
+  .ob-kustom input { min-height: 44px; border: 0; border-radius: 10px; padding: 0 10px; background: var(--ob-fill); font: inherit; font-size: 16px; color: var(--ob-ink); }
+  .ob-kustom .ob-target-pesan { flex: 1 0 100%; }
+  .ob-ganti .ob-hero-angka, .ob-ganti .ob-tren, .ob-ganti #obBiayaDaftar { opacity: .4; transition: opacity .2s; }
+  /* Biaya dan keuntungan */
+  .ob-tumpuk { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--ob-fill); gap: 2px; margin: 0 0 4px; }
+  .ob-tumpuk[hidden] { display: none; }
+  .ob-tumpuk i { display: block; height: 100%; min-width: 3px; }
+  .ob-beranda .ob-biaya-baris { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 60px; padding: 8px 16px; border: 0; background: none; font: inherit; text-align: left; color: var(--ob-ink); position: relative; }
+  .ob-beranda button.ob-biaya-baris { cursor: pointer; }
+  .ob-beranda button.ob-biaya-baris:active { background: rgba(60, 60, 67, .06); }
+  .ob-biaya-baris + .ob-biaya-baris::before, .ob-biaya-form + .ob-biaya-baris::before { content: ""; position: absolute; left: 38px; right: 0; top: 0; border-top: .5px solid var(--ob-line); }
+  .ob-b-titik { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .ob-b-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ob-b-info b { font-size: 16px; font-weight: 600; }
+  .ob-b-info small { font-size: 13px; line-height: 1.35; color: var(--ob-ink2); }
+  .ob-b-info small.ob-merah { color: var(--ob-bad); font-weight: 500; } .ob-b-info small.ob-hijau { color: var(--ob-ok); font-weight: 500; }
+  .ob-b-nilai { flex-shrink: 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ob-b-nilai.kosong { color: var(--ob-accent-ink); }
+  .ob-untung { background: rgba(52, 168, 83, .06); }
+  .ob-biaya-form { margin: 0 16px 12px; padding: 12px; border-radius: 14px; background: var(--ob-fill); display: flex; flex-direction: column; gap: 8px; }
+  .ob-biaya-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ob-ink2); }
+  .ob-biaya-form input { min-height: 44px; border: 0; border-radius: 10px; padding: 0 12px; background: #FFFFFF; font: inherit; font-size: 16px; color: var(--ob-ink); }
+  .ob-biaya-form .ob-catatan { margin: 0; }
   /* Bilah atas: kaca buram, Keluar jadi tombol sekunder */
   .adm-topbar { background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: .5px solid rgba(60, 60, 67, .16); }
   .adm-keluar#admKeluar { background: transparent; border-color: transparent; color: #6E6E73; font-weight: 500; }
@@ -1940,6 +1979,27 @@
         <h1 class="adm-dash-judul">Beranda</h1>
         <p class="adm-dash-sub" id="obSub">Pantauan usaha bulan ini</p>
         <p class="ob-gagal" id="obGagal" hidden>Data beranda belum bisa dimuat. Coba muat ulang halaman.</p>
+        <div class="ob-periode" id="obPeriode">
+          <div class="ob-seg" id="obSeg" role="group" aria-label="Pilih periode">
+            <button type="button" data-p="siklus" aria-selected="true">Siklus</button>
+            <button type="button" data-p="hari" aria-selected="false">Hari ini</button>
+            <button type="button" data-p="7" aria-selected="false">7 hari</button>
+            <button type="button" data-p="30" aria-selected="false">30 hari</button>
+            <button type="button" data-p="kustom" aria-selected="false">Tanggal</button>
+          </div>
+          <div class="ob-stepper" id="obStepper">
+            <button type="button" id="obSebelum" aria-label="Siklus sebelumnya">‹</button>
+            <div class="ob-stepper-isi"><b id="obStepperTeks">—</b><small id="obStepperSub"></small></div>
+            <button type="button" id="obSesudah" aria-label="Siklus berikutnya">›</button>
+          </div>
+          <div class="ob-kustom" id="obKustom" hidden>
+            <label>Dari<input type="date" id="obDari"></label>
+            <label>Sampai<input type="date" id="obSampai"></label>
+            <button type="button" class="ob-tint" id="obTerapkan">Terapkan</button>
+            <p class="ob-target-pesan" id="obKustomPesan" role="status"></p>
+          </div>
+          <p class="ob-target-pesan" id="obPeriodeGagal" hidden>Data periode ini belum bisa dimuat. Coba lagi sebentar.</p>
+        </div>
         <section class="ob-hero" aria-labelledby="obJudulHero">
           <div class="ob-hero-atas">
             <h2 class="ob-hero-label" id="obJudulHero">Omset siklus ini</h2>
@@ -1967,6 +2027,13 @@
             <div class="ob-target-aksi"><button type="button" class="ob-tombol-dua" id="obTargetBatal">Batal</button><button type="submit" class="ob-tombol" id="obTargetSimpan">Simpan target</button></div>
           </form>
         </section>
+        <section class="bd-kartu ob-kartu" id="obBiaya" aria-labelledby="obJudulBiaya">
+          <h2 class="bd-judul" id="obJudulBiaya">Biaya dan keuntungan</h2>
+          <p class="ob-catatan" id="obBiayaCatatan" style="margin:0 0 12px"></p>
+          <div class="ob-tumpuk" id="obTumpuk" role="img" aria-label="Pembagian omset"></div>
+          <div class="ob-grup" id="obBiayaDaftar"></div>
+          <p class="ob-catatan" id="obBiayaNota"></p>
+        </section>
         <section class="bd-kartu ob-kartu" aria-labelledby="obJudulTunggu">
           <h2 class="bd-judul" id="obJudulTunggu">Perlu perhatian</h2>
           <p class="ob-catatan" style="margin:0">Hanya yang menyimpang, urut dari yang paling mendesak.</p>
@@ -1981,7 +2048,7 @@
           </div>
           <h3 class="ob-sub">Per Deal Maker</h3>
           <div class="ob-tabel-wrap"><table class="ob-tabel"><thead><tr><th>Nama</th><th>Lead</th><th>Closing</th><th>Omset baru</th><th>FU telat</th><th>Transkrip</th></tr></thead><tbody id="obDm"></tbody></table></div>
-          <p class="ob-catatan">Garis kemajuan = omset peserta baru dibanding target bonus Rp17 jt per siklus.</p>
+          <p class="ob-catatan" id="obDmCatatan"></p>
         </section>
         <section class="bd-kartu ob-kartu" aria-labelledby="obJudulMurid">
           <h2 class="bd-judul" id="obJudulMurid">Murid dan daftar ulang</h2>
@@ -6448,11 +6515,11 @@
   }
   function obRpPenuh(n) { return 'Rp' + (Number(n) || 0).toLocaleString('id-ID'); }
   function obBanding(kini, lalu, satuan, kata) {
-    kini = Number(kini) || 0; lalu = Number(lalu) || 0; kata = kata || 'siklus lalu';
-    if (!lalu) return kini ? 'Belum ada pembanding dari ' + kata + ' di hari yang sama.' : '';
-    if (!kini) return 'Belum ada yang tercatat. ' + kata.charAt(0).toUpperCase() + kata.slice(1) + ' di hari yang sama: ' + satuan(lalu);
+    kini = Number(kini) || 0; lalu = Number(lalu) || 0; kata = kata || 'siklus lalu di hari yang sama';
+    if (!lalu) return kini ? 'Belum ada pembanding dari ' + kata + '.' : '';
+    if (!kini) return 'Belum ada yang tercatat. ' + kata.charAt(0).toUpperCase() + kata.slice(1) + ': ' + satuan(lalu);
     var pct = Math.round((kini - lalu) / lalu * 100);
-    return (pct >= 0 ? 'Naik ' : 'Turun ') + Math.abs(pct) + '% dari ' + kata + ' di hari yang sama (' + satuan(lalu) + ')';
+    return (pct >= 0 ? 'Naik ' : 'Turun ') + Math.abs(pct) + '% dari ' + kata + ' (' + satuan(lalu) + ')';
   }
   var OB_KANAL = { iklan: 'Iklan Meta', website: 'Website', chat: 'WhatsApp langsung', admin: 'Input admin', lainnya: 'Lainnya' };
   function obRentang(sk) { return obTgl(sk.mulai) + ' – ' + obTgl(sk.akhir) + ' ' + String(sk.akhir).slice(0, 4); }
@@ -6479,28 +6546,12 @@
     setTimeout(function () { tulis(el, nilai); }, dur + 150);
   }
   function renderOwnerBeranda(d) {
+    OB_DATA = d;
     var sk = d.siklus || {}, u = d.uang || {}, ini = u.ini || {}, sd = u.lalu_sd || {}, lalu = u.lalu || {}, cr = d.corong || {};
     obIsi('obSub', 'Siklus ' + obRentang(sk) + ' · hari ke-' + sk.hari_ke + ' dari ' + sk.hari_total);
 
-    /* 1. Omset siklus (paling penting, paling atas) */
+    /* 1. Omset, grafik, biaya, penjualan dan sumber lead mengikuti periode terpilih: lihat renderPeriode() */
     document.getElementById('obBeranda').classList.remove('ob-muat');
-    obIsi('obSiklusRentang', obRentang(sk) + ' · hari ke-' + sk.hari_ke + ' dari ' + sk.hari_total + ' · sisa ' + (sk.hari_total - sk.hari_ke) + ' hari');
-    obHitung(document.getElementById('obOmset'), Number(ini.omset) || 0, obTulisRp);
-    var bd = document.getElementById('obOmsetBanding');
-    var naik = Number(ini.omset) > Number(sd.omset) && sd.omset, turun = Number(ini.omset) < Number(sd.omset);
-    bd.textContent = (naik ? '↑ ' : (turun ? '↓ ' : '')) + obBanding(ini.omset, sd.omset, obRp);
-    bd.className = 'ob-hero-banding' + (naik ? ' naik' : (turun ? ' turun' : ''));
-    obIsi('obOmsetBaru', obRpPenuh(ini.omset_baru));
-    obIsi('obClosingBaru', (ini.closing_baru || 0) + ' closing');
-    obIsi('obOmsetDu', Number(ini.omset_du) ? obRpPenuh(ini.omset_du) : 'Rp0');
-    obIsi('obClosingDu', ini.closing_du ? ini.closing_du + ' daftar ulang' : 'Belum ada yang tercatat');
-    var cat = [];
-    cat.push('Siklus lalu penuh: ' + obRpPenuh(lalu.omset) + ' dari ' + (lalu.closing || 0) + ' closing.');
-    if (u.closing_terakhir) cat.push('Closing terakhir tercatat ' + obTgl(u.closing_terakhir) + '.');
-    cat.push('Siklus dihitung tanggal 10 sampai 9 bulan berikutnya. Sumber: log closing Deal Maker (peserta baru dan lama) ditambah pembayaran lunas di website yang belum ada di log.');
-    obIsi('obUangCatatan', cat.join(' '));
-    renderTarget(d);
-    OB_SUDAH = true;
 
     /* 2. Perlu perhatian: hanya yang menyimpang */
     var t = document.getElementById('obTunggu'); t.textContent = '';
@@ -6526,31 +6577,6 @@
       });
     }
 
-    /* 3. Penjualan: corong dan Deal Maker */
-    obIsi('obStLead', cr.lead || 0);
-    obIsi('obStLeadBanding', cr.lead_lalu_sd ? 'siklus lalu sama hari: ' + cr.lead_lalu_sd : '');
-    obIsi('obStClosing', cr.closing_baru || 0);
-    obIsi('obStClosingBanding', 'omset baru ' + obRp(ini.omset_baru));
-    obIsi('obStKonv', cr.lead ? Math.round((cr.closing_baru || 0) / cr.lead * 100) + '%' : '—');
-    var db = document.getElementById('obDm'); db.textContent = '';
-    var batasTranskrip = Date.now() - 2 * 86400000, bonus = Number(u.target_bonus_baru) || 17000000;
-    (d.deal_maker || []).forEach(function (m) {
-      var tr = obEl('tr');
-      tr.appendChild(obEl('td', '', m.nama));
-      tr.appendChild(obEl('td', '', m.lead));
-      var rate = m.lead ? ' (' + Math.round(m.closing / m.lead * 100) + '%)' : '';
-      tr.appendChild(obEl('td', m.closing ? 'ob-hijau' : 'ob-redup', m.closing + rate));
-      var om = obEl('td', Number(m.omset_baru) ? '' : 'ob-redup', Number(m.omset_baru) ? obRp(m.omset_baru) : '—');
-      var pct = Math.min(100, Math.round((Number(m.omset_baru) || 0) / bonus * 100));
-      var bar = obEl('span', 'ob-dm-bar'), isi = obEl('i', pct >= 100 ? 'ok' : ''); isi.style.width = pct + '%'; bar.appendChild(isi);
-      bar.title = pct + '% dari target bonus ' + obRp(bonus); om.appendChild(bar);
-      tr.appendChild(om);
-      tr.appendChild(obEl('td', m.fu_terlambat > 10 ? 'ob-merah' : '', m.fu_terlambat));
-      var lama = !m.transkrip_at || new Date(m.transkrip_at).getTime() < batasTranskrip;
-      tr.appendChild(obEl('td', lama ? 'ob-merah' : 'ob-hijau', m.transkrip_at ? obTgl(m.transkrip_at) : 'Belum ada'));
-      db.appendChild(tr);
-    });
-
     /* 4. Murid dan daftar ulang */
     var ps = d.peserta || {}, kp = document.getElementById('obPeserta'); kp.textContent = '';
     [[ps.aktif, 'Peserta aktif'], [ps.daftar_ulang_siklus, 'Daftar ulang siklus ini'], [ps.berakhir_14_hari, 'Masa belajar habis ≤ 14 hari'],
@@ -6568,25 +6594,6 @@
     if (ab.pertemuan_7_hari > 0) baris(ab.pengajar_isi_7_hari >= ab.pengajar_aktif ? 'ok' : '', ab.pengajar_isi_7_hari + ' dari ' + ab.pengajar_aktif + ' pengajar mengisi absensi 7 hari terakhir', ab.pertemuan_7_hari + ' pertemuan tercatat.');
     else baris('', 'Absensi pengajar belum dipakai di aplikasi', ab.terakhir ? 'Pencatatan terakhir ' + obTgl(ab.terakhir) + '. ' + ab.pengajar_aktif + ' pengajar aktif.' : ab.pengajar_aktif + ' pengajar aktif.');
 
-    /* 6. Sumber lead */
-    var kb = document.getElementById('obKanal'); kb.textContent = '';
-    (d.kanal || []).forEach(function (k) {
-      var tr = obEl('tr');
-      tr.appendChild(obEl('td', '', OB_KANAL[k.kanal] || k.kanal));
-      tr.appendChild(obEl('td', '', k.lead));
-      tr.appendChild(obEl('td', k.closing ? 'ob-hijau' : 'ob-redup', k.closing));
-      tr.appendChild(obEl('td', k.omset ? '' : 'ob-redup', k.omset ? obRp(k.omset) : '—'));
-      kb.appendChild(tr);
-    });
-    var ik = d.iklan || {}, wi = document.getElementById('obIklan'); wi.textContent = '';
-    [[ik.kunjungan_lp, 'Pengunjung halaman dari iklan'], [ik.chat_dari_web, 'Klik chat dari halaman iklan'], [ik.daftar_web, 'Daftar lewat website']].forEach(function (x) {
-      var b = obEl('div'); b.appendChild(obEl('b', '', x[0] || 0)); b.appendChild(obEl('span', '', x[1])); wi.appendChild(b);
-    });
-    var niLama = document.getElementById('obIklanCatatan'); if (niLama) niLama.remove();
-    if (ik.biaya == null) {
-      var ni = obEl('p', 'ob-catatan', 'Biaya iklan belum tersambung ke sistem, jadi biaya per peserta belum bisa dihitung.'); ni.id = 'obIklanCatatan';
-      wi.parentNode.insertBefore(ni, wi.nextSibling);
-    }
   }
   /* Target siklus: progres, laju (proyeksi bila kecepatan sama), kebutuhan per hari, dan target bonus peserta baru. */
   var OB_DATA = null;
@@ -6600,30 +6607,31 @@
     var tanda = obEl('em'); tanda.style.left = 'calc(' + Math.round(persenWaktu * 100) + '% - 1px)'; tanda.title = 'Posisi hari ini'; bt.appendChild(tanda);
     w.appendChild(bt); return w;
   }
-  function renderTarget(d) {
-    OB_DATA = d;
-    var sk = d.siklus || {}, u = d.uang || {}, tg = u.target, ini = u.ini || {}, wadah = document.getElementById('obTarget');
-    wadah.textContent = '';
-    var waktu = sk.hari_ke / sk.hari_total, sisaHari = sk.hari_total - sk.hari_ke;
-    var omset = Number(ini.omset) || 0, closing = Number(ini.closing) || 0;
+  /* Target omset hanya berlaku untuk satu siklus penuh. c = { sk:{hari_ke,hari_total}, omset, closing, target, berjalan, mulai } */
+  var OB_TARGET = null;
+  function renderTarget(c) {
+    OB_TARGET = c;
+    var wadah = document.getElementById('obTarget'); wadah.textContent = '';
+    if (!c) { wadah.hidden = true; return; }
+    wadah.hidden = false;
+    var tg = c.target, omset = c.omset, waktu = c.berjalan ? c.sk.hari_ke / c.sk.hari_total : 1, sisaHari = c.berjalan ? c.sk.hari_total - c.sk.hari_ke : 0;
     if (!tg) {
       var k = obEl('div', 'ob-kosong-target'); k.appendChild(obEl('span', '', 'Target omset siklus ini belum diatur.'));
       var b = obEl('button', 'ob-tint', 'Atur target'); b.type = 'button'; b.addEventListener('click', bukaFormTarget); k.appendChild(b);
-      wadah.appendChild(k);
-    } else {
-      wadah.appendChild(obBatang('Target omset', omset, Number(tg.omset), obRp, waktu));
-      if (tg.closing) wadah.appendChild(obBatang('Target closing', closing, Number(tg.closing), function (x) { return String(x); }, waktu));
-      var proyeksi = Math.round(omset / sk.hari_ke * sk.hari_total), kurang = Math.max(0, Number(tg.omset) - omset), aman = proyeksi >= Number(tg.omset);
-      var teks = omset === 0
-        ? 'Belum ada omset tercatat siklus ini. Untuk mencapai target perlu rata-rata ' + obRp(Math.ceil(kurang / Math.max(1, sisaHari + 1))) + ' per hari.'
-        : (aman ? 'Sesuai jalur. ' : 'Di bawah jalur. ') + 'Kalau kecepatannya tetap, akhir siklus sekitar ' + obRp(proyeksi) + '.'
-          + (kurang > 0 ? ' Kurang ' + obRp(kurang) + ', perlu rata-rata ' + obRp(Math.ceil(kurang / Math.max(1, sisaHari + 1))) + ' per hari (sisa ' + (sisaHari + 1) + ' hari).' : ' Target sudah tercapai.');
-      wadah.appendChild(obEl('p', 'ob-catatan', 'Garis tipis pada batang = posisi yang seharusnya dicapai hari ini (hari ke-' + sk.hari_ke + ').'));
-      wadah.appendChild(obEl('p', 'ob-laju ' + (aman && omset > 0 ? 'aman' : 'telat'), teks));
-      var ubah = obEl('button', 'ob-tautan', 'Ubah target'); ubah.type = 'button'; ubah.addEventListener('click', bukaFormTarget); wadah.appendChild(ubah);
+      wadah.appendChild(k); return;
     }
-    var bonus = Number(u.target_bonus_baru) || 0;
-    if (bonus) wadah.appendChild(obCincin(Number(ini.omset_baru) || 0, bonus));
+    var kurang = Math.max(0, Number(tg.omset) - omset);
+    wadah.appendChild(obCincin(omset, Number(tg.omset), 'Target omset siklus', kurang > 0 ? 'Kurang ' + obRp(kurang) + ' lagi.' : 'Target tercapai.'));
+    if (tg.closing) wadah.appendChild(obBatang('Target closing', c.closing, Number(tg.closing), function (x) { return String(x); }, waktu));
+    if (c.berjalan) {
+      var proyeksi = Math.round(omset / c.sk.hari_ke * c.sk.hari_total), aman = proyeksi >= Number(tg.omset);
+      var teks = omset === 0
+        ? 'Belum ada omset tercatat. Untuk mencapai target perlu rata-rata ' + obRp(Math.ceil(kurang / Math.max(1, sisaHari + 1))) + ' per hari.'
+        : (aman ? 'Sesuai jalur. ' : 'Di bawah jalur. ') + 'Kalau kecepatannya tetap, akhir siklus sekitar ' + obRp(proyeksi) + '.'
+          + (kurang > 0 ? ' Perlu rata-rata ' + obRp(Math.ceil(kurang / Math.max(1, sisaHari + 1))) + ' per hari (sisa ' + (sisaHari + 1) + ' hari).' : '');
+      wadah.appendChild(obEl('p', 'ob-laju ' + (aman && omset > 0 ? 'aman' : 'telat'), teks));
+    }
+    var ubah = obEl('button', 'ob-tautan', 'Ubah target'); ubah.type = 'button'; ubah.addEventListener('click', bukaFormTarget); wadah.appendChild(ubah);
   }
   /* Cincin kemajuan (gaya Activity Rings): omset peserta baru terhadap target bonus. */
   function obSvg(nama, attr) {
@@ -6631,7 +6639,7 @@
     Object.keys(attr || {}).forEach(function (k) { e.setAttribute(k, attr[k]); });
     return e;
   }
-  function obCincin(kini, target) {
+  function obCincin(kini, target, judul, ket) {
     var pct = Math.min(100, Math.round(kini / target * 100)), r = 26, keliling = 2 * Math.PI * r;
     var baris = obEl('div', 'ob-cincin-baris'), c = obEl('div', 'ob-cincin');
     var svg = obSvg('svg', { viewBox: '0 0 64 64', 'aria-hidden': 'true' });
@@ -6640,9 +6648,9 @@
     svg.appendChild(isi); c.appendChild(svg); c.appendChild(obEl('b', '', pct + '%')); baris.appendChild(c);
     if (OB_GERAK && !OB_SUDAH) window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { isi.setAttribute('stroke-dashoffset', (keliling * (1 - pct / 100)).toFixed(2)); }); });
     var t = obEl('div', 'ob-cincin-teks');
-    t.appendChild(obEl('strong', '', 'Target bonus Deal Maker'));
+    t.appendChild(obEl('strong', '', judul));
     t.appendChild(obEl('span', '', obRp(kini) + ' dari ' + obRp(target)));
-    t.appendChild(obEl('small', '', kini >= target ? 'Target omset peserta baru tercapai.' : 'Kurang ' + obRp(target - kini) + ' untuk omset peserta baru.'));
+    t.appendChild(obEl('small', '', ket));
     baris.appendChild(t);
     return baris;
   }
@@ -6652,14 +6660,14 @@
     var b = document.getElementById('obTren');
     if (OB_TREN_ARGS && b && b.clientWidth && Math.abs(b.clientWidth - OB_TREN_LEBAR) > 8) { OB_TREN_LEBAR = b.clientWidth; obGambarTren.apply(null, OB_TREN_ARGS); }
   });
-  function obGambarTren(t, sk, tg) {
+  function obGambarTren(t, sk, tg, lb) {
     var wadah = document.getElementById('obTrenWadah'), box = document.getElementById('obTren');
     if (!wadah || !box) return;
     var ini = (t && t.ini) || [], lalu = (t && t.lalu) || [], K = ini.length, N = Math.max(sk.hari_total || 0, K, 2);
-    if (!K) { wadah.hidden = true; return; }
+    if (!K || (sk.hari_total || 0) < 4) { wadah.hidden = true; return; }
     wadah.hidden = false;
     var laluK = lalu.slice(0, K), W = Math.max(240, Math.round(box.clientWidth || 320)), H = 132, x0 = 8, x1 = W - 8, yb = 120, yt = 12;
-    OB_TREN_ARGS = [t, sk, tg];
+    OB_TREN_ARGS = [t, sk, tg, lb];
     var atas = Math.max(Number(ini[K - 1]) || 0, Number(laluK[laluK.length - 1]) || 0, tg ? Number(tg.omset) || 0 : 0, 1) * 1.1;
     function X(i) { return x0 + i / (N - 1) * (x1 - x0); }
     function Y(v) { return yb - (Number(v) || 0) / atas * (yb - yt); }
@@ -6682,15 +6690,16 @@
     box.setAttribute('aria-label', 'Grafik omset kumulatif siklus ini ' + obRp(ini[K - 1]) + (laluK.length ? ', siklus lalu pada hari yang sama ' + obRp(laluK[laluK.length - 1]) : ''));
     obIsi('obTrenMulai', obTgl(sk.mulai)); obIsi('obTrenAkhir', obTgl(sk.akhir));
     var lg = document.getElementById('obTrenLegenda'); lg.textContent = '';
-    [['', 'Siklus ini'], ['lalu', 'Siklus lalu']].concat(tg && Number(tg.omset) ? [['tgt', 'Target']] : []).forEach(function (x) {
+    [['', (lb && lb[0]) || 'Periode ini'], ['lalu', (lb && lb[1]) || 'Pembanding']].concat(tg && Number(tg.omset) ? [['tgt', 'Target']] : []).forEach(function (x) {
       var sp = obEl('span'); sp.appendChild(obEl('i', x[0])); sp.appendChild(document.createTextNode(x[1])); lg.appendChild(sp);
     });
     wadah.hidden = false;
     OB_TREN_LEBAR = box.clientWidth;
   }
   function bukaFormTarget() {
-    var f = document.getElementById('obTargetForm'), tg = OB_DATA && OB_DATA.uang && OB_DATA.uang.target;
-    document.getElementById('obTargetJudul').textContent = 'Target siklus ' + obRentang(OB_DATA.siklus);
+    if (!OB_TARGET) return;
+    var f = document.getElementById('obTargetForm'), tg = OB_TARGET.target;
+    document.getElementById('obTargetJudul').textContent = 'Target siklus ' + OB_TARGET.rentang;
     document.getElementById('obTargetOmset').value = tg ? Number(tg.omset).toLocaleString('id-ID') : '';
     document.getElementById('obTargetClosing').value = tg && tg.closing ? String(tg.closing) : '';
     document.getElementById('obTargetPesan').textContent = '';
@@ -6712,11 +6721,227 @@
       var omset = obAngka(inOmset.value), closing = obAngka(document.getElementById('obTargetClosing').value);
       if (!omset || omset < 100000) { pesan.textContent = 'Isi target omset dalam rupiah, misalnya 30.000.000.'; return; }
       tombol.disabled = true; tombol.textContent = 'Menyimpan…';
-      sb.rpc('owner_atur_target', { p_bulan: OB_DATA.siklus.mulai, p_omset: omset, p_closing: closing || null }).then(function (r) {
+      sb.rpc('owner_atur_target', { p_bulan: OB_TARGET.mulai, p_omset: omset, p_closing: closing || null }).then(function (r) {
         tombol.disabled = false; tombol.textContent = 'Simpan target';
         if (r.error) { pesan.textContent = 'Gagal menyimpan: ' + (r.error.message || 'coba lagi.'); return; }
-        f.hidden = true; muatOwnerBeranda();
+        f.hidden = true; muatPeriode();
       }, function () { tombol.disabled = false; tombol.textContent = 'Simpan target'; pesan.textContent = 'Gagal menyimpan. Periksa koneksi lalu coba lagi.'; });
+    });
+  })();
+  /* ===== Periode: siklus 10-9 (bisa geser ke siklus sebelumnya), hari ini, 7 hari, 30 hari, atau rentang tanggal ===== */
+  var OB_P = { mode: 'siklus', geser: 0, dari: '', sampai: '' };
+  try { var _sp = JSON.parse(sessionStorage.getItem('mto_ob_periode') || 'null'); if (_sp && _sp.mode) OB_P = _sp; } catch (e) { /* tanpa penyimpanan, tetap jalan */ }
+  var OB_PTOKEN = 0, OB_PDATA = null, OB_PRENCANA = null, OB_BIAYA_BUKA = '';
+  function obSimpanP() { try { sessionStorage.setItem('mto_ob_periode', JSON.stringify(OB_P)); } catch (e) { /* abaikan */ } }
+  function obIso(d) { return d.toISOString().slice(0, 10); }
+  function obHari(iso, n) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return obIso(d); }
+  function obSelisih(a, b) { return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000); }
+  function obSiklusMulai(ref, geser) { return obIso(new Date(Date.UTC(+ref.slice(0, 4), +ref.slice(5, 7) - 1 + geser, +ref.slice(8, 10)))); }
+  function obRentangIso(a, b) { return obTgl(a) + ' – ' + obTgl(b) + ' ' + String(b).slice(0, 4); }
+  function obRencanaP() {
+    var h = OB_DATA.hari_ini, cur = OB_DATA.siklus.mulai, r = { mode: OB_P.mode };
+    if (OB_P.mode === 'hari') { r.mulai = r.akhir = h; r.bMulai = r.bAkhir = obHari(h, -1); r.kata = 'kemarin'; r.judul = 'Omset hari ini'; r.lb = ['Hari ini', 'Kemarin']; }
+    else if (OB_P.mode === '7' || OB_P.mode === '30') {
+      var n = +OB_P.mode; r.mulai = obHari(h, -(n - 1)); r.akhir = h; r.bMulai = obHari(h, -(2 * n - 1)); r.bAkhir = obHari(h, -n);
+      r.kata = n + ' hari sebelumnya'; r.judul = 'Omset ' + n + ' hari terakhir'; r.lb = [n + ' hari terakhir', n + ' hari sebelumnya'];
+    } else if (OB_P.mode === 'kustom' && /^\d{4}-\d{2}-\d{2}$/.test(OB_P.dari) && /^\d{4}-\d{2}-\d{2}$/.test(OB_P.sampai) && OB_P.dari <= OB_P.sampai && obSelisih(OB_P.dari, OB_P.sampai) <= 366) {
+      var L = obSelisih(OB_P.dari, OB_P.sampai) + 1; r.mulai = OB_P.dari; r.akhir = OB_P.sampai; r.bMulai = obHari(r.mulai, -L); r.bAkhir = obHari(r.mulai, -1);
+      r.kata = 'periode sebelumnya dengan panjang sama'; r.judul = 'Omset periode terpilih'; r.lb = [obRentangIso(r.mulai, r.akhir), obRentangIso(r.bMulai, r.bAkhir)];
+    } else {
+      r.mode = 'siklus'; var g = Math.min(0, Math.max(-24, OB_P.geser | 0));
+      r.siklus = true; r.geser = g; r.mulai = obSiklusMulai(cur, g); r.akhir = obHari(obSiklusMulai(cur, g + 1), -1); r.berjalan = r.akhir >= h;
+      var bm = obSiklusMulai(cur, g - 1);
+      if (r.berjalan) { var Lh = obSelisih(r.mulai, h) + 1; r.bMulai = bm; r.bAkhir = obHari(bm, Math.min(Lh, obSelisih(bm, r.mulai)) - 1); r.kata = 'siklus lalu di hari yang sama'; r.judul = 'Omset siklus ini'; }
+      else { r.bMulai = bm; r.bAkhir = obHari(r.mulai, -1); r.kata = 'siklus sebelumnya'; r.judul = g === -1 ? 'Omset siklus lalu' : 'Omset siklus'; }
+      r.lb = [obTgl(r.mulai) + ' – ' + obTgl(r.akhir), obTgl(r.bMulai) + ' – ' + obTgl(obHari(r.mulai, -1))];
+      r.rentang = obRentangIso(r.mulai, r.akhir);
+    }
+    return r;
+  }
+  function obTampilBarP(r) {
+    document.querySelectorAll('#obSeg button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-p') === r.mode ? 'true' : 'false'); });
+    var st = document.getElementById('obStepper'), ku = document.getElementById('obKustom');
+    st.hidden = r.mode !== 'siklus'; ku.hidden = OB_P.mode !== 'kustom';
+    if (r.mode === 'siklus') {
+      obIsi('obStepperTeks', r.rentang);
+      obIsi('obStepperSub', r.berjalan ? 'Siklus ini · hari ke-' + (obSelisih(r.mulai, OB_DATA.hari_ini) + 1) + ' dari ' + (obSelisih(r.mulai, r.akhir) + 1) : (r.geser === -1 ? 'Siklus lalu' : 'Siklus selesai'));
+      document.getElementById('obSesudah').disabled = r.geser >= 0;
+      document.getElementById('obSebelum').disabled = r.geser <= -24;
+    }
+    if (OB_P.mode === 'kustom') {
+      var di = document.getElementById('obDari'), sa = document.getElementById('obSampai');
+      if (!di.value) di.value = OB_P.dari || obHari(OB_DATA.hari_ini, -6); if (!sa.value) sa.value = OB_P.sampai || OB_DATA.hari_ini;
+      di.max = sa.max = OB_DATA.hari_ini;
+    }
+  }
+  function muatPeriode() {
+    if (!OB_DATA || !OB_DATA.siklus) return;
+    var r = OB_PRENCANA = obRencanaP(), tok = ++OB_PTOKEN, be = document.getElementById('obBeranda');
+    obTampilBarP(r);
+    be.classList.add('ob-ganti');
+    var pesan = document.getElementById('obPeriodeGagal'); if (pesan) pesan.hidden = true;
+    sb.rpc('owner_periode', { p_mulai: r.mulai, p_akhir: r.akhir, p_b_mulai: r.bMulai, p_b_akhir: r.bAkhir }).then(function (x) {
+      if (tok !== OB_PTOKEN) return;
+      be.classList.remove('ob-ganti');
+      if (x.error || !x.data) { if (pesan) pesan.hidden = false; return; }
+      OB_PDATA = x.data;
+      try { renderPeriode(x.data, r); } catch (e) { console.error('Periode gagal ditampilkan', e); if (pesan) pesan.hidden = false; }
+    }, function () { if (tok === OB_PTOKEN) { be.classList.remove('ob-ganti'); if (pesan) pesan.hidden = false; } });
+  }
+  function renderPeriode(p, r) {
+    var u = p.uang || {}, ini = u.ini || {}, bd = u.banding || {}, cr = p.corong || {}, rg = p.rentang || {};
+    obIsi('obJudulHero', r.judul);
+    obIsi('obSiklusRentang', r.siklus ? r.rentang + (r.berjalan ? ' · hari ke-' + rg.hari + ' dari ' + rg.hari_total + ' · sisa ' + (rg.hari_total - rg.hari) + ' hari' : '') : (r.mode === 'hari' ? obTgl(r.mulai) + ' ' + r.mulai.slice(0, 4) : obRentangIso(r.mulai, r.akhir)));
+    obHitung(document.getElementById('obOmset'), Number(ini.omset) || 0, obTulisRp);
+    var banding = document.getElementById('obOmsetBanding');
+    var naik = Number(ini.omset) > Number(bd.omset) && bd.omset, turun = Number(ini.omset) < Number(bd.omset);
+    banding.textContent = (naik ? '↑ ' : (turun ? '↓ ' : '')) + obBanding(ini.omset, bd.omset, obRp, r.kata);
+    banding.className = 'ob-hero-banding' + (naik ? ' naik' : (turun ? ' turun' : ''));
+    obIsi('obOmsetBaru', obRpPenuh(ini.omset_baru)); obIsi('obClosingBaru', (ini.closing_baru || 0) + ' closing');
+    obIsi('obOmsetDu', obRpPenuh(ini.omset_du)); obIsi('obClosingDu', ini.closing_du ? ini.closing_du + ' daftar ulang' : 'Belum ada yang tercatat');
+    var cat = [];
+    cat.push('Pembanding: ' + (r.lb ? r.lb[1] : '') + ' = ' + obRpPenuh(bd.omset) + ' dari ' + (bd.closing || 0) + ' closing.');
+    if (OB_DATA.uang && OB_DATA.uang.closing_terakhir) cat.push('Closing terakhir tercatat ' + obTgl(OB_DATA.uang.closing_terakhir) + '.');
+    cat.push('Siklus dihitung tanggal 10 sampai 9 bulan berikutnya. Sumber: log closing Deal Maker (peserta baru dan lama) ditambah pembayaran lunas di website yang belum ada di log.');
+    obIsi('obUangCatatan', cat.join(' '));
+    /* target hanya untuk satu siklus penuh */
+    renderTarget(r.siklus ? { sk: { hari_ke: rg.hari, hari_total: rg.hari_total }, omset: Number(ini.omset) || 0, closing: Number(ini.closing) || 0, target: p.target, berjalan: r.berjalan, mulai: r.mulai, rentang: r.rentang } : null);
+    obGambarTren(p.tren, { hari_total: rg.hari_total, mulai: r.mulai, akhir: r.akhir }, r.siklus && p.target ? p.target : null, r.lb);
+    renderBiaya(p, r);
+    /* penjualan */
+    obIsi('obJudulJual', 'Penjualan ' + (r.siklus ? (r.berjalan ? 'siklus ini' : 'siklus terpilih') : r.judul.replace('Omset ', '')));
+    obIsi('obStLead', cr.lead || 0); obIsi('obStLeadBanding', cr.lead_banding ? 'pembanding: ' + cr.lead_banding : '');
+    obIsi('obStClosing', cr.closing_baru || 0); obIsi('obStClosingBanding', 'omset baru ' + obRp(ini.omset_baru));
+    obIsi('obStKonv', cr.lead ? Math.round((cr.closing_baru || 0) / cr.lead * 100) + '%' : '—');
+    var db = document.getElementById('obDm'); db.textContent = '';
+    var batasTranskrip = Date.now() - 2 * 86400000, bonus = Number((OB_DATA.uang || {}).target_bonus_baru) || 17000000;
+    var sekarang = {}; ((OB_DATA.deal_maker) || []).forEach(function (m) { sekarang[m.email] = m; });
+    (p.deal_maker || []).forEach(function (m) {
+      var n = sekarang[m.email] || {}, tr = obEl('tr');
+      tr.appendChild(obEl('td', '', m.nama)); tr.appendChild(obEl('td', '', m.lead));
+      tr.appendChild(obEl('td', m.closing ? 'ob-hijau' : 'ob-redup', m.closing + (m.lead ? ' (' + Math.round(m.closing / m.lead * 100) + '%)' : '')));
+      var om = obEl('td', Number(m.omset_baru) ? '' : 'ob-redup', Number(m.omset_baru) ? obRp(m.omset_baru) : '—');
+      if (r.siklus) {
+        var pct = Math.min(100, Math.round((Number(m.omset_baru) || 0) / bonus * 100));
+        var bar = obEl('span', 'ob-dm-bar'), isi = obEl('i', pct >= 100 ? 'ok' : ''); isi.style.width = pct + '%'; bar.appendChild(isi);
+        bar.title = pct + '% dari target bonus ' + obRp(bonus) + ' per Deal Maker'; om.appendChild(bar);
+      }
+      tr.appendChild(om);
+      tr.appendChild(obEl('td', n.fu_terlambat > 10 ? 'ob-merah' : '', n.fu_terlambat == null ? '—' : n.fu_terlambat));
+      var lama = !n.transkrip_at || new Date(n.transkrip_at).getTime() < batasTranskrip;
+      tr.appendChild(obEl('td', lama ? 'ob-merah' : 'ob-hijau', n.transkrip_at ? obTgl(n.transkrip_at) : 'Belum ada'));
+      db.appendChild(tr);
+    });
+    document.getElementById('obDmCatatan').textContent = r.siklus ? 'Garis kemajuan = omset peserta baru tiap Deal Maker dibanding target bonus ' + obRp(bonus) + ' per orang per siklus. Kolom FU telat dan Transkrip menunjukkan keadaan sekarang.' : 'Kolom FU telat dan Transkrip menunjukkan keadaan sekarang, bukan pada periode terpilih.';
+    /* sumber lead */
+    var kb = document.getElementById('obKanal'); kb.textContent = '';
+    (p.kanal || []).forEach(function (k) {
+      var tr = obEl('tr'); tr.appendChild(obEl('td', '', OB_KANAL[k.kanal] || k.kanal)); tr.appendChild(obEl('td', '', k.lead));
+      tr.appendChild(obEl('td', k.closing ? 'ob-hijau' : 'ob-redup', k.closing)); tr.appendChild(obEl('td', k.omset ? '' : 'ob-redup', k.omset ? obRp(k.omset) : '—')); kb.appendChild(tr);
+    });
+    var ik = p.iklan || {}, wi = document.getElementById('obIklan'); wi.textContent = '';
+    [[ik.kunjungan_lp, 'Pengunjung halaman dari iklan'], [ik.chat_dari_web, 'Klik chat dari halaman iklan'], [ik.daftar_web, 'Daftar lewat website']].forEach(function (x) {
+      var b = obEl('div'); b.appendChild(obEl('b', '', x[0] || 0)); b.appendChild(obEl('span', '', x[1])); wi.appendChild(b);
+    });
+    var lama2 = document.getElementById('obIklanCatatan'); if (lama2) lama2.remove();
+    var ni = obEl('p', 'ob-catatan', 'Biaya iklan belum tersambung otomatis; isi manual di kartu Biaya dan keuntungan (per siklus).'); ni.id = 'obIklanCatatan'; wi.parentNode.insertBefore(ni, wi.nextSibling);
+    obIsi('obJudulTumbuh', 'Sumber lead');
+    OB_SUDAH = true;
+  }
+  /* ===== Biaya dan keuntungan: patokan gaji guru 20%, tim 20%, marketing 20%, keuntungan minimal 40% ===== */
+  var OB_BIAYA = [
+    { k: 'guru', nama: 'Gaji guru', batas: .20, warna: '#E0A030' },
+    { k: 'tim', nama: 'Biaya tim', batas: .20, warna: '#5B9BE8' },
+    { k: 'marketing', nama: 'Marketing dan iklan', batas: .20, warna: '#A675D8' }
+  ];
+  function obPersen(x, total) { return total > 0 ? (x / total * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%' : '—'; }
+  function renderBiaya(p, r) {
+    var kartu = document.getElementById('obBiaya'), daftar = document.getElementById('obBiayaDaftar'), bar = document.getElementById('obTumpuk');
+    daftar.textContent = ''; bar.textContent = '';
+    var nota = document.getElementById('obBiayaNota'); nota.textContent = '';
+    if (!r.siklus) {
+      document.getElementById('obBiayaCatatan').textContent = 'Biaya dicatat per siklus (tanggal 10 sampai 9). Pilih Siklus di atas untuk melihat gaji guru, biaya tim, marketing, dan keuntungan.';
+      bar.hidden = true; return;
+    }
+    bar.hidden = false;
+    var omset = Number((p.uang.ini || {}).omset) || 0, by = p.biaya || {}, man = by.manual || {};
+    document.getElementById('obBiayaCatatan').textContent = 'Patokan minimal tiap siklus: gaji guru 20%, biaya tim 20%, marketing 20%, keuntungan 40% dari omset.' + (r.berjalan ? ' Siklus masih berjalan, dihitung dari omset sejauh ini.' : '');
+    var nilai = {}, sumber = {}, jumlahCatat = 0, kurang = [];
+    OB_BIAYA.forEach(function (b) {
+      if (man[b.k] != null) { nilai[b.k] = Number(man[b.k]); sumber[b.k] = 'manual'; }
+      else if (b.k === 'guru' && Number(by.guru_sistem) > 0) { nilai[b.k] = Number(by.guru_sistem); sumber[b.k] = 'sistem'; }
+      else { nilai[b.k] = null; kurang.push(b.nama.toLowerCase()); }
+      if (nilai[b.k] != null) jumlahCatat += nilai[b.k];
+    });
+    var untung = omset - jumlahCatat;
+    /* batang bertumpuk */
+    var seg = OB_BIAYA.filter(function (b) { return nilai[b.k] != null; }).map(function (b) { return { n: nilai[b.k], w: b.warna, l: b.nama }; });
+    seg.push({ n: Math.max(0, untung), w: '#34A853', l: 'Keuntungan' });
+    var tot = Math.max(omset, jumlahCatat) || 1;
+    seg.forEach(function (x) { if (x.n > 0) { var i = obEl('i'); i.style.width = (x.n / tot * 100) + '%'; i.style.background = x.w; i.title = x.l + ' ' + obRpPenuh(x.n); bar.appendChild(i); } });
+    if (!bar.children.length) bar.appendChild(obEl('i'));
+    bar.setAttribute('aria-label', 'Pembagian omset: ' + seg.map(function (x) { return x.l + ' ' + obPersen(x.n, tot); }).join(', '));
+    /* baris biaya */
+    OB_BIAYA.forEach(function (b) {
+      var v = nilai[b.k], batasRp = Math.round(omset * b.batas), lewat = v != null && omset > 0 && v > batasRp;
+      var baris = obEl('button', 'ob-biaya-baris'); baris.type = 'button'; baris.setAttribute('aria-expanded', OB_BIAYA_BUKA === b.k ? 'true' : 'false');
+      var titik = obEl('span', 'ob-b-titik'); titik.style.background = b.warna; titik.setAttribute('aria-hidden', 'true'); baris.appendChild(titik);
+      var info = obEl('span', 'ob-b-info'); info.appendChild(obEl('b', '', b.nama));
+      var ket;
+      if (v == null) ket = (b.k === 'guru' && r.berjalan ? 'Belum dibayar (gajian tanggal 10 berikutnya)' : 'Belum diisi') + ' · batas 20% = ' + obRpPenuh(batasRp);
+      else ket = obPersen(v, omset) + ' dari omset · batas 20% = ' + obRpPenuh(batasRp) + (sumber[b.k] === 'sistem' ? ' · dari ' + by.guru_sistem_n + ' pembayaran mukafaah tercatat' : '');
+      info.appendChild(obEl('small', lewat ? 'ob-merah' : '', ket)); baris.appendChild(info);
+      baris.appendChild(obEl('span', 'ob-b-nilai' + (v == null ? ' kosong' : ''), v == null ? 'Isi' : obRpPenuh(v)));
+      baris.appendChild(obEl('span', 'ob-p-panah', '›')).setAttribute('aria-hidden', 'true');
+      baris.addEventListener('click', function () { OB_BIAYA_BUKA = OB_BIAYA_BUKA === b.k ? '' : b.k; renderBiaya(p, r); });
+      daftar.appendChild(baris);
+      if (OB_BIAYA_BUKA === b.k) daftar.appendChild(obFormBiaya(b, man[b.k], r, by));
+    });
+    var u = obEl('div', 'ob-biaya-baris ob-untung'), t2 = obEl('span', 'ob-b-titik'); t2.style.background = '#34A853'; u.appendChild(t2);
+    var i2 = obEl('span', 'ob-b-info'); i2.appendChild(obEl('b', '', kurang.length ? 'Keuntungan sementara' : 'Keuntungan'));
+    var rendah = omset > 0 && untung < omset * .4;
+    i2.appendChild(obEl('small', kurang.length || rendah ? (rendah && !kurang.length ? 'ob-merah' : '') : 'ob-hijau', obPersen(untung, omset) + ' dari omset · minimal 40% = ' + obRpPenuh(Math.round(omset * .4)) + (kurang.length ? ' · belum termasuk ' + kurang.join(', ') : '')));
+    u.appendChild(i2); u.appendChild(obEl('span', 'ob-b-nilai', obRpPenuh(untung))); daftar.appendChild(u);
+    nota.textContent = 'Gaji guru diambil dari pembayaran mukafaah yang tercatat di sistem pada tanggal 10 sampai 19 setelah siklus berakhir; bila belum lengkap, ketuk barisnya dan isi angka sebenarnya. Biaya tim dan marketing diisi manual.';
+  }
+  function obFormBiaya(b, manual, r, by) {
+    var f = obEl('form', 'ob-biaya-form'), lab = obEl('label', '', 'Jumlah ' + b.nama.toLowerCase() + ' siklus ' + r.rentang + ' (Rp)');
+    var inp = obEl('input'); inp.type = 'text'; inp.inputMode = 'numeric'; inp.autocomplete = 'off'; inp.placeholder = 'Contoh: 7.500.000'; inp.value = manual != null ? Number(manual).toLocaleString('id-ID') : '';
+    inp.addEventListener('input', function () { var n = obAngka(inp.value); inp.value = n != null ? n.toLocaleString('id-ID') : ''; });
+    lab.appendChild(inp); f.appendChild(lab);
+    var tip = b.k === 'guru' ? (Number(by.guru_sistem) > 0 ? 'Angka sistem: ' + obRpPenuh(by.guru_sistem) + '. Kosongkan kolom ini lalu simpan untuk memakai angka sistem.' : 'Belum ada pembayaran mukafaah tercatat untuk siklus ini.') : 'Kosongkan kolom lalu simpan untuk menghapus angka.';
+    f.appendChild(obEl('p', 'ob-catatan', tip));
+    var ps = obEl('p', 'ob-target-pesan'); ps.setAttribute('role', 'status'); f.appendChild(ps);
+    var aksi = obEl('div', 'ob-target-aksi'), bt = obEl('button', 'ob-tombol-dua', 'Batal'); bt.type = 'button';
+    bt.addEventListener('click', function () { OB_BIAYA_BUKA = ''; renderBiaya(OB_PDATA, r); });
+    var sm = obEl('button', 'ob-tombol', 'Simpan'); sm.type = 'submit'; aksi.appendChild(bt); aksi.appendChild(sm); f.appendChild(aksi);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); var n = obAngka(inp.value);
+      sm.disabled = true; sm.textContent = 'Menyimpan…';
+      sb.rpc('owner_biaya_atur', { p_bulan: r.mulai, p_kategori: b.k, p_jumlah: n }).then(function (x) {
+        sm.disabled = false; sm.textContent = 'Simpan';
+        if (x.error) { ps.textContent = 'Gagal menyimpan: ' + (x.error.message || 'coba lagi.'); return; }
+        OB_BIAYA_BUKA = ''; muatPeriode();
+      }, function () { sm.disabled = false; sm.textContent = 'Simpan'; ps.textContent = 'Gagal menyimpan. Periksa koneksi lalu coba lagi.'; });
+    });
+    setTimeout(function () { inp.focus(); }, 30);
+    return f;
+  }
+  (function pasangPeriode() {
+    var seg = document.getElementById('obSeg'); if (!seg) return;
+    seg.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-p]'); if (!b) return;
+      OB_P.mode = b.getAttribute('data-p'); if (OB_P.mode === 'siklus') OB_P.geser = 0;
+      OB_BIAYA_BUKA = ''; obSimpanP(); muatPeriode();
+    });
+    document.getElementById('obSebelum').addEventListener('click', function () { OB_P.mode = 'siklus'; OB_P.geser = Math.max(-24, (OB_P.geser | 0) - 1); OB_BIAYA_BUKA = ''; obSimpanP(); muatPeriode(); });
+    document.getElementById('obSesudah').addEventListener('click', function () { OB_P.mode = 'siklus'; OB_P.geser = Math.min(0, (OB_P.geser | 0) + 1); OB_BIAYA_BUKA = ''; obSimpanP(); muatPeriode(); });
+    document.getElementById('obTerapkan').addEventListener('click', function () {
+      var a = document.getElementById('obDari').value, z = document.getElementById('obSampai').value, ps = document.getElementById('obKustomPesan');
+      if (!a || !z) { ps.textContent = 'Isi tanggal mulai dan tanggal akhir.'; return; }
+      if (a > z) { ps.textContent = 'Tanggal mulai harus sebelum tanggal akhir.'; return; }
+      if (obSelisih(a, z) > 366) { ps.textContent = 'Rentang paling panjang 1 tahun.'; return; }
+      ps.textContent = ''; OB_P.mode = 'kustom'; OB_P.dari = a; OB_P.sampai = z; obSimpanP(); muatPeriode();
     });
   })();
   /* Giliran chat admin: saklar terima_lead per Deal Maker (libur/izin), akses dashboard tidak berubah. */
@@ -6792,13 +7017,12 @@
     muatRotasi();
     muatAdminOnline();
     function gagal() { var g = document.getElementById('obGagal'); if (g) g.hidden = false; document.getElementById('obBeranda').classList.remove('ob-muat'); var tg = document.getElementById('obTunggu'); if (tg && tg.querySelector('.ob-skel')) tg.textContent = ''; }
-    var tren = sb.rpc('owner_beranda_tren').then(function (r) { return r.error ? null : r.data; }, function () { return null; });
     sb.rpc('owner_beranda').then(function (r) {
       var g = document.getElementById('obGagal');
       if (r.error || !r.data) { gagal(); return; }
       if (g) g.hidden = true;
       try { renderOwnerBeranda(r.data); } catch (e) { console.error('Beranda owner gagal ditampilkan', e); gagal(); return; }
-      tren.then(function (t) { try { obGambarTren(t, r.data.siklus || {}, (r.data.uang || {}).target); } catch (e) { console.error('Grafik tren gagal', e); } });
+      muatPeriode();
     }).catch(gagal);
   }
   function muatDashboard() {
