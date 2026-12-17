@@ -60,7 +60,7 @@
   function muat(cb) {
     var s = document.createElement('script');
     s.src = SUPABASE_JS;
-    s.onload = function () { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); if (window.MTO_PINDAH_AKUN) window.MTO_PINDAH_AKUN(sb); cb(); };
+    s.onload = function () { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); window.MTO_SB = sb; document.dispatchEvent(new CustomEvent('mto-sb')); if (window.MTO_PINDAH_AKUN) window.MTO_PINDAH_AKUN(sb); cb(); };
     s.onerror = function () { pesan('Tidak dapat memuat layanan. Periksa koneksi lalu muat ulang halaman.', true); };
     document.head.appendChild(s);
   }

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="css/style.css?v=20261207f">
 <style>
   body { background: #F5F5F7; }
-  .hrd { max-width: 1100px; margin: 0 auto; padding: 96px 16px 60px; }
+  .hrd { max-width: 1100px; margin: 0 auto; padding: 18px 16px 60px; }
   .hrd h1 { font-size: 26px; margin: 0 0 6px; }
   .hrd .sub { color: var(--text-secondary); margin: 0 0 20px; font-size: 15px; }
   .hrd .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
@@ -50,15 +50,29 @@
 </style>
 </head>
 <body>
-<nav class="nav" id="nav">
-  <div class="nav-container">
-    <a href="index.html" class="nav-logo"><img class="nav-logo-icon" src="/img/logo-mahkota.png" alt="" width="29" height="32" decoding="async"><span>Mahkota Tahfizh</span></a>
-    <div class="nav-cta"><a href="admin.html" class="nav-masuk">Kembali ke admin</a></div>
+<header class="hp-kepala" id="hpKepala">
+  <div class="hp-kiri">
+    <span class="hp-avatar" id="hpAvatar" aria-hidden="true">H</span>
+    <div class="hp-nama-wrap">
+      <strong class="hp-nama" id="hpNama">Panel HRD</strong>
+      <span class="hp-peran" id="hpPeran">HRD · Mahkota Tahfizh Online</span>
+    </div>
   </div>
-</nav>
+  <div class="hp-kanan"><a href="#" id="hpKeluar" class="hp-keluar">Keluar</a></div>
+</header>
 
 <main class="hrd" id="konten">
-  <h1>Panel HRD</h1>
+  <section id="hpHariIni" hidden>
+    <div id="hpAbsen" class="hp-kartu"></div>
+    <div class="hp-tab" role="tablist" id="hpTab">
+      <button type="button" role="tab" id="hpTabTugas" aria-selected="true" data-pane="hpPaneTugas">Tugas</button>
+      <button type="button" role="tab" id="hpTabPelamar" aria-selected="false" data-pane="hpPanePelamar">Pelamar</button>
+    </div>
+    <p class="hp-pesan" id="hpPesan" role="status" aria-live="polite" hidden></p>
+    <div id="hpPaneTugas"><div id="hpTugas"></div></div>
+  </section>
+  <div id="hpPanePelamar">
+  <h1>Pelamar</h1>
   <p class="sub">Daftar pelamar lowongan. Data ini hanya tampil untuk akun HRD. Jangan dibagikan ke luar.</p>
 
   <div id="hrdMasuk" class="masuk pesan" hidden>
@@ -107,11 +121,14 @@
       <dl id="detailIsi"></dl>
     </div>
   </div>
+  </div>
 </main>
 
 <link rel="stylesheet" href="css/switch-global.css?v=20261217a">
 <link rel="stylesheet" href="css/switch-akun.css?v=20261217a">
+<link rel="stylesheet" href="css/hrd-panel.css?v=20261217c">
 <script src="js/switch-global.js?v=20261217a"></script>
-<script src="js/hrd.js?v=20261214a"></script>
+<script src="js/hrd.js?v=20261217c"></script>
+<script src="js/hrd-staf.js?v=20261217c"></script>
 </body>
 </html>

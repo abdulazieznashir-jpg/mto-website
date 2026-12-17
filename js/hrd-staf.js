@@ -1,0 +1,254 @@
+/* Panel HRD: absen dengan jam fleksibel dan daftar tugas (tanpa Pagi/Siang/Sore/Malam).
+ * Aturan: tentukan jam mulai dan selesai dulu; tombol Absen aktif hanya sejak jam mulai sampai batas toleransi.
+ * Tugas boleh diberi jam sendiri; tombol Mulai aktif hanya di dalam jam itu. Semua dicek ulang di database.
+ * Semua teks dari server dimasukkan lewat textContent.
+ */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var ST = { sb: null, status: null, tugas: [], lihat: null, offset: 0, buka: {}, alasan: null, pesanT: null, tick: null };
+
+  function el(tag, cls, teks) { var e = document.createElement(tag); if (cls) e.className = cls; if (teks != null) e.textContent = teks; return e; }
+  function sekarang() { return new Date(Date.now() + ST.offset); }
+  function wib(d) { return new Date(d.getTime() + 7 * 3600000); }
+  function hhmm(d) { var w = wib(d); return ('0' + w.getUTCHours()).slice(-2) + '.' + ('0' + w.getUTCMinutes()).slice(-2); }
+  function nilaiJam(d) { var w = wib(d); return ('0' + w.getUTCHours()).slice(-2) + ':' + ('0' + w.getUTCMinutes()).slice(-2); }
+  function hitung(ms) {
+    var t = Math.max(0, Math.round(ms / 1000)), j = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+    function p(n) { return ('0' + n).slice(-2); }
+    return (j ? j + ':' : '') + p(m) + ':' + p(s);
+  }
+  function pesan(t, buruk) {
+    var p = $('hpPesan'); clearTimeout(ST.pesanT);
+    p.textContent = t || ''; p.hidden = !t; p.className = 'hp-pesan' + (buruk ? ' bad' : '');
+    if (t && !buruk) ST.pesanT = setTimeout(function () { p.hidden = true; }, 4500);
+  }
+  function rpc(nama, args) {
+    var BACA = ['absen_status_saya', 'tugas_saya'];
+    if (ST.lihat) {
+      if (BACA.indexOf(nama) < 0) return Promise.reject(new Error('Mode lihat: tombol hanya bisa ditekan oleh orangnya sendiri.'));
+      args = { p_email: ST.lihat, p_fungsi: nama, p_args: args || {} }; nama = 'owner_lihat_sebagai';
+    }
+    return Promise.resolve(ST.sb.rpc(nama, args || {})).then(function (r) {
+      if (r && r.error) throw new Error(r.error.message || 'Gagal');
+      return r ? r.data : null;
+    });
+  }
+
+  /* ---------- Absen ---------- */
+  function bulatkan(menit) { return Math.ceil(menit / 5) * 5; }
+  function usulan() {
+    var w = wib(sekarang()), m = bulatkan(w.getUTCHours() * 60 + w.getUTCMinutes() + 10);
+    function f(x) { x = Math.min(x, 23 * 60 + 59); return ('0' + Math.floor(x / 60)).slice(-2) + ':' + ('0' + x % 60).slice(-2); }
+    return { mulai: f(m), selesai: f(m + 240) };
+  }
+  function formRencana(kartu, judul, ket) {
+    kartu.appendChild(el('h2', '', judul));
+    kartu.appendChild(el('p', 'hp-ket', ket));
+    var u = usulan(), baris = el('div', 'hp-baris');
+    var l1 = el('label', '', 'Mulai kerja'), i1 = el('input'); i1.type = 'time'; i1.value = u.mulai; l1.appendChild(i1);
+    var l2 = el('label', '', 'Selesai kerja'), i2 = el('input'); i2.type = 'time'; i2.value = u.selesai; l2.appendChild(i2);
+    var b = el('button', 'hp-btn', 'Simpan jam kerja'); b.type = 'button';
+    b.disabled = !!ST.lihat;
+    b.addEventListener('click', function () {
+      b.disabled = true;
+      rpc('absen_rencana_set', { p_mulai: i1.value, p_selesai: i2.value }).then(function () { pesan('Jam kerja disimpan. Absen dibuka pukul ' + i1.value.replace(':', '.') + '.'); return segarkan(); })
+        .catch(function (e) { pesan(e.message, true); b.disabled = false; });
+    });
+    baris.appendChild(l1); baris.appendChild(l2); baris.appendChild(b);
+    kartu.appendChild(baris);
+  }
+  function renderAbsen() {
+    var k = $('hpAbsen'); k.textContent = '';
+    var s = ST.status, a = s.absen, r = s.rencana, now = sekarang();
+    ST.tickFn = null;
+    if (a && a.masuk_at && a.pulang_at) {
+      var st = el('div', 'hp-status'); st.appendChild(el('span', 'hp-titik')); st.appendChild(el('span', '', 'Kerja hari ini selesai'));
+      k.appendChild(st);
+      k.appendChild(el('p', 'hp-ket', 'Masuk ' + hhmm(new Date(a.masuk_at)) + ' · Pulang ' + hhmm(new Date(a.pulang_at)) + ' WIB'));
+      return;
+    }
+    if (a && a.masuk_at) {
+      var st2 = el('div', 'hp-status'); st2.appendChild(el('span', 'hp-titik on')); st2.appendChild(el('span', '', 'Sedang bekerja'));
+      k.appendChild(st2);
+      var ket = 'Absen masuk ' + hhmm(new Date(a.masuk_at)) + ' WIB' + (a.jadwal_pulang ? ' · rencana selesai ' + a.jadwal_pulang.replace(':', '.') : '');
+      k.appendChild(el('p', 'hp-ket', ket));
+      var cnt = el('div', 'hp-hitung', ''); k.appendChild(cnt);
+      ST.tickFn = function () { cnt.textContent = hitung(sekarang() - new Date(a.masuk_at)); };
+      var bp = el('button', 'hp-btn merah besar', 'Absen pulang'); bp.type = 'button'; bp.disabled = !!ST.lihat;
+      bp.addEventListener('click', function () {
+        bp.disabled = true;
+        rpc('absen_pulang').then(function () { pesan('Absen pulang tercatat. Terima kasih.'); return segarkan(); }).catch(function (e) { pesan(e.message, true); bp.disabled = false; });
+      });
+      k.appendChild(bp);
+      return;
+    }
+    if (!r) { formRencana(k, 'Mulai kerja hari ini', 'Tentukan dulu jam mulai dan selesai kerja. Absen baru bisa ditekan sejak jam mulai.'); return; }
+    var buka = new Date(r.buka_at), tutup = new Date(r.tutup_at);
+    if (now > tutup) {
+      var st3 = el('div', 'hp-status'); st3.appendChild(el('span', 'hp-titik bad')); st3.appendChild(el('span', '', 'Waktu absen sudah lewat'));
+      k.appendChild(st3);
+      formRencana(k, 'Buat jam kerja baru', 'Jam ' + r.mulai.replace(':', '.') + ' sudah terlewat. Pilih jam mulai di depan waktu sekarang.');
+      return;
+    }
+    var dalam = now >= buka;
+    var st4 = el('div', 'hp-status'); st4.appendChild(el('span', 'hp-titik ' + (dalam ? 'on' : 'warn'))); st4.appendChild(el('span', '', dalam ? 'Absen dibuka' : 'Belum waktunya absen'));
+    k.appendChild(st4);
+    k.appendChild(el('p', 'hp-ket', 'Rencana kerja ' + r.mulai.replace(':', '.') + ' – ' + r.selesai.replace(':', '.') + ' WIB'));
+    var cnt2 = el('div', 'hp-hitung', ''); k.appendChild(cnt2);
+    var info = el('p', 'hp-kecil', ''); 
+    var b = el('button', 'hp-btn hijau besar', 'Absen masuk'); b.type = 'button';
+    ST.tickFn = function () {
+      var n = sekarang();
+      if (n > tutup) { renderAbsen(); return; }
+      if (n < buka) { cnt2.textContent = hitung(buka - n); info.textContent = 'Menuju jam mulai. Tombol aktif pukul ' + r.mulai.replace(':', '.') + '.'; b.disabled = true; }
+      else { cnt2.textContent = hitung(tutup - n); info.textContent = 'Sisa waktu untuk menekan absen. Setelah itu harus membuat jam baru.'; b.disabled = !!ST.lihat; }
+    };
+    b.addEventListener('click', function () {
+      b.disabled = true;
+      rpc('absen_masuk').then(function () { pesan('Absen masuk tercatat. Selamat bekerja.'); return segarkan(); }).catch(function (e) { pesan(e.message, true); b.disabled = false; segarkan(); });
+    });
+    k.appendChild(info); k.appendChild(b);
+    if (!dalam && !ST.lihat) {
+      var u = el('button', 'hp-link', 'Ubah jam kerja'); u.type = 'button';
+      u.addEventListener('click', function () { k.textContent = ''; formRencana(k, 'Ubah jam kerja', 'Jam mulai harus di depan waktu sekarang.'); });
+      k.appendChild(u);
+    }
+  }
+
+  /* ---------- Tugas ---------- */
+  var LABEL = { 'On Progress': ['progress', 'Dikerjakan'], Done: ['done', 'Selesai'], Pending: ['pending', 'Ditunda'], Blocked: ['blocked', 'Terhambat'], Skip: ['skip', 'Dilewati'] };
+  var GRUP = { harian: 'Tugas harian', mingguan: 'Tugas mingguan', insidental: 'Kalau ada kejadian', akhir_periode: 'Akhir periode', awal_periode: 'Awal periode', pertengahan_periode: 'Pertengahan periode' };
+  var URUT_GRUP = ['harian', 'mingguan', 'akhir_periode', 'pertengahan_periode', 'awal_periode', 'insidental'];
+
+  function aksi(t, status, alasan, tombol) {
+    if (tombol) tombol.disabled = true;
+    rpc('tugas_set_status', { p_tugas: t.id, p_status: status, p_alasan: alasan || null })
+      .then(function () { ST.alasan = null; return segarkanTugas(); })
+      .catch(function (e) { pesan(e.message, true); if (tombol) tombol.disabled = false; });
+  }
+  function kartuTugas(t) {
+    var sel = t.status === 'Done' || t.status === 'Skip';
+    var c = el('div', 'hp-tugas' + (sel ? ' selesai' : ''));
+    var atas = el('div', 'hp-tugas-atas');
+    var kiri = el('div'); kiri.appendChild(el('div', 'hp-tugas-nama', t.nama));
+    if (t.keterangan) kiri.appendChild(el('p', 'hp-tugas-ket', t.keterangan));
+    atas.appendChild(kiri);
+    var L = LABEL[t.status]; if (L) atas.appendChild(el('span', 'hp-lencana ' + L[0], L[1]));
+    c.appendChild(atas);
+    var bawah = el('div', 'hp-tugas-bawah'), now = sekarang();
+    var rm = t.rencana_mulai ? new Date(t.rencana_mulai) : null, rs = t.rencana_selesai ? new Date(t.rencana_selesai) : null;
+    var ro = !!ST.lihat;
+    if (!sel) {
+      if (rm && rs && !ST.buka[t.id]) {
+        bawah.appendChild(el('span', 'hp-jam', hhmm(rm) + ' – ' + hhmm(rs)));
+        var dalam = now >= rm && now <= rs;
+        var mulai = el('button', 'hp-btn hijau kecil', t.status === 'On Progress' ? 'Sedang berjalan' : (now < rm ? 'Mulai pukul ' + hhmm(rm) : (now > rs ? 'Jam sudah lewat' : 'Mulai')));
+        mulai.type = 'button'; mulai.disabled = ro || t.status === 'On Progress' || !dalam;
+        mulai.addEventListener('click', function () { aksi(t, 'On Progress', null, mulai); });
+        bawah.appendChild(mulai);
+        if (!ro && t.status !== 'On Progress') { var ub = el('button', 'hp-link', 'Ubah jam'); ub.type = 'button'; ub.addEventListener('click', function () { ST.buka[t.id] = true; renderTugas(); }); bawah.appendChild(ub); }
+      } else {
+        var f = el('div', 'hp-jam-form'), u = usulan();
+        var i1 = el('input'); i1.type = 'time'; i1.value = u.mulai; i1.setAttribute('aria-label', 'Jam mulai tugas');
+        var i2 = el('input'); i2.type = 'time'; i2.value = u.selesai; i2.setAttribute('aria-label', 'Jam selesai tugas');
+        var sm = el('button', 'hp-btn abu kecil', 'Atur jam'); sm.type = 'button'; sm.disabled = ro;
+        sm.addEventListener('click', function () {
+          sm.disabled = true;
+          rpc('tugas_rencana_set', { p_tugas: t.id, p_mulai: i1.value, p_selesai: i2.value })
+            .then(function () { delete ST.buka[t.id]; return segarkanTugas(); }).catch(function (e) { pesan(e.message, true); sm.disabled = false; });
+        });
+        f.appendChild(i1); f.appendChild(el('span', 'hp-kecil', 's/d')); f.appendChild(i2); f.appendChild(sm);
+        bawah.appendChild(f);
+      }
+      var dn = el('button', 'hp-btn kecil', 'Selesai'); dn.type = 'button'; dn.disabled = ro;
+      dn.addEventListener('click', function () { aksi(t, 'Done', null, dn); });
+      bawah.appendChild(dn);
+      [['Pending', 'Tunda'], ['Blocked', 'Terhambat']].forEach(function (x) {
+        var b = el('button', 'hp-btn abu kecil', x[1]); b.type = 'button'; b.disabled = ro;
+        b.addEventListener('click', function () { ST.alasan = { id: t.id, status: x[0] }; renderTugas(); });
+        bawah.appendChild(b);
+      });
+    } else {
+      var rb = el('button', 'hp-link', 'Buka lagi'); rb.type = 'button'; rb.disabled = ro;
+      rb.addEventListener('click', function () { aksi(t, 'reset', null, rb); });
+      if (t.selesai_at) bawah.appendChild(el('span', 'hp-kecil', 'Selesai ' + hhmm(new Date(t.selesai_at)) + ' WIB'));
+      bawah.appendChild(rb);
+    }
+    c.appendChild(bawah);
+    if (ST.alasan && ST.alasan.id === t.id) {
+      var w = el('div', 'hp-alasan'), inp = el('input'); inp.type = 'text'; inp.placeholder = 'Tulis alasannya'; inp.setAttribute('aria-label', 'Alasan');
+      var ok = el('button', 'hp-btn kecil', 'Simpan'); ok.type = 'button';
+      ok.addEventListener('click', function () { if (!inp.value.trim()) { pesan('Tulis alasannya dulu', true); return; } aksi(t, ST.alasan.status, inp.value, ok); });
+      w.appendChild(inp); w.appendChild(ok); c.appendChild(w);
+      setTimeout(function () { try { inp.focus(); } catch (e) { /* abaikan */ } }, 0);
+    }
+    return c;
+  }
+  function renderTugas() {
+    var h = $('hpTugas'); h.textContent = '';
+    if (!ST.tugas.length) { h.appendChild(el('div', 'hp-kosong', 'Belum ada tugas untuk hari ini.')); return; }
+    var per = {};
+    ST.tugas.forEach(function (t) { (per[t.siklus] = per[t.siklus] || []).push(t); });
+    URUT_GRUP.forEach(function (g) {
+      if (!per[g]) return;
+      h.appendChild(el('div', 'hp-grup', GRUP[g] || g));
+      per[g].forEach(function (t) { h.appendChild(kartuTugas(t)); });
+    });
+  }
+
+  function segarkanTugas() { return rpc('tugas_saya').then(function (d) { ST.tugas = (d && d.tugas) || []; renderTugas(); }); }
+  function segarkan() {
+    return rpc('absen_status_saya').then(function (s) {
+      ST.status = s; if (s && s.sekarang) ST.offset = new Date(s.sekarang) - Date.now();
+      renderAbsen(); return segarkanTugas();
+    }).catch(function (e) { pesan(e.message, true); });
+  }
+
+  function pasangTab() {
+    var tabs = [$('hpTabTugas'), $('hpTabPelamar')];
+    function pilih(id) {
+      tabs.forEach(function (b) { b.setAttribute('aria-selected', String(b.id === id)); });
+      $('hpPaneTugas').hidden = id !== 'hpTabTugas';
+      $('hpPanePelamar').hidden = id !== 'hpTabPelamar';
+    }
+    tabs.forEach(function (b) { b.addEventListener('click', function () { pilih(b.id); }); });
+    pilih('hpTabTugas');
+  }
+  function awalNama(n) { var m = String(n || '').replace(/^(Ustadz|Ustadzah)\s+/i, '').trim(); return (m.charAt(0) || 'H').toUpperCase(); }
+
+  function mulai(sb) {
+    ST.sb = sb;
+    $('hpKeluar').addEventListener('click', function (e) { e.preventDefault(); sb.auth.signOut().then(function () { location.href = 'login.html'; }); });
+    sb.auth.getSession().then(function (r) {
+      if (!r.data || !r.data.session) return;
+      return sb.rpc('absen_status_saya').then(function (x) {
+        var s = x && x.data;
+        if (x && x.error) throw new Error(x.error.message);
+        var lihat = null;
+        if (!(s && s.staf)) {
+          try { lihat = sessionStorage.getItem('mto_hrd') || null; } catch (e) { /* abaikan */ }
+          if (!(s && s.owner && lihat)) { ST.bukanStaf = true; return; }   // bukan staf absen: hanya daftar pelamar
+          ST.lihat = lihat;
+          return rpc('absen_status_saya').then(function (v) { s = v; });
+        }
+      }).then(function () {
+        if (ST.bukanStaf) return;
+        pasangTab();
+        $('hpHariIni').hidden = false;
+        return segarkan().then(function () {
+          var s = ST.status;
+          if (s && s.staf) {
+            $('hpNama').textContent = s.staf.nama; $('hpAvatar').textContent = awalNama(s.staf.nama);
+            $('hpPeran').textContent = 'HRD · Mahkota Tahfizh Online'; document.title = s.staf.nama + ' — Panel HRD';
+          }
+          if (ST.lihat) { var m = el('div', 'hp-lihat', 'Mode lihat: Anda melihat panel ' + (s && s.staf ? s.staf.nama : 'HRD') + '. Tombol hanya bisa ditekan oleh orangnya sendiri.'); $('hpHariIni').insertBefore(m, $('hpAbsen')); }
+          clearInterval(ST.tick);
+          ST.tick = setInterval(function () { if (ST.tickFn) ST.tickFn(); }, 1000);
+          if (ST.tickFn) ST.tickFn();
+          setInterval(function () { if (!document.hidden) segarkan(); }, 60000);
+        });
+      });
+    }).catch(function (e) { pesan(e.message, true); });
+  }
+  if (window.MTO_SB) mulai(window.MTO_SB); else document.addEventListener('mto-sb', function () { mulai(window.MTO_SB); });
+})();
