@@ -1,0 +1,10 @@
+/* Dasar Switch Account untuk halaman selain admin (profil, HRD, Keuangan). Dipakai bersama css/switch-akun.css.
+   Aturan ini sama dengan yang ada di admin.html agar tampilannya identik di semua panel. */
+.adm-switch { position: relative; font-family: Inter, system-ui, -apple-system, sans-serif; }
+.adm-switch[hidden] { display: none !important; }
+.adm-switch-btn { height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #ECE7DE; background: #FAF8F4; color: #1D1D1F; font: inherit; font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.adm-switch-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; min-width: 200px; display: flex; flex-direction: column; padding: 6px; box-sizing: border-box; background: #fff; border: 1px solid #ECE7DE; border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
+.adm-switch-menu[hidden] { display: none !important; }
+.adm-switch-menu button { text-align: left; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: #1D1D1F; font: inherit; font-size: 14px; cursor: pointer; }
+/* Di HP tombol tampil sebagai ikon, di layar lebar dengan nama panel (aturan ada di switch-akun.css) */
+.sw-pojok { position: fixed; top: 10px; right: 12px; z-index: 1000; }

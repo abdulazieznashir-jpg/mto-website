@@ -1,0 +1,4 @@
+-- Sudah diterapkan ke DB: keuangan_gaji_tim, rekening_pengajar_dari_payroll, keuangan_pelengkap.
+-- Isi: akses_tambahan (fauzan=hrd, fisti=finance), rekening_tim (dari sheet Payroll MTO v2), staf.gaji_bulanan (Arifah 500000),
+-- gaji_staf_bayar, RPC akses_saya/_boleh_keuangan/keu_* /rekening_*; admin_mukafaah(_bayar) terbuka untuk Finance;
+-- hrd_izin mengenali akses_tambahan hrd. Lihat riwayat apply_migration untuk SQL lengkap.

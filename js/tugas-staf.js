@@ -162,6 +162,22 @@
     }
     return out;
   }
+  function teksBersih(a) {
+    if (!a || !a.masuk_at || !a.pulang_at) return '';
+    var m = Math.round((Date.parse(a.pulang_at) - Date.parse(a.masuk_at)) / 60000) - ((a.jeda && a.jeda.menit) || 0);
+    if (m < 0) m = 0;
+    return 'kerja bersih ' + Math.floor(m / 60) + ' jam ' + (m % 60) + ' menit';
+  }
+  function ringkasJeda(a) {
+    var jd = a && a.jeda; if (!jd || (!jd.menit && !jd.aktif)) return '';
+    var per = {}; (jd.daftar || []).forEach(function (j) {
+      var m = Math.max(0, Math.round(((j.selesai_at ? Date.parse(j.selesai_at) : Date.now()) - Date.parse(j.mulai_at)) / 60000));
+      per[j.alasan] = (per[j.alasan] || 0) + m;
+    });
+    var rinci = Object.keys(per).map(function (k) { return (ALASAN_JEDA[k] || k) + ' ' + per[k] + 'm'; }).join(', ');
+    return (jd.aktif ? '<span class="ts-chip ts-chip-tunda">Sedang jeda (' + esc((ALASAN_JEDA[jd.aktif.alasan] || jd.aktif.alasan).toLowerCase()) + ')</span> ' : '') +
+      '<span class="ts-waktu">Jeda ' + (jd.menit || 0) + ' menit' + (rinci ? ' (' + esc(rinci) + ')' : '') + (teksBersih(a) ? ' · ' + teksBersih(a) : '') + '</span>';
+  }
   function hadir(a) { return !!(a && a.masuk_at); }
   function kodeIzin(a) { return a && !a.masuk_at && KODE_IZIN[a.kode] ? a.kode : null; }
   function ringkasBulan(hari) {
@@ -193,6 +209,7 @@
           (a.pulang_at ? ' · Pulang <b>' + esc(jam(a.pulang_at)) + '</b> ' + chip(infoPulang(a))
             : (a.lupa_pulang ? ' <span class="ts-chip ts-chip-hambat">Lupa absen pulang</span>' : ' · <span class="ts-waktu">belum absen pulang</span>'));
         if (a.selisih_masuk == null) isi += ' <span class="ts-waktu">(jadwal belum diatur)</span>';
+        if (ringkasJeda(a)) isi += ' · ' + ringkasJeda(a);
         if (a.dikoreksi) isi += ' <span class="ts-chip ts-chip-kosong">Dikoreksi</span>';
         if (bolehKoreksi && !a.pulang_at && a.lupa_pulang) isi += ' <button type="button" class="ts-tautan ts-tautan-tombol" data-ts-koreksi="koreksi_pulang" data-ts-tgl="' + esc(x.tanggal) + '">Ajukan koreksi jam pulang</button>';
       } else if (kodeIzin(a)) isi = '<span class="ts-chip ts-chip-awal">' + esc(KODE_IZIN[a.kode]) + ' (disetujui)</span>';
@@ -264,7 +281,7 @@
     if (kerangka && kerangka.parentNode === main) main.insertBefore(el, kerangka.nextSibling);
     else main.insertBefore(el, main.firstChild);
     el.addEventListener('click', function (e) {
-      if (klikSesi(e)) return;
+      if (klikSesi(e) || klikJeda(e)) return;
       if (e.target.closest('[data-ts-masuk]')) absenMasuk(e.target.closest('button'));
     });
     return el;
@@ -290,11 +307,14 @@
       el.innerHTML = '<span class="ts-strip-teks"><b>Belum absen hari ini.</b> ' + esc(ket) + '</span>' +
         '<button type="button" class="ts-tombol ts-tombol-utama" data-ts-masuk>Absen masuk</button>' + htmlPesan('tsPesanStrip');
     } else {
-      el.className = 'ts-strip';
-      el.innerHTML = '<span class="ts-strip-teks">' + (a.pulang_at
+      var ja = !a.pulang_at && a.jeda && a.jeda.aktif;
+      el.className = 'ts-strip' + (ja ? ' ts-strip-jeda' : '');
+      el.innerHTML = '<span class="ts-strip-teks">' + (ja ? '<b data-ts-jeda-teks>' + esc(teksJedaAktif(ja)) + '</b>' : (a.pulang_at
           ? 'Selesai kerja ' + esc(jam(a.pulang_at))
-          : 'Hadir ' + esc(jam(a.masuk_at))) + ' ' + chip(infoMasuk(a)) + esc(progres) + '</span>' +
-        '<a class="ts-tautan" href="#tugas">Buka tugas</a>' + htmlPesan('tsPesanStrip');
+          : 'Hadir ' + esc(jam(a.masuk_at)) + ' ' + chip(infoMasuk(a)) + esc(progres))) + '</span>' +
+        (ja ? '<button type="button" class="ts-tombol ts-tombol-utama" data-ts-lanjut>Lanjut kerja</button>'
+          : (a.pulang_at ? '' : '<button type="button" class="ts-tombol ts-tombol-kedua" data-ts-jeda>Jeda</button>') + '<a class="ts-tautan" href="#tugas">Buka tugas</a>') +
+        htmlPilihJeda() + htmlPesan('tsPesanStrip');
     }
     el.hidden = false;
   }
@@ -326,6 +346,50 @@
     }).catch(function (e) { pesan(e.message, true); })
       .then(function () { ST.sibuk = false; renderStrip(); if (diHalamanTugas()) renderHalaman(); });
   }
+
+  /* ---------- Jeda kerja (toilet, ibadah, makan, keperluan) ---------- */
+  var ALASAN_JEDA = { toilet: 'Toilet', ibadah: 'Ibadah', makan: 'Makan', keperluan: 'Keperluan lain' };
+  function jedaAktif() { var a = ST.status && ST.status.absen; return a && a.jeda && a.jeda.aktif ? a.jeda.aktif : null; }
+  function jedaMulai(alasan, tombol) {
+    if (ST.sibuk) return;
+    ST.sibuk = true; ST.pilihJeda = false;
+    if (tombol) { tombol.disabled = true; }
+    rpc('jeda_mulai', { p_alasan: alasan }).then(function (d) {
+      ST.status = d; pesan('Jeda dimulai (' + ALASAN_JEDA[alasan].toLowerCase() + '). Tekan Lanjut kerja saat sudah kembali.');
+    }).catch(function (e) { pesan(e.message, true); })
+      .then(function () { ST.sibuk = false; renderStrip(); if (diHalamanTugas()) renderHalaman(); });
+  }
+  function jedaSelesai(tombol) {
+    if (ST.sibuk) return;
+    ST.sibuk = true;
+    if (tombol) { tombol.disabled = true; tombol.textContent = 'Menyimpan…'; }
+    rpc('jeda_selesai').then(function (d) { ST.status = d; pesan('Selamat bekerja kembali.'); })
+      .catch(function (e) { pesan(e.message, true); })
+      .then(function () { ST.sibuk = false; renderStrip(); if (diHalamanTugas()) renderHalaman(); });
+  }
+  function klikJeda(e) {
+    var b = e.target.closest('[data-ts-jeda]');
+    if (b) { ST.pilihJeda = !ST.pilihJeda; renderStrip(); if (diHalamanTugas()) renderHalaman(); return true; }
+    b = e.target.closest('[data-ts-jeda-alasan]');
+    if (b) { jedaMulai(b.getAttribute('data-ts-jeda-alasan'), b); return true; }
+    b = e.target.closest('[data-ts-lanjut]');
+    if (b) { jedaSelesai(b); return true; }
+    return false;
+  }
+  function htmlPilihJeda() {
+    if (!ST.pilihJeda) return '';
+    return '<div class="ts-jeda-pilih" role="group" aria-label="Alasan jeda"><small>Jeda untuk apa?</small>' +
+      Object.keys(ALASAN_JEDA).map(function (k) { return '<button type="button" class="ts-tombol ts-tombol-kedua" data-ts-jeda-alasan="' + k + '">' + ALASAN_JEDA[k] + '</button>'; }).join('') + '</div>';
+  }
+  function teksJedaAktif(ja) {
+    var m = Math.max(0, Math.round((kini() - Date.parse(ja.mulai_at)) / 60000));
+    return 'Sedang jeda (' + (ALASAN_JEDA[ja.alasan] || ja.alasan).toLowerCase() + ') sejak ' + jam(ja.mulai_at) + ' · ' + m + ' menit' + (m >= 30 ? '. Sudah lama, kalau sudah siap tekan Lanjut kerja.' : '.');
+  }
+  setInterval(function () {
+    var ja = jedaAktif(); if (!ja || document.hidden) return;
+    var t = document.querySelectorAll('[data-ts-jeda-teks]');
+    for (var i = 0; i < t.length; i++) t[i].textContent = teksJedaAktif(ja);
+  }, 30000);
 
   /* ---------- Aksi tugas ---------- */
   function cariTambahan(id) {
@@ -619,12 +683,21 @@
       tombol = '<div class="ts-tombol-grup"><button type="button" class="ts-tombol ts-tombol-kedua ts-tombol-besar" data-ts-pulang>Selesai kerja</button>' +
         '<button type="button" class="ts-tombol ts-tombol-kedua" data-ts-koreksi="koreksi_pulang" data-ts-tgl="' + esc(a.tanggal) + '">Ajukan koreksi</button></div>';
     } else if (!a.pulang_at) {
-      isi = '<b>Hadir ' + esc(jam(a.masuk_at)) + '</b><div class="ts-meta">' + (chip(infoMasuk(a)) || '<span class="ts-chip ts-chip-kosong">Tanpa jadwal</span>') + '</div>' +
-        '<span>Sudah ' + esc(lama(a.masuk_at)) + ' bekerja' + (a.jadwal_pulang ? ' · jadwal pulang ' + esc(jamTitik(a.jadwal_pulang)) : '') + '</span>' + info;
-      tombol = '<button type="button" class="ts-tombol ts-tombol-kedua ts-tombol-besar" data-ts-pulang>Selesai kerja</button>';
+      var jd = a.jeda || {}, jm = jd.menit || 0;
+      if (jd.aktif) {
+        isi = '<b data-ts-jeda-teks>' + esc(teksJedaAktif(jd.aktif)) + '</b><span>Hadir ' + esc(jam(a.masuk_at)) + ' · total jeda hari ini ' + jm + ' menit.</span>' + info;
+        tombol = '<div class="ts-tombol-grup"><button type="button" class="ts-tombol ts-tombol-utama ts-tombol-besar" data-ts-lanjut>Lanjut kerja</button>' +
+          '<button type="button" class="ts-tombol ts-tombol-kedua" data-ts-pulang>Selesai kerja</button></div>';
+      } else {
+        isi = '<b>Hadir ' + esc(jam(a.masuk_at)) + '</b><div class="ts-meta">' + (chip(infoMasuk(a)) || '<span class="ts-chip ts-chip-kosong">Tanpa jadwal</span>') + '</div>' +
+          '<span>Sudah ' + esc(lama(a.masuk_at)) + ' bekerja' + (jm ? ' (jeda ' + jm + ' menit)' : '') + (a.jadwal_pulang ? ' · jadwal pulang ' + esc(jamTitik(a.jadwal_pulang)) : '') + '</span>' + info;
+        tombol = '<div class="ts-tombol-grup"><button type="button" class="ts-tombol ts-tombol-kedua ts-tombol-besar" data-ts-jeda>Jeda</button>' +
+          '<button type="button" class="ts-tombol ts-tombol-kedua ts-tombol-besar" data-ts-pulang>Selesai kerja</button></div>' + htmlPilihJeda();
+      }
     } else {
+      var jmS = (a.jeda && a.jeda.menit) || 0;
       isi = '<b>Selesai kerja ' + esc(jam(a.pulang_at)) + '</b><div class="ts-meta">' + chip(infoMasuk(a)) + chip(infoPulang(a)) + '</div>' +
-        '<span>Masuk ' + esc(jam(a.masuk_at)) + ' · total ' + esc(lama(a.masuk_at, a.pulang_at)) + '</span>' + info;
+        '<span>Masuk ' + esc(jam(a.masuk_at)) + ' · total ' + esc(lama(a.masuk_at, a.pulang_at)) + (jmS ? ' · jeda ' + jmS + ' menit' : '') + ' · ' + esc(teksBersih(a)) + '</span>' + info;
     }
     return '<section class="bd-kartu ts-absen" aria-label="Absen hari ini"><div class="ts-absen-teks">' + isi + '</div>' + tombol + '</section>';
   }
@@ -829,7 +902,7 @@
       return '<div class="ts-absen-baris"><span>Masuk <b>' + esc(jam(a.masuk_at)) + '</b></span>' + (chip(infoMasuk(a)) || '<span class="ts-chip ts-chip-kosong">Tanpa jadwal</span>') +
         (a.pulang_at ? '<span>Pulang <b>' + esc(jam(a.pulang_at)) + '</b></span>' + chip(infoPulang(a))
           : (a.lupa_pulang ? '<span class="ts-chip ts-chip-hambat">Lupa absen pulang</span>' : '<span class="ts-waktu">belum absen pulang</span>')) +
-        (a.dikoreksi ? '<span class="ts-chip ts-chip-kosong">Dikoreksi</span>' : '') + '</div>';
+        (a.dikoreksi ? '<span class="ts-chip ts-chip-kosong">Dikoreksi</span>' : '') + (ringkasJeda(a) ? ringkasJeda(a) : '') + '</div>';
     }
     var c;
     if (kodeIzin(a)) c = '<span class="ts-chip ts-chip-awal">' + esc(KODE_IZIN[a.kode]) + ' (disetujui)</span>';
@@ -899,7 +972,7 @@
   function eksporCsv() {
     var b = ST.bulanOwner;
     if (!b) return;
-    var kol = ['Nama', 'Tanggal', 'Status', 'Jadwal masuk', 'Masuk', 'Selisih masuk (menit)', 'Ketepatan masuk', 'Jadwal pulang', 'Pulang', 'Selisih pulang (menit)', 'Ketepatan pulang', 'Dikoreksi', 'Catatan'];
+    var kol = ['Nama', 'Tanggal', 'Status', 'Jadwal masuk', 'Masuk', 'Selisih masuk (menit)', 'Ketepatan masuk', 'Jadwal pulang', 'Pulang', 'Selisih pulang (menit)', 'Ketepatan pulang', 'Dikoreksi', 'Catatan', 'Jeda (menit)'];
     var baris = [kol];
     (b.staf || []).forEach(function (s) {
       hariHari(b, s).forEach(function (x) {
@@ -913,7 +986,7 @@
         var im = infoMasuk(a), ip = infoPulang(a);
         baris.push([s.nama, x.tanggal, status, (a && a.jadwal_masuk) || '', hadir(a) ? jam(a.masuk_at) : '', a && a.selisih_masuk != null ? a.selisih_masuk : '',
           im ? im.teks : '', (a && a.jadwal_pulang) || '', a && a.pulang_at ? jam(a.pulang_at) : '', a && a.selisih_pulang != null ? a.selisih_pulang : '',
-          ip ? ip.teks : '', a && a.dikoreksi ? 'Ya' : '', (a && a.catatan) || '']);
+          ip ? ip.teks : '', a && a.dikoreksi ? 'Ya' : '', (a && a.catatan) || '', a && a.jeda ? a.jeda.menit : '']);
       });
     });
     var csv = '﻿' + baris.map(function (r) { return r.map(function (v) { v = String(v == null ? '' : v); return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
@@ -1178,7 +1251,7 @@
   function aturNav() {
     var t = document.body.getAttribute('data-tampilan');
     var peran = window.MTO_ADMIN && window.MTO_ADMIN.peran;
-    var dm = peran === 'dealmaker' || t === 'dealmaker' || peran === 'staf';
+    var dm = peran === 'dealmaker' || t === 'dealmaker' || t === 'aftersales' || peran === 'aftersales' || peran === 'staf';
     var hp = $('navTugasHp');
     if (hp) hp.classList.toggle('ts-sembunyi', !dm);
     var sisi = document.querySelector('#navTugas a');
@@ -1206,8 +1279,9 @@
         el.id = 'tsOb';
         el.href = '#tugas';
         el.className = 'bd-kartu ts-ob';
-        var sub = $('obSub');
-        if (sub && sub.parentNode === induk) induk.insertBefore(el, sub.nextSibling); else induk.insertBefore(el, induk.firstChild);
+        var slot = $('obTimSlot'), sub = $('obSub');
+        if (slot) slot.appendChild(el);
+        else if (sub && sub.parentNode === induk) induk.insertBefore(el, sub.nextSibling); else induk.insertBefore(el, induk.firstChild);
       }
       var tunggu = (ST.pengajuanMenunggu || []).length;
       el.innerHTML = '<span class="ts-ob-judul">Tim hari ini</span>' +
@@ -1225,7 +1299,7 @@
     w.addEventListener('click', function (e) {
       var b;
       if ((b = e.target.closest('[data-ts-pv]'))) { var kp = b.getAttribute('data-ts-pv'); ST.buka[kp] = !ST.buka[kp]; return renderRekap(); }
-      if (klikSesi(e)) return;
+      if (klikSesi(e) || klikJeda(e)) return;
       if ((b = e.target.closest('[data-ts-masuk]'))) return absenMasuk(b);
       if ((b = e.target.closest('[data-ts-pulang]'))) return absenPulang(b);
       if ((b = e.target.closest('[data-ts-detail]'))) { var i = b.getAttribute('data-ts-detail'); ST.buka[i] = !ST.buka[i]; return renderHalaman(); }

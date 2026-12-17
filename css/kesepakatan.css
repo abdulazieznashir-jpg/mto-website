@@ -100,3 +100,54 @@ html.ks-terkunci { overflow: hidden; }
 .ks-pilih-opsi input { width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px; accent-color: #8B6328; }
 .ks-pilih-opsi span { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.45; }
 .ks-pilih-opsi small { color: #6E6E73; font-size: 13px; }
+
+/* ===== Kartu kontrak gaya Apple: belum diisi / menunggu Pembina / berlaku ===== */
+.ks-wadah-hrd { margin: 0 0 16px; }
+.ks-hero { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 22px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.05); margin: 0 0 12px; }
+.ks-hero-ikon { flex: none; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; }
+.ks-hero-isi { flex: 1 1 auto; min-width: 0; }
+.ks-hero-judul { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; color: #1D1D1F; }
+.ks-hero-sub { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: #4A4A4F; }
+.ks-hero-progres { height: 6px; border-radius: 999px; background: rgba(0,0,0,.08); margin: 12px 0 4px; overflow: hidden; }
+.ks-hero-progres i { display: block; height: 100%; border-radius: 999px; background: currentColor; }
+.ks-hero-hitung { font-size: 12.5px; color: #6E6E73; }
+.ks-hero-tombol { flex: none; border: 0; border-radius: 999px; background: #1D1D1F; color: #fff; font: inherit; font-weight: 600; font-size: 15px; padding: 12px 20px; min-height: 44px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; }
+.ks-hero-tombol:hover { background: #000; }
+.ks-hero-perlu { background: linear-gradient(180deg, #FFF8E8, #FFF2D6); box-shadow: 0 0 0 1px #F1DDB0, 0 8px 24px rgba(180,120,0,.10); }
+.ks-hero-perlu .ks-hero-ikon { background: #FFE3A6; color: #8A5A00; }
+.ks-hero-perlu .ks-hero-progres { color: #B26A00; }
+.ks-hero-tunggu { background: linear-gradient(180deg, #F2F7FF, #E8F1FF); box-shadow: 0 0 0 1px #CFE0F8, 0 8px 24px rgba(11,79,168,.08); }
+.ks-hero-tunggu .ks-hero-ikon { background: #D5E6FF; color: #0B4FA8; }
+.ks-hero-tunggu .ks-hero-progres { color: #0B4FA8; }
+.ks-hero-ok { background: linear-gradient(180deg, #F3FBF5, #E8F6EC); box-shadow: 0 0 0 1px #CBE8D4, 0 8px 24px rgba(17,104,58,.08); }
+.ks-hero-ok .ks-hero-ikon { background: #CDEFD8; color: #11683A; }
+.ks-hero-ok .ks-hero-progres { color: #11683A; }
+.ks-hero-ok .ks-hero-tombol, .ks-hero-tunggu .ks-hero-tombol { background: #fff; color: #1D1D1F; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+.ks-daftar-apple { background: #fff; border-radius: 18px; padding: 0 16px; box-shadow: 0 0 0 1px #ECE7DE; margin: 0 0 12px; }
+.ks-daftar-apple li { display: grid; grid-template-columns: 1fr auto auto; gap: 10px 12px; align-items: center; }
+.ks-baris-teks { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ks-baris-teks b { font-size: 15px; font-weight: 600; }
+.ks-baris-teks small { font-size: 12.5px; color: #6E6E73; }
+.ks-pil { font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.ks-pil-belum { background: #FFF0CC; color: #7A5000; }
+.ks-pil-tunggu { background: #E1EDFF; color: #0B4FA8; }
+.ks-pil-ok { background: #DDF3E4; color: #11683A; }
+.ks-pil-tolak { background: #FDE8E7; color: #A2271E; }
+.ks-baris-tombol { border: 0; background: #F0F0F3; color: #1D1D1F; font: inherit; font-weight: 600; font-size: 14px; border-radius: 999px; padding: 8px 16px; min-height: 36px; cursor: pointer; }
+.ks-baris-utama { background: #1D1D1F; color: #fff; }
+.ks-strip { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin: 0 0 14px; border-radius: 18px; background: linear-gradient(180deg, #FFF8E8, #FFF2D6); box-shadow: 0 0 0 1px #F1DDB0; }
+.ks-strip[hidden] { display: none; }
+.ks-strip-ikon { flex: none; width: 40px; height: 40px; border-radius: 12px; background: #FFE3A6; color: #8A5A00; display: grid; place-items: center; }
+.ks-strip-ikon svg { width: 22px; height: 22px; }
+.ks-strip-teks { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; font-size: 14.5px; }
+.ks-strip-teks small { color: #6E5A2A; font-size: 13px; }
+@media (max-width: 640px) {
+  .ks-hero { flex-wrap: wrap; padding: 16px; }
+  .ks-hero-isi { flex: 1 1 calc(100% - 70px); }
+  .ks-hero-tombol { width: 100%; justify-content: center; }
+  .ks-daftar-apple li { grid-template-columns: 1fr auto; }
+  .ks-baris-tombol { grid-column: 1 / -1; width: 100%; }
+  .ks-strip { flex-wrap: wrap; }
+  .ks-strip .ks-hero-tombol { width: 100%; justify-content: center; }
+}
+.ks-daftar-apple li > div.ks-baris-teks { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 2px; }

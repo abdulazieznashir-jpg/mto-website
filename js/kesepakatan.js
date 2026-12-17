@@ -100,9 +100,11 @@
     } else if (d.jenis === 'bonus') {
       h += pasal('Pasal 1 · Syarat bonus',
         (s.trial ? '<p>Selama masa trial Pihak Kedua <b>tidak menerima bonus</b>. Bonus mulai berlaku setelah Pihak Kedua lulus trial.</p>' : '') +
-        '<p>Pihak Kedua menerima bonus <b>' + esc(rupiah(s.bonus)) + '</b> untuk setiap bulan omzet closing yang ditanganinya mencapai <b>' + esc(rupiah(s.target_omzet)) + '</b>.</p>');
+        '<p>Pihak Kedua menerima bonus <b>' + esc(rupiah(s.bonus || 1500000)) + '</b> untuk setiap bulan omzet <b>peserta baru</b> yang ditanganinya mencapai <b>' + esc(rupiah(s.target_omzet)) + '</b>.</p>' +
+        (d.status === 'berlaku' && !s.bonus_persen ? '' :
+          '<p>Selain itu, Pihak Kedua menerima bonus tambahan sebesar <b>' + esc(s.bonus_persen || 1) + '%</b> dari total omzet bulan tersebut, yaitu omzet peserta baru ditambah omzet pendaftar ulang.</p>'));
       h += pasal('Pasal 2 · Perhitungan',
-        '<p>Omzet dihitung dari closing yang tercatat lunas atas nama Pihak Kedua di sistem Mahkota Tahfizh Online pada bulan berjalan.</p>' +
+        '<p>Omzet dihitung dari closing yang tercatat lunas atas nama Pihak Kedua di sistem Mahkota Tahfizh Online pada bulan berjalan, dipisah menjadi omzet peserta baru dan omzet pendaftar ulang. Hanya omzet peserta baru yang dihitung untuk mengejar target; omzet pendaftar ulang ikut dihitung dalam dasar bonus.</p>' +
         (s.catatan ? '<p>' + esc(s.catatan) + '</p>' : ''));
       h += pasal('Pasal 3 · Pembayaran', '<p>Bonus dibayarkan bersama mukafa\'ah bulan berikutnya.</p>');
     } else if (d.jenis === 'pilihan') {
@@ -205,38 +207,80 @@
 
   /* ---------- Staf ---------- */
   function menunggu() { return ((ST.data && ST.data.dokumen) || []).filter(function (d) { return d.status === 'ditawarkan'; }); }
+  var IKON_DOK = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>';
+  var IKON_CEK = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  var IKON_JAM = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  var LABEL_DOK = { ditawarkan: 'Belum diisi', diisi: 'Sudah diisi · menunggu Pembina', berlaku: 'Berlaku', ditolak: 'Ditolak' };
+  var KELAS_DOK = { ditawarkan: 'belum', diisi: 'tunggu', berlaku: 'ok', ditolak: 'tolak' };
+  function pilDok(st) { return '<span class="ks-pil ks-pil-' + (KELAS_DOK[st] || 'belum') + '">' + esc(LABEL_DOK[st] || st) + '</span>'; }
+  /* Kartu utama di atas halaman: tiga keadaan (belum diisi, menunggu Pembina, berlaku) */
+  function kartuUtama(dok) {
+    var perlu = dok.filter(function (x) { return x.status === 'ditawarkan'; });
+    var tunggu = dok.filter(function (x) { return x.status === 'diisi'; });
+    var jadi = dok.filter(function (x) { return x.status === 'berlaku'; });
+    var total = dok.length, selesai = tunggu.length + jadi.length;
+    var kelas, ikon, judul, sub, tombol, id;
+    if (perlu.length) {
+      var revisi = perlu.filter(function (x) { return x.catatan_owner; })[0];
+      kelas = 'ks-hero-perlu'; ikon = IKON_DOK; id = perlu[0].id;
+      judul = 'Harap isi formulir kontrak kerja sama';
+      sub = perlu.length === 1 ? JENIS[perlu[0].jenis] + ': baca isinya, lengkapi, lalu setujui. Siapkan nomor KTP dan foto tanda tangan di kertas putih.'
+        : perlu.length + ' dokumen menunggu Anda: ' + perlu.map(function (x) { return JENIS[x.jenis]; }).join(', ') + '. Siapkan nomor KTP dan foto tanda tangan.';
+      if (revisi) sub = 'Catatan Pembina: ' + revisi.catatan_owner;
+      tombol = perlu[0].jenis === 'kerja' ? 'Isi formulir sekarang' : (perlu[0].jenis === 'pilihan' && ((perlu[0].syarat || {}).opsi || []).length > 1 ? 'Pilih dan setujui' : 'Baca dan setujui');
+    } else if (tunggu.length) {
+      var terakhir = tunggu.map(function (x) { return x.staf_setuju_at || x.diubah_at; }).sort().pop();
+      kelas = 'ks-hero-tunggu'; ikon = IKON_JAM; id = tunggu[0].id;
+      judul = 'Formulir sudah Anda isi';
+      sub = 'Terkirim ' + tgl(terakhir) + '. Sekarang menunggu persetujuan Pembina. Isinya tetap bisa Anda lihat kapan saja.';
+      tombol = 'Lihat isian Anda';
+    } else {
+      kelas = 'ks-hero-ok'; ikon = IKON_CEK; id = jadi[0] && jadi[0].id;
+      judul = dok.length > 1 ? 'Kesepakatan kerja Anda berlaku' : JENIS[dok[0].jenis] + ' berlaku';
+      var tb = jadi.map(function (x) { return x.owner_setuju_at; }).filter(Boolean).sort().pop();
+      sub = 'Sudah ditandatangani kedua pihak' + (tb ? ' dan disetujui Pembina pada ' + tgl(tb) : '') + '. Bisa dilihat dan dicetak kapan saja.';
+      tombol = 'Lihat dokumen';
+    }
+    var persen = total ? Math.round(selesai * 100 / total) : 0;
+    return '<section class="ks-hero ' + kelas + '" aria-label="Kontrak kerja sama">' +
+      '<div class="ks-hero-ikon" aria-hidden="true">' + ikon + '</div>' +
+      '<div class="ks-hero-isi"><h2 class="ks-hero-judul">' + esc(judul) + '</h2><p class="ks-hero-sub">' + esc(sub) + '</p>' +
+      (total > 1 ? '<div class="ks-hero-progres" role="img" aria-label="' + selesai + ' dari ' + total + ' dokumen sudah diisi"><i style="width:' + persen + '%"></i></div><small class="ks-hero-hitung">' + selesai + ' dari ' + total + ' dokumen sudah diisi</small>' : '') + '</div>' +
+      (id ? '<button type="button" class="ks-hero-tombol" data-ks-buka="' + id + '">' + esc(tombol) + '</button>' : '') + '</section>';
+  }
   function renderStaf() {
     var w = $('ksWadah'); if (!w) return;
     var d = ST.data;
     renderStrip();
     if (!d || !d.dokumen || !d.dokumen.length) { w.innerHTML = ''; return; }
-    var n = menunggu().length;
-    w.innerHTML = '<section class="bd-kartu ks-kartu' + (n ? ' ks-kartu-awas' : '') + '" aria-labelledby="ksJudul"><div class="ts-blok-kepala"><h2 class="bd-judul" id="ksJudul">Kesepakatan Anda</h2>' +
-      (n ? '<span class="ts-chip ts-chip-tunda">' + n + ' perlu diisi</span>' : '') + '</div>' +
-      (n ? '<p class="ts-catatan-kecil">Baca, isi, lalu setujui. Siapkan nomor KTP dan foto tanda tangan Anda di kertas putih.</p>' : '') +
-      '<ul class="ks-daftar">' + d.dokumen.map(function (x) {
-        var aksi = x.status === 'ditawarkan' ? (x.jenis === 'kerja' ? 'Isi formulir' : x.jenis === 'pilihan' && ((x.syarat || {}).opsi || []).length > 1 ? 'Pilih & setujui' : 'Baca & setujui') : 'Lihat';
-        return '<li><div><b>' + esc(JENIS[x.jenis]) + '</b>' + chip(x.status) + (x.catatan_owner && x.status === 'ditawarkan' ? '<small class="ks-revisi">Catatan Pembina: ' + esc(x.catatan_owner) + '</small>' : '') + '</div>' +
-          '<button type="button" class="ts-tombol ' + (x.status === 'ditawarkan' ? 'ts-tombol-utama' : 'ts-tombol-kedua') + '" data-ks-buka="' + x.id + '">' + aksi + '</button></li>';
-      }).join('') + '</ul></section>';
+    var dok = d.dokumen;
+    var daftar = dok.length > 1 || dok[0].status !== 'ditawarkan' ? '<ul class="ks-daftar ks-daftar-apple">' + dok.map(function (x) {
+      var aksi = x.status === 'ditawarkan' ? (x.jenis === 'kerja' ? 'Isi formulir' : x.jenis === 'pilihan' && ((x.syarat || {}).opsi || []).length > 1 ? 'Pilih dan setujui' : 'Baca dan setujui') : 'Lihat';
+      var tglInfo = x.status === 'ditawarkan' ? 'Ditawarkan ' + tgl(x.dibuat_at) : (x.status === 'berlaku' ? 'Disetujui ' + tgl(x.owner_setuju_at || x.diubah_at) : 'Dikirim ' + tgl(x.staf_setuju_at || x.diubah_at));
+      return '<li><div class="ks-baris-teks"><b>' + esc(JENIS[x.jenis]) + '</b><small>' + esc(tglInfo) + '</small>' +
+        (x.catatan_owner && x.status === 'ditawarkan' ? '<small class="ks-revisi">Catatan Pembina: ' + esc(x.catatan_owner) + '</small>' : '') + '</div>' + pilDok(x.status) +
+        '<button type="button" class="ks-baris-tombol' + (x.status === 'ditawarkan' ? ' ks-baris-utama' : '') + '" data-ks-buka="' + x.id + '">' + aksi + '</button></li>';
+    }).join('') + '</ul>' : '';
+    w.innerHTML = kartuUtama(dok) + daftar;
   }
   function renderStrip() {
     var el = $('ksStrip');
     var n = menunggu().length;
+    if ($('ksHost')) { if (el) el.hidden = true; return; }   // di panel HRD kartu utama sudah di paling atas
     if (!el) {
       var main = $('konten'); if (!main || !n) return;
-      el = document.createElement('div'); el.id = 'ksStrip'; el.className = 'ts-strip ts-strip-belum';
+      el = document.createElement('div'); el.id = 'ksStrip'; el.className = 'ks-strip';
       main.insertBefore(el, main.firstChild);
     }
     if (!n || (location.hash || '') === '#tugas') { el.hidden = true; return; }
     el.hidden = false;
-    el.innerHTML = '<span class="ts-strip-teks"><b>' + n + ' kesepakatan kerja menunggu Anda.</b> Isi dan setujui di halaman Tugas.</span><a class="ts-tombol ts-tombol-utama" href="#tugas">Buka</a>';
+    el.innerHTML = '<span class="ks-strip-ikon" aria-hidden="true">' + IKON_DOK + '</span><span class="ks-strip-teks"><b>Harap isi formulir kontrak kerja sama</b><small>' + n + ' dokumen menunggu Anda di halaman Tugas.</small></span><a class="ks-hero-tombol" href="#tugas">Isi sekarang</a>';
   }
-  function bukaStaf(id) {
+  function bukaStaf(id, ubah) {
     var d = (ST.data.dokumen || []).filter(function (x) { return x.id === id; })[0];
     if (!d) return;
     var sesi = ST.data.sesi || [];
-    var bisa = d.status === 'ditawarkan' || d.status === 'diisi';
+    var bisa = d.status === 'ditawarkan' || (d.status === 'diisi' && !!ubah);
     var h = '';
     if (d.jenis === 'kerja' && bisa) h += formKerja(d, sesi);
     h += '<details class="ks-baca"' + (d.jenis === 'kerja' && bisa ? '' : ' open') + '><summary>' + (d.jenis === 'kerja' && bisa ? 'Pratinjau surat' : 'Isi kesepakatan') + '</summary>' + isiDokumen(d.jenis === 'pilihan' && bisa ? Object.assign({}, d, { isian: {} }) : d, sesi) + '</details>';
@@ -251,13 +295,14 @@
         '<div class="ks-aksi"><button type="button" class="ts-tombol ts-tombol-kedua" data-ks-tolak="' + d.id + '">Tolak</button>' +
         '<button type="button" class="ts-tombol ts-tombol-utama ts-tombol-besar" data-ks-kirim="' + d.id + '">Setujui & kirim</button></div></div>';
     } else {
-      h += '<div class="ks-aksi"><button type="button" class="ts-tombol ts-tombol-kedua" data-ks-cetak>Cetak / simpan PDF</button></div>';
+      h += '<div class="ks-aksi">' + (d.status === 'diisi' && !lihatSebagai() ? '<button type="button" class="ts-tombol ts-tombol-kedua" data-ks-ubah="' + d.id + '">Ubah isian</button>' : '') + '<button type="button" class="ts-tombol ts-tombol-kedua" data-ks-cetak>Cetak / simpan PDF</button></div>';
     }
     var el = lembar(JENIS[d.jenis], h);
     el.addEventListener('click', function (e) {
       var b;
       if ((b = e.target.closest('[data-ks-kirim]'))) return kirimStaf(d, el, b);
       if ((b = e.target.closest('[data-ks-tolak]'))) return tolakStaf(d, el);
+      if ((b = e.target.closest('[data-ks-ubah]'))) return bukaStaf(d.id, true);
       if (e.target.closest('[data-ks-cetak]')) return window.print();
     });
     el.addEventListener('change', function (e) {
@@ -342,9 +387,9 @@
   function templat(jenis, s, varian) {
     var nama = NAMA_LENGKAP[s.email] || s.nama, posisi = POSISI[s.peran] || 'Admin';
     if (jenis === 'kerja') return { nama_lengkap: nama, posisi: posisi, mulai: varian === 'trial' ? '2026-12-10' : hariIni() };
-    if (jenis === 'mukafaah' && varian === 'trial') return { nama_lengkap: nama, posisi: posisi, status: 'trial', gaji: 1000000, mulai: '2026-12-10', trial_bulan: 3, selesai: tambahBulan('2026-12-10', 3), target_omzet: 17000000, gaji_setelah: 2000000, bonus_target: 1500000, tanggal_bayar: '' };
+    if (jenis === 'mukafaah' && varian === 'trial') return { nama_lengkap: nama, posisi: posisi, status: 'trial', gaji: 1000000, mulai: '2026-12-10', trial_bulan: 3, selesai: tambahBulan('2026-12-10', 3), target_omzet: 17000000, gaji_setelah: 2000000, tanggal_bayar: '' };
     if (jenis === 'mukafaah') return { nama_lengkap: nama, posisi: posisi, status: 'tetap', gaji: 2000000, mulai: hariIni(), tanggal_bayar: '' };
-    if (jenis === 'bonus') return { nama_lengkap: nama, posisi: posisi, trial: varian === 'trial', target_omzet: 17000000, bonus: 1500000, catatan: '' };
+    if (jenis === 'bonus') return { nama_lengkap: nama, posisi: posisi, trial: varian === 'trial', target_omzet: 17000000, bonus: 1500000, bonus_persen: 1, catatan: '' };
     if (jenis === 'kontrak') { var m = hariIni(); return { nama_lengkap: nama, posisi: posisi, mulai: m, lama_bulan: 12, selesai: tambahBulan(m, 12), gaji: 2000000 }; }
     return {};
   }
@@ -352,7 +397,7 @@
     nama_lengkap: ['Nama lengkap', 'text'], posisi: ['Posisi', 'text'], mulai: ['Tanggal mulai', 'date'],
     gaji: ["Mukafa'ah per bulan (Rp)", 'number'], trial_bulan: ['Lama trial (bulan)', 'number'], selesai: ['Tanggal selesai', 'date'],
     target_omzet: ['Target omzet closing per bulan (Rp)', 'number'], gaji_setelah: ["Mukafa'ah pokok setelah lulus trial (Rp)", 'number'],
-    bonus_target: ['Bonus saat target tercapai (Rp)', 'number'], bonus: ['Bonus per bulan target tercapai (Rp)', 'number'],
+    bonus_target: ['Bonus saat target tercapai (Rp)', 'number'], bonus: ['Bonus per bulan target tercapai (Rp)', 'number'], bonus_persen: ['Bonus tambahan (% dari omzet baru + daftar ulang)', 'number'],
     tanggal_bayar: ['Tanggal pembayaran tiap bulan (mis. 1 atau 25)', 'text'], lama_bulan: ['Lama kerja sama (bulan)', 'number'], catatan: ['Catatan tambahan', 'text']
   };
   function renderOwner() {
@@ -443,9 +488,10 @@
   /* ---------- Pasang ---------- */
   function pasangWadah() {
     if ($('ksWadah')) return true;
-    var hal = $('tsHalaman'); if (!hal || !hal.parentNode) return false;
-    var w = document.createElement('div'); w.id = 'ksWadah'; w.className = 'adm-dash-wrap bd-wrap ks-wadah';
-    hal.parentNode.insertBefore(w, hal.nextSibling);
+    var host = $('ksHost'), hal = $('tsHalaman');
+    if (!host && (!hal || !hal.parentNode)) return false;
+    var w = document.createElement('div'); w.id = 'ksWadah'; w.className = host ? 'ks-wadah ks-wadah-hrd' : 'adm-dash-wrap bd-wrap ks-wadah';
+    if (host) host.appendChild(w); else hal.parentNode.insertBefore(w, hal.nextSibling);
     w.addEventListener('click', function (e) {
       var b;
       if ((b = e.target.closest('[data-ks-buka]'))) return bukaStaf(Number(b.getAttribute('data-ks-buka')));

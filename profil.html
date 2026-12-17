@@ -729,38 +729,37 @@
   .profil-switch[hidden] { display: none !important; }
 </style>
   <link rel="stylesheet" href="css/premium-ui.css?v=20261207f">
-  <link rel="stylesheet" href="css/guru-kelas.css?v=20261214c">
+  <link rel="stylesheet" href="css/guru-kelas.css?v=20261217b">
   <style>
   /* Switch Account Pembina > Guru: hanya bagian guru yang tampil */
   body.lihat-guru .pf-tabs, body.lihat-guru .pf-tabbar { display: none !important; }
   body.lihat-guru .pf-pane:not([data-pane="saya"]) { display: none !important; }
   body.lihat-guru .pf-pane[data-pane="saya"] { display: block !important; }
   body.lihat-guru .pf-pane[data-pane="saya"] > :not(#permintaanBox):not(#pengajarBox):not(.lg-banner) { display: none !important; }
+  /* Akun guru: kartu khusus murid disembunyikan */
+  /* Guru tidak punya Pencapaian (itu milik murid): tab dan layarnya disembunyikan */
+  body.mode-guru .pf-tab[data-tab="pencapaian"], body.mode-guru .pf-pane[data-pane="pencapaian"] { display: none !important; }
+  body.mode-guru .pf-tabbar { grid-template-columns: repeat(3, 1fr); }
+  body.mode-guru #pbPaket { display: none !important; }
+  body.mode-guru .sy-runtun, body.mode-guru .sy-grup, body.mode-guru .sy-jadwal#jadwalMurid, body.mode-guru .sy-tahap, body.mode-guru .sy-garansi, body.mode-guru #daftarSayaBox, body.mode-guru #notifJadwal { display: none !important; }
   .lg-banner { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; padding: 14px 16px; border: 1px solid #E6C9A0; border-radius: 14px; background: #FBF3E4; color: #5C4614; }
   .lg-banner b { font-size: 15px; }
   .lg-banner span { font-weight: 600; word-break: break-word; }
   .lg-banner small { color: #7A6534; }
   .lg-banner button { align-self: flex-start; margin-top: 6px; min-height: 40px; padding: 8px 14px; border: 1px solid #C9A25E; border-radius: 10px; background: #fff; color: #8A6A1F; font: inherit; font-weight: 600; cursor: pointer; }
   </style>
+<link rel="stylesheet" href="css/switch-global.css?v=20261217a">
+<link rel="stylesheet" href="css/switch-akun.css?v=20261217b">
+<link rel="stylesheet" href="css/push.css?v=20261215a">
+<link rel="manifest" href="/manifest-profil.webmanifest">
+<link rel="apple-touch-icon" href="/img/ikon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
 <a href="#konten" class="skip-link">Lewati ke konten utama</a>
 
 <header class="pf-top">
   <div class="pf-top-in">
-    <label id="profilSwitchWrap" class="profil-switch" hidden>
-      <span>Tampilan</span>
-      <select id="profilSwitch" aria-label="Switch Account" style="min-height:40px;max-width:170px;padding:6px 10px;border:1px solid #D6CFC0;border-radius:10px;background:#fff;font:inherit;font-size:14px;">
-        <option value="peserta" selected>Peserta (testing)</option>
-        <option value="owner">Owner (admin)</option>
-        <option value="aftersales">Idris (AS)</option>
-        <option value="dealmaker|mahkota.to15@gmail.com">Rahadi (DM)</option>
-        <option value="dealmaker|nurushofwilcans@gmail.com">Nuru (DM)</option>
-        <option value="dealmaker|nafaaliffauziah@gmail.com">Nafa (DM)</option>
-        <option value="dealmaker|dzikrymaoelana@gmail.com">Zikri (DM)</option>
-        <option value="guru|fauzanzuh4@gmail.com">Fauzan (Guru)</option>
-      </select>
-    </label>
     <a href="index.html" class="pf-brand"><img class="pf-logo" src="/img/logo-mahkota.png" alt="" width="26" height="28" decoding="async"><span class="pf-brand-txt">Mahkota<br>Tahfizh Online</span></a>
   </div>
 </header>
@@ -791,6 +790,7 @@
 
   <div class="pf-pane" data-pane="notifikasi">
   <section class="sy-hero"><h1 class="sy-title">Notifikasi</h1></section>
+  <div id="puProfil"></div>
   <div class="nt-wrap" id="notifPane" hidden></div>
   <div class="nt-kosong" id="notifPaneKosong">
     <div class="nt-kosong-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#C9982F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/><path d="M19 3.5l1.2 1.4M21.5 7.5h-1.6M4.9 3.5L3.7 4.9"/></svg></div>
@@ -1341,15 +1341,17 @@
 </nav>
 
 <script src="js/pw.js?v=9b8aff0"></script>
-<script src="js/guru-kelas.js?v=20261214b"></script>
-<script src="js/mahkota.js?v=20261214d"></script>
+<script src="js/guru-kelas.js?v=20261217b"></script>
+<script src="js/switch-global.js?v=20261217a"></script>
+<script src="js/mahkota.js?v=20261215a"></script>
 <script src="js/bank-pilih.js?v=1"></script>
 <script src="js/afiliasi.js?v=9b8aff0"></script>
-<script src="js/profil.js?v=20261214a"></script>
+<script src="js/push.js?v=20261215a"></script>
+<script src="js/profil.js?v=20261215a"></script>
 <script src="js/tanggal-lahir.js?v=9b8aff0"></script>
 <script src="js/notifikasi.js?v=20261208a"></script>
 <script src="js/verifikasi.js?v=9b8aff0"></script>
-<script src="js/profil-tabs.js?v=9b8aff0"></script>
+<script src="js/profil-tabs.js?v=20261215a"></script>
 <script src="js/bantuan.js?v=9b8aff0"></script>
 </body>
 </html>

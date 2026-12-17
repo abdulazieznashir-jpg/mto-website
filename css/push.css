@@ -1,0 +1,17 @@
+.pu-kartu { margin: 0 0 16px; padding: 16px; border: 1px solid #E6C9A0; border-radius: 16px; background: #FFFDF8; }
+.pu-kartu h2 { margin: 0 0 4px; font-size: 16px; color: #1D1D1F; }
+.pu-kartu p { margin: 4px 0; font-size: 13px; line-height: 1.5; color: #5C554B; }
+.pu-status { display: inline-block; margin: 6px 0 10px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #EDE6D6; color: #7A6534; }
+.pu-status.pu-on { background: #E3F3E9; color: #1E6B42; }
+.pu-status.pu-off { background: #FDECEA; color: #9B2C20; }
+.pu-aksi { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.pu-aksi button { min-height: 44px; padding: 8px 16px; border-radius: 12px; border: 1px solid #C9A25E; background: #fff; color: #8A6A1F; font: inherit; font-weight: 700; cursor: pointer; }
+.pu-aksi button.pu-utama { background: linear-gradient(#C9982F, #B8862B); border-color: #B8862B; color: #fff; }
+.pu-aksi button:disabled { opacity: .55; cursor: default; }
+.pu-pesan { min-height: 18px; font-size: 13px; font-weight: 600; color: #6B4E1E; }
+.pu-tab { display: flex; gap: 6px; margin: 14px 0 8px; }
+.pu-tab button { flex: 1; min-height: 40px; border: 1px solid #E3DCCB; border-radius: 10px; background: #FBF6EA; font: inherit; font-weight: 700; font-size: 13px; color: #5C554B; cursor: pointer; }
+.pu-tab button[aria-selected="true"] { background: #F7EBCF; border-color: #C9A25E; color: #8A6A1F; }
+.pu-langkah { margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.6; color: #3F3A32; }
+.pu-langkah li { margin: 4px 0; }
+.pu-catatan { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #FBF3E4; font-size: 12px; color: #6B4E1E; }

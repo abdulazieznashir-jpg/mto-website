@@ -1,0 +1,3 @@
+-- Sudah diterapkan (apply_migration guru_daftar_tanpa_pilih_nama): guru mengetik nama sendiri; guru_klaim_otomatis(p_nama)
+-- mencocokkan nama ke pengajar yang belum punya akun (tanpa gelar, kecocokan tunggal) lalu langsung menyambungkan.
+-- Bila tidak cocok, tercatat di guru_belum_cocok dan admin_hubungkan_guru(email, guru_email) menyambungkan manual.

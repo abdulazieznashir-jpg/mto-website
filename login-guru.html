@@ -78,20 +78,20 @@
 <main id="konten" class="lg-wrap">
   <div class="lg-card">
     <section id="viewAuth">
-      <span class="tim-lencana">Guru · Pengajar</span>
-      <h1>Akun guru</h1>
-      <p class="lg-sub" id="lgSub">Halaman ini khusus guru Mahkota Tahfizh Online, bukan untuk murid.</p>
+      <span class="tim-lencana">Portal Pengajar</span>
+      <h1>Akun Pengajar</h1>
+      <p class="lg-sub" id="lgSub">Kelola murid, jadwal, dan laporan pembelajaran Anda dalam satu tempat.</p>
       <div class="tabs" role="tablist" id="tabWrap">
         <button type="button" role="tab" id="tabDaftar" aria-selected="true" data-mode="daftar">Daftar</button>
-        <button type="button" role="tab" id="tabMasuk" aria-selected="false" data-mode="masuk">Sudah punya akun</button>
+        <button type="button" role="tab" id="tabMasuk" aria-selected="false" data-mode="masuk">Masuk</button>
       </div>
       <div id="notice" class="notice" aria-live="polite"></div>
       <form id="formAuth" novalidate>
-        <label class="fld" id="fldNama"><span>Nama Anda di Mahkota</span>
-          <select name="kunci" class="fld-pilih" required><option value="">Memuat daftar guru…</option></select>
-          <input type="hidden" name="nama" value="">
+        <label class="fld" id="fldNama"><span>Nama Anda</span>
+          <input type="text" name="nama" list="daftarNama" autocomplete="name" maxlength="100" placeholder="Ketik nama Anda, mis. Ustadz Riza Fikri Saftia" required>
+          <datalist id="daftarNama"></datalist>
         </label>
-        <p class="hint" id="fldHintGuru">Pilih nama Anda. Murid dan jadwal Anda otomatis tersambung ke akun ini. Nama tidak ada? Hubungi Pembina.</p>
+        <p class="hint" id="fldHintGuru">Ketik nama Anda seperti di data pengajar. Murid dan jadwal Anda akan otomatis tersambung ke akun ini.</p>
         <label class="fld"><span>Email</span>
           <input type="email" name="email" autocomplete="email" inputmode="email" placeholder="nama@email.com" required>
         </label>
@@ -101,11 +101,12 @@
         <button type="submit" class="btn btn-primary btn-lg btn-full" id="btnKirim">Daftar</button>
       </form>
       <p class="lg-note"><a href="login" id="lupaLink" class="hidden">Lupa password?</a></p>
+      <p class="lg-note">Email tidak masuk atau lupa password dan tidak bisa mereset? Hubungi admin, kami bantu langsung.</p>
     </section>
     <section id="viewCek" class="hidden">
       <div class="st-ico info" aria-hidden="true">✉</div>
       <h1>Cek email Anda</h1>
-      <p class="lg-sub">Kami sudah mengirim link konfirmasi ke <strong id="cekEmail"></strong>. Klik link itu dari HP ini; akun tim Anda langsung aktif.</p>
+      <p class="lg-sub">Kami sudah mengirim link konfirmasi ke <strong id="cekEmail"></strong>. Buka link tersebut dari perangkat ini agar akun Anda langsung aktif.</p>
     </section>
     <section id="viewInfo" class="hidden">
       <div class="st-ico wait" aria-hidden="true">!</div>
@@ -116,7 +117,7 @@
     </section>
   </div>
 </main>
-<footer class="lg-foot"><p>Butuh bantuan? Hubungi Pembina Mahkota Tahfizh Online.</p></footer>
-<script src="js/login-tim.js?v=20261213c"></script>
+<footer class="lg-foot"><p>Butuh bantuan? Silakan hubungi admin Mahkota Tahfizh Online.</p></footer>
+<script src="js/login-tim.js?v=20261215a"></script>
 </body>
 </html>

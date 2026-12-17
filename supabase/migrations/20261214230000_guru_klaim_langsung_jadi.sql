@@ -1,0 +1,2 @@
+-- Sudah diterapkan (apply_migration guru_klaim_langsung_jadi): guru_klaim_ajukan langsung menyambungkan akun ke data guru
+-- (status disetujui, murid dan jadwal tersambung) tanpa menunggu admin. Pengajuan lama yang menunggu ikut disetujui.

@@ -1,0 +1,4 @@
+-- Sudah diterapkan ke DB (apply_migration guru_ubah_waktu_murid).
+-- guru_waktu_murid(p_peserta, p_lihat): daftar hari/jam belajar murid bagi gurunya.
+-- guru_ubah_waktu(p_peserta, p_hari_lama, p_hari_baru, p_jam, p_lihat): guru memindah hari dan jam; menolak bentrok,
+-- hari ganda, tengah malam; tercatat di jadwal_log; akun lihat-saja (Rahadi) ditolak.
