@@ -1279,8 +1279,9 @@
         el.id = 'tsOb';
         el.href = '#tugas';
         el.className = 'bd-kartu ts-ob';
-        var sub = $('obSub');
-        if (sub && sub.parentNode === induk) induk.insertBefore(el, sub.nextSibling); else induk.insertBefore(el, induk.firstChild);
+        var slot = $('obTimSlot'), sub = $('obSub');
+        if (slot) slot.appendChild(el);
+        else if (sub && sub.parentNode === induk) induk.insertBefore(el, sub.nextSibling); else induk.insertBefore(el, induk.firstChild);
       }
       var tunggu = (ST.pengajuanMenunggu || []).length;
       el.innerHTML = '<span class="ts-ob-judul">Tim hari ini</span>' +
