@@ -6294,6 +6294,7 @@
     return new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
   }
   function tujuanNotif(jenis) {
+    if (jenis === 'lead_chat' || jenis === 'lead_formulir') return '#dealmaker';
     return (jenis === 'pendaftar_baru' || jenis === 'pembayaran_masuk') ? '#dashboard' : null;
   }
   /* Label "untuk siapa" hanya tampil untuk owner. Admin lain hanya melihat notifikasi miliknya. */
@@ -6697,6 +6698,17 @@
       var semuaOpsi = menu.querySelectorAll('[data-pic]');
       for (var q = 0; q < semuaOpsi.length; q++) { if (semuaOpsi[q].getAttribute('data-pic') !== emailSaya) semuaOpsi[q].hidden = true; }
     }
+    /* Tautan dari notifikasi HP: /admin?lead=<sumber>:<id>&pic=<email>#dealmaker membuka lead itu di daftar PIC-nya */
+    try {
+      var qs = new URLSearchParams(window.location.search);
+      var tl = (qs.get('lead') || '').match(/^(pendaftaran|kontak|sheet):([A-Za-z0-9_-]+)$/);
+      if (tl) window.MTO_TAUTAN_LEAD = { sumber: tl[1], id: tl[2] };
+      var tp = (qs.get('pic') || '').toLowerCase();
+      if (!bukanOwner && /^[^@\s]+@[^@\s]+$/.test(tp) && (tl || window.location.hash === '#dealmaker')) {
+        sessionStorage.setItem('mto_tampilan', 'dealmaker'); sessionStorage.setItem('mto_pic', tp);
+      }
+      if (tl || qs.get('pic')) window.history.replaceState(null, '', window.location.pathname + '#dealmaker');
+    } catch (e) { /* abaikan */ }
     var simpan = '';
     try { simpan = sessionStorage.getItem('mto_tampilan') || ''; } catch (e) { simpan = ''; }
     if (bukanOwner) terapkanTampilan(window.MTO_ADMIN.peran === 'aftersales' ? 'aftersales' : 'dealmaker');
@@ -8071,6 +8083,14 @@
       DM_TAMPIL_BATAS = 20;
       gambarDaftarDm();
       pasangKelengkapanSheet();
+      var tautan = window.MTO_TAUTAN_LEAD; window.MTO_TAUTAN_LEAD = null;
+      if (tautan) {
+        var tl2 = DM_SEMUA.filter(function (l) { return l.sumber === tautan.sumber && String(l.id) === tautan.id; })[0];
+        if (!tl2) bdToast('Lead dari notifikasi tidak ditemukan di daftar ini.', false);
+        else if (tl2.sumber === 'pendaftaran' && tl2.status === 'menunggu_verifikasi') dmBukaDetailPendaftaran(tl2, 'detail');
+        else if (tl2.status !== 'diterima') dmBukaFormLead(tl2, 'followup');
+        else bdToast('Lead ini sudah closing: ' + (tl2.nama || ''), true);
+      }
     });
   }
 
