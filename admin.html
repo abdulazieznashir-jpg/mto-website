@@ -1117,6 +1117,16 @@
   .ob-kustom input { min-height: 44px; border: 0; border-radius: 10px; padding: 0 10px; background: var(--ob-fill); font: inherit; font-size: 16px; color: var(--ob-ink); }
   .ob-kustom .ob-target-pesan { flex: 1 0 100%; }
   .ob-ganti .ob-hero-angka, .ob-ganti .ob-tren, .ob-ganti #obBiayaDaftar { opacity: .4; transition: opacity .2s; }
+  /* Daftar ulang yang belum pasti */
+  .ob-ragu { margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; background: rgba(255, 159, 10, .10); }
+  .ob-ragu[hidden] { display: none; }
+  .ob-ragu-ringkas { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ob-ink); }
+  .ob-ragu-rinci { margin-top: 8px; }
+  .ob-ragu-rinci summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ob-accent-ink); min-height: 32px; display: flex; align-items: center; }
+  .ob-ragu-rinci ul { list-style: none; margin: 6px 0 0; padding: 0; }
+  .ob-ragu-rinci li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: .5px solid var(--ob-line); font-size: 13px; line-height: 1.4; color: var(--ob-ink2); }
+  .ob-ragu-rinci li b { display: block; font-size: 14px; color: var(--ob-ink); font-weight: 600; }
+  .ob-ragu-rinci li span.nilai { flex-shrink: 0; text-align: right; white-space: pre-line; font-variant-numeric: tabular-nums; color: var(--ob-ink); font-weight: 600; }
   /* Biaya dan keuntungan */
   .ob-tumpuk { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--ob-fill); gap: 2px; margin: 0 0 4px; }
   .ob-tumpuk[hidden] { display: none; }
@@ -2017,6 +2027,14 @@
           <div class="ob-hero-rinci">
             <div><span class="ob-baris-k"><span class="ob-label">Peserta baru (Deal Maker)</span><small id="obClosingBaru"></small></span><b id="obOmsetBaru">—</b></div>
             <div><span class="ob-baris-k"><span class="ob-label">Daftar ulang</span><small id="obClosingDu"></small></span><b id="obOmsetDu">—</b></div>
+          </div>
+          <div class="ob-ragu" id="obRagu" hidden>
+            <p class="ob-ragu-ringkas" id="obRaguRingkas"></p>
+            <details class="ob-ragu-rinci">
+              <summary>Lihat bagian mana yang belum pasti dan sebabnya</summary>
+              <ul id="obRaguDaftar"></ul>
+              <p class="ob-catatan">Daftar ulang yang dihitung hanya yang nama, paket, dan nominalnya terbaca jelas dari bukti transfer yang dikirim admin. Angka di daftar ini belum masuk omset di atas; setelah dicek dan dipastikan, angkanya dipindah ke omset.</p>
+            </details>
           </div>
           <div class="ob-target" id="obTarget"></div>
           <form class="ob-target-form" id="obTargetForm" hidden>
@@ -6788,6 +6806,28 @@
       try { renderPeriode(x.data, r); } catch (e) { console.error('Periode gagal ditampilkan', e); if (pesan) pesan.hidden = false; }
     }, function () { if (tok === OB_PTOKEN) { be.classList.remove('ob-ganti'); if (pesan) pesan.hidden = false; } });
   }
+  var OB_RAGU_JUDUL = { perkiraan: 'Nominal belum terbaca', perlu_cek: 'Perlu dicek', sudah_di_leads: 'Sudah ada di Leads' };
+  function renderRagu(g) {
+    var w = document.getElementById('obRagu'); if (!w) return;
+    var ini = (g && g.ini) || {}, rinci = (g && g.rinci) || [];
+    var pn = Number(ini.perkiraan_n) || 0, cn = Number(ini.cek_n) || 0;
+    if (!pn && !cn) { w.hidden = true; return; }
+    var t = [];
+    if (pn) t.push(pn + ' daftar ulang yang nominalnya belum terbaca (perkiraan sekitar ' + obRpPenuh(ini.perkiraan_nominal) + ')');
+    if (cn) t.push(cn + ' daftar ulang yang perlu dicek dulu (' + obRpPenuh(ini.cek_nominal) + ')');
+    obIsi('obRaguRingkas', 'Belum dihitung di omset: ' + t.join(' dan ') + '.');
+    var ul = document.getElementById('obRaguDaftar'); ul.textContent = '';
+    rinci.forEach(function (x) {
+      if (x.kepastian === 'sudah_di_leads') return;
+      var li = obEl('li'), kiri = obEl('div');
+      kiri.appendChild(obEl('b', '', OB_RAGU_JUDUL[x.kepastian] || x.kepastian));
+      kiri.appendChild(document.createTextNode(x.alasan || ''));
+      li.appendChild(kiri);
+      li.appendChild(obEl('span', 'nilai', x.n + ' orang' + (Number(x.nominal) ? '\n' + obRpPenuh(x.nominal) : '')));
+      ul.appendChild(li);
+    });
+    w.hidden = false;
+  }
   function renderPeriode(p, r) {
     var u = p.uang || {}, ini = u.ini || {}, bd = u.banding || {}, cr = p.corong || {}, rg = p.rentang || {};
     obIsi('obJudulHero', r.judul);
@@ -6799,10 +6839,11 @@
     banding.className = 'ob-hero-banding' + (naik ? ' naik' : (turun ? ' turun' : ''));
     obIsi('obOmsetBaru', obRpPenuh(ini.omset_baru)); obIsi('obClosingBaru', (ini.closing_baru || 0) + ' closing');
     obIsi('obOmsetDu', obRpPenuh(ini.omset_du)); obIsi('obClosingDu', ini.closing_du ? ini.closing_du + ' daftar ulang' : 'Belum ada yang tercatat');
+    renderRagu(p.du_ragu);
     var cat = [];
     cat.push('Pembanding: ' + (r.lb ? r.lb[1] : '') + ' = ' + obRpPenuh(bd.omset) + ' dari ' + (bd.closing || 0) + ' closing.');
     if (OB_DATA.uang && OB_DATA.uang.closing_terakhir) cat.push('Closing terakhir tercatat ' + obTgl(OB_DATA.uang.closing_terakhir) + '.');
-    cat.push('Siklus dihitung tanggal 10 sampai 9 bulan berikutnya. Sumber: log closing Deal Maker (peserta baru dan lama) ditambah pembayaran lunas di website yang belum ada di log.');
+    cat.push('Siklus dihitung tanggal 10 sampai 9 bulan berikutnya. Sumber: log closing Deal Maker (peserta baru dan lama), pembayaran lunas di website yang belum ada di log, dan daftar ulang yang pasti dari bukti transfer admin.');
     obIsi('obUangCatatan', cat.join(' '));
     /* target hanya untuk satu siklus penuh */
     renderTarget(r.siklus ? { sk: { hari_ke: rg.hari, hari_total: rg.hari_total }, omset: Number(ini.omset) || 0, closing: Number(ini.closing) || 0, target: p.target, berjalan: r.berjalan, mulai: r.mulai, rentang: r.rentang } : null);

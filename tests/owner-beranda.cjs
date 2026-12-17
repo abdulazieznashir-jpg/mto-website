@@ -15,6 +15,7 @@ function PER(a) {
   const tren = lalu ? LALU : TREN.ini;
   return { rentang: { mulai: a.p_mulai, akhir: a.p_akhir, hari: lalu ? 30 : 8, hari_total: n, berjalan: !lalu && a.p_akhir > '2026-12-17' }, uang: { ini, banding: lalu ? { omset: 20316100, closing: 55, omset_baru: 18578100, closing_baru: 50, omset_du: 1738000, closing_du: 5 } : { omset: 8221000, closing: 20, omset_baru: 8221000, closing_baru: 20, omset_du: 0, closing_du: 0 } },
     corong: { lead: lalu ? 231 : 86, lead_banding: lalu ? 357 : 109, closing_baru: ini.closing_baru }, tren: { ini: tren, banding: LALU.slice(0, tren.length) }, kanal: KAN, iklan: { kunjungan_lp: 587, chat_dari_web: 16, daftar_web: 11 },
+    du_ragu: lalu ? { ini: { perkiraan_n: 13, perkiraan_nominal: 3374000, cek_n: 5, cek_nominal: 899000 }, rinci: [{ kepastian: 'perkiraan', alasan: 'Nominal di foto bukti tidak terbaca; diperkirakan dari harga paket yang sama', n: 12, nominal: 3374000 }, { kepastian: 'perkiraan', alasan: 'Nominal di foto bukti tidak terbaca dan paket tidak jelas; tidak bisa diperkirakan', n: 1, nominal: 0 }, { kepastian: 'perlu_cek', alasan: 'Status baru/ulang tidak tertulis di chat admin', n: 4, nominal: 549000 }, { kepastian: 'perlu_cek', alasan: 'Nama peserta tidak tertulis di chat admin', n: 1, nominal: 350000 }] } : { ini: { perkiraan_n: 0, perkiraan_nominal: 0, cek_n: 0, cek_nominal: 0 }, rinci: [] },
     deal_maker: DMP(lalu ? 3 : 1), target: lalu ? null : { omset: 25000000, closing: null }, biaya: { guru_sistem: lalu ? 12145000 : 0, guru_sistem_n: lalu ? 20 : 0, manual: (typeof window !== 'undefined' && window.__man) || {} } };
 }
 const STUB = (OWNER) => `var LALU = ${JSON.stringify(LALU)}, TREN = ${JSON.stringify(TREN)}, KAN = ${JSON.stringify(KAN)}; var DMP = ${DMP.toString()}; var PER = ${PER.toString()}; window.__PER = function (a) { return PER(a); };
@@ -46,6 +47,7 @@ window.supabase = { createClient: function () {
     if (info.muat || info.skel) lap.push(nm + ': kerangka muat masih tampil');
     if (!info.grafik) lap.push(nm + ': grafik tren tidak tampil');
     if (info.baris !== info.barisPanah) lap.push(nm + ': ada baris perhatian tanpa panah');
+    if (await page.isVisible('#obRagu')) lap.push(nm + ': bagian belum pasti tampil padahal kosong');
     if (info.omset !== 'Rp8.754.999') lap.push(nm + ': omset salah ' + info.omset);
     if (info.kecil.length) lap.push(nm + ': target ketuk <40px: ' + info.kecil.join(', '));
     if (info.kecilTeks.length) lap.push(nm + ': teks <13px: ' + info.kecilTeks.slice(0, 8).join(' | '));
@@ -59,6 +61,11 @@ window.supabase = { createClient: function () {
     const lalu = await lbl(); console.log(nm, 'LALU', JSON.stringify(lalu));
     if (lalu.omset !== 'Rp37.279.000' || !/siklus lalu/i.test(lalu.judul) || lalu.stepper.indexOf('10 Nov') < 0) lap.push(nm + ': siklus lalu salah ' + JSON.stringify(lalu));
     if (!lalu.biaya.some(x => x.indexOf('Rp12.145.000') >= 0 && x.indexOf('32,6%') >= 0)) lap.push(nm + ': gaji guru siklus lalu tidak tampil benar');
+    const ragu = await page.evaluate(() => ({ tampil: !document.getElementById('obRagu').hidden, teks: document.getElementById('obRaguRingkas').textContent, baris: document.querySelectorAll('#obRaguDaftar li').length, lebar: document.documentElement.scrollWidth }));
+    console.log(nm, 'RAGU', JSON.stringify(ragu));
+    if (!ragu.tampil || ragu.teks.indexOf('13 daftar ulang') < 0 || ragu.teks.indexOf('5 daftar ulang') < 0 || ragu.baris !== 4) lap.push(nm + ': bagian belum pasti salah ' + JSON.stringify(ragu));
+    if (ragu.lebar > w + 1) lap.push(nm + ': scroll horizontal di bagian belum pasti');
+    await page.evaluate(() => { document.querySelector('.ob-ragu-rinci').open = true; });
     await page.screenshot({ path: path.join(KELUAR, nm + '-lalu.png'), fullPage: true });
     await page.click('.ob-biaya-baris:nth-of-type(2)'); await page.fill('.ob-biaya-form input', '7500000'); await page.click('.ob-biaya-form button[type=submit]'); await page.waitForTimeout(900);
     const man = await page.evaluate(() => JSON.stringify(window.__man)); if (man.indexOf('7500000') < 0) lap.push(nm + ': simpan biaya gagal ' + man);
