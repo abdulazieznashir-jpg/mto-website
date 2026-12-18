@@ -6858,7 +6858,7 @@
       kb.textContent = '';
       var data = (!x.error && Array.isArray(x.data)) ? x.data : [];
       if (x.error) { kb.setAttribute('data-muat', '0'); kb.textContent = 'Rincian belum bisa dimuat.'; return; }
-      kb.appendChild(obEl('p', 'ob-catatan', 'Rincian per butir (' + data.length + '). Cari di grup chat admin memakai tanggal, jam, dan teks keterangan. Nama pengirim tidak ada di data yang kita punya.'));
+      kb.appendChild(obEl('p', 'ob-catatan', 'Rincian per butir (' + data.length + '). Tiap butir ditelusuri ke berkas ekspor chat (_chat.txt): lihat tanggal, jam sampai detik, dan nomor baris. Pengirim tercatat \u201cAdmin\u201d karena grup memakai satu akun admin bersama.'));
       var bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
       data.forEach(function (b) {
         var t = new Date(b.tanggal + 'T00:00:00');
@@ -6867,6 +6867,7 @@
         var li = obEl('div', 'ob-butir');
         var a = obEl('div', 'ob-butir-atas'); a.appendChild(obEl('b', '', b.nama)); a.appendChild(obEl('span', 'nilai', nom)); li.appendChild(a);
         li.appendChild(obEl('small', '', tgl + (b.paket ? ' · ' + b.paket + (b.durasi ? ' ' + b.durasi : '') : '') + (b.foto ? ' · berkas foto ' + b.foto.split('-')[0] : (b.no_chat ? '' : ' · foto tidak ikut terekspor'))));
+        if (b.baris_chat) li.appendChild(obEl('small', 'ob-butir-cap', 'Jejak chat: ' + (b.pengirim || 'Admin') + (b.waktu_chat ? ' · pukul ' + String(b.waktu_chat).replace(/:/g, '.') : '') + ' · baris ' + b.baris_chat + ' di berkas chat (baris foto \u201cgambar tidak disertakan\u201d)'));
         if (b.caption) li.appendChild(obEl('small', 'ob-butir-cap', 'Tulisan admin: ' + b.caption));
         li.appendChild(obEl('small', 'ob-butir-sebab', (b.kepastian === 'perlu_cek' ? 'Perlu dicek: ' : 'Belum dihitung: ') + (b.alasan || '')));
         kb.appendChild(li);
