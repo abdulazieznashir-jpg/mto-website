@@ -1127,6 +1127,14 @@
   .ob-ragu-rinci li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: .5px solid var(--ob-line); font-size: 13px; line-height: 1.4; color: var(--ob-ink2); }
   .ob-ragu-rinci li b { display: block; font-size: 14px; color: var(--ob-ink); font-weight: 600; }
   .ob-ragu-rinci li span.nilai { flex-shrink: 0; text-align: right; white-space: pre-line; font-variant-numeric: tabular-nums; color: var(--ob-ink); font-weight: 600; }
+  .ob-butir { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: .5px solid var(--ob-line); }
+  .ob-butir-atas { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+  .ob-butir-atas b { font-weight: 600; color: var(--ob-ink); min-width: 0; overflow-wrap: anywhere; }
+  .ob-butir-atas .nilai { flex-shrink: 0; font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+  .ob-butir small { font-size: 13px; line-height: 1.4; color: var(--ob-ink2); overflow-wrap: anywhere; }
+  .ob-butir small.ob-butir-cap { color: var(--ob-ink); }
+  .ob-butir small.ob-butir-sebab { color: #9A5B00; }
+  .ob-ragu-butir { margin-top: 4px; }
   /* Biaya dan keuntungan */
   .ob-tumpuk { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--ob-fill); gap: 2px; margin: 0 0 4px; }
   .ob-tumpuk[hidden] { display: none; }
@@ -6811,7 +6819,7 @@
     }, function () { if (tok === OB_PTOKEN) { be.classList.remove('ob-ganti'); if (pesan) pesan.hidden = false; } });
   }
   var OB_RAGU_JUDUL = { perkiraan: 'Nominal belum terbaca', perlu_cek: 'Perlu dicek', sudah_di_leads: 'Sudah ada di Leads' };
-  function renderRagu(g) {
+  function renderRagu(g, r) {
     var w = document.getElementById('obRagu'); if (!w) return;
     var ini = (g && g.ini) || {}, rinci = (g && g.rinci) || [];
     var pn = Number(ini.perkiraan_n) || 0, cn = Number(ini.cek_n) || 0;
@@ -6830,7 +6838,38 @@
       li.appendChild(obEl('span', 'nilai', x.n + ' orang' + (Number(x.nominal) ? '\n' + obRpPenuh(x.nominal) : '')));
       ul.appendChild(li);
     });
+    var det = w.querySelector('.ob-ragu-rinci'), kb = document.getElementById('obRaguButir');
+    if (!kb) { kb = obEl('div', 'ob-ragu-butir'); kb.id = 'obRaguButir'; det.appendChild(kb); }
+    kb.textContent = ''; kb.setAttribute('data-muat', '0'); kb.setAttribute('data-rentang', r ? r.mulai + '|' + r.akhir : '');
+    if (!det.getAttribute('data-pasang')) {
+      det.setAttribute('data-pasang', '1');
+      det.addEventListener('toggle', function () { if (det.open) muatRaguButir(); });
+    }
+    if (det.open) muatRaguButir();
     w.hidden = false;
+  }
+  function muatRaguButir() {
+    var kb = document.getElementById('obRaguButir'); if (!kb || kb.getAttribute('data-muat') === '1') return;
+    var rt = (kb.getAttribute('data-rentang') || '').split('|'); if (rt.length < 2 || !rt[0]) return;
+    kb.setAttribute('data-muat', '1'); kb.textContent = 'Memuat rincian…';
+    sb.rpc('owner_du_ragu_butir', { p_mulai: rt[0], p_akhir: rt[1] }).then(function (x) {
+      kb.textContent = '';
+      var data = (!x.error && Array.isArray(x.data)) ? x.data : [];
+      if (x.error) { kb.setAttribute('data-muat', '0'); kb.textContent = 'Rincian belum bisa dimuat.'; return; }
+      kb.appendChild(obEl('p', 'ob-catatan', 'Rincian per butir (' + data.length + '). Cari di grup chat admin memakai tanggal, jam, dan teks keterangan. Nama pengirim tidak ada di data yang kita punya.'));
+      var bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      data.forEach(function (b) {
+        var t = new Date(b.tanggal + 'T00:00:00');
+        var tgl = t.getDate() + ' ' + bulan[t.getMonth()] + ' ' + t.getFullYear() + (b.jam ? ', pukul ' + String(b.jam).replace(':', '.') : '');
+        var nom = b.nominal ? obRpPenuh(b.nominal) + (b.kepastian === 'perlu_cek' ? '' : '') : (b.perkiraan ? '± ' + obRpPenuh(b.perkiraan) : 'Nominal belum terbaca');
+        var li = obEl('div', 'ob-butir');
+        var a = obEl('div', 'ob-butir-atas'); a.appendChild(obEl('b', '', b.nama)); a.appendChild(obEl('span', 'nilai', nom)); li.appendChild(a);
+        li.appendChild(obEl('small', '', tgl + (b.paket ? ' · ' + b.paket + (b.durasi ? ' ' + b.durasi : '') : '') + (b.foto ? ' · berkas foto ' + b.foto.split('-')[0] : (b.no_chat ? '' : ' · foto tidak ikut terekspor'))));
+        if (b.caption) li.appendChild(obEl('small', 'ob-butir-cap', 'Tulisan admin: ' + b.caption));
+        li.appendChild(obEl('small', 'ob-butir-sebab', (b.kepastian === 'perlu_cek' ? 'Perlu dicek: ' : 'Belum dihitung: ') + (b.alasan || '')));
+        kb.appendChild(li);
+      });
+    }, function () { kb.setAttribute('data-muat', '0'); kb.textContent = 'Rincian belum bisa dimuat.'; });
   }
   function renderPeriode(p, r) {
     var u = p.uang || {}, ini = u.ini || {}, bd = u.banding || {}, cr = p.corong || {}, rg = p.rentang || {};
@@ -6843,7 +6882,7 @@
     banding.className = 'ob-hero-banding' + (naik ? ' naik' : (turun ? ' turun' : ''));
     obIsi('obOmsetBaru', obRpPenuh(ini.omset_baru)); obIsi('obClosingBaru', (ini.closing_baru || 0) + ' closing');
     obIsi('obOmsetDu', obRpPenuh(ini.omset_du)); obIsi('obClosingDu', ini.closing_du ? ini.closing_du + ' daftar ulang' : 'Belum ada yang tercatat');
-    renderRagu(p.du_ragu);
+    renderRagu(p.du_ragu, r);
     var cat = [];
     cat.push('Pembanding: ' + (r.lb ? r.lb[1] : '') + ' = ' + obRpPenuh(bd.omset) + ' dari ' + (bd.closing || 0) + ' closing.');
     if (OB_DATA.uang && OB_DATA.uang.closing_terakhir) cat.push('Closing terakhir tercatat ' + obTgl(OB_DATA.uang.closing_terakhir) + '.');
