@@ -2802,7 +2802,18 @@
   var NAMA_DM_LENGKAP = { 'dzikrymaoelana@gmail.com': 'Dzikry Maulana', 'mahkota.to15@gmail.com': 'Rahadi', 'nurushofwilcans@gmail.com': 'Nuru Shofwil Khoiriyah', 'nafaaliffauziah@gmail.com': 'Nafa Alif Fauziah' };
   var DEALMAKER = DAFTAR_PIC[0];
   var RAHADI = 'mahkota.to15@gmail.com';
-  var DIIZINKAN = [OWNER, AFTERSALES].concat(DAFTAR_PIC);
+  /* Deal Maker yang sudah tidak aktif: tidak bisa masuk admin. Datanya tetap bisa dilihat Owner dan wakilnya. */
+  var DM_NONAKTIF = ['dzikrymaoelana@gmail.com'];
+  /* Siapa boleh melihat panel Deal Maker siapa lewat Switch Account. Harus sama dengan tabel dm_wakil di database. */
+  var WAKIL_DM = { 'mahkota.to15@gmail.com': ['dzikrymaoelana@gmail.com'] };
+  var DIIZINKAN = [OWNER, AFTERSALES].concat(DAFTAR_PIC).filter(function (e) { return DM_NONAKTIF.indexOf(e) === -1; });
+  function emailAdmSaya() { return ((window.MTO_ADMIN && window.MTO_ADMIN.user && window.MTO_ADMIN.user.email) || '').toLowerCase(); }
+  function bolehWakili(pic) { return !!pic && (WAKIL_DM[emailAdmSaya()] || []).indexOf(String(pic).toLowerCase()) !== -1; }
+  /* Email Deal Maker yang sedang dilihat wakilnya (mis. Rahadi melihat Zikri); null bila melihat akun sendiri */
+  function lihatWakil() {
+    if (!window.MTO_ADMIN || window.MTO_ADMIN.peran !== 'dealmaker') return null;
+    return bolehWakili(DM_PIC_AKTIF) ? DM_PIC_AKTIF : null;
+  }
   var DM_PIC_AKTIF = DEALMAKER;
   var DM_PIC_LIST = [];
   var DM_PIC_SIAP = false;
@@ -7301,7 +7312,7 @@
       });
       return;
     }
-    var pic = peran === 'owner' ? DM_PIC_AKTIF : ((window.MTO_ADMIN.user && window.MTO_ADMIN.user.email) || '').toLowerCase();
+    var pic = peran === 'owner' ? DM_PIC_AKTIF : (lihatWakil() || ((window.MTO_ADMIN.user && window.MTO_ADMIN.user.email) || '').toLowerCase());
     sb.rpc('dm_transkrip', { p_email: pic }).then(function (r) {
       if (r.error) throw r.error;
       var d = r.data;
@@ -7515,7 +7526,9 @@
       /* Rahadi (admin Deal Maker) boleh melihat tampilan guru, hanya baca */
       for (var og = 0; og < opsiGuru.length; og++) opsiGuru[og].hidden = emailSaya !== 'mahkota.to15@gmail.com';
       var semuaOpsi = menu.querySelectorAll('[data-pic]');
-      for (var q = 0; q < semuaOpsi.length; q++) { if (semuaOpsi[q].getAttribute('data-pic') !== emailSaya) semuaOpsi[q].hidden = true; }
+      for (var q = 0; q < semuaOpsi.length; q++) { var pq = semuaOpsi[q].getAttribute('data-pic'); if (pq !== emailSaya && !bolehWakili(pq)) semuaOpsi[q].hidden = true; }
+      /* Wakil (mis. Rahadi) yang terakhir memilih akun Deal Maker lain: buka akun itu lagi */
+      try { var picW = sessionStorage.getItem('mto_pic') || ''; if (window.MTO_ADMIN.peran === 'dealmaker' && bolehWakili(picW)) DM_PIC_AKTIF = picW; } catch (e) { /* abaikan */ }
     }
     /* Tautan dari notifikasi HP: /admin?lead=<sumber>:<id>&pic=<email>#dealmaker membuka lead itu di daftar PIC-nya */
     try {
@@ -7586,9 +7599,14 @@
       }
       if (window.MTO_ADMIN.peran !== 'owner') {
         /* Rahadi: pindah tampilan memuat ulang halaman supaya data dimuat sesuai peran yang dipilih */
-        var sudahAktif = window.MTO_ADMIN.peran === t || (window.MTO_ADMIN.peran === 'aftersales' && t === 'aftersales');
+        var picKlik = pilih.getAttribute('data-pic') || '';
+        var picTuju = (t === 'dealmaker' && bolehWakili(picKlik)) ? picKlik.toLowerCase() : '';
+        var sudahAktif = window.MTO_ADMIN.peran === t && (t !== 'dealmaker' || (picTuju || emailAdmSaya()) === DM_PIC_AKTIF);
         if (sudahAktif) { tutupSwitch(); return; }
-        try { sessionStorage.setItem('mto_tampilan', t); } catch (err) { /* storage diblokir */ }
+        try {
+          sessionStorage.setItem('mto_tampilan', t);
+          if (picTuju) sessionStorage.setItem('mto_pic', picTuju); else sessionStorage.removeItem('mto_pic');
+        } catch (err) { /* storage diblokir */ }
         window.location.reload();
         return;
       }
@@ -7732,6 +7750,10 @@
           if (!NAMA_DM_LENGKAP[p.email]) NAMA_DM_LENGKAP[p.email] = p.nama;
         });
         if (DM_PIC_LIST.some(function (p) { return p.email === DM_PIC_AKTIF; })) pilih.value = DM_PIC_AKTIF;
+        else if (DM_NONAKTIF.indexOf(DM_PIC_AKTIF) !== -1) {
+          /* Deal Maker nonaktif (mis. Zikri) tetap bisa dilihat Owner */
+          var optN = document.createElement('option'); optN.value = DM_PIC_AKTIF; optN.textContent = (NAMA_DM_LENGKAP[DM_PIC_AKTIF] || DM_PIC_AKTIF) + ' (nonaktif)'; pilih.appendChild(optN);
+        }
         else if (DM_PIC_LIST.length) DM_PIC_AKTIF = DM_PIC_LIST[0].email;
         pilih.value = DM_PIC_AKTIF;
         if (!pilih.dataset.ikat) {
@@ -7764,7 +7786,7 @@
     function rupiah(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
     isi('dmPeriode', new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }));
     /* Owner di tampilan Deal Maker melihat Beranda milik Zikri; jika fungsi SQL versi baru belum terpasang, pakai versi lama */
-    var lihatDm = window.MTO_ADMIN.peran === 'owner' && peranAktif() === 'dealmaker';
+    var lihatDm = (window.MTO_ADMIN.peran === 'owner' && peranAktif() === 'dealmaker') || !!lihatWakil();
     var panggil = lihatDm
       ? sb.rpc('dm_beranda', { p_email: DM_PIC_AKTIF }).then(function (r) { return r.error ? sb.rpc('dm_beranda') : r; })
       : sb.rpc('dm_beranda');
@@ -8888,7 +8910,7 @@
     var sb = window.MTO_ADMIN && window.MTO_ADMIN.sb;
     if (!sb) return;
     if (!DM_PIC_SIAP) { DM_PIC_SIAP = true; muatDaftarPic(muatDaftarDm); return; }
-    DM_LIHAT_OWNER = window.MTO_ADMIN.peran === 'owner' && peranAktif() === 'dealmaker';
+    DM_LIHAT_OWNER = (window.MTO_ADMIN.peran === 'owner' && peranAktif() === 'dealmaker') || !!lihatWakil();
     if (!DM_TAB_SIAP) {
       DM_TAB_SIAP = true;
       document.querySelectorAll('[data-dm-tab]').forEach(function (tb) {
@@ -8927,7 +8949,7 @@
   function fuPicAktif() {
     var peran = window.MTO_ADMIN && window.MTO_ADMIN.peran;
     var tampilan = document.body.getAttribute('data-tampilan') || '';
-    return (peran === 'owner' && tampilan === 'dealmaker') ? DM_PIC_AKTIF : null;
+    return (peran === 'owner' && tampilan === 'dealmaker') ? DM_PIC_AKTIF : lihatWakil();
   }
   /* Nomor WA tampil dengan format +62 812-2216-1572 (hanya tampilan; data tetap angka) */
   function waTampilFU(w) {
