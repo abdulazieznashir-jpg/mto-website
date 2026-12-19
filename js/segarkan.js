@@ -24,4 +24,13 @@
   b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
   b.addEventListener('click', function () { b.classList.add('muter'); setTimeout(function () { window.location.reload(); }, 120); });
   document.body.appendChild(b);
+
+  /* Jika ada bar menu di bawah layar (HP), tombol duduk tepat di atasnya supaya tidak menutupi menu */
+  function atur() {
+    var n = document.querySelector('.adm-bottomnav, .bottom-nav, nav[class*="bottomnav"]'), t = 0;
+    if (n) { var r = n.getBoundingClientRect(), cs = getComputedStyle(n); if (cs.display !== 'none' && cs.position === 'fixed' && r.height > 0) t = Math.max(0, window.innerHeight - r.top); }
+    b.style.bottom = t ? (t + 12) + 'px' : '';
+  }
+  atur(); window.addEventListener('resize', atur); window.addEventListener('orientationchange', atur);
+  setTimeout(atur, 600); setTimeout(atur, 2500);
 })();
