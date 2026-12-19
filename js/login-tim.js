@@ -79,7 +79,7 @@
       : sb.rpc('absen_status_saya').then(function (r) {
           var st = r && r.data && r.data.staf;
           if (st && st.peran === PERAN) return PERAN === 'dealmaker' ? 'admin.html' : (PERAN === 'aftersales' ? 'admin.html#tugas' : 'hrd.html');
-          if (st) return st.peran === 'hrd' || st.peran === 'qc' ? 'hrd.html' : 'admin.html';
+          if (st) return st.peran === 'hrd' || st.peran === 'qc' || st.peran === 'medsos' ? 'hrd.html' : 'admin.html';
           throw new Error('Akun ini belum terdaftar sebagai ' + SEBUTAN + '. Minta link pendaftaran ke admin, lalu buka link itu.');
         });
     lanjut.then(function (tujuan) {

@@ -5,13 +5,14 @@
   var SUPABASE_URL = 'https://bvltmjurkgnzmwtgdaic.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g';
   var SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';
-  var NAMA = { guru: 'Guru', hrd: 'HRD', dealmaker: 'Deal Maker', aftersales: 'After Sales' };
-  var URUT = ['guru', 'hrd', 'dealmaker', 'aftersales'];
+  var NAMA = { guru: 'Guru', hrd: 'HRD', dealmaker: 'Deal Maker', aftersales: 'After Sales', medsos: 'Admin Medsos' };
+  var URUT = ['guru', 'hrd', 'dealmaker', 'aftersales', 'medsos'];
   var KET = {
     guru: 'Guru memilih namanya sendiri; murid dan jadwalnya langsung tersambung ke akunnya.',
     hrd: 'Yang daftar lewat link ini masuk sebagai HRD, bukan murid.',
     dealmaker: 'Yang daftar lewat link ini masuk sebagai Deal Maker. Giliran chat baru jalan setelah Bapak menyalakannya.',
-    aftersales: 'Yang daftar lewat link ini masuk sebagai tim After Sales, bukan murid.'
+    aftersales: 'Yang daftar lewat link ini masuk sebagai tim After Sales, bukan murid.',
+    medsos: 'Yang daftar lewat link ini masuk sebagai Admin Medsos. Jadwal absennya fleksibel (jam kerja diatur sendiri tiap hari), sama seperti Ustadzah Arifah dan Ustadz Fauzan.'
   };
   var sb = null;
   var $ = function (id) { return document.getElementById(id); };
@@ -64,7 +65,8 @@
     [['guru', 'Guru', (a.guru || []).length + ' dari ' + (a.guru_total || 0) + ' sudah punya akun'],
      ['dealmaker', 'Deal Maker', (a.dealmaker || []).length + ' orang'],
      ['aftersales', 'After Sales', (a.aftersales || []).length + ' orang'],
-     ['hrd', 'HRD', (a.hrd || []).length + ' orang']].forEach(function (r) {
+     ['hrd', 'HRD', (a.hrd || []).length + ' orang'],
+     ['medsos', 'Admin Medsos', (a.medsos || []).length + ' orang']].forEach(function (r) {
       var d = el('details', 'ag'), s = el('summary');
       s.appendChild(el('span', '', r[1])); s.appendChild(el('small', '', r[2]));
       d.appendChild(s);

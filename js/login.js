@@ -116,7 +116,7 @@
       if (!st) return sb.rpc('profil_pengajar_saya').then(function (g) {
         if (g && g.data && g.data.is_pengajar) window.location.replace('profil.html'); else keProfil();
       }, keProfil);
-      window.location.replace((st.peran === 'hrd' || st.peran === 'qc') ? 'hrd.html' : (st.peran === 'dealmaker' ? 'admin.html' : 'admin.html#tugas'));
+      window.location.replace((st.peran === 'hrd' || st.peran === 'qc' || st.peran === 'medsos') ? 'hrd.html' : (st.peran === 'dealmaker' ? 'admin.html' : 'admin.html#tugas'));
     }, keProfil);
   }
 

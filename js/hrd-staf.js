@@ -241,7 +241,9 @@
           var s = ST.status;
           if (s && s.staf) {
             $('hpNama').textContent = s.staf.nama; $('hpAvatar').textContent = awalNama(s.staf.nama);
-            $('hpPeran').textContent = 'HRD · Mahkota Tahfizh Online'; document.title = s.staf.nama + ' — Panel HRD';
+            var med = s.staf.peran === 'medsos';
+            if (med) { $('hpTabPelamar').hidden = true; $('hpPanePelamar').hidden = true; }   // daftar pelamar khusus HRD
+            $('hpPeran').textContent = (med ? 'Admin Medsos' : 'HRD') + ' · Mahkota Tahfizh Online'; document.title = s.staf.nama + (med ? ' — Panel Admin Medsos' : ' — Panel HRD');
           }
           if (ST.lihat) { var m = el('div', 'hp-lihat', 'Mode lihat: Anda melihat panel ' + (s && s.staf ? s.staf.nama : 'HRD') + '. Tombol hanya bisa ditekan oleh orangnya sendiri.'); $('hpHariIni').insertBefore(m, $('hpAbsen')); }
           clearInterval(ST.tick);
