@@ -77,6 +77,15 @@
         g2.appendChild(item(t.nama, t.sub, t.ava, aktif, '', function () { pergi(t.tampilan, { pic: t.pic, hrd: t.hrd, url: t.url }); }));
       });
       menu.appendChild(g2);
+      /* Admin Medsos: diambil dari data staf, jadi yang baru daftar lewat link langsung muncul */
+      Promise.resolve(sb.rpc('staf_daftar')).then(function (r) {
+        var lst = (!r.error && Array.isArray(r.data)) ? r.data : [];
+        lst.filter(function (x) { return x.peran === 'medsos' && x.aktif; }).forEach(function (x) {
+          var em = String(x.email || '').toLowerCase();
+          g2.appendChild(item(x.nama || em, 'Admin Medsos · jadwal fleksibel', String(x.nama || '?').replace(/^(Ustadzah|Ustadz)\s+/i, '').charAt(0).toUpperCase(), pos.kunci === 'hrd' && pos.hrd === em, '',
+            function () { pergi('hrd', { hrd: em, url: 'hrd.html' }); }));
+        });
+      }).catch(function () { /* menu tetap jalan tanpa daftar medsos */ });
       var g3 = grup('Pengajar'); var jml = el('span', '', ''); g3.firstChild.appendChild(jml);
       var cari = el('input', 'sw-cari'); cari.type = 'search'; cari.placeholder = 'Cari nama pengajar'; cari.setAttribute('aria-label', 'Cari pengajar'); cari.autocomplete = 'off';
       var daftar = el('div', 'sw-daftar-guru'); daftar.setAttribute('role', 'group'); daftar.appendChild(el('p', 'sw-kosong', 'Memuat pengajar…'));
