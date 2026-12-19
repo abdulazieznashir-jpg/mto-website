@@ -31,6 +31,24 @@
     if (n) { var r = n.getBoundingClientRect(), cs = getComputedStyle(n); if (cs.display !== 'none' && cs.position === 'fixed' && r.height > 0) t = Math.max(0, window.innerHeight - r.top); }
     b.style.bottom = t ? (t + 12) + 'px' : '';
   }
+  /* Penangkal gangguan iPhone: kadang menu bawah (position:fixed) "melayang" di tengah layar karena tinggi layar salah hitung.
+   * Bila bagian bawah menu tidak sama dengan dasar layar yang terlihat, paksa browser menghitung ulang letaknya. */
+  var tundaBetul = null;
+  function betulkan() {
+    var n = document.querySelector('.adm-bottomnav, .bottom-nav, nav[class*="bottomnav"]');
+    if (!n) return;
+    var cs = getComputedStyle(n);
+    if (cs.display === 'none' || cs.position !== 'fixed') return;
+    var vv = window.visualViewport, dasar = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    if (Math.abs(n.getBoundingClientRect().bottom - dasar) <= 3) return;
+    n.style.display = 'none'; void n.offsetHeight; n.style.display = '';
+    atur();
+  }
+  function jadwalBetul() { clearTimeout(tundaBetul); tundaBetul = setTimeout(betulkan, 250); }
+  ['scroll', 'resize', 'orientationchange', 'pageshow', 'focus', 'visibilitychange'].forEach(function (e) { window.addEventListener(e, jadwalBetul, { passive: true }); });
+  document.addEventListener('visibilitychange', jadwalBetul);
+  if (window.visualViewport) { window.visualViewport.addEventListener('resize', jadwalBetul); window.visualViewport.addEventListener('scroll', jadwalBetul); }
+  setInterval(betulkan, 4000);
   atur(); window.addEventListener('resize', atur); window.addEventListener('orientationchange', atur);
   setTimeout(atur, 600); setTimeout(atur, 2500);
 })();
