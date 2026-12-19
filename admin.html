@@ -6991,6 +6991,11 @@
         sisa >= 0 && d.sisa_per_hari != null ? 'Sekitar ' + obRpPenuh(d.sisa_per_hari) + ' per hari untuk ' + sisaHari + ' hari tersisa' : '', '', obRpPenuh(Math.abs(sisa))));
       if (d.proyeksi != null) daftar.appendChild(obBudgetBaris('#5B9BE8', 'Perkiraan akhir siklus', 'Bila kecepatan belanja tetap seperti sejauh ini', Number(d.proyeksi) > budget ? 'ob-merah' : '', obRpPenuh(d.proyeksi)));
     }
+    /* Siklus berjalan: budget siklus berikutnya, sementara (20% dari omset siklus ini sejauh ini) */
+    if (d.depan && d.depan.budget != null) {
+      daftar.appendChild(obBudgetBaris('#8E8E93', 'Perkiraan budget siklus depan (sementara)',
+        obTgl(d.depan.mulai) + ' sampai ' + obTgl(d.depan.akhir) + ' · ' + (Number(d.persen) || 20) + '% dari omset siklus ini sejauh ini (' + obRpPenuh(d.depan.omset_dasar) + '). Final setelah siklus ini selesai.', '', obRpPenuh(d.depan.budget)));
+    }
     var ps = OB_BUDGET_PESAN[d.status] || ['', ''], st = document.getElementById('obBudgetStatus');
     st.textContent = ps[1]; st.className = 'ob-catatan ' + ps[0]; st.style.fontWeight = ps[0] ? '600' : '';
     var rw = document.getElementById('obBudgetRiwayat'); rw.textContent = '';
