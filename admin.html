@@ -2987,6 +2987,28 @@
       var kunci = String(nilai || window.location.hash || '').replace(/^#/, '');
       (PRIORITAS[kunci] || []).forEach(function (nama) { jalankan(nama, true); });
     };
+    /* Penyegaran otomatis (tanpa refresh): tiap 30 detik, dan saat aplikasi dibuka kembali, hanya bila layar aktif, ada internet,
+     * dan tidak ada formulir/jendela yang sedang dipakai (supaya ketikan tidak tertimpa). Hanya Beranda, Notifikasi, dan Masalah. */
+    var SEGAR = { jeda: 30000, terakhir: Date.now() };
+    function terlihat(el) { return !!(el && (el.offsetParent || (el.getClientRects && el.getClientRects().length))); }
+    function sibukMengisi() {
+      var a = document.activeElement;
+      if (a && a !== document.body && (a.isContentEditable || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' ||
+          (a.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|range)$/.test(a.type)))) return true;
+      var lapis = document.querySelectorAll('dialog[open], [role="dialog"], [aria-modal="true"], .ks-lapis');
+      for (var i = 0; i < lapis.length; i++) { if (!lapis[i].hidden && terlihat(lapis[i])) return true; }
+      return document.body.classList.contains('sw-terbuka');
+    }
+    function segarOtomatis() {
+      if (document.hidden || navigator.onLine === false || sibukMengisi()) return;
+      SEGAR.terakhir = Date.now();
+      var rute = String(window.location.hash || '').replace(/^#/, '') || 'dashboard';
+      jalankan('notif', true); jalankan('isu', true);                       // angka lencana (menu bawah dan ikon aplikasi) selalu terbaru
+      if (rute === 'dashboard') ['dashboard', 'pesertaBaru', 'menunggu'].forEach(function (k) { jalankan(k, true); });
+    }
+    setInterval(segarOtomatis, SEGAR.jeda);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - SEGAR.terakhir > 15000) segarOtomatis(); });
+    window.addEventListener('online', segarOtomatis);
     awal.forEach(jalankan);
   }
 
@@ -3001,12 +3023,12 @@
   }
   function muatIsu() {
     sb.rpc('admin_daftar_isu', { p_status: ISU.status }).then(function (r) {
-      if (r.error || !r.data) { isuPesan('Daftar masalah belum bisa dimuat.'); return; }
+      if (r.error || !r.data) { if (!ISU.daftar.length) isuPesan('Daftar masalah belum bisa dimuat.'); return; }
       ISU.daftar = r.data.daftar || []; ISU.hitung = r.data.hitung || {};
       /* Lencana = yang perlu diperbaiki (sama dengan 'Perlu perhatian' di Beranda); peringatan ringan tidak ikut dihitung. */
       if (ISU.status === 'terbuka') isuLencana(Number(ISU.hitung.perlu_diperbaiki != null ? ISU.hitung.perlu_diperbaiki : ISU.hitung.terbuka || 0));
       gambarIsu();
-    }).catch(function () { isuPesan('Daftar masalah belum bisa dimuat.'); });
+    }).catch(function () { if (!ISU.daftar.length) isuPesan('Daftar masalah belum bisa dimuat.'); });
   }
   function isuUbah(id, status, tombol) {
     if (tombol) tombol.disabled = true;
@@ -7183,7 +7205,7 @@
     if (!window.MTO_ADMIN || window.MTO_ADMIN.peran !== 'owner') return;
     muatRotasi();
     muatAdminOnline();
-    function gagal() { var g = document.getElementById('obGagal'); if (g) g.hidden = false; document.getElementById('obBeranda').classList.remove('ob-muat'); var tg = document.getElementById('obTunggu'); if (tg && tg.querySelector('.ob-skel')) tg.textContent = ''; }
+    function gagal() { if (!document.getElementById('obBeranda').classList.contains('ob-muat')) return; /* penyegaran diam-diam gagal: biarkan data lama tampil */ var g = document.getElementById('obGagal'); if (g) g.hidden = false; document.getElementById('obBeranda').classList.remove('ob-muat'); var tg = document.getElementById('obTunggu'); if (tg && tg.querySelector('.ob-skel')) tg.textContent = ''; }
     sb.rpc('owner_beranda').then(function (r) {
       var g = document.getElementById('obGagal');
       if (r.error || !r.data) { gagal(); return; }
@@ -7196,6 +7218,7 @@
     muatOwnerBeranda();
     sb.rpc(ringkasanRpc()).then(function (r) {
       if (r.error || !r.data) {
+        if (RINGKASAN_OK) return;   // penyegaran otomatis yang gagal: biarkan data lama tampil
         var g = document.getElementById('dashGagal');
         if (g) g.hidden = false;
         gagalNotifikasi();
@@ -7217,6 +7240,7 @@
         if (data[k] !== undefined) sel[i].textContent = String(data[k]);
       }
     }).catch(function () {
+      if (RINGKASAN_OK) return;
       var g = document.getElementById('dashGagal');
       if (g) g.hidden = false;
       gagalNotifikasi();
@@ -7293,9 +7317,10 @@
   }
   function muatNotifikasiAdmin() {
     sb.rpc('admin_daftar_notifikasi', { p_limit: 100 }).then(function (r) {
-      NOTIF_ADMIN = (!r.error && Array.isArray(r.data)) ? r.data : null;
+      var lamaN = NOTIF_ADMIN;   // bila penyegaran gagal, data lama tetap tampil
+      NOTIF_ADMIN = (!r.error && Array.isArray(r.data)) ? r.data : (Array.isArray(lamaN) ? lamaN : null);
       tampilNotifikasiAdmin();
-    }).catch(function () { NOTIF_ADMIN = null; tampilNotifikasiAdmin(); });
+    }).catch(function () { if (!Array.isArray(NOTIF_ADMIN)) NOTIF_ADMIN = null; tampilNotifikasiAdmin(); });
   }
   function bukaNotif(n) {
     var tujuan = tujuanNotif(n.jenis);
