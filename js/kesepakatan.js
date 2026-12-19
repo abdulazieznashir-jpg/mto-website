@@ -151,13 +151,20 @@
       }).join('') +
       '<label class="ks-label">Catatan atau pertanyaan untuk Pembina (boleh dikosongkan)<textarea name="catatan_staf" rows="2">' + esc(i.catatan_staf || '') + '</textarea></label></div>';
   }
+  var TTD_CACHE = {};
   function muatTtd(akar) {
     var el = akar.querySelectorAll('[data-ks-ttd]');
     Array.prototype.forEach.call(el, function (x) {
       var p = x.getAttribute('data-ks-ttd');
       if (!p) { x.innerHTML = '<i>Belum ada tanda tangan</i>'; return; }
       sb().storage.from('kesepakatan').createSignedUrl(p, 3600).then(function (r) {
-        if (r.data && r.data.signedUrl) x.innerHTML = '<img alt="Tanda tangan" src="' + esc(r.data.signedUrl) + '">';
+        if (!(r.data && r.data.signedUrl)) return;
+        var url = r.data.signedUrl;
+        function apaAdanya() { x.innerHTML = '<img alt="Tanda tangan" src="' + esc(url) + '">'; }
+        if (!/\.jpe?g$/i.test(p) || !window.MTO_TTD) return apaAdanya();
+        /* tanda tangan lama berupa foto JPEG berlatar putih: diolah di browser agar transparan (file asli tidak diubah) */
+        if (!TTD_CACHE[p]) TTD_CACHE[p] = fetch(url).then(function (res) { if (!res.ok) throw new Error('x'); return res.blob(); }).then(function (b) { return window.MTO_TTD.dariBlob(b, 50); });
+        TTD_CACHE[p].then(function (u) { x.innerHTML = '<img alt="Tanda tangan" src="' + u + '">'; }).catch(function () { delete TTD_CACHE[p]; apaAdanya(); });
       });
     });
   }
@@ -179,31 +186,45 @@
   function tutup() { var el = $('ksLembar'); if (el) el.remove(); document.documentElement.classList.remove('ks-terkunci'); }
   function pesanDi(el, teks, buruk) { var p = el.querySelector('.ks-pesan'); if (p) { p.textContent = teks; p.className = 'ks-pesan' + (buruk ? ' ks-pesan-buruk' : ''); } }
 
-  /* Kecilkan foto tanda tangan sebelum diunggah. */
-  function kecilkan(file) {
-    return new Promise(function (ok, gagal) {
-      var img = new Image(), url = URL.createObjectURL(file);
-      img.onload = function () {
-        var skala = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
-        c.width = Math.round(img.width * skala); c.height = Math.round(img.height * skala);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        c.toBlob(function (b) { b ? ok(b) : gagal(new Error('Foto tidak bisa dibaca')); }, 'image/jpeg', 0.85);
-      };
-      img.onerror = function () { gagal(new Error('File bukan foto')); };
-      img.src = url;
-    });
-  }
-  function unggahTtd(file) {
+  /* Unggah PNG transparan hasil olahan. Foto asli tidak pernah dikirim atau disimpan. */
+  function unggahTtd(blob) {
     var me = String((window.MTO_ADMIN.user && window.MTO_ADMIN.user.email) || (ST.data && ST.data.staf.email) || '').toLowerCase();
-    return kecilkan(file).then(function (blob) {
-      var path = me + '/ttd-' + Date.now() + '.jpg';
-      return sb().storage.from('kesepakatan').upload(path, blob, { contentType: 'image/jpeg', upsert: false }).then(function (r) {
-        if (r.error) throw new Error('Unggah tanda tangan gagal: ' + r.error.message);
-        return path;
-      });
+    var path = me + '/ttd-' + Date.now() + '.png';
+    return sb().storage.from('kesepakatan').upload(path, blob, { contentType: 'image/png', upsert: false }).then(function (r) {
+      if (r.error) throw new Error('Unggah tanda tangan gagal: ' + r.error.message);
+      return path;
     });
   }
+  /* Pilih foto -> olah -> pratinjau + penggeser tebal/tipis. Hasil disimpan di el._ttd. */
+  function pasangOlahTtd(el, input) {
+    var file = input.files && input.files[0]; if (!file) return;
+    var wadah = el.querySelector('.ks-ttd-olah');
+    if (!wadah) {
+      wadah = document.createElement('div'); wadah.className = 'ks-ttd-olah';
+      var tepat = input.closest('.ks-unggah') || input; tepat.parentNode.insertBefore(wadah, tepat.nextSibling);
+    }
+    wadah.innerHTML = '<p class="ts-catatan-kecil">Memproses foto…</p>';
+    el._ttd = null;
+    if (!window.MTO_TTD) { wadah.innerHTML = '<p class="ks-pesan ks-pesan-buruk">Pengolah tanda tangan belum termuat. Muat ulang halaman.</p>'; return; }
+    window.MTO_TTD.siapkan(file).then(function (st) {
+      wadah.innerHTML = '<div class="ks-ttd-pv"><img alt="Pratinjau tanda tangan"></div>' +
+        '<div class="ks-ttd-surat"><img alt=""><i></i><small>Begini tampilnya di surat</small></div>' +
+        '<label class="ks-geser"><span>Tipis</span><input type="range" min="0" max="100" value="50" aria-label="Ketebalan tanda tangan"><span>Tebal</span></label>' +
+        '<p class="ts-catatan-kecil" data-ttd-info>Latar putih dihapus otomatis. Geser bila ada goresan yang hilang atau kotoran yang ikut. Salah foto? Pilih foto lagi.</p>';
+      var geser = wadah.querySelector('input[type=range]'), imgs = wadah.querySelectorAll('img'), info = wadah.querySelector('[data-ttd-info]'), tunda = null;
+      function olah() {
+        try {
+          var h = window.MTO_TTD.hasil(st, Number(geser.value));
+          imgs[0].src = h.url; imgs[1].src = h.url;
+          var kotak = el.querySelector('.ks-pratinjau-ttd'); if (kotak) kotak.innerHTML = '<img alt="Tanda tangan" src="' + h.url + '">';
+          el._ttd = { canvas: h.canvas }; info.classList.remove('ks-pesan-buruk');
+        } catch (e) { el._ttd = null; info.textContent = e.message; info.classList.add('ks-pesan-buruk'); }
+      }
+      geser.addEventListener('input', function () { clearTimeout(tunda); tunda = setTimeout(olah, 60); });
+      olah();
+    }).catch(function (e) { wadah.innerHTML = '<p class="ks-pesan ks-pesan-buruk"></p>'; wadah.firstChild.textContent = e.message; });
+  }
+  function blobTtd(el) { return el._ttd ? window.MTO_TTD.blob(el._ttd.canvas) : Promise.reject(new Error('Tanda tangan belum terbaca. Pilih foto lagi atau geser ketebalannya.')); }
 
   /* ---------- Staf ---------- */
   function menunggu() { return ((ST.data && ST.data.dokumen) || []).filter(function (d) { return d.status === 'ditawarkan'; }); }
@@ -306,10 +327,7 @@
       if (e.target.closest('[data-ks-cetak]')) return window.print();
     });
     el.addEventListener('change', function (e) {
-      if (e.target.name === 'ttd_kerja' && e.target.files[0]) {
-        var pv = el.querySelector('.ks-pratinjau-ttd'); var u = URL.createObjectURL(e.target.files[0]);
-        if (pv) pv.innerHTML = '<img alt="Pratinjau tanda tangan" src="' + u + '">';
-      }
+      if ((e.target.name === 'ttd_kerja' || e.target.name === 'ttd') && e.target.files[0]) pasangOlahTtd(el, e.target);
     });
   }
   function formKerja(d, sesi) {
@@ -370,7 +388,7 @@
       }
     }
     ST.sibuk = true; tombol.disabled = true; tombol.textContent = 'Mengirim…'; pesanDi(el, '');
-    var jalan = file ? unggahTtd(file) : Promise.resolve(d.ttd_path || ST.data.ttd_path);
+    var jalan = file ? blobTtd(el).then(unggahTtd) : Promise.resolve(d.ttd_path || ST.data.ttd_path);
     jalan.then(function (path) { return rpc('ks_isi', { p_id: d.id, p_isian: isian, p_ttd_path: path }); })
       .then(function (x) { ST.data = x; tutup(); renderStaf(); window.alert(JENIS[d.jenis] + ' terkirim. Menunggu persetujuan Pembina.'); })
       .catch(function (e) { pesanDi(el, e.message, true); tombol.disabled = false; tombol.textContent = 'Setujui & kirim'; })
