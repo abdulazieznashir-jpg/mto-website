@@ -1100,6 +1100,18 @@
   .ob-muat .ob-hero-rinci b, .ob-muat .ob-stat3 b { color: transparent; border-radius: 6px; background: #F2F2F7; }
   @media (prefers-reduced-motion: reduce) { .ob-skel, .ob-muat .ob-hero-angka { animation: none; } .ob-cincin .ob-c-isi { transition: none; } .ob-tren-garis { animation: none !important; } }
   @media (min-width: 900px) { .ob-beranda .bd-kartu, .ob-beranda .ob-hero { padding: 24px 20px 20px; } .ob-beranda .ob-grup, .ob-beranda .ob-hero-rinci, .ob-beranda .ob-target { margin-left: -20px; margin-right: -20px; } .ob-beranda .ob-perhatian, .ob-beranda .ob-hero-rinci > div { padding-left: 20px; padding-right: 20px; } .ob-beranda .ob-target { padding-left: 20px; padding-right: 20px; } .ob-beranda .ob-perhatian + .ob-perhatian::before { left: 41px; } .ob-beranda .ob-hero-rinci > div + div::before { left: 20px; } }
+
+  /* Layar lebar (monitor PC): Beranda owner ditata dua kolom, lebar dibatasi, huruf keterangan sedikit lebih besar.
+     Di bawah 1280px tidak ada perubahan: pembungkus .ob-kol "menghilang" (display:contents). */
+  .ob-beranda .ob-kol { display: contents; }
+  @media (min-width: 1280px) {
+    body[data-tampilan="owner"] .ob-beranda { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; align-items: start; max-width: 1480px; margin-inline: auto; width: 100%; }
+    .ob-beranda > * { grid-column: 1 / -1; }
+    .ob-beranda > .ob-kol { grid-column: auto; display: flex; flex-direction: column; min-width: 0; }
+    .ob-beranda .ob-periode { max-width: 760px; }
+    .ob-beranda .ob-catatan, .ob-beranda .bd-catatan { font-size: 14px; }
+    .ob-beranda .ob-hero-rinci small, .ob-beranda .ob-biaya-baris small, .ob-beranda .ob-tabel th { font-size: 14px; }
+  }
   /* Pemilih periode */
   .ob-periode { margin: 0 0 16px; display: flex; flex-direction: column; gap: 12px; }
   .ob-seg { display: flex; gap: 2px; padding: 2px; background: rgba(118, 118, 128, .12); border-radius: 10px; overflow-x: auto; scrollbar-width: none; }
@@ -2021,6 +2033,7 @@
           </div>
           <p class="ob-target-pesan" id="obPeriodeGagal" hidden>Data periode ini belum bisa dimuat. Coba lagi sebentar.</p>
         </div>
+        <div class="ob-kol ob-kol-a">
         <section class="ob-hero" aria-labelledby="obJudulHero">
           <div class="ob-hero-atas">
             <h2 class="ob-hero-label" id="obJudulHero">Omset siklus ini</h2>
@@ -2072,6 +2085,14 @@
           <div class="ob-grup" id="obBiayaDaftar"></div>
           <p class="ob-catatan" id="obBiayaNota"></p>
         </section>
+        <section class="bd-kartu ob-kartu" aria-labelledby="obJudulTumbuh">
+          <h2 class="bd-judul" id="obJudulTumbuh">Sumber lead</h2>
+          <p class="bd-catatan">Lead dan closing siklus ini per sumber.</p>
+          <div class="ob-tabel-wrap"><table class="ob-tabel"><thead><tr><th>Sumber</th><th>Lead</th><th>Closing</th><th>Omset</th></tr></thead><tbody id="obKanal"></tbody></table></div>
+          <div class="ob-iklan" id="obIklan"></div>
+        </section>
+        </div>
+        <div class="ob-kol ob-kol-b">
         <section class="bd-kartu ob-kartu" aria-labelledby="obJudulTunggu">
           <h2 class="bd-judul" id="obJudulTunggu">Perlu perhatian</h2>
           <p class="ob-catatan" style="margin:0">Hanya yang menyimpang, urut dari yang paling mendesak.</p>
@@ -2101,12 +2122,6 @@
           <h3 class="ob-sub">Pengajar</h3>
           <div id="obTim"></div>
         </section>
-        <section class="bd-kartu ob-kartu" aria-labelledby="obJudulTumbuh">
-          <h2 class="bd-judul" id="obJudulTumbuh">Sumber lead</h2>
-          <p class="bd-catatan">Lead dan closing siklus ini per sumber.</p>
-          <div class="ob-tabel-wrap"><table class="ob-tabel"><thead><tr><th>Sumber</th><th>Lead</th><th>Closing</th><th>Omset</th></tr></thead><tbody id="obKanal"></tbody></table></div>
-          <div class="ob-iklan" id="obIklan"></div>
-        </section>
         <section class="bd-kartu ob-kartu" aria-labelledby="obJudulRotasi">
           <h2 class="bd-judul" id="obJudulRotasi">Giliran chat admin</h2>
           <p class="ob-catatan">Chat dan pendaftar baru dibagi bergiliran ke admin yang hijau. Matikan admin yang libur atau izin; dashboard dan lead lamanya tetap.</p>
@@ -2118,6 +2133,7 @@
           <p class="ob-catatan">Undang guru, HRD, atau Deal Maker dengan link pribadi sekali pakai (berlaku 7 hari).</p>
           <a class="ob-tim-btn utama" href="tim">Buka halaman Tim</a>
         </section>
+        </div>
       </div>
       <div class="adm-dash-wrap bd-wrap as-beranda">
         <h1 class="adm-dash-judul">Beranda</h1>
@@ -9229,7 +9245,7 @@
 <script src="js/push.js?v=20261214a"></script>
 <script src="js/ttd-olah.js?v=20261219a"></script>
 <script src="js/kesepakatan.js?v=20261219a"></script>
-<script src="js/segarkan.js?v=20261219c" defer></script>
+<script src="js/segarkan.js?v=20261219d" defer></script>
 <script src="js/denyut.js?v=20261219a" defer></script>
 </body>
 </html>

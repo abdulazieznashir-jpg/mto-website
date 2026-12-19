@@ -16,7 +16,7 @@
     '#mtoSegarkan:active{transform:scale(.94)}' +
     '#mtoSegarkan.muter svg{animation:mtoMuter .8s linear infinite}' +
     '@keyframes mtoMuter{to{transform:rotate(360deg)}}' +
-    '@media print{#mtoSegarkan{display:none}}';
+    '@media print{#mtoSegarkan{display:none}}@media (min-width:1024px){#mtoSegarkan{display:none}}';
   document.head.appendChild(css);
 
   var b = document.createElement('button');
