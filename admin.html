@@ -7267,6 +7267,14 @@
     if (ringkas) ringkas.textContent = belum > 0 ? belum + ' belum dibaca' : 'Semua sudah dibaca';
     if (semua) semua.disabled = belum === 0;
     if (lencana) { lencana.textContent = String(belum); lencana.hidden = belum === 0; }
+    /* Angka merah di ikon aplikasi layar utama, disamakan dengan jumlah belum dibaca (tidak diubah saat Owner sedang melihat sebagai orang lain) */
+    try {
+      var lihatLain = false; try { var tm = sessionStorage.getItem('mto_tampilan'); lihatLain = !!tm && tm !== 'owner'; } catch (e0) { /* abaikan */ }
+      if (!lihatLain) {
+        if ('caches' in window) caches.open('mto-lencana').then(function (c) { return c.put('/n', new Response(String(belum))); }).catch(function () {});
+        if (navigator.setAppBadge) { if (belum > 0) navigator.setAppBadge(belum).catch(function () {}); else navigator.clearAppBadge().catch(function () {}); }
+      }
+    } catch (e1) { /* tanpa dukungan lencana: abaikan */ }
     if (kosong) kosong.hidden = NOTIF_ADMIN.length > 0;
     NOTIF_ADMIN.forEach(function (n) {
       var item = pkEl('button', 'nt-item' + (n.dibaca_at ? '' : ' nt-belum'));

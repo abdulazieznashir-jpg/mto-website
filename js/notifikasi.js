@@ -201,6 +201,13 @@
     if (grupLama.length) tambahGrup('Sebelumnya', grupLama);
   }
 
+  /* Angka merah di ikon aplikasi layar utama (iOS 16.4+ / Android / desktop terpasang) */
+  function lencanaIkon(n) {
+    try {
+      if ('caches' in window) caches.open('mto-lencana').then(function (c) { return c.put('/n', new Response(String(n))); }).catch(function () {});
+      if (navigator.setAppBadge) { if (n > 0) navigator.setAppBadge(n).catch(function () {}); else navigator.clearAppBadge().catch(function () {}); }
+    } catch (e) { /* tanpa dukungan: abaikan */ }
+  }
   function render(data) {
     terakhir = data || {};
     var perluVerif = !!data.perlu_verifikasi;
@@ -210,6 +217,7 @@
     btn.hidden = false;
     badge.textContent = belum > 9 ? '9+' : String(belum);
     badge.hidden = belum === 0;
+    lencanaIkon(belum);
     btn.setAttribute('aria-label', belum ? 'Notifikasi, ' + belum + ' belum dibaca' : 'Notifikasi');
 
     list.textContent = '';
