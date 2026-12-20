@@ -11,7 +11,7 @@
   var KELAS = { 'Done': 'ok', 'On Progress': 'jalan', 'Pending': 'tunda', 'Blocked': 'hambat', 'Skip': 'lewat' };
   var SIKLUS = [
     ['awal_periode', 'Awal periode'], ['pertengahan_periode', 'Pertengahan periode'], ['akhir_periode', 'Akhir periode'],
-    ['mingguan', 'Mingguan'], ['insidental', 'Insidental']
+    ['mingguan', 'Mingguan'], ['bulanan', 'Bulanan'], ['insidental', 'Insidental']
   ];
   var PERAN = { aftersales: 'After Sales', dealmaker: 'Deal Maker', koordinator: 'Koordinator Pengajar', medsos: 'Media Sosial', hrd: 'HRD', qc: 'Quality Control', lainnya: 'Staf' };
   /* Isian cepat untuk staf yang tugasnya sudah ada di logbook/jobdesk; email tetap diisi Owner */

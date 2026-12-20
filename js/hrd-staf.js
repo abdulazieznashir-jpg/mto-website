@@ -140,8 +140,8 @@
 
   /* ---------- Tugas ---------- */
   var LABEL = { 'On Progress': ['progress', 'Dikerjakan'], Done: ['done', 'Selesai'], Pending: ['pending', 'Ditunda'], Blocked: ['blocked', 'Terhambat'], Skip: ['skip', 'Dilewati'] };
-  var GRUP = { harian: 'Tugas harian', mingguan: 'Tugas mingguan', insidental: 'Kalau ada kejadian', akhir_periode: 'Akhir periode', awal_periode: 'Awal periode', pertengahan_periode: 'Pertengahan periode' };
-  var URUT_GRUP = ['harian', 'mingguan', 'akhir_periode', 'pertengahan_periode', 'awal_periode', 'insidental'];
+  var GRUP = { harian: 'Tugas harian', mingguan: 'Tugas mingguan', bulanan: 'Tugas bulanan', insidental: 'Kalau ada kejadian', akhir_periode: 'Akhir periode', awal_periode: 'Awal periode', pertengahan_periode: 'Pertengahan periode' };
+  var URUT_GRUP = ['harian', 'mingguan', 'bulanan', 'akhir_periode', 'pertengahan_periode', 'awal_periode', 'insidental'];
 
   function aksi(t, status, alasan, tombol) {
     if (tombol) tombol.disabled = true;
