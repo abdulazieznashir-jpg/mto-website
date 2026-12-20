@@ -1681,6 +1681,18 @@
   .riwp-panah{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:22px;color:#B7A47A}
   .riwp-lencana{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#F3E7CF;color:#76541F;white-space:nowrap}
   .riwp-diterima{background:#E6F4EA;color:#1F7A3C}
+  .rb-ringkas{font-size:13px;color:#6E6E73;margin:0 0 8px}
+  .rb-catatan{font-size:12.5px;color:#7A5200;background:#FFF4DE;border-radius:10px;padding:8px 10px;margin:0 0 8px}
+  .rb-item{display:grid;gap:3px;text-align:left;width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #E8DFC8;border-radius:14px;background:#fff;font:inherit;color:#1D1D1F;cursor:pointer}
+  .rb-item[aria-expanded="true"]{background:#FFFCF6;border-color:#D9C49A}
+  .rb-nominal{font-weight:700;white-space:nowrap}
+  .rb-nominal.rb-kosong{font-weight:600;font-size:13px;color:#7A5200}
+  .rb-pasti{background:#E6F4EA;color:#1F7A3C}
+  .rb-ragu{background:#FFF4DE;color:#7A5200}
+  .rb-lain{background:#EFEFF2;color:#48484A}
+  .rb-rinci{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0 0;padding-top:8px;border-top:1px dashed #D8D0C2;font-size:13px}
+  .rb-rinci dt{color:#6E6E73}.rb-rinci dd{margin:0;font-weight:550;overflow-wrap:anywhere}
+  .rb-rinci[hidden]{display:none}
   .du-promo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px dashed #E4DED2}
   .du-coret{color:#8E8E93;text-decoration:line-through;font-size:15px}
   .du-lencana{background:#F3E7CF;color:#76541F;font-weight:600;font-size:13px;padding:4px 10px;border-radius:999px}
@@ -4766,6 +4778,51 @@
       });
     }).catch(function () { isi.textContent = 'Riwayat belum bisa dimuat.'; });
   }
+  /* Pembayaran dari bukti transfer yang dikirim admin di chat (owner_du_bukti). Hanya teks, tidak ada foto. */
+  function tambahRiwayatBayar(box, x) {
+    var wrap = document.createElement('section'); wrap.className = 'riwp';
+    wrap.appendChild(pkEl('h3', 'riwp-judul', 'Bukti transfer daftar ulang'));
+    var isi = pkEl('div', 'riwp-isi', 'Memuat…'); wrap.appendChild(isi);
+    box.appendChild(wrap);
+    sb.rpc('admin_riwayat_bayar', { p_id: Number(x.id) }).then(function (r) {
+      isi.textContent = '';
+      if (r.error || !r.data || !Array.isArray(r.data.item)) { isi.textContent = 'Bukti transfer belum bisa dimuat.'; return; }
+      var d = r.data;
+      if (!d.item.length) { isi.textContent = 'Belum ada bukti transfer daftar ulang yang cocok dengan murid ini.'; return; }
+      var bln = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      function tg(t) { var dt = new Date(String(t).slice(0, 10) + 'T00:00:00'); return isNaN(dt) ? '' : dt.getDate() + ' ' + bln[dt.getMonth()] + ' ' + dt.getFullYear(); }
+      function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+      var LABEL = { pasti: ['✓ Pasti', 'rb-pasti'], perkiraan: ['Perkiraan', 'rb-ragu'], perlu_cek: ['Perlu dicek', 'rb-ragu'], sudah_di_leads: ['Sudah di Leads', 'rb-lain'] };
+      isi.appendChild(pkEl('p', 'rb-ringkas', d.jumlah + ' bukti · total yang pasti ' + rpDU(d.total_pasti)));
+      if (Number(d.belum_pasti) > 0) isi.appendChild(pkEl('p', 'rb-catatan', d.belum_pasti + ' bukti belum pasti (perkiraan atau perlu dicek), tidak ikut dihitung di total.'));
+      d.item.forEach(function (u) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'rb-item'; b.setAttribute('aria-expanded', 'false');
+        var atas = pkEl('div', 'riwp-atas', '');
+        atas.appendChild(pkEl('b', '', tg(u.tanggal)));
+        var lb = LABEL[u.kepastian] || [String(u.kepastian || '—'), 'rb-lain'];
+        atas.appendChild(pkEl('span', 'riwp-lencana ' + lb[1], lb[0]));
+        b.appendChild(atas);
+        var baris = pkEl('div', 'riwp-atas', '');
+        baris.appendChild(pkEl('span', 'riwp-info', [u.paket ? String(u.paket).charAt(0).toUpperCase() + String(u.paket).slice(1) : '', u.durasi ? u.durasi + ' bulan' : ''].filter(Boolean).join(' · ') || 'Paket belum tercatat'));
+        var nominal = Number(u.nominal) > 0;
+        var nom = pkEl('span', 'rb-nominal' + (nominal ? '' : ' rb-kosong'), nominal ? rpDU(u.nominal) : 'Nominal belum tercatat');
+        baris.appendChild(nom);
+        b.appendChild(baris);
+        if (norm(u.nama_bukti) && norm(u.nama_bukti) !== norm(x.nama)) b.appendChild(pkEl('div', 'riwp-info', 'Nama di bukti: ' + u.nama_bukti));
+        var rinci = pkEl('dl', 'rb-rinci', ''); rinci.hidden = true;
+        function baru(k, v) { if (v === null || v === undefined || v === '') return; rinci.appendChild(pkEl('dt', '', k)); rinci.appendChild(pkEl('dd', '', String(v))); }
+        baru('Sumber', 'Bukti transfer dari chat admin');
+        if (!nominal && Number(u.perkiraan) > 0) baru('Perkiraan harga paket', rpDU(u.perkiraan));
+        baru('Catatan', u.alasan);
+        baru('Berkas di chat', u.berkas);
+        baru('Waktu di chat', u.waktu_chat);
+        baru('Nomor chat', u.no_chat);
+        b.appendChild(rinci);
+        b.addEventListener('click', function () { var buka = rinci.hidden; rinci.hidden = !buka; b.setAttribute('aria-expanded', String(buka)); });
+        isi.appendChild(b);
+      });
+    }).catch(function () { isi.textContent = 'Bukti transfer belum bisa dimuat.'; });
+  }
   function bukaDetailAfterSales(p, tombol) {
     if (!p || !p.id) return;
     var dlg = document.createElement('dialog'); dlg.className = 'bd-detail-dialog';
@@ -4795,6 +4852,7 @@
       box.appendChild(grid);
       tambahInfoDaftarUlang(box,x.id,false);
       tambahRiwayatPendaftaran(box,x,dlg);
+      tambahRiwayatBayar(box,x);
       var actionBar=document.createElement('div');actionBar.className='bd-edit-footer';
       var editBtn=pkEl('button','bd-edit-save','Edit data');editBtn.type='button';editBtn.addEventListener('click',function(){dlg.close();dlg.remove();bukaEditAfterSales(x,editBtn);});
       var deleteBtn=pkEl('button','bd-hapus-data','Hapus');deleteBtn.type='button';deleteBtn.addEventListener('click',function(){dlg.close();dlg.remove();hapusAfterSales(x,deleteBtn);});
