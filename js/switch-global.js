@@ -16,7 +16,12 @@
     { kunci: 'hrd-arifah', nama: 'Ustadzah Arifah', sub: 'HRD · fokus rekrutmen', ava: 'A', tampilan: 'hrd', hrd: 'arifahharuskerja@gmail.com', url: 'hrd.html' },
     { kunci: 'finance', nama: 'Fisti Nurrahmi', sub: 'Finance', ava: 'F', tampilan: 'finance', url: 'keuangan.html' }
   ];
-  var LABEL_PANEL = { guru: 'Pengajar', hrd: 'HRD', finance: 'Finance' };
+  var LABEL_PANEL = { guru: 'Pengajar', hrd: 'HRD', finance: 'Finance', peserta: 'Akun saya', bimbel: 'Bimbel 100' };
+  /* Bimbel 100 (materi + kuis) baru dibuka untuk akun ini saja. Owner selalu boleh (untuk uji coba).
+     Ini hanya pengarah menu; kalau nanti ada data nilai/kuis yang perlu dilindungi, aturannya harus dipasang di server (RLS). */
+  var BIMBEL_EMAIL = ['azieznashir1@gmail.com'];
+  var BIMBEL_URL = 'bimbel100.html';
+  function bolehBimbel(email) { email = String(email || '').toLowerCase(); return email === OWNER || BIMBEL_EMAIL.indexOf(email) !== -1; }
   var SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg>';
 
   function simpan(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* abaikan */ } }
@@ -39,6 +44,7 @@
     var hal = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
     if (hal === 'hrd') return { kunci: 'hrd', hrd: baca('mto_hrd') };
     if (hal === 'keuangan') return { kunci: 'finance' };
+    if (hal === 'bimbel100') return { kunci: 'bimbel' };
     if (baca('mto_tampilan') === 'guru' && baca('mto_guru')) return { kunci: 'guru-lihat', guru: baca('mto_guru') };
     if (opsi && opsi.owner && baca('mto_tampilan') !== 'peserta') return { kunci: 'peserta' };
     return { kunci: opsi && opsi.owner ? 'peserta' : 'guru' };
@@ -116,23 +122,30 @@
       });
       var g4 = grup('Panel lain');
       g4.appendChild(item('Peserta', 'Untuk uji coba tampilan murid', 'P', pos.kunci === 'peserta', 'sw-ava-n', function () { pergi('peserta', { url: 'profil.html' }); }));
+      g4.appendChild(item('Bimbel 100', 'Materi dan kuis untuk anak', 'B', pos.kunci === 'bimbel', 'sw-ava-n', function () { pergi('peserta', { url: BIMBEL_URL }); }));
       menu.appendChild(g4);
       tombol.addEventListener('click', isiGuru);
-      var teksAktif = pos.kunci === 'hrd' ? 'HRD' : pos.kunci === 'finance' ? 'Finance' : pos.kunci === 'guru-lihat' ? 'Pengajar' : 'Peserta';
+      var teksAktif = pos.kunci === 'hrd' ? 'HRD' : pos.kunci === 'finance' ? 'Finance' : pos.kunci === 'guru-lihat' ? 'Pengajar' : pos.kunci === 'bimbel' ? 'Bimbel 100' : 'Peserta';
       lbl.textContent = teksAktif; tombol.setAttribute('data-lain', '1');
     } else {
       var gp = grup('Panel saya');
-      Promise.resolve(sb.rpc('akses_saya')).then(function (r) {
-        var daftarAkses = (r && r.data) || [];
-        if (!Array.isArray(daftarAkses) || daftarAkses.length < 2) { w.remove(); return; }
+      var selesai = function (daftarAkses) {
+        var daftar = daftarAkses.slice();
+        if (opsi.bimbel) {
+          /* Murid biasa tidak punya panel lain: tambahkan "Akun saya" supaya bisa pindah bolak-balik */
+          if (!daftar.length) daftar.push({ kunci: 'peserta', label: 'Akun saya', sub: 'Profil dan paket belajar', url: 'profil.html' });
+          daftar.push({ kunci: 'bimbel', label: 'Bimbel 100', sub: 'Materi dan kuis', url: BIMBEL_URL });
+        }
+        if (daftar.length < 2) { w.remove(); return; }
         var sini = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
-        daftarAkses.forEach(function (d) {
+        daftar.forEach(function (d) {
           var aktif = String(d.url || '').replace(/\.html$/, '') === sini;
           if (aktif) lbl.textContent = LABEL_PANEL[d.kunci] || d.label;
-          gp.appendChild(item(d.label, aktif ? 'Sedang dibuka' : 'Buka panel ' + d.label, String(d.label || '?').charAt(0), aktif, '', function () { window.location.href = d.url; }));
+          gp.appendChild(item(d.label, aktif ? 'Sedang dibuka' : (d.sub || 'Buka panel ' + d.label), String(d.label || '?').charAt(0), aktif, '', function () { window.location.href = d.url; }));
         });
         menu.appendChild(gp);
-      }).catch(function () { w.remove(); });
+      };
+      Promise.resolve(sb.rpc('akses_saya')).then(function (r) { selesai(Array.isArray(r && r.data) ? r.data : []); }, function () { selesai([]); });
     }
 
     function tutup() { document.body.classList.remove('sw-terbuka'); menu.hidden = true; latar.hidden = true; tombol.setAttribute('aria-expanded', 'false'); }
@@ -154,10 +167,11 @@
       var email = ((s && s.user && s.user.email) || '').toLowerCase();
       var o = {}; for (var k in (opsi || {})) o[k] = opsi[k];
       o.owner = email === OWNER;
+      o.bimbel = bolehBimbel(email);
       bangun(sb, o);
     }, function () { /* tanpa sesi: tanpa menu */ });
   }
-  window.MTO_SWITCH = { pasang: pasang, OWNER: OWNER };
+  window.MTO_SWITCH = { pasang: pasang, OWNER: OWNER, bolehBimbel: bolehBimbel };
   /* Kompatibel dengan pemanggilan lama (pindah-akun) */
   window.MTO_PINDAH_AKUN = function (sb, host) { pasang(sb, { host: host || null }); };
 })();
