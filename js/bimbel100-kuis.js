@@ -20,7 +20,7 @@
 
   function el(tag, kelas, teks) { var e = document.createElement(tag); if (kelas) e.className = kelas; if (teks != null) e.textContent = teks; return e; }
   function tampil(nama) {
-    berhenti();
+    berhenti(); hapusKlip();   /* suara dan klip tidak boleh lanjut berbunyi di layar lain */
     ['Beranda', 'Materi', 'Kuis', 'Hasil'].forEach(function (n) { $('v' + n).hidden = (n.toLowerCase() !== nama); });
     window.scrollTo(0, 0);
   }
@@ -72,7 +72,7 @@
   }
 
   /* ---------- Dengarkan soal ---------- */
-  var tts = window.speechSynthesis || null, suaraId = null;
+  var tts = window.speechSynthesis || null, suaraId = null, ucapanKini = null;
   function cariSuara() {
     if (!tts || !tts.getVoices) return null;
     var v = tts.getVoices() || [];
@@ -80,7 +80,7 @@
     return null;
   }
   function segarkanDengar() { suaraId = cariSuara(); $('btnDengar').hidden = !suaraId || $('vKuis').hidden; }
-  function berhenti() { if (tts) { try { tts.cancel(); } catch (e) { /* abaikan */ } } var t = $('bbDengarTeks'); if (t) t.textContent = 'Dengarkan soal'; }
+  function berhenti() { ucapanKini = null; if (tts) { try { tts.cancel(); } catch (e) { /* abaikan */ } } var t = $('bbDengarTeks'); if (t) t.textContent = 'Dengarkan soal'; }
   function bacakan() {
     if (!suaraId) return;
     if (tts.speaking) { berhenti(); return; }
@@ -89,7 +89,8 @@
     var u = new SpeechSynthesisUtterance(teks);
     u.lang = suaraId.lang; u.rate = 0.85;
     try { u.voice = suaraId; } catch (e) { /* tetap bicara memakai bahasa (lang) */ }
-    u.onend = u.onerror = function () { $('bbDengarTeks').textContent = 'Dengarkan soal'; };
+    ucapanKini = u;
+    u.onend = u.onerror = function () { if (ucapanKini === u) { ucapanKini = null; $('bbDengarTeks').textContent = 'Dengarkan soal'; } };   /* callback ucapan lama diabaikan */
     $('bbDengarTeks').textContent = 'Berhenti';
     tts.speak(u);
   }
@@ -148,12 +149,12 @@
     if (percobaan === 1 && klip) {
       /* Ada klip: jangan buka jawabannya dulu. Tonton klip, lalu coba lagi. */
       percobaan = 2;
-      u.textContent = 'Hampir benar! Tonton klipnya, lalu coba lagi.'; u.className = 'bb-umpan salah';
+      u.textContent = 'Belum tepat. Tonton klipnya, lalu coba lagi.'; u.className = 'bb-umpan salah';
       tampilKlip(klip, 'Yuk lihat jawabannya di video');
       return;
     }
     tombol[kunciPos].classList.add('benar');
-    u.textContent = 'Hampir! Jawaban yang benar sudah ditandai hijau.'; u.className = 'bb-umpan salah';
+    u.textContent = 'Belum tepat. Jawaban yang benar sudah ditandai hijau.'; u.className = 'bb-umpan salah';
     tampilKlip(klip, 'Yuk lihat jawabannya di video');
     selesaiSoal();
   }
@@ -222,9 +223,11 @@
 
   function isiBeranda() {
     var ul = $('bbPelajaran'); kosongkan(ul);
-    D.pelajaran.forEach(function (pel, n) {
+    var nomor = 0;
+    D.pelajaran.forEach(function (pel) {
       var jml = soalAktif(pel).length;
       if (!jml) return; /* pelajaran tanpa soal siap belum ditampilkan */
+      var n = nomor++;
       var li = el('li'), b = el('button'); b.type = 'button';
       var img = document.createElement('img'); img.className = 'bb-thumb'; img.src = pel.gambar; img.alt = pel.seri + ': ' + pel.judul; img.width = 828; img.height = 443; img.decoding = 'async'; if (n > 0) img.loading = 'lazy';
       var isi = el('div', 'bb-isi'), teks = el('div', 'bb-teks');
