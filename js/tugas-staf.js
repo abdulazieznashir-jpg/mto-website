@@ -665,6 +665,8 @@
     }
   }, 1000);
 
+  /* Pengingat aturan kerja online: status Online hanya selama halaman terbuka dan internet menyala. */
+  var ATURAN_ONLINE = '<span class="ts-aturan-online">Kami bekerja online. Selama jam kerja, biarkan halaman ini <b>tetap terbuka</b> dan <b>internet menyala</b>. Jika halaman ditutup atau internet mati, status Anda tampil <b>Offline</b>. Tetap tekan <b>Selesai kerja</b> saat selesai.</span>';
   function kartuAbsen() {
     var s = ST.status, a = s && s.absen, j = s && s.jadwal;
     var info = '<span class="ts-absen-jadwal">' + esc(teksJadwal(j)) + (j ? ' · ' + esc(teksLibur(j.libur_rutin)) : '') + '</span>';
@@ -678,7 +680,7 @@
           : (m > tol ? 'Jadwal masuk sudah lewat ' + durasiTeks(m) + '. Absen sekarang tercatat terlambat.' : 'Sekarang waktunya masuk. Absen sekarang tercatat tepat waktu.');
       }
       if (a && KODE_IZIN[a.kode]) ket = 'Hari ini tercatat ' + KODE_IZIN[a.kode].toLowerCase() + ' (disetujui Pembina). Kalau tetap bekerja, absen masuk tetap bisa dicatat.';
-      isi = '<b>Belum absen</b><span>' + esc(ket) + '</span>' + info;
+      isi = '<b>Belum absen</b><span>' + esc(ket) + '</span>' + info + ATURAN_ONLINE;
       tombol = '<button type="button" class="ts-tombol ts-tombol-utama ts-tombol-besar" data-ts-masuk>Absen masuk</button>';
     } else if (!a.pulang_at && a.lupa_pulang) {
       isi = '<b>Belum absen pulang sejak ' + esc(tglPendek(a.tanggal)) + ' ' + esc(jam(a.masuk_at)) + '</b>' +
@@ -693,7 +695,7 @@
           '<button type="button" class="ts-tombol ts-tombol-kedua" data-ts-pulang>Selesai kerja</button></div>';
       } else {
         isi = '<b>Hadir ' + esc(jam(a.masuk_at)) + '</b><div class="ts-meta">' + (chip(infoMasuk(a)) || '<span class="ts-chip ts-chip-kosong">Tanpa jadwal</span>') + '</div>' +
-          '<span>Sudah ' + esc(lama(a.masuk_at)) + ' bekerja' + (jm ? ' (jeda ' + jm + ' menit)' : '') + (a.jadwal_pulang ? ' · jadwal pulang ' + esc(jamTitik(a.jadwal_pulang)) : '') + '</span>' + info;
+          '<span>Sudah ' + esc(lama(a.masuk_at)) + ' bekerja' + (jm ? ' (jeda ' + jm + ' menit)' : '') + (a.jadwal_pulang ? ' · jadwal pulang ' + esc(jamTitik(a.jadwal_pulang)) : '') + '</span>' + info + ATURAN_ONLINE;
         tombol = '<div class="ts-tombol-grup"><button type="button" class="ts-tombol ts-tombol-kedua ts-tombol-besar" data-ts-jeda>Jeda</button>' +
           '<button type="button" class="ts-tombol ts-tombol-kedua ts-tombol-besar" data-ts-pulang>Selesai kerja</button></div>' + htmlPilihJeda();
       }
