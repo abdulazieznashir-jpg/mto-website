@@ -1656,6 +1656,16 @@
   .du-rincian{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
   .du-rincian dt{color:#6E6E73}
   .du-rincian dd{margin:0;color:#1D1D1F;font-weight:500;overflow-wrap:anywhere}
+  .ob-omset-baris{cursor:pointer;position:relative;padding-right:22px!important}
+  .ob-omset-baris .ob-on-panah{position:absolute;right:0;top:50%;transform:translateY(-50%) rotate(0);transition:transform .15s}
+  .ob-omset-baris[aria-expanded="true"] .ob-on-panah{transform:translateY(-50%) rotate(90deg)}
+  .ob-omset-detail{display:grid;gap:8px;padding:4px 0 12px}
+  .ob-omset-detail[hidden]{display:none}
+  .ob-omset-item{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 12px;border:1px solid #EEE6D8;border-radius:14px;background:#FFFCF6}
+  .ob-omset-item b{font-size:15px}
+  .ob-omset-item .ob-omset-nom{font-weight:700;color:#76541F}
+  .ob-omset-item small{color:#6E6E73;font-size:13px;grid-column:1}
+  .ob-omset-item button{grid-column:2;grid-row:2;border:1px solid #D9C49A;background:#fff;color:#76541F;font:inherit;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;cursor:pointer}
   .riwp{margin-top:18px}
   .riwp-judul{margin:0 0 8px;font-size:16px}
   .riwp-isi{display:grid;gap:8px;font-size:14px;color:#6E6E73}
@@ -2079,8 +2089,10 @@
             <div class="ob-tren-legenda" id="obTrenLegenda"></div>
           </div>
           <div class="ob-hero-rinci">
-            <div><span class="ob-baris-k"><span class="ob-label">Peserta baru (Deal Maker)</span><small id="obClosingBaru"></small></span><b id="obOmsetBaru">—</b></div>
-            <div><span class="ob-baris-k"><span class="ob-label">Daftar ulang</span><small id="obClosingDu"></small></span><b id="obOmsetDu">—</b></div>
+            <div class="ob-omset-baris" data-jenis="baru" role="button" tabindex="0" aria-expanded="false"><span class="ob-baris-k"><span class="ob-label">Peserta baru (Deal Maker)</span><small id="obClosingBaru"></small></span><b id="obOmsetBaru">—</b><span class="ob-on-panah" aria-hidden="true">›</span></div>
+            <div class="ob-omset-detail" id="obRincianBaru" hidden></div>
+            <div class="ob-omset-baris" data-jenis="daftar_ulang" role="button" tabindex="0" aria-expanded="false"><span class="ob-baris-k"><span class="ob-label">Daftar ulang</span><small id="obClosingDu"></small></span><b id="obOmsetDu">—</b><span class="ob-on-panah" aria-hidden="true">›</span></div>
+            <div class="ob-omset-detail" id="obRincianDu" hidden></div>
           </div>
           <div class="ob-ragu" id="obRagu" hidden>
             <p class="ob-ragu-ringkas" id="obRaguRingkas"></p>
@@ -7136,6 +7148,50 @@
       });
     }, function () { kb.setAttribute('data-muat', '0'); kb.textContent = 'Rincian belum bisa dimuat.'; });
   }
+  /* Rincian omset: ketuk "Peserta baru" / "Daftar ulang" untuk melihat siapa saja */
+  var OB_RENTANG = null;
+  function obPasangRincianOmset() {
+    document.querySelectorAll('.ob-omset-baris').forEach(function (baris) {
+      if (baris.getAttribute('data-pasang')) return;
+      baris.setAttribute('data-pasang', '1');
+      var jenis = baris.getAttribute('data-jenis');
+      var panel = document.getElementById(jenis === 'baru' ? 'obRincianBaru' : 'obRincianDu');
+      function buka() {
+        var terbuka = panel.hidden;
+        panel.hidden = !terbuka; baris.setAttribute('aria-expanded', String(terbuka));
+        if (terbuka) obMuatRincian(jenis, panel);
+      }
+      baris.addEventListener('click', buka);
+      baris.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); buka(); } });
+    });
+  }
+  function obMuatRincian(jenis, panel) {
+    if (!OB_RENTANG) return;
+    var kunci = jenis + '|' + OB_RENTANG.mulai + '|' + OB_RENTANG.akhir;
+    if (panel.getAttribute('data-kunci') === kunci) return;
+    panel.textContent = 'Memuat…';
+    sb.rpc('owner_omset_rincian', { p_mulai: OB_RENTANG.mulai, p_akhir: OB_RENTANG.akhir, p_jenis: jenis }).then(function (r) {
+      panel.textContent = '';
+      if (r.error || !Array.isArray(r.data)) { panel.textContent = 'Rincian belum bisa dimuat.'; return; }
+      panel.setAttribute('data-kunci', kunci);
+      if (!r.data.length) { panel.appendChild(obEl('small', '', 'Belum ada di periode ini.')); return; }
+      var bln = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      r.data.forEach(function (u) {
+        var t = new Date(String(u.tanggal).slice(0, 10) + 'T00:00:00');
+        var it = obEl('div', 'ob-omset-item');
+        it.appendChild(obEl('b', '', rapikanNama(u.nama)));
+        it.appendChild(obEl('span', 'ob-omset-nom', obRpPenuh(u.nominal)));
+        var ket = [u.kelas ? String(u.kelas).charAt(0).toUpperCase() + String(u.kelas).slice(1) : '', u.durasi ? u.durasi + ' bulan' : '', t.getDate() + ' ' + bln[t.getMonth()], u.dealmaker ? 'DM ' + u.dealmaker : u.via].filter(Boolean).join(' · ');
+        it.appendChild(obEl('small', '', ket));
+        if (u.pendaftaran_id) {
+          var d = obEl('button', '', 'Detail'); d.type = 'button';
+          d.addEventListener('click', function (e) { e.stopPropagation(); bukaDetailAfterSales({ id: u.pendaftaran_id }, d); });
+          it.appendChild(d);
+        }
+        panel.appendChild(it);
+      });
+    }, function () { panel.textContent = 'Rincian belum bisa dimuat.'; });
+  }
   function renderPeriode(p, r) {
     var u = p.uang || {}, ini = u.ini || {}, bd = u.banding || {}, cr = p.corong || {}, rg = p.rentang || {};
     obIsi('obJudulHero', r.judul);
@@ -7147,6 +7203,8 @@
     banding.className = 'ob-hero-banding' + (naik ? ' naik' : (turun ? ' turun' : ''));
     obIsi('obOmsetBaru', obRpPenuh(ini.omset_baru)); obIsi('obClosingBaru', (ini.closing_baru || 0) + ' closing');
     obIsi('obOmsetDu', obRpPenuh(ini.omset_du)); obIsi('obClosingDu', ini.closing_du ? ini.closing_du + ' daftar ulang' : 'Belum ada yang tercatat');
+    OB_RENTANG = { mulai: r.mulai, akhir: r.akhir }; obPasangRincianOmset();
+    ['obRincianBaru', 'obRincianDu'].forEach(function (id) { var pn = document.getElementById(id); if (pn) { pn.removeAttribute('data-kunci'); if (!pn.hidden) obMuatRincian(id === 'obRincianBaru' ? 'baru' : 'daftar_ulang', pn); } });
     renderRagu(p.du_ragu, r);
     var cat = [];
     cat.push('Pembanding: ' + (r.lb ? r.lb[1] : '') + ' = ' + obRpPenuh(bd.omset) + ' dari ' + (bd.closing || 0) + ' closing.');
