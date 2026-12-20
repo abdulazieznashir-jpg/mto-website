@@ -934,7 +934,7 @@
       </p>
       <div class="hero-price animate" style="animation-delay: 0.15s">
         <p class="hero-price-main"><s>Rp350.000</s> <strong>Rp199.000</strong><span>/bulan</span></p>
-        <p class="promo-batas">Harga promo berlaku sampai <strong>15&nbsp;Desember&nbsp;2026</strong>.<span class="promo-timer" hidden></span></p>
+        <p class="promo-batas">Harga promo berlaku sampai <strong>31&nbsp;Desember&nbsp;2026</strong>.<span class="promo-timer" hidden></span></p>
         <p class="hero-price-sesi"><strong>15× pertemuan per bulan</strong>. Hanya ±Rp13 ribu per pertemuan.</p>
         <p class="hero-price-note">Private 1-on-1 bersama pengajar hafizh 30 Juz, 10 menit per pertemuan. Pilih weekend: 8×/bulan.</p>
         <p class="hero-garansi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Garansi 7 hari uang kembali 100%</p>
@@ -1568,9 +1568,9 @@
     gold:     { nama: 'Gold',     menit: 20, asli: 580000, list: 349000, paket: 307000 },
     platinum: { nama: 'Platinum', menit: 30, asli: 875000, list: 499000, paket: 439000 }
   };
-  // Promo pendaftaran berakhir 15 Desember 2026 23.59 WIB: setelah itu harga normal, paket 3 bulan tanpa potongan.
+  // Promo pendaftaran berakhir 31 Desember 2026 23.59 WIB: setelah itu harga normal, paket 3 bulan tanpa potongan.
   // Database menerapkan aturan yang sama (daftar_pendaftaran), jadi total di halaman selalu cocok.
-  var PROMO_HABIS = Date.now() >= Date.parse('2026-12-16T00:00:00+07:00');
+  var PROMO_HABIS = Date.now() >= Date.parse('2027-01-01T00:00:00+07:00');
   if (PROMO_HABIS) Object.keys(KELAS).forEach(function (k) { KELAS[k].list = KELAS[k].asli; KELAS[k].paket = KELAS[k].asli; });
   var GAYA_DESC = {
     silver: 'Cocok untuk jadwal yang padat dan Anda yang ingin fokus pada praktik bacaan atau hafalan.',
@@ -2752,10 +2752,10 @@
 </script>
 <script src="js/testimoni.js?v=20261204b" defer></script>
 <script>
-/* Promo pendaftaran berakhir 15 Desember 2026 23.59 WIB. Setelah itu halaman otomatis menampilkan
+/* Promo pendaftaran berakhir 31 Desember 2026 23.59 WIB. Setelah itu halaman otomatis menampilkan
    harga normal (Silver 350rb, Gold 580rb, Platinum 875rb), tanpa harga coret dan tanpa label promo. */
 (function () {
-  if (Date.now() < Date.parse('2026-12-16T00:00:00+07:00')) return;
+  if (Date.now() < Date.parse('2027-01-01T00:00:00+07:00')) return;
   document.querySelectorAll('.promo-batas, .pricing-was, .pricing-card .harga-pct, .hero-price-main s').forEach(function (el) {
     el.hidden = true; el.style.display = 'none';
   });
@@ -2785,9 +2785,9 @@
 })();
 </script>
 <script>
-/* Timer hitung mundur promo sampai 15 Desember 2026 23.59.59 WIB (memakai jam perangkat pengunjung). */
+/* Timer hitung mundur promo sampai 31 Desember 2026 23.59.59 WIB (memakai jam perangkat pengunjung). */
 (function () {
-  var AKHIR = Date.parse('2026-12-15T23:59:59+07:00');
+  var AKHIR = Date.parse('2026-12-31T23:59:59+07:00');
   var el = document.querySelectorAll('.promo-timer');
   if (!el.length) return;
   function dua(n) { return (n < 10 ? '0' : '') + n; }
