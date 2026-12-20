@@ -54,9 +54,10 @@ begin
          case when bk.tgl is not null then 'bukti transfer admin' when km.n is not null then 'terdaftar di periode berikutnya'
               when exists (select 1 from public.pendaftaran u where u.daftar_ulang_dari = m2.id and u.dihapus_at is null and u.status = 'diterima') then 'website'
               when dm.sumber is not null then dm.sumber end,
-         (select sum(u.durasi)::int from public.pendaftaran u where u.daftar_ulang_dari = m2.id and u.dihapus_at is null and u.status = 'diterima')
+         coalesce((select sum(u.durasi)::int from public.pendaftaran u where u.daftar_ulang_dari = m2.id and u.dihapus_at is null and u.status = 'diterima'),
+                  nullif(regexp_replace(coalesce(bk.dur, ''), '\D', '', 'g'), '')::int)
   from m2
-  left join lateral (select max(b.tanggal) as tgl from public.owner_du_bukti b join public.owner_du_cocok c on c.bukti_id = b.id
+  left join lateral (select max(b.tanggal) as tgl, (array_agg(b.durasi order by b.tanggal desc))[1] as dur from public.owner_du_bukti b join public.owner_du_cocok c on c.bukti_id = b.id
                       where lower(c.peserta_email) = lower(m2.email) and b.kepastian in ('pasti', 'perkiraan') and b.tanggal > m2.mulai_paket + 3) bk on true
   left join lateral (select count(*) as n from public.kelas_murid k where lower(k.peserta_email) = lower(m2.email)
                       and substring(k.periode from 'P(\d+)')::int > m2.akhir_n having count(*) > 0) km on true
