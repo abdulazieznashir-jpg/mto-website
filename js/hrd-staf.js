@@ -57,6 +57,26 @@
     baris.appendChild(l1); baris.appendChild(l2); baris.appendChild(b);
     kartu.appendChild(baris);
   }
+  /* Aturan kerja online + riwayat online/offline hari ini (rincian dibuka dengan menekan judulnya) */
+  function aturanOnline() {
+    return el('p', 'hp-kecil ts-aturan-online', 'Kami bekerja online dan status harus sesuai kenyataan. Selama jam kerja, biarkan halaman ini tetap terbuka dan internet menyala. Jika halaman ditutup atau internet mati, status Anda tampil Offline. Tekan Absen pulang saat benar-benar selesai bekerja.');
+  }
+  function muatRiwayat(isi) {
+    var arg = ST.lihat ? { p_email: ST.lihat } : {};
+    Promise.resolve(ST.sb.rpc('staf_online_riwayat', arg)).then(function (r) {
+      var h = (window.MTO_RIWAYAT_ONLINE && r && !r.error) ? window.MTO_RIWAYAT_ONLINE.html(r.data) : '<p class="riw-kosong">Riwayat belum bisa dimuat.</p>';
+      ST.riwHtml = h; if (isi.isConnected) isi.innerHTML = h;
+    }).catch(function () { isi.innerHTML = '<p class="riw-kosong">Riwayat belum bisa dimuat.</p>'; });
+  }
+  function blokRiwayat(k) {
+    var d = el('details', 'ts-riw'); d.open = !!ST.riwBuka;
+    d.appendChild(el('summary', '', 'Riwayat online hari ini'));
+    var isi = el('div', 'ts-riw-isi'); d.appendChild(isi);
+    if (ST.riwHtml) isi.innerHTML = ST.riwHtml; else isi.textContent = 'Memuat…';
+    d.addEventListener('toggle', function () { ST.riwBuka = d.open; if (d.open) muatRiwayat(isi); });
+    if (d.open) muatRiwayat(isi);
+    k.appendChild(d);
+  }
   function renderAbsen() {
     var k = $('hpAbsen'); k.textContent = '';
     var s = ST.status, a = s.absen, r = s.rencana, now = sekarang();
@@ -65,6 +85,7 @@
       var st = el('div', 'hp-status'); st.appendChild(el('span', 'hp-titik')); st.appendChild(el('span', '', 'Kerja hari ini selesai'));
       k.appendChild(st);
       k.appendChild(el('p', 'hp-ket', 'Masuk ' + hhmm(new Date(a.masuk_at)) + ' · Pulang ' + hhmm(new Date(a.pulang_at)) + ' WIB'));
+      blokRiwayat(k);
       return;
     }
     if (a && a.masuk_at) {
@@ -80,6 +101,8 @@
         rpc('absen_pulang').then(function () { pesan('Absen pulang tercatat. Terima kasih.'); return segarkan(); }).catch(function (e) { pesan(e.message, true); bp.disabled = false; });
       });
       k.appendChild(bp);
+      k.appendChild(aturanOnline());
+      blokRiwayat(k);
       return;
     }
     if (!r) { formRencana(k, 'Mulai kerja hari ini', 'Tentukan dulu jam mulai dan selesai kerja. Absen baru bisa ditekan sejak jam mulai.'); return; }
@@ -107,7 +130,7 @@
       b.disabled = true;
       rpc('absen_masuk').then(function () { pesan('Absen masuk tercatat. Selamat bekerja.'); return segarkan(); }).catch(function (e) { pesan(e.message, true); b.disabled = false; segarkan(); });
     });
-    k.appendChild(info); k.appendChild(b);
+    k.appendChild(info); k.appendChild(b); k.appendChild(aturanOnline());
     if (!dalam && !ST.lihat) {
       var u = el('button', 'hp-link', 'Ubah jam kerja'); u.type = 'button';
       u.addEventListener('click', function () { k.textContent = ''; formRencana(k, 'Ubah jam kerja', 'Jam mulai harus di depan waktu sekarang.'); });

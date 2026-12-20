@@ -667,6 +667,31 @@
 
   /* Pengingat aturan kerja online: status Online hanya selama halaman terbuka dan internet menyala. */
   var ATURAN_ONLINE = '<span class="ts-aturan-online">Kami bekerja online dan status harus sesuai kenyataan. Selama jam kerja, biarkan halaman ini <b>tetap terbuka</b> dan <b>internet menyala</b>. Jika halaman ditutup atau internet mati, status Anda tampil <b>Offline</b>. Tekan <b>Jeda</b> saat berhenti bekerja sementara, dan <b>Selesai kerja</b> saat benar-benar selesai.</span>';
+  /* Riwayat online/offline hari ini (rincian dibuka dengan menekan judulnya; diperbarui tiap menit selama terbuka) */
+  function blokRiwayatOnline() {
+    var a = ST.status && ST.status.absen;
+    if (!a || !a.masuk_at) return '';
+    var r = ST.riwayatOnline || {};
+    return '<details class="ts-riw bd-kartu" data-ts-riw' + (r.buka ? ' open' : '') + '><summary>Riwayat online hari ini</summary>' +
+      '<div class="ts-riw-isi" data-ts-riw-isi>' + (r.html || 'Memuat…') + '</div></details>';
+  }
+  function muatRiwayatOnline() {
+    var k = sb(); if (!k || !ST.riwayatOnline) return;
+    var lihat = lihatSebagai();
+    Promise.resolve(k.rpc('staf_online_riwayat', lihat ? { p_email: lihat } : {})).then(function (r) {
+      var h = (window.MTO_RIWAYAT_ONLINE && r && !r.error) ? window.MTO_RIWAYAT_ONLINE.html(r.data) : '<p class="riw-kosong">Riwayat belum bisa dimuat.</p>';
+      ST.riwayatOnline.html = h;
+      document.querySelectorAll('[data-ts-riw-isi]').forEach(function (x) { x.innerHTML = h; });
+    }).catch(function () { /* biarkan tampilan lama */ });
+  }
+  document.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (!d || !d.matches || !d.matches('details[data-ts-riw]')) return;
+    ST.riwayatOnline = ST.riwayatOnline || {};
+    ST.riwayatOnline.buka = d.open;
+    if (d.open) muatRiwayatOnline();
+  }, true);
+  setInterval(function () { if (!document.hidden && ST.riwayatOnline && ST.riwayatOnline.buka) muatRiwayatOnline(); }, 60000);
   /* Aturan untuk staf berjadwal sesi: status kerja harus sesuai kenyataan, tiap sesi ditutup saat selesai. */
   var ATURAN_SESI = '<p class="ts-aturan-online">Kami bekerja online dan status harus sesuai kenyataan. <b>Mulai sesi</b> hanya saat benar-benar mulai bekerja. Sesi <b>ditutup otomatis tepat saat jamnya berakhir</b>, jadi bila Anda selesai lebih awal, tekan <b>Selesai sesi</b> saat itu juga. Kalau masih bekerja setelah sesi tertutup, ajukan koreksi. Selama sesi berjalan, biarkan halaman ini <b>tetap terbuka</b> dan <b>internet menyala</b>. Jika tidak, status Anda tampil <b>Offline</b>.</p>';
   function kartuAbsen() {
@@ -876,7 +901,7 @@
     var h = bannerLihat() + '<h1 class="adm-dash-judul">Tugas Saya</h1>' +
       '<p class="adm-dash-sub">' + esc(ST.status.staf.nama) + ' (' + esc(PERAN[ST.status.staf.peran] || 'Staf') + ')</p>' +
       htmlPesan('tsPesan') +
-      (ST.sesi ? kartuSesi() : kartuAbsen()) + navHari() + blokHarian() + blokTambahan();
+      (ST.sesi ? kartuSesi() : kartuAbsen()) + blokRiwayatOnline() + navHari() + blokHarian() + blokTambahan();
     if (jatuh.length) {
       h += '<section class="bd-kartu ts-blok" aria-labelledby="tsJudulJatuh"><div class="ts-blok-kepala"><h2 class="bd-judul" id="tsJudulJatuh">Tugas periode &amp; mingguan</h2><span class="ts-angka">' + nj.Done + '/' + nj.total + ' selesai</span></div>' +
         '<p class="ts-catatan-kecil">Muncul otomatis menjelang tenggatnya (G1 berakhir tgl 10, G2 tgl 25)' + (lewat ? '. <b>' + lewat + ' lewat tenggat</b>, kerjakan dulu.' : '.') + '</p>';

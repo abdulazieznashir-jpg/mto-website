@@ -1917,7 +1917,7 @@
   /* Tombol Switch Account: ikon dua panah berputar, ukuran sama dengan Keluar di semua lebar layar */
   .adm-topbar-aksi > .adm-switch .adm-switch-btn { width: 40px; height: 40px; min-height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #E6C9A0; border-radius: 12px; background: #FBF3E4; color: #8A6A1F; cursor: pointer; }
   </style>
-<link rel="stylesheet" href="css/tugas-staf.css?v=20261220a">
+<link rel="stylesheet" href="css/tugas-staf.css?v=20261220b">
 <link rel="stylesheet" href="css/switch-akun.css?v=20261217b">
 <link rel="stylesheet" href="css/push.css?v=20261214a">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -7192,6 +7192,7 @@
     var m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
     return m < 60 ? m + ' menit' : Math.floor(m / 60) + ' jam' + (m % 60 ? ' ' + (m % 60) + ' menit' : '');
   }
+  var OB_RIW = {};   /* email -> true bila rincian riwayat online sedang dibuka */
   function muatAdminOnline() {
     if (!window.MTO_ADMIN || window.MTO_ADMIN.peran !== 'owner') return;
     var box = document.getElementById('obOnline'), rg = document.getElementById('obOnlineRingkas'); if (!box) return;
@@ -7207,11 +7208,34 @@
         else if (status === 'pulang') { label = 'Sudah pulang'; ket = 'Masuk ' + jamWib(st.masuk_at) + ' WIB · pulang ' + jamWib(st.pulang_at) + ' WIB'; }
         else if (status === 'izin') { label = 'Tidak masuk'; ket = 'Tercatat ' + (st.kode || 'izin') + ' hari ini'; }
         else { label = 'Belum absen'; ket = 'Belum ada absen masuk hari ini'; }
+        var bisa = !!st.masuk_at;   /* hanya yang sudah absen masuk punya riwayat online hari ini */
+        var item = obEl('div', 'ob-on-item' + (bisa ? ' bisa' : '') + (bisa && OB_RIW[st.email] ? ' buka' : ''));
         var baris = obEl('div', 'ob-on-baris ' + status);
         baris.appendChild(obEl('span', 'ob-on-titik'));
         var info = obEl('div', 'ob-on-info'); info.appendChild(obEl('b', '', st.nama)); info.appendChild(obEl('small', '', ket));
         baris.appendChild(info); baris.appendChild(obEl('span', 'ob-on-tag', label));
-        box.appendChild(baris);
+        if (bisa) baris.appendChild(obEl('span', 'ob-on-panah', '›'));
+        item.appendChild(baris);
+        if (bisa) {
+          var rinci = obEl('div', 'ob-on-detail'); rinci.hidden = !OB_RIW[st.email]; item.appendChild(rinci);
+          baris.setAttribute('role', 'button'); baris.setAttribute('tabindex', '0'); baris.setAttribute('aria-expanded', OB_RIW[st.email] ? 'true' : 'false');
+          var muatRiw = function () {
+            if (!rinci.firstChild) rinci.textContent = 'Memuat riwayat…';
+            sb.rpc('staf_online_riwayat', { p_email: st.email }).then(function (x) {
+              rinci.innerHTML = (window.MTO_RIWAYAT_ONLINE && !x.error) ? window.MTO_RIWAYAT_ONLINE.html(x.data) : '<p class="riw-kosong">Riwayat belum bisa dimuat.</p>';
+            }).catch(function () { rinci.innerHTML = '<p class="riw-kosong">Riwayat belum bisa dimuat.</p>'; });
+          };
+          var balik = function () {
+            OB_RIW[st.email] = !OB_RIW[st.email];
+            item.classList.toggle('buka', !!OB_RIW[st.email]); rinci.hidden = !OB_RIW[st.email];
+            baris.setAttribute('aria-expanded', OB_RIW[st.email] ? 'true' : 'false');
+            if (OB_RIW[st.email]) muatRiw();
+          };
+          baris.addEventListener('click', balik);
+          baris.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); balik(); } });
+          if (OB_RIW[st.email]) muatRiw();   /* tetap terbuka dan diperbarui saat daftar disegarkan */
+        }
+        box.appendChild(item);
       });
       rg.textContent = daftar.length ? (n + ' dari ' + daftar.length + ' admin online sekarang.') : 'Belum ada staf terdaftar.';
     }).catch(function () { rg.textContent = 'Status admin belum bisa dimuat.'; });
@@ -9241,7 +9265,8 @@
   window.MTO_TAMPIL_RUTE = tampilRute;
 })();
 </script>
-<script src="js/tugas-staf.js?v=20261220c"></script>
+<script src="js/riwayat-online.js?v=20261220a"></script>
+<script src="js/tugas-staf.js?v=20261220d"></script>
 <script src="js/push.js?v=20261214a"></script>
 <script src="js/ttd-olah.js?v=20261219a"></script>
 <script src="js/kesepakatan.js?v=20261219a"></script>
