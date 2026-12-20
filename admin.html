@@ -1967,7 +1967,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="css/kesepakatan.css?v=20261219a">
-<link rel="stylesheet" href="css/kokoh.css?v=20261220a">
+<link rel="stylesheet" href="css/kokoh.css?v=20261220b">
 </head>
 <body>
 <a href="#konten" class="skip-link">Lewati ke konten utama</a>
@@ -4510,11 +4510,15 @@
         pilihan.appendChild(b);
       });
       box.appendChild(pilihan);
+      segarkanOpsiDU = cekLengkap;
       cekLengkap();
       box.appendChild(status);
     }
 
+    var segarkanOpsiDU = null;
+    function pulihOpsi() { if (segarkanOpsiDU) segarkanOpsiDU(); else box.querySelectorAll('.du-opsi').forEach(function (b) { b.disabled = false; }); }
     function buat(durasi, j) {
+      if (!j) return;
       box.querySelectorAll('.du-opsi').forEach(function (b) { b.disabled = true; });
       status.textContent = 'Membuat invoice…';
       var jamKirim = x.jam_diminta ? String(x.jam_diminta).slice(0, 5) : '';
@@ -4525,7 +4529,7 @@
       if (lengkapiDU.hari) data.hari_diminta = lengkapiDU.hari;
       sb.rpc('admin_buat_daftar_ulang', { p_id: Number(x.id), p_data: data }).then(function (z) {
         if (z.error || !z.data) {
-          box.querySelectorAll('.du-opsi').forEach(function (b) { b.disabled = false; });
+          pulihOpsi();
           var psn = String((z.error && z.error.message) || 'Invoice belum berhasil dibuat').replace(/\.?\s*$/, '.');
           if (/pendaftaran_admin_unik|duplicate key/i.test(psn)) {
             status.textContent = 'Order daftar ulang belum berhasil karena sistem masih membaca data lama sebagai pendaftaran baru. Jangan tekan berulang; muat ulang setelah perbaikan sistem.';
@@ -4540,7 +4544,7 @@
         tampilInvoice(d);
         muatMurid(); if (window.MTO_HQV_SEGAR) window.MTO_HQV_SEGAR(); muatMenungguMasukGrup();
       }).catch(function () {
-        box.querySelectorAll('.du-opsi').forEach(function (b) { b.disabled = false; });
+        pulihOpsi();
         status.textContent = 'Invoice belum berhasil dibuat. Coba lagi.';
       });
     }
@@ -4626,7 +4630,7 @@
       var simpanUbah = pkEl('button', 'du-tombol du-tombol-utama', 'Simpan'); simpanUbah.type = 'button';
       simpanUbah.addEventListener('click', function () {
         simpanUbah.disabled = true; status.textContent = 'Menyimpan…';
-        sb.rpc('admin_ubah_invoice_daftar_ulang', { p_id: Number(d.id), p_bank: selBank.value, p_potongan: nilaiPot(), p_catatan: inCat.value }).then(function (r) {
+        sb.rpc('admin_ubah_invoice_daftar_ulang', { p_id: Number(d.id), p_bank: selBank.value, p_potongan: (nilaiPot() === pot && inCat.value === (d.catatan_diskon || '')) ? null : nilaiPot(), p_catatan: inCat.value }).then(function (r) {
           if (r.error || !r.data) { simpanUbah.disabled = false; status.textContent = (r.error && r.error.message) || 'Belum bisa disimpan.'; return; }
           d.total = r.data.total; d.potongan_rp = r.data.potongan_rp; d.catatan_diskon = r.data.catatan_diskon; d.bank_pembayaran = r.data.bank_pembayaran;
           tampilInvoice(d); status.textContent = 'Invoice diperbarui. Salin / kirim ulang ke peserta.';
@@ -4758,7 +4762,13 @@
         b.addEventListener('click', function () {
           if (u.id === Number(x.id)) return;
           if (u.status === 'diterima') { dlg.close(); dlg.remove(); bukaDetailAfterSales({ id: u.id }); }
-          else { bukaFormDaftarUlang(x, b); }
+          else if (u.dari) {
+            dlg.close(); dlg.remove();
+            sb.rpc('admin_detail_after_sales', { p_id: Number(u.dari) }).then(function (z) {
+              if (z.error || !z.data) { bdToast('Invoice belum bisa dibuka.', false); return; }
+              bukaFormDaftarUlang(z.data, b);
+            });
+          }
         });
         isi.appendChild(b);
       });
@@ -7172,19 +7182,20 @@
     if (!OB_RENTANG) return;
     var kunci = jenis + '|' + OB_RENTANG.mulai + '|' + OB_RENTANG.akhir;
     if (panel.getAttribute('data-kunci') === kunci) return;
-    panel.textContent = 'Memuat…';
+    panel.textContent = 'Memuat…'; panel.setAttribute('data-sedang', kunci);
     sb.rpc('owner_omset_rincian', { p_mulai: OB_RENTANG.mulai, p_akhir: OB_RENTANG.akhir, p_jenis: jenis }).then(function (r) {
+      if (panel.getAttribute('data-sedang') !== kunci) return;
       panel.textContent = '';
       if (r.error || !Array.isArray(r.data)) { panel.textContent = 'Rincian belum bisa dimuat.'; return; }
       panel.setAttribute('data-kunci', kunci);
       if (!r.data.length) { panel.appendChild(obEl('span', 'ob-omset-kosong', 'Belum ada di periode ini.')); return; }
       var bln = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
       r.data.forEach(function (u) {
-        var t = new Date(String(u.tanggal).slice(0, 10) + 'T00:00:00');
+        var t = new Date(String(u.tanggal || '').slice(0, 10) + 'T00:00:00'); var tglTeks = isNaN(t) ? '' : t.getDate() + ' ' + bln[t.getMonth()];
         var it = obEl('div', 'ob-omset-item');
         it.appendChild(obEl('b', '', rapikanNama(u.nama)));
         it.appendChild(obEl('span', 'ob-omset-nom', obRpPenuh(u.nominal)));
-        var ket = [u.kelas ? String(u.kelas).charAt(0).toUpperCase() + String(u.kelas).slice(1) : '', u.durasi ? u.durasi + ' bulan' : '', t.getDate() + ' ' + bln[t.getMonth()], u.dealmaker ? 'DM ' + u.dealmaker : u.via].filter(Boolean).join(' · ');
+        var ket = [u.kelas ? String(u.kelas).charAt(0).toUpperCase() + String(u.kelas).slice(1) : '', u.durasi ? u.durasi + ' bulan' : '', tglTeks, u.dealmaker ? 'DM ' + u.dealmaker : u.via].filter(Boolean).join(' · ');
         it.appendChild(obEl('small', '', ket));
         if (u.pendaftaran_id) {
           var d = obEl('button', 'ob-omset-det', 'Detail ›'); d.type = 'button';

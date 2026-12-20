@@ -1,4 +1,0 @@
--- RPC owner_omset_rincian(p_mulai, p_akhir, p_jenis): daftar peserta di balik angka omset Beranda Owner
--- (peserta baru / daftar ulang). Definisi lengkap diterapkan lewat migrasi Supabase 'owner_omset_rincian'.
--- Perubahan lain di migrasi 'daftar_ulang_riwayat_pendaftaran': indeks unik email tidak berlaku untuk daftar ulang,
--- dan RPC admin_riwayat_pendaftaran(p_id).

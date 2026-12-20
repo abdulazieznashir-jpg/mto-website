@@ -7,4 +7,4 @@ dialog { max-width: calc(100vw - 16px); box-sizing: border-box; }
 .du-aksi > * { min-width: 0; }
 .du-tombol { white-space: normal; text-align: center; }
 .low-card { grid-template-columns: 48px minmax(0, 1fr); }
-img, video, svg, canvas { max-width: 100%; }
+img, video { max-width: 100%; height: auto; }

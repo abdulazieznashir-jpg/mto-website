@@ -1,3 +1,0 @@
--- admin_buat_daftar_ulang kini menerima p_data.jenis_kelamin (L/P) dan p_data.hari_diminta (weekday/weekend)
--- bila data peserta lama kosong, dan menyimpannya (beserta jam) ke data lama.
--- Definisi lengkap fungsi diterapkan lewat migrasi Supabase 'daftar_ulang_lengkapi_data_dasar'.
