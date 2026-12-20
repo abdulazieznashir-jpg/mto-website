@@ -3,7 +3,13 @@
  *   kunci : huruf 'A'-'D' (atau 0-3), atau null bila kunci belum dipastikan (soal itu TIDAK ditampilkan sampai kuncinya diisi).
  *   cek   : true bila kunci masih tebakan terpelajar. Soal ber-cek TIDAK ditampilkan ke anak sampai dicocokkan dengan video
  *           (lalu hapus ", true" di soal itu). Ubah TAMPILKAN_CEK ke true hanya untuk uji coba.
- * Menambah pelajaran: tambah satu objek di akhir `pelajaran` (id, judul, seri, video, durasi, gambar, bagian, soal). */
+ * Menambah pelajaran: tambah satu objek di akhir `pelajaran` (id, judul, seri, video, durasi, gambar, bagian, soal).
+ *
+ * KLIP JAWABAN (opsional) per pelajaran:  klip: [{ no: 1, mulai: '01:23', selesai: '01:40', yakin: 'tinggi' }, ...]
+ *   no     = nomor soal di pelajaran itu (urutan di dokumen soal, termasuk soal tersembunyi). Sama dengan format JSON dari Gemini.
+ *   mulai/selesai = 'mm:ss' atau 'h:mm:ss'. Bila ada klip, anak yang salah diberi kesempatan kedua setelah menonton klip.
+ *   yakin: 'rendah' = klip itu diabaikan (menit diragukan).
+ * MULAI BAGIAN (opsional): mulaiBagian: ['00:00', '08:10', ...]  (urut sesuai `bagian`) -> tombol "Tonton bagian ini di video". */
 (function () {
   function s(b, q, o, k, cek) { return { b: b, q: q, o: o, k: typeof k === 'string' ? 'ABCD'.indexOf(k) : k, cek: !!cek }; }
   window.BIMBEL100_DATA = {
@@ -16,6 +22,8 @@
         video: 'M9M4aiWFQG0',
         durasi: '21 menit',
         gambar: '/img/bimbel100-leo.jpg',
+        klip: [],
+        mulaiBagian: [],
         bagian: ['Gajah Semak Afrika', 'Harimau Malaya', 'Badak Putih Selatan'],
         soal: [
         s(0, 'Siapa Ranger Kecil yang pertama kali menemukan dua ekor anak gajah sedang bermain di sungai?', ['Zumi', 'Jane', 'Joy', 'Hero'], null),
@@ -70,6 +78,8 @@
         video: 'Q-lZ6xN_RR0',
         durasi: '40 menit',
         gambar: '/img/bimbel100-kura.jpg',
+        klip: [],
+        mulaiBagian: [],
         bagian: ['Kura-Kura Galapagos', 'Kepiting Laba-Laba Jepang', 'Kepiting Merah Pulau Natal', 'Kalajengking Kuning Brazil', 'Udang Belalang Sembah'],
         soal: [
         s(0, 'Siapa nama teman Leo yang ikut mencari kura-kura Galapagos di awal cerita?', ['Zari', 'Peo', 'Kyle', 'Kai'], 'B'),
@@ -135,6 +145,8 @@
         video: 'vc82m_ioY0k',
         durasi: '40 menit',
         gambar: '/img/bimbel100-kepiting.jpg',
+        klip: [],
+        mulaiBagian: [],
         bagian: ['Kepiting Laba-Laba Jepang', 'Udang Belalang Sembah', 'Kuda Laut Perut Besar', 'Ikan Buntal Berbintik Putih', 'Ikan Paus Bungkuk'],
         soal: [
         s(0, 'Siapa Ranger yang menemukan kaki kepiting raksasa terdampar di pantai?', ['Kai', 'Kyle', 'Peo', 'Farah'], 'A'),

@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/switch-global.css?v=20261217a">
 <link rel="stylesheet" href="css/switch-akun.css?v=20261217b">
-<link rel="stylesheet" href="css/bimbel100.css?v=20261220c">
+<link rel="stylesheet" href="css/bimbel100.css?v=20261221a">
 <link rel="icon" href="/img/ikon-192.png">
 </head>
 <body>
@@ -44,21 +44,18 @@
     <p class="bb-kembali"><a href="profil.html">‹ Kembali ke akun saya</a></p>
   </section>
 
-  <!-- 2. MATERI -->
+  <!-- 2. PELAJARAN: video + daftar bagian (kuis per bagian) -->
   <section class="bb-view" id="vMateri" hidden>
     <button type="button" class="bb-balik" data-ke="beranda">‹ Bimbel 100</button>
-    <p class="bb-kecil">Materi</p>
+    <p class="bb-kecil">Pelajaran</p>
     <h1 class="bb-judul bb-judul-s" id="bbJudulVideo"></h1>
     <div class="bb-video" id="bbVideo"></div>
-    <article class="bb-kartu bb-pad">
-      <h2 class="bb-h3">Yang akan kamu pelajari</h2>
-      <ul class="bb-daftar" id="bbBagian"></ul>
-    </article>
-    <p class="bb-catatan">Setelah selesai menonton, tekan tombol di bawah. Kuis bisa dikerjakan kapan saja, dan videonya boleh ditonton ulang.</p>
-    <button type="button" class="bb-tombol" id="btnKuis">Saya sudah menonton, mulai kuis</button>
+    <p class="bb-catatan">Tonton videonya dulu. Lalu pilih satu bagian di bawah untuk mengerjakan kuisnya. Videonya boleh ditonton lagi kapan saja.</p>
+    <h2 class="bb-seksi">Kuis per bagian</h2>
+    <ul class="bb-bgl" id="bbBagian"></ul>
   </section>
 
-  <!-- 3. KUIS -->
+  <!-- 3. KUIS (satu bagian) -->
   <section class="bb-view" id="vKuis" hidden>
     <div class="bb-kuis-atas">
       <button type="button" class="bb-balik" id="btnKeluar">‹ Keluar</button>
@@ -67,34 +64,40 @@
     <div class="bb-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bbBar"><i id="bbBarIsi"></i></div>
     <p class="bb-bagian" id="bbBagianNama"></p>
     <h2 class="bb-soal" id="bbSoal" tabindex="-1"></h2>
+    <button type="button" class="bb-dengar" id="btnDengar" hidden><span aria-hidden="true">🔊</span> <span id="bbDengarTeks">Dengarkan soal</span></button>
     <div class="bb-opsi" id="bbOpsi" role="group" aria-labelledby="bbSoal"></div>
     <p class="bb-umpan" id="bbUmpan" role="status" aria-live="polite"></p>
+    <div class="bb-klip" id="bbKlip" hidden>
+      <p class="bb-klip-judul" id="bbKlipJudul"></p>
+      <div class="bb-klip-video" id="bbKlipVideo" hidden></div>
+      <button type="button" class="bb-tombol bb-tombol-abu" id="btnKlip">▶ Putar bagian jawabannya</button>
+    </div>
     <button type="button" class="bb-tombol" id="btnLanjut" hidden>Lanjut</button>
   </section>
 
-  <!-- 4. HASIL -->
+  <!-- 4. HASIL (satu bagian) -->
   <section class="bb-view" id="vHasil" hidden>
-    <p class="bb-kecil">Hasil kuis</p>
+    <p class="bb-kecil" id="bbHasilBagian">Hasil</p>
     <div class="bb-skor">
-      <div class="bb-cincin" id="bbCincin"><div><b id="bbSkorAngka"></b><small id="bbSkorDari"></small></div></div>
+      <div class="bb-bintang" id="bbBintang" role="img"></div>
       <h1 class="bb-judul bb-judul-s" id="bbSkorPesan"></h1>
       <p class="bb-sapa" id="bbSkorRinci"></p>
     </div>
     <div class="bb-aksi">
-      <button type="button" class="bb-tombol" id="btnUlang">Ulangi kuis</button>
-      <button type="button" class="bb-tombol bb-tombol-abu" id="btnTonton">Tonton materi lagi</button>
-      <button type="button" class="bb-tombol bb-tombol-abu" id="btnLain">Pilih pelajaran lain</button>
+      <button type="button" class="bb-tombol" id="btnBerikut">Bagian berikutnya</button>
+      <button type="button" class="bb-tombol bb-tombol-abu" id="btnUlang">Ulangi bagian ini</button>
+      <button type="button" class="bb-tombol bb-tombol-abu" id="btnDaftar">Kembali ke daftar bagian</button>
     </div>
     <article class="bb-kartu bb-pad" id="bbSalahBox" hidden>
-      <h2 class="bb-h3">Yang perlu diulang</h2>
+      <h2 class="bb-h3">Yuk ulangi yang ini</h2>
       <ul class="bb-salah" id="bbSalah"></ul>
     </article>
   </section>
 </main>
 
 <script src="js/switch-global.js?v=20261220c"></script>
-<script src="js/bimbel100-data.js?v=20261220f"></script>
-<script src="js/bimbel100-kuis.js?v=20261220e"></script>
+<script src="js/bimbel100-data.js?v=20261221a"></script>
+<script src="js/bimbel100-kuis.js?v=20261221a"></script>
 <script src="js/bimbel100.js?v=20261220c"></script>
 </body>
 </html>
