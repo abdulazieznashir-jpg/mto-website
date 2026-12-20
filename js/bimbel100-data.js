@@ -127,6 +127,71 @@
         s(4, 'Apa rencana Leo untuk menghentikan perkelahian dua udang belalang sembah tersebut?', ['Mengubah Platypus 1 menjadi udang belalang sembah raksasa ("Shrimzilla")', 'Menyalakan lampu sorot yang sangat terang', 'Menguras air laut', 'Meminta bantuan hiu'], 'A'),
         s(4, 'Apa yang justru terjadi setelah "Shrimzilla" mendekati kedua udang belalang sembah?', ['Kedua udang langsung tidur', 'Kedua udang berhenti berkelahi, bekerja sama sebagai tim, lalu mengejar Leo dan Farah', 'Kedua udang berterima kasih', 'Kedua udang melompat ke atas permukaan air'], 'B')
         ]
+      },
+      {
+        id: 'p3',
+        judul: 'Kepiting Laba-Laba Jepang Raksasa?!',
+        seri: 'Leo si Penjaga Alam',
+        video: 'vc82m_ioY0k',
+        durasi: '40 menit',
+        gambar: '/img/bimbel100-kepiting.jpg',
+        bagian: ['Kepiting Laba-Laba Jepang', 'Udang Belalang Sembah', 'Kuda Laut Perut Besar', 'Ikan Buntal Berbintik Putih', 'Ikan Paus Bungkuk'],
+        soal: [
+        s(0, 'Siapa Ranger yang menemukan kaki kepiting raksasa terdampar di pantai?', ['Kai', 'Kyle', 'Peo', 'Farah'], 'A'),
+        s(0, 'Kaki raksasa yang ditemukan di pantai itu milik hewan apa?', ['Kepiting kelapa', 'Kepiting laba-laba Jepang', 'Udang galah', 'Lobster biru'], 'B'),
+        s(0, 'Seukuran apakah tubuh utama kepiting laba-laba Jepang?', ['Sebesar kelereng', 'Seukuran bola basket', 'Seukuran koin', 'Seukuran mobil'], 'B'),
+        s(0, 'Berapa panjang rentang kaki kepiting laba-laba Jepang dari cakar ke cakar?', ['Kurang dari 1 meter', 'Lebih dari 3 meter', 'Sekitar 50 cm', 'Hanya 10 cm'], 'B'),
+        s(0, 'Sampai usia berapa kepiting laba-laba Jepang bisa hidup?', ['5 tahun', '20 tahun', '100 tahun', '200 tahun'], 'C'),
+        s(0, 'Di manakah habitat asli kepiting laba-laba Jepang?', ['Di puncak gunung bersalju', 'Di dasar perairan laut dalam', 'Di sungai air tawar', 'Di padang pasir'], 'B'),
+        s(0, 'Apa yang dibuat Leo dan Katy untuk membantu kepiting laba-laba Jepang yang kehilangan satu kakinya?', ['Sepatu roda', 'Kaki mekanik buatan', 'Perahu karet', 'Pelampung renang'], 'B'),
+        s(0, 'Apakah kepiting laba-laba Jepang bisa bertahan hidup meski kehilangan satu, dua, atau tiga kaki?', ['Tidak, mereka langsung mati', 'Ya, mereka tetap bisa bertahan hidup', 'Mereka harus hidup di darat', 'Mereka berubah menjadi ikan'], 'B'),
+        s(0, 'Apa nama proses saat kepiting melepaskan cangkang lamanya agar cangkang baru bisa tumbuh?', ['Hibernasi', 'Berganti kulit (molting)', 'Migrasi', 'Kamuflase'], 'B'),
+        s(0, 'Kapan kepiting laba-laba Jepang terkadang bisa menumbuhkan kembali kaki barunya?', ['Saat berjemur di pantai', 'Saat mereka berganti kulit', 'Saat memakan rumput laut', 'Saat musim salju'], 'B'),
+
+        s(1, 'Siapa teman Leo yang mengirim pesan mengenai perkelahian seru di bawah air?', ['Farah', 'Zari', 'Jane', 'Peo'], 'A'),
+        s(1, 'Hewan apa yang ternyata sedang berkelahi hebat di dasar laut tersebut?', ['Hiu melawan cumi raksasa', 'Dua ekor udang belalang sembah', 'Paus melawan gurita', 'Kepiting melawan penyu'], 'B'),
+        s(1, 'Apa dua jenis utama udang belalang sembah berdasarkan senjatanya?', ['Sprinter dan Jumper', 'Smasher dan Spearer', 'Swimmer dan Crawler', 'Fighter dan Runner'], 'B'),
+        s(1, 'Seperti apa bentuk ujung cakar depan udang belalang sembah jenis "Smasher"?', ['Lancip seperti tombak', 'Terlihat seperti palu untuk menghancurkan', 'Berbentuk seperti sendok', 'Berbentuk seperti jaring'], 'B'),
+        s(1, 'Bagaimana cara udang belalang sembah jenis "Spearer" menyerang?', ['Menggunakan cakar lancip seperti tombak untuk menusuk', 'Menyemprotkan tinta hitam', 'Memukul dengan ekornya', 'Menggigit dengan taring besar'], 'A'),
+        s(1, 'Bagaimana bukti kekuatan tinju udang belalang sembah saat kamera Hero mendekat?', ['Kameranya hanyut terbawa arus', 'Mereka cukup kuat untuk memecahkan kaca kamera', 'Kameranya berubah warna', 'Mereka memakan kabel kamera'], 'B'),
+        s(1, 'Menurut Ranger Rocky, bagaimana sifat udang belalang sembah dalam memilih lawan berkelahi?', ['Berkelahi sembarangan dengan siapa saja', 'Memilih lawan dan melawan jika pikir punya kesempatan untuk menang', 'Hanya berkelahi saat tidur', 'Tidak pernah berani berkelahi'], 'B'),
+        s(1, 'Apa rencana Leo untuk menghentikan perkelahian dua udang belalang sembah tersebut?', ['Mengubah Platypus 1 menjadi udang belalang sembah raksasa ("Shrimzilla")', 'Menyalakan lampu sorot yang sangat terang', 'Menguras air laut', 'Meminta bantuan hiu'], 'A'),
+        s(1, 'Bahan alami apa yang digunakan Leo untuk membuat warna Platypus 1 seperti udang belalang sembah?', ['Pasir putih', 'Rumput laut', 'Batu karang', 'Lumpur laut'], 'B'),
+        s(1, 'Apa yang justru terjadi setelah "Shrimzilla" mendekati kedua udang belalang sembah?', ['Kedua udang langsung tidur', 'Kedua udang berhenti berkelahi, bekerja sama sebagai tim, lalu mengejar Leo dan Farah', 'Kedua udang berterima kasih', 'Kedua udang melompat ke atas permukaan air'], 'B'),
+
+        s(2, 'Berapa suhu air laut yang sempurna untuk menyelam scuba menurut alat Katy?', ['10,5 derajat Celsius', '24,3 derajat Celsius', '38,0 derajat Celsius', '5,2 derajat Celsius'], 'B'),
+        s(2, 'Spesies kuda laut apa yang ditemukan Leo dan Katy di bawah air?', ['Kuda laut kerdil', 'Kuda laut perut besar', 'Kuda laut daun', 'Kuda laut naga'], 'B'),
+        s(2, 'Apa perbedaan fisik antara kuda laut perut besar jantan dan betina?', ['Jantan memiliki perut yang halus, sementara betina lebih runcing', 'Jantan memiliki sayap, betina tidak', 'Betina tidak memiliki ekor', 'Jantan berwarna hitam pekat'], 'A'),
+        s(2, 'Apa keunikan mata kuda laut perut besar?', ['Hanya bisa melihat ke belakang', 'Matanya dapat bergerak secara mandiri sehingga bisa melihat ke arah mana pun', 'Matanya menyala seperti senter di malam hari', 'Matanya tidak bisa berkedip sama sekali'], 'B'),
+        s(2, 'Apa yang pertama kali dicoba Leo agar kuda laut jantan terlihat lebih cepat?', ['Memasangkannya sirip kayu', 'Menggunakan bantuan jetpack Hero', 'Menyuruhnya menaiki punggung lumba-lumba', 'Memberinya sepatu selam'], 'B'),
+        s(2, 'Mengapa rencana menghias kuda laut jantan dengan warna-warna dan rumput laut gagal?', ['Rumput lautnya terlalu banyak sehingga betina tidak mengenalinya lagi', 'Air laut menjadi terlalu dingin', 'Warnanya langsung luntur', 'Kuda laut betina sedang tidur'], 'A'),
+        s(2, 'Hewan apa yang justru tertarik dengan hiasan kuda laut jantan tersebut?', ['Seekor ikan hiu', 'Seekor kepiting', 'Seekor gurita', 'Seekor ubur-ubur'], 'B'),
+        s(2, 'Bagaimana cara kuda laut perut besar jantan yang sebenarnya untuk menarik perhatian betina?', ['Menunjukkan gigi tajamnya', 'Melakukan tarian kawin dengan berenang bersama, mengibaskan sirip, dan menjalin ekor', 'Menggali lubang besar di pasir', 'Melompat tinggi ke atas permukaan air'], 'B'),
+        s(2, 'Apa yang dilakukan Leo untuk mendukung tarian kawin kuda laut jantan?', ['Mengadakan pesta tarian bawah air dengan musik', 'Menyalakan lampu sorot merah', 'Memberinya makanan udang', 'Meniup peluit laut'], 'A'),
+        s(2, 'Di mana kuda laut betina meletakkan telurnya?', ['Di bawah batu karang', 'Di dalam kantung perut kuda laut jantan (jantan yang melahirkan)', 'Di dalam cangkang kerang', 'Di antara daun rumput laut'], 'B'),
+
+        s(3, 'Siapa Ranger yang menemukan cincin pasir misterius di dasar laut?', ['Ranger Kai', 'Ranger Jane', 'Ranger Zumi', 'Ranger Joy'], 'A'),
+        s(3, 'Di perairan pulau manakah cincin pasir tersebut ditemukan?', ['Pulau Natal', 'Pulau Oshima Amami', 'Pulau Komodo', 'Pulau Galapagos'], 'B'),
+        s(3, 'Apa yang awalnya diduga Leo mengenai asal-usul cincin pasir tersebut?', ['Dibuat oleh penyelam profesional', 'Merupakan sinyal atau pesan untuk serangan alien', 'Bekas jatuhnya meteor', 'Dibuat oleh kapal selam'], 'B'),
+        s(3, 'Hewan laut apa yang sebenarnya membuat cincin pasir tersebut?', ['Gurita cincin biru', 'Ikan buntal berbintik putih', 'Ikan pari manta', 'Bintang laut'], 'B'),
+        s(3, 'Berapa lama waktu yang dibutuhkan ikan buntal berbintik putih untuk menyelesaikan cincin pasirnya?', ['1 jam', '1 hari', '10 hari', '1 tahun'], 'C'),
+        s(3, 'Dengan apa ikan buntal menghias cincin pasir yang dibuatnya?', ['Dengan potongan plastik', 'Dengan kulit kerang', 'Dengan rumput laut', 'Dengan mutiara'], 'B'),
+        s(3, 'Apa yang terjadi saat ikan buntal berbintik putih merasa takut atau terkejut?', ['Ia menyemprotkan tinta hitam', 'Ia memasukkan air ke dalam perutnya agar terlihat lebih besar', 'Ia mengubur seluruh tubuhnya di pasir', 'Ia berubah menjadi transparan'], 'B'),
+        s(3, 'Hewan besar apa yang tidak sengaja merusak mahakarya cincin pasir ikan buntal?', ['Ikan hiu putih', 'Ikan paus bungkuk', 'Ikan pari raksasa', 'Penyu belimbing'], 'B'),
+        s(3, 'Apa tujuan ikan buntal berbintik putih jantan membuat pola cincin pasir yang indah?', ['Untuk tempat bersembunyi dari hiu', 'Untuk menarik perhatian betina agar mau meletakkan telurnya di tengah cincin', 'Untuk menandai batas wilayah berburu', 'Untuk tempat tidur di malam hari'], 'B'),
+        s(3, 'Bagaimana cara Ranger Rocky menjauhkan ikan paus bungkuk dari lokasi cincin pasir?', ['Mendorongnya dengan kapal', 'Mengajak paus itu pergi dengan nyanyiannya', 'Menyalakan suara sirine keras', 'Melempar jaring besar'], 'B'),
+
+        s(4, 'Alat penemuan hebat apa yang diciptakan oleh Kai?', ['Alat penerjemah bahasa hewan ke bahasa manusia', 'Kacamata tembus pandang air', 'Sepatu terbang bawah laut', 'Robot pencari harta karun'], 'A'),
+        s(4, 'Berapa panjang rata-rata ikan paus bungkuk dewasa?', ['2 hingga 4 meter', '6 hingga 8 meter', '12 hingga 16 meter (sepanjang bus sekolah)', '30 hingga 40 meter'], 'C'),
+        s(4, 'Berapa berat ikan paus bungkuk dewasa?', ['Sekitar 1.000 kg', 'Sekitar 10.000 kg', 'Sekitar 40.000 kg (hampir sama dengan 6 ekor gajah Afrika)', 'Sekitar 100.000 kg'], 'C'),
+        s(4, 'Siapa di antara paus bungkuk yang dikenal suka menyanyikan melodi keras, panjang, dan kompleks?', ['Paus bungkuk jantan', 'Bayi paus bungkuk', 'Hanya paus bungkuk betina', 'Paus bungkuk yang sedang tidur'], 'A'),
+        s(4, 'Apa sebutan untuk perilaku saat ikan paus melompat keluar dari laut lalu menghempaskan tubuhnya?', ['Diving', 'Breaching', 'Floating', 'Gliding'], 'B'),
+        s(4, 'Apa yang terjadi pada Hero saat terjadi kekacauan di sekitar kumpulan paus bungkuk?', ['Ia tertidur di atas perahu', 'Ia tidak sengaja masuk ke dalam perut ikan paus bungkuk', 'Ia kehilangan jaket pelampungnya', 'Ia terbawa arus ke pantai'], 'B'),
+        s(4, 'Mengapa Hero tetap aman dan tidak terluka meski berada di dalam mulut paus bungkuk?', ['Karena Hero memakai baju besi', 'Karena paus bungkuk tidak punya gigi dan tenggorokannya kecil (seukuran jeruk Bali)', 'Karena paus bungkuk tidak pernah menutup mulutnya', 'Karena Hero bisa berenang sangat cepat keluar'], 'B'),
+        s(4, 'Makanan berukuran kecil apa yang biasanya dimakan oleh ikan paus bungkuk?', ['Ikan hiu dan singa laut', 'Ikan kril dan ikan teri', 'Penyu dan lumba-lumba', 'Kepiting raksasa'], 'B'),
+        s(4, 'Bagaimana cara Leo menemukan paus bungkuk mana yang menelan Hero?', ['Meminta paus bernyanyi bergantian agar Hero bisa merasakan suara gemuruhnya', 'Menyinari mulut semua paus dengan senter', 'Mengetuk punggung semua paus satu per satu', 'Menggunakan radar logam'], 'A'),
+        s(4, 'Bagaimana cara Ranger Rocky membuat ikan paus bungkuk mau bernyanyi?', ['Memutar lagu rock keras', 'Ranger Rocky bisa berbicara bahasa paus', 'Menggelitik sirip paus', 'Memberi mereka makanan ikan'], 'B')
+        ]
       }
     ]
   };
