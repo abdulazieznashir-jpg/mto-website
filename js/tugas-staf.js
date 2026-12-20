@@ -603,7 +603,7 @@
       if (x.izin_sesi || x.izin_telat) ket += (ket ? ' · ' : '') + esc((x.izin_sesi ? 'Izin tidak hadir ' : 'Izin terlambat ') + ((x.izin_sesi || x.izin_telat) === 'disetujui' ? 'disetujui' : 'menunggu persetujuan'));
       var label = d.punya_paten ? (x.paten ? ' <span class="ts-chip ts-chip-jalan">Jam paten</span>' : ' <span class="ts-chip ts-chip-kosong">Tambahan, bukan lembur</span>') : '';
       return '<li class="ts-sesi-item ts-sesi-' + k + '"><div><b>' + esc(x.nama) + '</b> <span class="ts-waktu">' + esc(rentang) + '</span>' + label + '<small>' + ket + '</small></div>' + kanan + '</li>';
-    }).join('') + '</ul></section>';
+    }).join('') + '</ul>' + ATURAN_SESI + '</section>';
     return h;
   }
   function stripSesi(el) {
@@ -666,7 +666,9 @@
   }, 1000);
 
   /* Pengingat aturan kerja online: status Online hanya selama halaman terbuka dan internet menyala. */
-  var ATURAN_ONLINE = '<span class="ts-aturan-online">Kami bekerja online. Selama jam kerja, biarkan halaman ini <b>tetap terbuka</b> dan <b>internet menyala</b>. Jika halaman ditutup atau internet mati, status Anda tampil <b>Offline</b>. Tetap tekan <b>Selesai kerja</b> saat selesai.</span>';
+  var ATURAN_ONLINE = '<span class="ts-aturan-online">Kami bekerja online dan status harus sesuai kenyataan. Selama jam kerja, biarkan halaman ini <b>tetap terbuka</b> dan <b>internet menyala</b>. Jika halaman ditutup atau internet mati, status Anda tampil <b>Offline</b>. Tekan <b>Jeda</b> saat berhenti bekerja sementara, dan <b>Selesai kerja</b> saat benar-benar selesai.</span>';
+  /* Aturan untuk staf berjadwal sesi: status kerja harus sesuai kenyataan, tiap sesi ditutup saat selesai. */
+  var ATURAN_SESI = '<p class="ts-aturan-online">Kami bekerja online dan status harus sesuai kenyataan. <b>Mulai sesi</b> hanya saat benar-benar mulai bekerja, dan tekan <b>Selesai sesi</b> begitu sesi itu berakhir (misalnya sesi pagi ditutup menjelang Zuhur), jangan menunggu malam. Jangan biarkan sesi berjalan saat Anda tidak bekerja. Selama sesi berjalan, biarkan halaman ini <b>tetap terbuka</b> dan <b>internet menyala</b>. Jika tidak, status Anda tampil <b>Offline</b>.</p>';
   function kartuAbsen() {
     var s = ST.status, a = s && s.absen, j = s && s.jadwal;
     var info = '<span class="ts-absen-jadwal">' + esc(teksJadwal(j)) + (j ? ' · ' + esc(teksLibur(j.libur_rutin)) : '') + '</span>';
