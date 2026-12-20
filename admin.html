@@ -657,6 +657,7 @@
   .hqv-aksi-utama { background: #1D1D1F; color: #fff; }
   .hqv-aksi-wa { background: #E3F5EA; color: #11683A; }
   .hqv-aksi-mati { background: #F0F0F3; color: #8E8E93; cursor: default; }
+  .hqv-aksi-det { background: #FFFCF4; color: #8A6A1F; border: 1px solid #E3D2A6; }
   .hqv-aksi-btn:disabled { opacity: .6; cursor: wait; }
   .hqv-du-lencana { display: inline-block; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; text-align: center; }
   .hqv-du-sudah { background: #E3F5EA; color: #11683A; }
@@ -5300,6 +5301,12 @@
         aksi.appendChild(pkEl('span', 'hqv-aksi-btn hqv-aksi-mati', 'WA belum ada'));
       }
     }
+    /* Detail: buka dialog Detail After Sales (data peserta + riwayat pendaftaran), sama seperti di Beranda Owner */
+    var det = pkEl('button', 'hqv-aksi-btn hqv-aksi-det', 'Detail ›');
+    det.type = 'button';
+    det.setAttribute('aria-label', 'Detail ' + rapikanNama(d.nama));
+    det.addEventListener('click', function () { bukaDetailAfterSales({ id: d.id }, det); });
+    aksi.appendChild(det);
     art.appendChild(aksi);
     return art;
   }
