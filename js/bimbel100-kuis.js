@@ -100,6 +100,7 @@
     var ul = $('bbPelajaran'); ul.textContent = '';
     D.pelajaran.forEach(function (pel, n) {
       var jml = soalAktif(pel).length;
+      if (!jml) return; /* pelajaran tanpa soal siap belum ditampilkan */
       var li = el('li'), b = el('button'); b.type = 'button';
       var img = document.createElement('img'); img.className = 'bb-thumb'; img.src = pel.gambar; img.alt = pel.seri + ': ' + pel.judul; img.width = 828; img.height = 443; img.decoding = 'async'; if (n > 0) img.loading = 'lazy';
       var isi = el('div', 'bb-isi'), teks = el('div', 'bb-teks');
