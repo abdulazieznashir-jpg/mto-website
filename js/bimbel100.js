@@ -1,6 +1,5 @@
 /* Halaman Bimbel 100 (materi lalu kuis untuk anak).
- * Tahap ini baru kerangka: wajib login, hanya akun yang diizinkan (MTO_SWITCH.bolehBimbel), ada Switch Account.
- * Materi dan kuis menyusul. Daftar bab akan mengisi #bbDaftar. */
+ * Pintu masuk: wajib login, hanya akun yang diizinkan (MTO_SWITCH.bolehBimbel), lalu pasang Switch Account dan mulai js/bimbel100-kuis.js. */
 (function () {
   var SUPABASE_URL = 'https://bvltmjurkgnzmwtgdaic.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g';
@@ -16,7 +15,9 @@
       var user = sesi.user || {};
       if (!window.MTO_SWITCH || !window.MTO_SWITCH.bolehBimbel(user.email)) { window.location.replace('profil.html'); return; }
       var nama = ((user.user_metadata && user.user_metadata.nama) || '').trim().split(/\s+/)[0];
-      document.getElementById('bbSapa').textContent = nama ? 'Halo, ' + nama + '! Ayo belajar hari ini.' : 'Ayo belajar hari ini.';
+      /* Isi halaman baru dibuka setelah login dan izin akun lolos */
+      document.getElementById('konten').hidden = false;
+      if (window.MTO_BIMBEL) window.MTO_BIMBEL.init(nama);
       window.MTO_SWITCH.pasang(sb, { host: document.getElementById('bbSwitch') });
     }, function () { window.location.replace('login'); });
     sb.auth.onAuthStateChange(function (e) { if (e === 'SIGNED_OUT') window.location.replace('login'); });
@@ -24,7 +25,7 @@
   s.onerror = function () {
     /* Tanpa pustaka login, halaman tidak boleh tampil seolah terbuka */
     var m = document.getElementById('konten'); if (!m) return;
-    m.textContent = ''; var p = document.createElement('p'); p.className = 'bb-sapa'; p.textContent = 'Tidak dapat memuat halaman. Periksa koneksi Anda, lalu muat ulang.'; m.appendChild(p);
+    m.hidden = false; m.textContent = ''; var p = document.createElement('p'); p.className = 'bb-sapa'; p.textContent = 'Tidak dapat memuat halaman. Periksa koneksi Anda, lalu muat ulang.'; m.appendChild(p);
   };
   document.head.appendChild(s);
 })();
