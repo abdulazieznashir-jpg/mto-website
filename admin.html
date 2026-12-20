@@ -5279,10 +5279,16 @@
     { k: 'lama', label: 'Lebih dari 30 hari', cek: function (n) { return n > 30; } }
   ];
   function hqvTambahDu(d) { return (d.du_status === 'sudah' && Number(d.du_durasi) > 0) ? Number(d.du_durasi) : 0; }
+  /* Sudah daftar ulang, tetapi masa belajar (termasuk daftar ulang itu) tinggal <= 25 hari: perlu daftar ulang lagi */
+  function hqvButuhDuLagi(d) {
+    if (d.du_status !== 'sudah' || !(Number(d.du_durasi) > 0)) return false;
+    var n = hqvSisa(d);
+    return n !== null && n <= 25;
+  }
   function hqvSisa(d) { return d.sisa_hari === null || d.sisa_hari === undefined ? null : Number(d.sisa_hari) + hqvTambahDu(d) * 30; }
   /* Satu murid masuk tepat satu kelompok: sudah/menunggu (sudah ditangani), perlu (habis atau <= 30 hari, belum daftar ulang), lama */
   function hqvKelompok(d) {
-    if (d.du_status === 'sudah') return 'sudah';
+    if (d.du_status === 'sudah') return hqvButuhDuLagi(d) ? 'perlu' : 'sudah';
     if (d.du_status === 'menunggu') return 'menunggu';
     var n = hqvSisa(d), x = nomorPeriode(HQ_PILIH);
     if ((n !== null && n <= 30) || (Number(d.akhir_n) && Number(d.akhir_n) <= x && n === null)) return 'perlu';
@@ -5327,7 +5333,7 @@
     tombol.disabled = true;
     var asal = tombol.textContent;
     tombol.textContent = 'Memuat…';
-    sb.rpc('admin_detail_after_sales', { p_id: Number(d.id) }).then(function (r) {
+    sb.rpc('admin_detail_after_sales', { p_id: Number(d.id_terbaru || d.id) }).then(function (r) {
       tombol.disabled = false; tombol.textContent = asal;
       if (r.error || !r.data) { bdToast((r.error && r.error.message) || 'Data murid belum bisa dimuat.', false); return; }
       bukaFormDaftarUlang(r.data, tombol);
@@ -5366,6 +5372,19 @@
       var lenc = pkEl('span', 'hqv-du-lencana hqv-du-sudah', 'Sudah daftar ulang' + tglDu);
       if (d.du_sumber) lenc.title = 'Sumber: ' + d.du_sumber;
       aksi.appendChild(lenc);
+      if (hqvButuhDuLagi(d)) {
+        var du2 = pkEl('button', 'hqv-aksi-btn hqv-aksi-utama', 'Daftar ulang lagi');
+        du2.type = 'button';
+        du2.addEventListener('click', function () { hqvBukaDaftarUlang(d, du2); });
+        aksi.appendChild(du2);
+        var link2 = hqvLinkWa(d);
+        if (link2) {
+          var wa2 = pkEl('a', 'hqv-aksi-btn hqv-aksi-wa', 'WhatsApp');
+          wa2.href = link2; wa2.target = '_blank'; wa2.rel = 'noopener';
+          wa2.setAttribute('aria-label', 'Kirim WhatsApp ke ' + rapikanNama(d.nama));
+          aksi.appendChild(wa2);
+        }
+      }
     } else {
       if (d.du_status === 'menunggu') aksi.appendChild(pkEl('span', 'hqv-du-lencana hqv-du-tunggu', 'Menunggu pembayaran'));
       var du = pkEl('button', 'hqv-aksi-btn hqv-aksi-utama', d.du_status === 'menunggu' ? 'Lihat invoice' : 'Daftar ulang');

@@ -1,7 +1,7 @@
 -- Halaqoh: murid yang sudah daftar ulang membawa durasi daftar ulangnya (du_durasi) agar sisa hari tidak hanya dari paket lama.
 drop function if exists public.admin_murid_periode(text);
 create function public.admin_murid_periode(p_periode text)
- returns table(id bigint, nama text, kelas text, durasi integer, periode_awal text, periode_akhir text, awal_n integer, akhir_n integer, guru text, hari smallint[], jam text, menit integer, mulai_paket date, sisa_hari integer, gelombang text, wa text, du_status text, du_tanggal date, du_sumber text, du_durasi integer)
+ returns table(id bigint, nama text, kelas text, durasi integer, periode_awal text, periode_akhir text, awal_n integer, akhir_n integer, guru text, hari smallint[], jam text, menit integer, mulai_paket date, sisa_hari integer, gelombang text, wa text, du_status text, du_tanggal date, du_sumber text, du_durasi integer, id_terbaru bigint)
  language plpgsql security definer set search_path to 'public'
 as $function$
 declare x int;
@@ -42,6 +42,7 @@ begin
          m2.guru_nama, m2.hari, m2.jam, m2.menit, m2.mulai_paket,
          ((m2.mulai_paket + (m2.durasi || ' months')::interval)::date - current_date)::int, m2.gelombang, m2.wa,
          case
+           when ch.lid is not null and exists (select 1 from public.pendaftaran u where u.daftar_ulang_dari = ch.lid and u.dihapus_at is null and u.status = 'menunggu_bayar') then 'menunggu'
            when exists (select 1 from public.pendaftaran u where u.daftar_ulang_dari = m2.id and u.dihapus_at is null and u.status = 'diterima')
              or exists (select 1 from m2 o where o.id <> m2.id and m2.email is not null and lower(o.email) = lower(m2.email) and o.awal_n > m2.akhir_n)
              or bk.tgl is not null or km.n is not null or dm.sumber is not null
@@ -54,9 +55,15 @@ begin
          case when bk.tgl is not null then 'bukti transfer admin' when km.n is not null then 'terdaftar di periode berikutnya'
               when exists (select 1 from public.pendaftaran u where u.daftar_ulang_dari = m2.id and u.dihapus_at is null and u.status = 'diterima') then 'website'
               when dm.sumber is not null then dm.sumber end,
-         coalesce((select sum(u.durasi)::int from public.pendaftaran u where u.daftar_ulang_dari = m2.id and u.dihapus_at is null and u.status = 'diterima'),
-                  nullif(regexp_replace(coalesce(bk.dur, ''), '\D', '', 'g'), '')::int)
+         coalesce(ch.dur, nullif(regexp_replace(coalesce(bk.dur, ''), '\D', '', 'g'), '')::int), ch.lid
   from m2
+  left join lateral (
+    with recursive c as (
+      select u.id, u.durasi from public.pendaftaran u where u.daftar_ulang_dari = m2.id and u.dihapus_at is null and u.status = 'diterima'
+      union all
+      select u.id, u.durasi from public.pendaftaran u join c on u.daftar_ulang_dari = c.id where u.dihapus_at is null and u.status = 'diterima'
+    ) select sum(c.durasi)::int as dur, max(c.id) as lid from c
+  ) ch on true
   left join lateral (select max(b.tanggal) as tgl, (array_agg(b.durasi order by b.tanggal desc))[1] as dur from public.owner_du_bukti b join public.owner_du_cocok c on c.bukti_id = b.id
                       where lower(c.peserta_email) = lower(m2.email) and b.kepastian in ('pasti', 'perkiraan') and b.tanggal > m2.mulai_paket + 3) bk on true
   left join lateral (select count(*) as n from public.kelas_murid k where lower(k.peserta_email) = lower(m2.email)
