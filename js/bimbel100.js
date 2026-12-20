@@ -21,6 +21,10 @@
     }, function () { window.location.replace('login'); });
     sb.auth.onAuthStateChange(function (e) { if (e === 'SIGNED_OUT') window.location.replace('login'); });
   };
-  s.onerror = function () { document.getElementById('bbSapa').textContent = 'Tidak dapat memuat halaman. Periksa koneksi Anda.'; };
+  s.onerror = function () {
+    /* Tanpa pustaka login, halaman tidak boleh tampil seolah terbuka */
+    var m = document.getElementById('konten'); if (!m) return;
+    m.textContent = ''; var p = document.createElement('p'); p.className = 'bb-sapa'; p.textContent = 'Tidak dapat memuat halaman. Periksa koneksi Anda, lalu muat ulang.'; m.appendChild(p);
+  };
   document.head.appendChild(s);
 })();

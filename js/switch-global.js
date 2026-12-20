@@ -132,8 +132,8 @@
       var selesai = function (daftarAkses) {
         var daftar = daftarAkses.slice();
         if (opsi.bimbel) {
-          /* Murid biasa tidak punya panel lain: tambahkan "Akun saya" supaya bisa pindah bolak-balik */
-          if (!daftar.length) daftar.push({ kunci: 'peserta', label: 'Akun saya', sub: 'Profil dan paket belajar', url: 'profil.html' });
+          /* Pastikan selalu ada jalan kembali ke profil (murid biasa tidak punya panel lain) */
+          if (!daftar.some(function (d) { return String(d.url || '').replace(/\.html$/, '') === 'profil'; })) daftar.unshift({ kunci: 'peserta', label: 'Akun saya', sub: 'Profil dan paket belajar', url: 'profil.html' });
           daftar.push({ kunci: 'bimbel', label: 'Bimbel 100', sub: 'Materi dan kuis', url: BIMBEL_URL });
         }
         if (daftar.length < 2) { w.remove(); return; }
