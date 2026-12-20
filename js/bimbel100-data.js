@@ -1,14 +1,16 @@
 /* Materi + soal Bimbel 100. Sumber: video "Leo si Penjaga Alam - Hari Konservasi Satwa Liar".
  * s(bagian, soal, [A,B,C,D], kunci, cek)
  *   kunci : 0=A 1=B 2=C 3=D, atau null bila kunci jawaban belum dipastikan (soal itu TIDAK ditampilkan sampai kuncinya diisi).
- *   cek   : true bila kunci masih tebakan terpelajar dan perlu dicocokkan dengan videonya. */
+ *   cek   : true bila kunci masih tebakan terpelajar. Soal ber-cek TIDAK ditampilkan ke anak sampai dicocokkan dengan video
+ *           (lalu hapus ", true" di soal itu). Ubah TAMPILKAN_CEK ke true hanya untuk uji coba. */
 (function () {
   function s(b, q, o, k, cek) { return { b: b, q: q, o: o, k: k, cek: !!cek }; }
   window.BIMBEL100_DATA = {
+    TAMPILKAN_CEK: false,
     judul: 'Hari Konservasi Satwa Liar',
     seri: 'Leo si Penjaga Alam',
     video: 'M9M4aiWFQG0',
-    durasi: '15 menit',
+    durasi: '21 menit',
     bagian: ['Gajah Semak Afrika', 'Harimau Malaya', 'Badak Putih Selatan'],
     soal: [
       s(0, 'Siapa Ranger Kecil yang pertama kali menemukan dua ekor anak gajah sedang bermain di sungai?', ['Zumi', 'Jane', 'Joy', 'Hero'], null),

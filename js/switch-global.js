@@ -145,7 +145,7 @@
         });
         menu.appendChild(gp);
       };
-      Promise.resolve(sb.rpc('akses_saya')).then(function (r) { selesai(Array.isArray(r && r.data) ? r.data : []); }, function () { selesai([]); });
+      Promise.resolve(sb.rpc('akses_saya')).then(function (r) { selesai(Array.isArray(r && r.data) ? r.data : []); }, function () { selesai([]); }).catch(function () { w.remove(); });
     }
 
     function tutup() { document.body.classList.remove('sw-terbuka'); menu.hidden = true; latar.hidden = true; tombol.setAttribute('aria-expanded', 'false'); }

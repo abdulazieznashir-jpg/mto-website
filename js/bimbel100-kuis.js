@@ -6,7 +6,7 @@
   var D = window.BIMBEL100_DATA;
   var $ = function (id) { return document.getElementById(id); };
   var HURUF = ['A', 'B', 'C', 'D'];
-  var daftar = [], idx = 0, benar = 0, salah = [], terkunci = false;
+  var daftar = [], idx = 0, benar = 0, salah = [], terkunci = false, urut = [], kunciPos = 0;
 
   function el(tag, kelas, teks) { var e = document.createElement(tag); if (kelas) e.className = kelas; if (teks != null) e.textContent = teks; return e; }
   function tampil(nama) {
@@ -24,8 +24,16 @@
   }
   function hentikanVideo() { var h = $('bbVideo'); while (h.firstChild) h.removeChild(h.firstChild); }
 
+  /* Urutan pilihan diacak tiap soal (kecuali pilihan berupa angka, supaya tetap berurutan) */
+  function acak(s) {
+    var u = s.o.map(function (_, n) { return n; });
+    if (s.o.every(function (t) { return /^\d/.test(t); })) return u;
+    for (var i = u.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = u[i]; u[i] = u[j]; u[j] = t; }
+    return u;
+  }
   function soalKe(i) {
     var s = daftar[i]; idx = i; terkunci = false;
+    urut = acak(s); kunciPos = urut.indexOf(s.k);
     $('bbHitung').textContent = (i + 1) + ' dari ' + daftar.length;
     var p = Math.round(i / daftar.length * 100);
     $('bbBarIsi').style.width = p + '%'; $('bbBar').setAttribute('aria-valuenow', String(p));
@@ -35,9 +43,9 @@
     $('btnLanjut').hidden = true;
     $('btnLanjut').textContent = (i === daftar.length - 1) ? 'Lihat hasil' : 'Lanjut';
     var box = $('bbOpsi'); box.textContent = '';
-    s.o.forEach(function (teks, n) {
+    urut.forEach(function (asli, n) {
       var b = el('button'); b.type = 'button';
-      b.appendChild(el('span', 'bb-h', HURUF[n])); b.appendChild(el('span', '', teks));
+      b.appendChild(el('span', 'bb-h', HURUF[n])); b.appendChild(el('span', '', s.o[asli]));
       b.addEventListener('click', function () { jawab(n); });
       box.appendChild(b);
     });
@@ -48,9 +56,9 @@
     if (terkunci) return; terkunci = true;
     var s = daftar[idx], tombol = $('bbOpsi').children, u = $('bbUmpan');
     for (var i = 0; i < tombol.length; i++) tombol[i].disabled = true;
-    tombol[s.k].classList.add('benar');
-    if (n === s.k) { benar++; u.textContent = 'Benar! Hebat.'; u.className = 'bb-umpan benar'; }
-    else { tombol[n].classList.add('salah'); salah.push({ s: s, jawab: n }); u.textContent = 'Belum tepat. Jawaban yang benar: ' + HURUF[s.k] + '.'; u.className = 'bb-umpan salah'; }
+    tombol[kunciPos].classList.add('benar');
+    if (n === kunciPos) { benar++; u.textContent = 'Benar! Hebat.'; u.className = 'bb-umpan benar'; }
+    else { tombol[n].classList.add('salah'); salah.push({ s: s, jawab: s.o[urut[n]] }); u.textContent = 'Belum tepat. Jawaban yang benar: ' + HURUF[kunciPos] + '.'; u.className = 'bb-umpan salah'; }
     var l = $('btnLanjut'); l.hidden = false; l.focus({ preventScroll: false });
   }
 
@@ -66,8 +74,8 @@
     var ul = $('bbSalah'); ul.textContent = '';
     salah.forEach(function (x) {
       var li = el('li'); li.appendChild(el('b', '', x.s.q));
-      li.appendChild(el('div', 'x', 'Jawabanmu: ' + HURUF[x.jawab] + '. ' + x.s.o[x.jawab]));
-      li.appendChild(el('div', 'v', 'Yang benar: ' + HURUF[x.s.k] + '. ' + x.s.o[x.s.k]));
+      li.appendChild(el('div', 'x', 'Jawabanmu: ' + x.jawab));
+      li.appendChild(el('div', 'v', 'Yang benar: ' + x.s.o[x.s.k]));
       ul.appendChild(li);
     });
     $('bbSalahBox').hidden = !salah.length;
@@ -77,7 +85,7 @@
   function mulaiKuis() { benar = 0; salah = []; hentikanVideo(); tampil('kuis'); soalKe(0); }
 
   function init(nama) {
-    daftar = D.soal.filter(function (s) { return s.k !== null && s.k !== undefined; });
+    daftar = D.soal.filter(function (s) { return s.k !== null && s.k !== undefined && (!s.cek || D.TAMPILKAN_CEK); });
     $('bbSapa').textContent = nama ? 'Halo, ' + nama + '! Ayo belajar hari ini.' : 'Ayo belajar hari ini.';
     $('bbSeri').textContent = D.seri; $('bbJudulMateri').textContent = D.judul; $('bbJudulVideo').textContent = D.judul;
     $('bbMeta').textContent = 'Video ' + D.durasi + ' · ' + D.bagian.length + ' bagian · ' + daftar.length + ' soal';
