@@ -4794,12 +4794,13 @@
       function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
       var LABEL = { pasti: ['✓ Pasti', 'rb-pasti'], perkiraan: ['Perkiraan', 'rb-ragu'], perlu_cek: ['Perlu dicek', 'rb-ragu'], sudah_di_leads: ['Sudah di Leads', 'rb-lain'] };
       isi.appendChild(pkEl('p', 'rb-ringkas', d.jumlah + ' bukti · total yang pasti ' + rpDU(d.total_pasti)));
-      if (Number(d.belum_pasti) > 0) isi.appendChild(pkEl('p', 'rb-catatan', d.belum_pasti + ' bukti belum pasti (perkiraan atau perlu dicek), tidak ikut dihitung di total.'));
+      if (Number(d.tidak_dihitung) > 0) isi.appendChild(pkEl('p', 'rb-catatan', d.tidak_dihitung + ' bukti tidak ikut dihitung di total (perkiraan, perlu dicek, sudah di Leads, atau nama di bukti kurang cocok dengan murid ini).'));
       d.item.forEach(function (u) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'rb-item'; b.setAttribute('aria-expanded', 'false');
         var atas = pkEl('div', 'riwp-atas', '');
         atas.appendChild(pkEl('b', '', tg(u.tanggal)));
         var lb = LABEL[u.kepastian] || [String(u.kepastian || '—'), 'rb-lain'];
+        if (u.kepastian === 'pasti' && Number(u.skor) < 2) lb = ['Nama kurang cocok', 'rb-ragu'];
         atas.appendChild(pkEl('span', 'riwp-lencana ' + lb[1], lb[0]));
         b.appendChild(atas);
         var baris = pkEl('div', 'riwp-atas', '');
