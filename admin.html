@@ -5111,7 +5111,8 @@
         seg.appendChild(b);
       });
     }
-    var dalamSeg = dasar.filter(function (d) { return HQV.du === 'semua' || hqvKelompok(d) === HQV.du; });
+    // saat mencari nama, cari di SEMUA kelompok (jangan terkunci di "Perlu diajak")
+    var dalamSeg = dasar.filter(function (d) { return HQV.cari || HQV.du === 'semua' || hqvKelompok(d) === HQV.du; });
     var chips = document.getElementById('hqvSisaChips');
     if (chips) {
       chips.textContent = '';
@@ -5162,7 +5163,7 @@
       }
     }
     wadah.textContent = '';
-    var label = (DU_SEG.filter(function (o) { return o.k === HQV.du; })[0] || {}).label || '';
+    var label = HQV.cari ? 'hasil pencarian (semua kelompok)' : ((DU_SEG.filter(function (o) { return o.k === HQV.du; })[0] || {}).label || '');
     info.textContent = HQ_PILIH + (HQV.gel ? ' · ' + namaGelombang(HQV.gel) : '') + ' · ' + label.toLowerCase() + ': ' + hasil.length + ' murid' + (dasar.length !== hasil.length ? ' dari ' + dasar.length : '');
     var kartuDu = document.getElementById('hqvDuRingkas');
     if (kartuDu) {
