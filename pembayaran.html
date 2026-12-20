@@ -343,6 +343,12 @@
     $('nominal').textContent = rupiah(d.total);
     var h = HARGA[String(d.kelas || '').toLowerCase()];
     var normal = !!h && Number(d.total) === h.list;
+    var pot = Number(d.potongan_rp) || 0;
+    if (pot > 0) {
+      var asli = Number(d.total) + pot;
+      $('hargaNormal').innerHTML = 'Harga normal <span class="pm-coret">' + rupiah(asli) + '</span> · <span class="pm-promo">' + esc(d.catatan_diskon || 'Diskon') + ' ' + Math.round(pot / asli * 100) + '%</span>';
+      return;
+    }
     $('hargaNormal').innerHTML = normal
       ? 'Harga normal <span class="pm-coret">' + rupiah(h.asli) + '</span> · <span class="pm-promo">Promo awal ' + Math.round((h.asli - h.list) / h.asli * 100) + '%</span>'
       : '';

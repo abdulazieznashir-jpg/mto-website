@@ -1656,6 +1656,22 @@
   .du-rincian{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
   .du-rincian dt{color:#6E6E73}
   .du-rincian dd{margin:0;color:#1D1D1F;font-weight:500;overflow-wrap:anywhere}
+  .du-promo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px dashed #E4DED2}
+  .du-coret{color:#8E8E93;text-decoration:line-through;font-size:15px}
+  .du-lencana{background:#F3E7CF;color:#76541F;font-weight:600;font-size:13px;padding:4px 10px;border-radius:999px}
+  .du-baris-ubah{display:flex;justify-content:flex-end;margin:10px 2px 14px}
+  .du-tautan{background:none;border:0;color:#76541F;font-weight:600;font-size:14px;padding:6px 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .du-panel{border:1px solid #E8DFC8;border-radius:16px;padding:16px;margin-bottom:16px;display:grid;gap:14px;background:#FFFCF6}
+  .du-panel[hidden]{display:none}
+  .du-isian{display:grid;gap:6px;font-size:13px;color:#6E6E73}
+  .du-isian input,.du-isian select{font:inherit;font-size:16px;color:#1D1D1F;padding:12px;border-radius:12px;border:1px solid #D8D2C0;background:#fff;width:100%;box-sizing:border-box}
+  .du-rp{display:flex;align-items:center;border:1px solid #D8D2C0;border-radius:12px;background:#fff;padding-left:12px}
+  .du-rp i{font-style:normal;color:#6E6E73}
+  .du-rp input{border:0!important;background:transparent!important;padding-left:8px!important}
+  .du-sub{margin:0;font-size:13px;color:#6E6E73;font-weight:600}
+  .du-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:-6px}
+  .du-chip{border:1px solid #D8C9A4;background:#fff;color:#76541F;font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px;cursor:pointer}
+  .du-pratinjau{margin:0;font-size:14px;color:#76541F;font-weight:600}
   .du-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px dashed #E4DED2}
   .du-total strong{font-size:22px;color:#76541F}
   .du-aksi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
@@ -4357,6 +4373,7 @@
      Periode, gelombang, jam, jumlah peserta, dan rekening diambil dari data peserta saat ini. */
   var REKENING_DU = { 'BSI': '7103439840', 'BCA Syariah': '0552004772', 'Mandiri': '1370022421529', 'CIMB Niaga': '763163454100', 'BRI': '307001011600508' };
   var TARIF_DU = { silver: { 1: 199000, 3: 525000 }, gold: { 1: 349000, 3: 921000 }, platinum: { 1: 499000, 3: 1317000 } };
+  var DISKON_NAMA_DU = ['Diskon peserta lama', 'Diskon hari besar', 'Diskon akhir pekan', 'Diskon rujukan teman', 'Voucher'];
   function rpDU(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
   function gelDU(k) { return k === 'gelombang_1' ? 'Gelombang 1' : (k === 'gelombang_2' ? 'Gelombang 2' : '—'); }
   function periodeDU(l) { var m = String(l || '').match(/^P(\d+)(?:-3BLN-P(\d+))?$/); return m ? (m[2] ? 'P' + m[1] + ' – P' + m[2] : 'P' + m[1]) : (l || '—'); }
@@ -4511,6 +4528,7 @@
         'Durasi: ' + d.durasi + ' bulan (' + periodeDU(d.periode_label) + ', ' + gelDU(d.gelombang) + ')\n' +
         'Mulai: ' + tglPeriode(d.tanggal_mulai) + '\n' +
         (Number(d.peserta) > 1 ? 'Jumlah peserta: ' + d.peserta + '\n' : '') +
+        (Number(d.potongan_rp) > 0 ? 'Harga normal: ' + rpDU(Number(d.total) + Number(d.potongan_rp)) + '\n' + (d.catatan_diskon || 'Diskon') + ': − ' + rpDU(d.potongan_rp) + '\n' : '') +
         'Total: ' + rpDU(d.total) + '\n\n' +
         'Transfer ke ' + bk + ' ' + (REKENING_DU[bk] || '') + '\n' +
         'Kirim bukti transfer di: ' + url + '\n\nJazakumullahu khairan.';
@@ -4534,12 +4552,12 @@
       if (Number(d.peserta) > 1) { dl.appendChild(pkEl('dt', '', 'Jumlah peserta')); dl.appendChild(pkEl('dd', '', String(d.peserta))); }
       inv.appendChild(dl);
       var pot = Number(d.potongan_rp) || 0;
+      var normalHarga = Number(d.total) + pot;
       if (pot > 0) {
-        var normalHarga = Number(d.total) + pot;
-        var dl2 = document.createElement('dl'); dl2.className = 'du-rincian';
-        dl2.appendChild(pkEl('dt', '', 'Harga normal')); var ddn = pkEl('dd', '', rpDU(normalHarga)); ddn.style.textDecoration = 'line-through'; dl2.appendChild(ddn);
-        dl2.appendChild(pkEl('dt', '', 'Potongan' + (d.catatan_diskon ? ' (' + d.catatan_diskon + ')' : ''))); dl2.appendChild(pkEl('dd', '', '− ' + rpDU(pot)));
-        inv.appendChild(dl2);
+        var promo = document.createElement('div'); promo.className = 'du-promo';
+        promo.appendChild(pkEl('span', 'du-coret', rpDU(normalHarga)));
+        promo.appendChild(pkEl('span', 'du-lencana', (d.catatan_diskon || 'Diskon') + ' · hemat ' + rpDU(pot) + ' (' + Math.round(pot / normalHarga * 100) + '%)'));
+        inv.appendChild(promo);
       }
       var total = document.createElement('div'); total.className = 'du-total';
       total.appendChild(pkEl('span', '', 'Total'));
@@ -4547,29 +4565,42 @@
       inv.appendChild(total);
       box.appendChild(inv);
 
-      /* Ubah invoice: bank tujuan + potongan harga */
-      var ubahBtn = pkEl('button', 'du-tombol', 'Ubah invoice (bank / potongan)'); ubahBtn.type = 'button';
-      ubahBtn.style.width = '100%'; ubahBtn.style.marginBottom = '10px';
-      var panel = document.createElement('div'); panel.hidden = true; panel.style.cssText = 'border:1px solid #E8DFC8;border-radius:14px;padding:14px;margin-bottom:12px;display:grid;gap:10px';
-      function baris(label, el) { var l = document.createElement('label'); l.style.cssText = 'display:grid;gap:4px;font-size:14px;color:#6b6b70'; l.appendChild(document.createTextNode(label)); l.appendChild(el); return l; }
-      var selBank = document.createElement('select'); selBank.style.cssText = 'font-size:16px;padding:10px;border-radius:10px;border:1px solid #d8d2c0;background:#fff';
+      /* Ubah bank / diskon (disembunyikan sampai dibutuhkan) */
+      var ubahBtn = pkEl('button', 'du-tautan', 'Ubah bank / diskon'); ubahBtn.type = 'button';
+      var panel = document.createElement('div'); panel.hidden = true; panel.className = 'du-panel';
+      function baris(label, el) { var l = document.createElement('label'); l.className = 'du-isian'; l.appendChild(pkEl('span', '', label)); l.appendChild(el); return l; }
+      var selBank = document.createElement('select');
       Object.keys(REKENING_DU).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = k + ' · ' + REKENING_DU[k]; if (k === bk) o.selected = true; selBank.appendChild(o); });
-      var inPot = document.createElement('input'); inPot.type = 'number'; inPot.min = '0'; inPot.step = '1000'; inPot.inputMode = 'numeric'; inPot.value = String(pot || 0); inPot.style.cssText = 'font-size:16px;padding:10px;border-radius:10px;border:1px solid #d8d2c0';
-      var inCat = document.createElement('input'); inCat.type = 'text'; inCat.maxLength = 120; inCat.placeholder = 'mis. Harga lama / Voucher'; inCat.value = d.catatan_diskon || ''; inCat.style.cssText = inPot.style.cssText;
-      var chips = document.createElement('div'); chips.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+      var inPot = document.createElement('input'); inPot.type = 'text'; inPot.inputMode = 'numeric'; inPot.value = pot ? Number(pot).toLocaleString('id-ID') : '';
+      inPot.placeholder = '0';
+      var potBungkus = document.createElement('div'); potBungkus.className = 'du-rp'; potBungkus.appendChild(pkEl('i', '', 'Rp')); potBungkus.appendChild(inPot);
+      var inCat = document.createElement('input'); inCat.type = 'text'; inCat.maxLength = 60; inCat.placeholder = 'mis. Diskon peserta lama'; inCat.value = d.catatan_diskon || '';
+      inCat.setAttribute('list', 'duDaftarDiskon');
+      var dlst = document.createElement('datalist'); dlst.id = 'duDaftarDiskon';
+      DISKON_NAMA_DU.forEach(function (n) { var o = document.createElement('option'); o.value = n; dlst.appendChild(o); });
+      var pratinjau = pkEl('p', 'du-pratinjau', '');
+      function nilaiPot() { return Math.max(0, Math.round(Number(String(inPot.value).replace(/\D/g, '')) || 0)); }
+      function segarPratinjau() {
+        var n = nilaiPot();
+        pratinjau.textContent = n > 0 ? 'Total jadi ' + rpDU(Math.max(0, normalHarga - n)) + ' (hemat ' + rpDU(n) + ')' : 'Tanpa diskon. Total ' + rpDU(normalHarga);
+      }
+      inPot.addEventListener('input', function () { var n = nilaiPot(); inPot.value = n ? n.toLocaleString('id-ID') : ''; segarPratinjau(); });
+      var chips = document.createElement('div'); chips.className = 'du-chips';
       var kls = String(x.kelas || '').toLowerCase(), dur = Number(d.durasi) || 1, pes = Math.max(1, Number(d.peserta) || 1);
       var HARGA_LAMA = { silver: 175000, platinum: 450000 };
-      function chip(teks, nilai, cat) { var c = pkEl('button', 'du-tombol', teks); c.type = 'button'; c.style.cssText = 'padding:8px 12px;font-size:14px'; c.addEventListener('click', function () { inPot.value = String(nilai); if (cat !== null) inCat.value = cat; }); chips.appendChild(c); }
-      if (dur === 1 && HARGA_LAMA[kls] && TARIF_DU[kls]) chip('Harga lama (' + rpDU(HARGA_LAMA[kls]) + ')', (TARIF_DU[kls][1] - HARGA_LAMA[kls]) * pes, 'Harga lama');
-      chip('Tanpa potongan', 0, '');
+      function chip(teks, nilai, cat) { var c = pkEl('button', 'du-chip', teks); c.type = 'button'; c.addEventListener('click', function () { inPot.value = nilai ? Number(nilai).toLocaleString('id-ID') : ''; inCat.value = cat; segarPratinjau(); }); chips.appendChild(c); }
+      if (dur === 1 && HARGA_LAMA[kls] && TARIF_DU[kls]) chip('Diskon peserta lama', (TARIF_DU[kls][1] - HARGA_LAMA[kls]) * pes, 'Diskon peserta lama');
+      chip('Tanpa diskon', 0, '');
       panel.appendChild(baris('Rekening tujuan transfer', selBank));
-      panel.appendChild(baris('Potongan harga (Rp)', inPot));
+      panel.appendChild(pkEl('p', 'du-sub', 'Diskon'));
       panel.appendChild(chips);
-      panel.appendChild(baris('Alasan potongan (tampil di invoice)', inCat));
-      var simpanUbah = pkEl('button', 'du-tombol du-tombol-utama', 'Simpan perubahan'); simpanUbah.type = 'button';
+      panel.appendChild(baris('Nominal diskon', potBungkus));
+      panel.appendChild(baris('Nama diskon (tampil di invoice)', inCat)); panel.appendChild(dlst);
+      panel.appendChild(pratinjau); segarPratinjau();
+      var simpanUbah = pkEl('button', 'du-tombol du-tombol-utama', 'Simpan'); simpanUbah.type = 'button';
       simpanUbah.addEventListener('click', function () {
         simpanUbah.disabled = true; status.textContent = 'Menyimpan…';
-        sb.rpc('admin_ubah_invoice_daftar_ulang', { p_id: Number(d.id), p_bank: selBank.value, p_potongan: Math.max(0, Math.round(Number(inPot.value) || 0)), p_catatan: inCat.value }).then(function (r) {
+        sb.rpc('admin_ubah_invoice_daftar_ulang', { p_id: Number(d.id), p_bank: selBank.value, p_potongan: nilaiPot(), p_catatan: inCat.value }).then(function (r) {
           if (r.error || !r.data) { simpanUbah.disabled = false; status.textContent = (r.error && r.error.message) || 'Belum bisa disimpan.'; return; }
           d.total = r.data.total; d.potongan_rp = r.data.potongan_rp; d.catatan_diskon = r.data.catatan_diskon; d.bank_pembayaran = r.data.bank_pembayaran;
           tampilInvoice(d); status.textContent = 'Invoice diperbarui. Salin / kirim ulang ke peserta.';
@@ -4577,8 +4608,9 @@
         }).catch(function () { simpanUbah.disabled = false; status.textContent = 'Belum bisa disimpan. Coba lagi.'; });
       });
       panel.appendChild(simpanUbah);
-      ubahBtn.addEventListener('click', function () { panel.hidden = !panel.hidden; });
-      box.appendChild(ubahBtn); box.appendChild(panel);
+      ubahBtn.addEventListener('click', function () { panel.hidden = !panel.hidden; ubahBtn.setAttribute('aria-expanded', String(!panel.hidden)); });
+      var barisUbah = document.createElement('div'); barisUbah.className = 'du-baris-ubah'; barisUbah.appendChild(ubahBtn);
+      box.appendChild(barisUbah); box.appendChild(panel);
 
       var teks = teksInvoice(d, url);
       var aksi = document.createElement('div'); aksi.className = 'du-aksi';
