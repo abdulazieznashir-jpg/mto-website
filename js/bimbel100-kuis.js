@@ -1,11 +1,12 @@
-/* Mesin Bimbel 100: Beranda -> Materi (video) -> Kuis (satu soal per layar) -> Hasil.
- * Data dari window.BIMBEL100_DATA. Soal tanpa kunci jawaban (k == null) tidak ditampilkan.
+/* Mesin Bimbel 100: Beranda (daftar pelajaran) -> Materi (video) -> Kuis (satu soal per layar) -> Hasil.
+ * Data dari window.BIMBEL100_DATA.pelajaran. Soal tanpa kunci jawaban (k == null) tidak ditampilkan.
  * Nilai TIDAK disimpan ke server; hanya tampil di layar. Semua teks dipasang lewat textContent. */
 (function () {
   'use strict';
   var D = window.BIMBEL100_DATA;
   var $ = function (id) { return document.getElementById(id); };
   var HURUF = ['A', 'B', 'C', 'D'];
+  var P = null; /* pelajaran yang sedang dibuka */
   var daftar = [], idx = 0, benar = 0, salah = [], terkunci = false, urut = [], kunciPos = 0;
 
   function el(tag, kelas, teks) { var e = document.createElement(tag); if (kelas) e.className = kelas; if (teks != null) e.textContent = teks; return e; }
@@ -16,8 +17,8 @@
   function pasangVideo() {
     var h = $('bbVideo'); if (h.firstChild) return;
     var f = document.createElement('iframe');
-    f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(D.video) + '?rel=0&modestbranding=1&playsinline=1';
-    f.title = D.seri + ': ' + D.judul; f.loading = 'lazy'; f.allowFullscreen = true;
+    f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(P.video) + '?rel=0&modestbranding=1&playsinline=1';
+    f.title = P.seri + ': ' + P.judul; f.loading = 'lazy'; f.allowFullscreen = true;
     f.setAttribute('allow', 'accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen');
     f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
     h.appendChild(f);
@@ -37,7 +38,7 @@
     $('bbHitung').textContent = (i + 1) + ' dari ' + daftar.length;
     var p = Math.round(i / daftar.length * 100);
     $('bbBarIsi').style.width = p + '%'; $('bbBar').setAttribute('aria-valuenow', String(p));
-    $('bbBagianNama').textContent = 'Bagian ' + (s.b + 1) + ' · ' + D.bagian[s.b];
+    $('bbBagianNama').textContent = 'Bagian ' + (s.b + 1) + ' · ' + P.bagian[s.b];
     $('bbSoal').textContent = s.q;
     var u = $('bbUmpan'); u.textContent = ''; u.className = 'bb-umpan';
     $('btnLanjut').hidden = true;
@@ -84,20 +85,44 @@
 
   function mulaiKuis() { benar = 0; salah = []; hentikanVideo(); tampil('kuis'); soalKe(0); }
 
-  function init(nama) {
-    daftar = D.soal.filter(function (s) { return s.k !== null && s.k !== undefined && (!s.cek || D.TAMPILKAN_CEK); });
-    $('bbSapa').textContent = nama ? 'Halo, ' + nama + '! Ayo belajar hari ini.' : 'Ayo belajar hari ini.';
-    $('bbSeri').textContent = D.seri; $('bbJudulMateri').textContent = D.judul; $('bbJudulVideo').textContent = D.judul;
-    $('bbMeta').textContent = 'Video ' + D.durasi + ' · ' + D.bagian.length + ' bagian · ' + daftar.length + ' soal';
+  function soalAktif(pel) { return pel.soal.filter(function (s) { return s.k !== null && s.k !== undefined && (!s.cek || D.TAMPILKAN_CEK); }); }
+
+  /* Buka satu pelajaran: isi halaman materi lalu tampilkan videonya */
+  function bukaPelajaran(pel) {
+    P = pel; daftar = soalAktif(pel); hentikanVideo();
+    $('bbJudulVideo').textContent = pel.judul;
     var ul = $('bbBagian'); ul.textContent = '';
-    D.bagian.forEach(function (b, i) { var li = el('li'); li.appendChild(el('i')); li.appendChild(el('span', '', 'Bagian ' + (i + 1) + ': ' + b)); ul.appendChild(li); });
-    $('btnMulai').addEventListener('click', function () { pasangVideo(); tampil('materi'); });
+    pel.bagian.forEach(function (b, i) { var li = el('li'); li.appendChild(el('i')); li.appendChild(el('span', '', 'Bagian ' + (i + 1) + ': ' + b)); ul.appendChild(li); });
+    pasangVideo(); tampil('materi');
+  }
+
+  function isiBeranda() {
+    var ul = $('bbPelajaran'); ul.textContent = '';
+    D.pelajaran.forEach(function (pel, n) {
+      var jml = soalAktif(pel).length;
+      var li = el('li'), b = el('button'); b.type = 'button';
+      var img = document.createElement('img'); img.className = 'bb-thumb'; img.src = pel.gambar; img.alt = pel.seri + ': ' + pel.judul; img.width = 828; img.height = 443; img.decoding = 'async'; if (n > 0) img.loading = 'lazy';
+      var isi = el('div', 'bb-isi'), teks = el('div', 'bb-teks');
+      teks.appendChild(el('p', 'bb-label', 'Pelajaran ' + (n + 1) + ' · ' + pel.seri));
+      teks.appendChild(el('h3', '', pel.judul));
+      teks.appendChild(el('p', 'bb-meta', 'Video ' + pel.durasi + ' · ' + pel.bagian.length + ' bagian · ' + jml + ' soal'));
+      isi.appendChild(teks); isi.appendChild(el('span', 'bb-panah', '›'));
+      b.appendChild(img); b.appendChild(isi);
+      b.addEventListener('click', function () { bukaPelajaran(pel); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
+
+  function init(nama) {
+    $('bbSapa').textContent = nama ? 'Halo, ' + nama + '! Ayo belajar hari ini.' : 'Ayo belajar hari ini.';
+    isiBeranda();
     [].forEach.call(document.querySelectorAll('[data-ke="beranda"]'), function (b) { b.addEventListener('click', function () { hentikanVideo(); tampil('beranda'); }); });
     $('btnKuis').addEventListener('click', mulaiKuis);
     $('btnLanjut').addEventListener('click', lanjut);
     $('btnKeluar').addEventListener('click', function () { if (confirm('Keluar dari kuis? Jawabanmu belum tersimpan.')) tampil('beranda'); });
     $('btnUlang').addEventListener('click', mulaiKuis);
     $('btnTonton').addEventListener('click', function () { pasangVideo(); tampil('materi'); });
+    $('btnLain').addEventListener('click', function () { tampil('beranda'); });
     tampil('beranda');
   }
   window.MTO_BIMBEL = { init: init };

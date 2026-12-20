@@ -86,3 +86,18 @@ body.sw-terbuka .bb-top { -webkit-backdrop-filter: none; backdrop-filter: none; 
 .bb-salah .x { color: var(--bb-merah); } .bb-salah .v { color: var(--bb-hijau); font-weight: 600; }
 
 @media (min-width: 640px) { .bb-judul { font-size: 48px; } .bb-judul-s { font-size: 34px; } .bb-soal { font-size: 28px; } .bb-wrap { padding-top: 40px; } }
+
+/* Daftar pelajaran di beranda */
+.bb-cara { margin-bottom: 8px; }
+.bb-cara .bb-langkah { margin: 0; }
+.bb-cara .bb-langkah li:last-child { border-bottom: 0; padding-bottom: 0; }
+.bb-seksi { margin: 28px 4px 12px; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.bb-pel { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.bb-pel button { display: block; width: 100%; padding: 0; border: 0; text-align: left; color: inherit; background: var(--bb-card); border-radius: 24px; overflow: hidden; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 30px rgba(0,0,0,.06); transition: transform .15s; font: inherit; }
+.bb-pel button:active { transform: scale(.985); }
+.bb-pel button:focus-visible { outline: 3px solid #BE966A; outline-offset: 2px; }
+.bb-pel .bb-isi { display: flex; align-items: center; gap: 12px; padding: 18px 20px 20px; }
+.bb-pel .bb-teks { flex: 1; min-width: 0; }
+.bb-pel h3 { margin: 0; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
+.bb-pel .bb-meta { margin: 6px 0 0; font-size: 14px; }
+.bb-pel .bb-panah { flex: 0 0 auto; font-size: 28px; line-height: 1; color: #C7C7CC; }
