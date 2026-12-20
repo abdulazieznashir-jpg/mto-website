@@ -4320,6 +4320,15 @@
       add('Periode','periode_label','text',x.periode_label);
       add('Tanggal halaqah','tanggal_halaqah','date',x.tanggal_halaqah);
       add('Link grup','link_grup','url',x.link_grup);
+      function keLokal(v){if(!v)return '';var t=new Date(v);if(isNaN(t))return '';var p=function(n){return String(n).padStart(2,'0');};return t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())+'T'+p(t.getHours())+':'+p(t.getMinutes());}
+      add('Tanggal pendaftaran','dibuat_at','datetime-local',keLokal(x.dibuat_at));
+      add('Bukti pembayaran (waktu)','bukti_at','datetime-local',keLokal(x.bukti_at));
+      add('Tanggal closing','diterima_at','datetime-local',keLokal(x.diterima_at));
+      add('Lunas (waktu)','lunas_at','datetime-local',keLokal(x.lunas_at));
+      var opsDm=[['','Belum ada PIC']].concat(DAFTAR_PIC.map(function(e){return [e,NAMA_DM_LENGKAP[e]||e];}));
+      if(x.dealmaker_email&&!DAFTAR_PIC.some(function(e){return e===String(x.dealmaker_email).toLowerCase();}))opsDm.push([x.dealmaker_email,x.dealmaker_email]);
+      add('PIC Deal Maker','dealmaker_email','select',x.dealmaker_email||'',opsDm);
+      add('Sumber data','sumber','select',x.sumber||'',[['','—'],['daftar','Daftar lewat website'],['admin','Diinput admin']]);
       add('Catatan','ringkasan','textarea',x.ringkasan);
       form.appendChild(grid);
       if(sorot){
@@ -4353,7 +4362,7 @@
         setTimeout(function(){if(pertama){pertama.scrollIntoView({block:'center'});try{pertama.focus({preventScroll:true});}catch(e){}}},60);
       }
       pasangTotalOtomatis(form,x);
-      ['nama','email','wa','program','kelas','jenis_kelamin','tanggal_lahir','peserta','durasi','total','jam_diminta','bank_pembayaran'].forEach(function(n){var input=form.querySelector('[name="'+n+'"]');if(input)input.required=true;});
+      ['nama','email','wa','program','kelas','jenis_kelamin','tanggal_lahir','peserta','durasi','total','jam_diminta','bank_pembayaran','diterima_at'].forEach(function(n){var input=form.querySelector('[name="'+n+'"]');if(input)input.required=true;});
       var status=document.createElement('p');status.className='bd-detail-status';status.setAttribute('role','status');form.appendChild(status);
       var foot=document.createElement('div');foot.className='bd-edit-footer';
       var cancel=document.createElement('button');cancel.type='button';cancel.className='bd-detail-close';cancel.textContent='Batal';cancel.addEventListener('click',function(){dlg.close();dlg.remove();});
@@ -4361,7 +4370,8 @@
       form.addEventListener('submit',function(e){
         e.preventDefault();if(!form.reportValidity())return;
         var f=new FormData(form),payload={};
-        ['nama','email','wa','program','kelas','jenis_kelamin','tanggal_lahir','peserta','durasi','kota','hari_diminta','jam_diminta','total','tipe_pendaftar','bank_pembayaran','pengampu_nama','gelombang','periode_label','tanggal_halaqah','link_grup','ringkasan'].forEach(function(k){payload[k]=f.get(k)||null;});
+        ['nama','email','wa','program','kelas','jenis_kelamin','tanggal_lahir','peserta','durasi','kota','hari_diminta','jam_diminta','total','tipe_pendaftar','bank_pembayaran','pengampu_nama','gelombang','periode_label','tanggal_halaqah','link_grup','ringkasan','dealmaker_email','sumber'].forEach(function(k){payload[k]=f.get(k)||null;});
+        ['dibuat_at','bukti_at','diterima_at','lunas_at'].forEach(function(k){var v=f.get(k);var t=v?new Date(v):null;payload[k]=(t&&!isNaN(t))?t.toISOString():null;});
         save.disabled=true;status.textContent='Menyimpan…';
         sb.rpc('admin_update_after_sales',{p_id:Number(x.id),p_data:payload}).then(function(z){
           if(z.error){save.disabled=false;status.textContent=z.error.message||'Gagal menyimpan perubahan.';return;}
@@ -5196,9 +5206,9 @@
   }
   function hqvKelasPaket(k) { return ['platinum', 'gold', 'silver'].indexOf(k) >= 0 ? k : 'lain'; }
   function hqvSisaPersen(d) {
-    var total = Number(d.durasi || 0) * 30;
+    var total = (Number(d.durasi || 0) + hqvTambahDu(d)) * 30;
     if (!total || d.sisa_hari === null || d.sisa_hari === undefined) return 0;
-    return Math.max(0, Math.min(100, Math.round((Number(d.sisa_hari) / total) * 100)));
+    return Math.max(0, Math.min(100, Math.round((hqvSisa(d) / total) * 100)));
   }
   /* ---- Murid: fokus ke masa belajar dan ajakan daftar ulang ---- */
   var SISA_BUCKET = [
@@ -5208,7 +5218,8 @@
     { k: '30', label: '15–30 hari', cek: function (n) { return n >= 15 && n <= 30; } },
     { k: 'lama', label: 'Lebih dari 30 hari', cek: function (n) { return n > 30; } }
   ];
-  function hqvSisa(d) { return d.sisa_hari === null || d.sisa_hari === undefined ? null : Number(d.sisa_hari); }
+  function hqvTambahDu(d) { return (d.du_status === 'sudah' && Number(d.du_durasi) > 0) ? Number(d.du_durasi) : 0; }
+  function hqvSisa(d) { return d.sisa_hari === null || d.sisa_hari === undefined ? null : Number(d.sisa_hari) + hqvTambahDu(d) * 30; }
   /* Satu murid masuk tepat satu kelompok: sudah/menunggu (sudah ditangani), perlu (habis atau <= 30 hari, belum daftar ulang), lama */
   function hqvKelompok(d) {
     if (d.du_status === 'sudah') return 'sudah';
@@ -5277,7 +5288,7 @@
     art.appendChild(isi);
     var jadwal = pkEl('div', 'hqv-murid-jadwal');
     var warna = hqvWarna(d);
-    var durasi = pkEl('div', 'hqv-durasi' + (warna === 'merah' ? ' d-merah' : (warna === 'jingga' ? ' d-jingga' : '')), d.durasi + ' bulan · ' + hqvTeksSisa(d));
+    var durasi = pkEl('div', 'hqv-durasi' + (warna === 'merah' ? ' d-merah' : (warna === 'jingga' ? ' d-jingga' : '')), (Number(d.durasi) + hqvTambahDu(d)) + ' bulan' + (hqvTambahDu(d) ? ' (termasuk daftar ulang)' : '') + ' · ' + hqvTeksSisa(d));
     var bar = pkEl('div', 'hqv-bar b-' + warna);
     bar.setAttribute('aria-hidden', 'true');
     var isiBar = document.createElement('i');
