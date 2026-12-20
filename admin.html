@@ -656,6 +656,7 @@
   .hqv-aksi-btn { border: 0; border-radius: 12px; padding: 9px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; display: block; min-height: 38px; box-sizing: border-box; line-height: 20px; }
   .hqv-aksi-utama { background: #1D1D1F; color: #fff; }
   .hqv-aksi-wa { background: #E3F5EA; color: #11683A; }
+  .hqv-aksi-detail { background: #F5F1E8; color: #1D1D1F; }
   .hqv-aksi-mati { background: #F0F0F3; color: #8E8E93; cursor: default; }
   .hqv-aksi-btn:disabled { opacity: .6; cursor: wait; }
   .hqv-du-lencana { display: inline-block; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; text-align: center; }
@@ -5310,6 +5311,11 @@
         aksi.appendChild(pkEl('span', 'hqv-aksi-btn hqv-aksi-mati', 'WA belum ada'));
       }
     }
+    var det = pkEl('button', 'hqv-aksi-btn hqv-aksi-detail', 'Detail');
+    det.type = 'button';
+    det.setAttribute('aria-label', 'Lihat detail ' + rapikanNama(d.nama));
+    det.addEventListener('click', function () { bukaDetailAfterSales({ id: d.id }, det); });
+    aksi.appendChild(det);
     art.appendChild(aksi);
     return art;
   }
