@@ -190,6 +190,9 @@
   .dm-tahap-wrap { display: flex; gap: 6px; flex-wrap: wrap; }
   .dm-tahap { font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 999px; background: #EFEFF1; color: #4A4A50; border: 0; }
   .dm-tahap-belum { background: #F1F1F3; color: #55555C; border-color: #DCDCE0; }
+  .dm-niat { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+  .dm-niat-daftar { background: #E6F4EA; color: #137333; border-color: #B7DFC1; }
+  .dm-niat-konsultasi { background: #FFF4D6; color: #8A5A00; border-color: #F2D98A; }
   .dm-tahap-ok { background: #8B5A2B; color: #FFFFFF; }
   .dm-tahap-closing { background: #E4F3E8; color: #1E7A3C; border-color: #BFE3C9; }
   /* Deal Maker v2: sesuai mockup (HP dan PC) */
@@ -8853,6 +8856,10 @@
     teks.appendChild(sel('span', [l.kelas, l.harga ? 'Rp ' + Number(l.harga).toLocaleString('id-ID') : ''].filter(Boolean).join(' · ')));
     baris.appendChild(teks);
     baris.appendChild(pkEl('span', 'dm-tahap ' + badgeKelas(l.badge), badgeTeks(l)));
+    /* Pilihan tombol di halaman /chatadmin: "Mau daftar" atau "Konsultasi" (kosong untuk kontak lama) */
+    if (l.niat === 'daftar' || l.niat === 'konsultasi') {
+      baris.appendChild(pkEl('span', 'dm-niat dm-niat-' + l.niat, l.niat === 'daftar' ? 'Mau daftar' : 'Konsultasi'));
+    }
     baris.appendChild(buatTombolDetailLead(l));
     /* Semua aksi kartu dalam satu baris yang simetris: sama tinggi, sama lebar */
     var aksi = document.createElement('div');
