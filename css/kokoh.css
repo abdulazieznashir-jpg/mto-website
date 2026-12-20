@@ -1,0 +1,10 @@
+/* Penjaga tata letak: halaman tidak boleh bisa digeser ke kiri/kanan di HP. */
+html { max-width: 100%; overflow-x: hidden; overscroll-behavior-x: none; }
+body { max-width: 100%; overflow-x: clip; }
+dialog { max-width: calc(100vw - 16px); box-sizing: border-box; }
+.bd-detail-box { overflow-x: hidden; }
+.bd-detail-box *, .du-box * { min-width: 0; }
+.du-aksi > * { min-width: 0; }
+.du-tombol { white-space: normal; text-align: center; }
+.low-card { grid-template-columns: 48px minmax(0, 1fr); }
+img, video, svg, canvas { max-width: 100%; }
