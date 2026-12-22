@@ -1128,6 +1128,13 @@
   .ob-stepper button { width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; font-size: 26px; line-height: 1; color: var(--ob-accent-ink); cursor: pointer; }
   .ob-stepper button:active { background: var(--ob-fill); }
   .ob-stepper button:disabled { color: #C7C7CC; cursor: default; }
+  .ob-kembali { align-self: center; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: var(--ob-accent-ink); padding: 8px 12px; min-height: 40px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .ob-kembali[hidden] { display: none; }
+  @media (max-width: 520px) {
+    .ob-seg { flex-wrap: wrap; overflow-x: visible; }
+    .ob-seg button { flex: 1 1 30%; }
+    .ob-stepper-isi b { font-size: 15px; }
+  }
   .ob-stepper-isi { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; text-align: center; }
   .ob-stepper-isi b { font-size: 16px; font-weight: 600; color: var(--ob-ink); }
   .ob-stepper-isi small { font-size: 13px; color: var(--ob-ink2); }
@@ -2075,6 +2082,7 @@
             <button type="button" data-p="hari" aria-selected="false">Hari ini</button>
             <button type="button" data-p="7" aria-selected="false">7 hari</button>
             <button type="button" data-p="30" aria-selected="false">30 hari</button>
+            <button type="button" data-p="90" aria-selected="false">90 hari</button>
             <button type="button" data-p="kustom" aria-selected="false">Tanggal</button>
           </div>
           <div class="ob-stepper" id="obStepper">
@@ -2082,6 +2090,7 @@
             <div class="ob-stepper-isi"><b id="obStepperTeks">—</b><small id="obStepperSub"></small></div>
             <button type="button" id="obSesudah" aria-label="Siklus berikutnya">›</button>
           </div>
+          <button type="button" class="ob-kembali" id="obKembali" hidden>Kembali ke hari ini</button>
           <div class="ob-kustom" id="obKustom" hidden>
             <label>Dari<input type="date" id="obDari"></label>
             <label>Sampai<input type="date" id="obSampai"></label>
@@ -7152,12 +7161,24 @@
   function obSelisih(a, b) { return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000); }
   function obSiklusMulai(ref, geser) { return obIso(new Date(Date.UTC(+ref.slice(0, 4), +ref.slice(5, 7) - 1 + geser, +ref.slice(8, 10)))); }
   function obRentangIso(a, b) { return obTgl(a) + ' – ' + obTgl(b) + ' ' + String(b).slice(0, 4); }
+  function obBatasGeser(n) { return Math.floor(730 / n); }
+  function obNamaHari(iso) {
+    var d = new Date(iso + 'T12:00:00+07:00');
+    return ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][new Date(d.getTime() + 7 * 3600000).getUTCDay()] + ', ' + obTgl(iso) + ' ' + iso.slice(0, 4);
+  }
   function obRencanaP() {
     var h = OB_DATA.hari_ini, cur = OB_DATA.siklus.mulai, r = { mode: OB_P.mode };
-    if (OB_P.mode === 'hari') { r.mulai = r.akhir = h; r.bMulai = r.bAkhir = obHari(h, -1); r.kata = 'kemarin'; r.judul = 'Omset hari ini'; r.lb = ['Hari ini', 'Kemarin']; }
-    else if (OB_P.mode === '7' || OB_P.mode === '30') {
-      var n = +OB_P.mode; r.mulai = obHari(h, -(n - 1)); r.akhir = h; r.bMulai = obHari(h, -(2 * n - 1)); r.bAkhir = obHari(h, -n);
-      r.kata = n + ' hari sebelumnya'; r.judul = 'Omset ' + n + ' hari terakhir'; r.lb = [n + ' hari terakhir', n + ' hari sebelumnya'];
+    if (OB_P.mode === 'hari' || OB_P.mode === '7' || OB_P.mode === '30' || OB_P.mode === '90') {
+      /* Hari / 7 / 30 / 90 hari: bisa digeser mundur dengan tombol ‹ › (gh = jumlah langkah mundur, 0 = sampai hari ini) */
+      var n = OB_P.mode === 'hari' ? 1 : +OB_P.mode, gh = Math.max(-obBatasGeser(n), Math.min(0, OB_P.gh | 0)), ujung = obHari(h, gh * n);
+      r.gh = gh; r.n = n; r.mulai = obHari(ujung, -(n - 1)); r.akhir = ujung; r.bMulai = obHari(ujung, -(2 * n - 1)); r.bAkhir = obHari(ujung, -n);
+      if (n === 1) {
+        r.kata = gh === 0 ? 'kemarin' : 'hari sebelumnya'; r.judul = gh === 0 ? 'Omset hari ini' : 'Omset ' + obNamaHari(ujung);
+        r.lb = gh === 0 ? ['Hari ini', 'Kemarin'] : [obTgl(ujung), obTgl(r.bAkhir)];
+      } else {
+        r.kata = n + ' hari sebelumnya'; r.judul = gh === 0 ? 'Omset ' + n + ' hari terakhir' : 'Omset ' + n + ' hari';
+        r.lb = [gh === 0 ? n + ' hari terakhir' : obRentangIso(r.mulai, r.akhir), n + ' hari sebelumnya'];
+      }
     } else if (OB_P.mode === 'kustom' && /^\d{4}-\d{2}-\d{2}$/.test(OB_P.dari) && /^\d{4}-\d{2}-\d{2}$/.test(OB_P.sampai) && OB_P.dari <= OB_P.sampai && obSelisih(OB_P.dari, OB_P.sampai) <= 366) {
       var L = obSelisih(OB_P.dari, OB_P.sampai) + 1; r.mulai = OB_P.dari; r.akhir = OB_P.sampai; r.bMulai = obHari(r.mulai, -L); r.bAkhir = obHari(r.mulai, -1);
       r.kata = 'periode sebelumnya dengan panjang sama'; r.judul = 'Omset periode terpilih'; r.lb = [obRentangIso(r.mulai, r.akhir), obRentangIso(r.bMulai, r.bAkhir)];
@@ -7175,12 +7196,24 @@
   function obTampilBarP(r) {
     document.querySelectorAll('#obSeg button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-p') === r.mode ? 'true' : 'false'); });
     var st = document.getElementById('obStepper'), ku = document.getElementById('obKustom');
-    st.hidden = r.mode !== 'siklus'; ku.hidden = OB_P.mode !== 'kustom';
+    st.hidden = r.mode === 'kustom' || OB_P.mode === 'kustom'; ku.hidden = OB_P.mode !== 'kustom';
+    var kb = document.getElementById('obKembali');
+    kb.hidden = true;
     if (r.mode === 'siklus') {
       obIsi('obStepperTeks', r.rentang);
       obIsi('obStepperSub', r.berjalan ? 'Siklus ini · hari ke-' + (obSelisih(r.mulai, OB_DATA.hari_ini) + 1) + ' dari ' + (obSelisih(r.mulai, r.akhir) + 1) : (r.geser === -1 ? 'Siklus lalu' : 'Siklus selesai'));
       document.getElementById('obSesudah').disabled = r.geser >= 0;
       document.getElementById('obSebelum').disabled = r.geser <= -24;
+      document.getElementById('obSebelum').setAttribute('aria-label', 'Siklus sebelumnya'); document.getElementById('obSesudah').setAttribute('aria-label', 'Siklus berikutnya');
+      if (r.geser < 0) { kb.textContent = 'Kembali ke siklus ini'; kb.hidden = false; }
+    } else if (r.gh !== undefined) {
+      var sat = r.n === 1 ? 'hari' : r.n + ' hari';
+      obIsi('obStepperTeks', r.n === 1 ? obNamaHari(r.mulai) : obRentangIso(r.mulai, r.akhir));
+      obIsi('obStepperSub', r.gh === 0 ? (r.n === 1 ? 'Hari ini' : r.n + ' hari terakhir · sampai hari ini') : (r.n === 1 ? (r.gh === -1 ? 'Kemarin' : (-r.gh) + ' hari lalu') : r.n + ' hari · berakhir ' + (-r.gh * r.n) + ' hari lalu'));
+      document.getElementById('obSesudah').disabled = r.gh >= 0;
+      document.getElementById('obSebelum').disabled = r.gh <= -obBatasGeser(r.n);
+      document.getElementById('obSebelum').setAttribute('aria-label', 'Mundur ' + sat); document.getElementById('obSesudah').setAttribute('aria-label', 'Maju ' + sat);
+      if (r.gh < 0) { kb.textContent = r.n === 1 ? 'Kembali ke hari ini' : 'Kembali ke ' + r.n + ' hari terakhir'; kb.hidden = false; }
     }
     if (OB_P.mode === 'kustom') {
       var di = document.getElementById('obDari'), sa = document.getElementById('obSampai');
@@ -7311,6 +7344,7 @@
     var banding = document.getElementById('obOmsetBanding');
     var naik = Number(ini.omset) > Number(bd.omset) && bd.omset, turun = Number(ini.omset) < Number(bd.omset);
     banding.textContent = (naik ? '↑ ' : (turun ? '↓ ' : '')) + obBanding(ini.omset, bd.omset, obRp, r.kata);
+    if (r.mode === 'hari' && r.gh === 0) banding.textContent += ' · hari ini baru berjalan sampai jam ' + new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).format(new Date()).replace(':', '.');
     banding.className = 'ob-hero-banding' + (naik ? ' naik' : (turun ? ' turun' : ''));
     obIsi('obOmsetBaru', obRpPenuh(ini.omset_baru)); obIsi('obClosingBaru', (ini.closing_baru || 0) + ' closing');
     obIsi('obOmsetDu', obRpPenuh(ini.omset_du)); obIsi('obClosingDu', ini.closing_du ? ini.closing_du + ' daftar ulang' : 'Belum ada yang tercatat');
@@ -7515,11 +7549,20 @@
     var seg = document.getElementById('obSeg'); if (!seg) return;
     seg.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-p]'); if (!b) return;
-      OB_P.mode = b.getAttribute('data-p'); if (OB_P.mode === 'siklus') OB_P.geser = 0;
+      OB_P.mode = b.getAttribute('data-p'); if (OB_P.mode === 'siklus') OB_P.geser = 0; OB_P.gh = 0;
       OB_BIAYA_BUKA = ''; obSimpanP(); muatPeriode();
     });
-    document.getElementById('obSebelum').addEventListener('click', function () { OB_P.mode = 'siklus'; OB_P.geser = Math.max(-24, (OB_P.geser | 0) - 1); OB_BIAYA_BUKA = ''; obSimpanP(); muatPeriode(); });
-    document.getElementById('obSesudah').addEventListener('click', function () { OB_P.mode = 'siklus'; OB_P.geser = Math.min(0, (OB_P.geser | 0) + 1); OB_BIAYA_BUKA = ''; obSimpanP(); muatPeriode(); });
+    function geser(arah) {
+      var m = OB_P.mode;
+      if (m === 'hari' || m === '7' || m === '30' || m === '90') {
+        var n = m === 'hari' ? 1 : +m;
+        OB_P.gh = Math.max(-obBatasGeser(n), Math.min(0, (OB_P.gh | 0) + arah));
+      } else { OB_P.mode = 'siklus'; OB_P.geser = Math.max(-24, Math.min(0, (OB_P.geser | 0) + arah)); }
+      OB_BIAYA_BUKA = ''; obSimpanP(); muatPeriode();
+    }
+    document.getElementById('obSebelum').addEventListener('click', function () { geser(-1); });
+    document.getElementById('obSesudah').addEventListener('click', function () { geser(1); });
+    document.getElementById('obKembali').addEventListener('click', function () { OB_P.gh = 0; OB_P.geser = 0; OB_BIAYA_BUKA = ''; obSimpanP(); muatPeriode(); });
     document.getElementById('obTerapkan').addEventListener('click', function () {
       var a = document.getElementById('obDari').value, z = document.getElementById('obSampai').value, ps = document.getElementById('obKustomPesan');
       if (!a || !z) { ps.textContent = 'Isi tanggal mulai dan tanggal akhir.'; return; }
