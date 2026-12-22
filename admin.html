@@ -1133,7 +1133,7 @@
   @media (max-width: 520px) {
     .ob-seg { flex-wrap: wrap; overflow-x: visible; }
     .ob-seg button { flex: 1 1 30%; }
-    .ob-stepper-isi b { font-size: 15px; }
+    .ob-stepper .ob-stepper-isi b { font-size: 15px; }
   }
   .ob-stepper-isi { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; text-align: center; }
   .ob-stepper-isi b { font-size: 16px; font-weight: 600; color: var(--ob-ink); }
@@ -7205,7 +7205,7 @@
       document.getElementById('obSesudah').disabled = r.geser >= 0;
       document.getElementById('obSebelum').disabled = r.geser <= -24;
       document.getElementById('obSebelum').setAttribute('aria-label', 'Siklus sebelumnya'); document.getElementById('obSesudah').setAttribute('aria-label', 'Siklus berikutnya');
-      if (r.geser < 0) { kb.textContent = 'Kembali ke siklus ini'; kb.hidden = false; }
+      if (r.geser < 0 && OB_P.mode !== 'kustom') { kb.textContent = 'Kembali ke siklus ini'; kb.hidden = false; }
     } else if (r.gh !== undefined) {
       var sat = r.n === 1 ? 'hari' : r.n + ' hari';
       obIsi('obStepperTeks', r.n === 1 ? obNamaHari(r.mulai) : obRentangIso(r.mulai, r.akhir));
@@ -7344,7 +7344,7 @@
     var banding = document.getElementById('obOmsetBanding');
     var naik = Number(ini.omset) > Number(bd.omset) && bd.omset, turun = Number(ini.omset) < Number(bd.omset);
     banding.textContent = (naik ? '↑ ' : (turun ? '↓ ' : '')) + obBanding(ini.omset, bd.omset, obRp, r.kata);
-    if (r.mode === 'hari' && r.gh === 0) banding.textContent += ' · hari ini baru berjalan sampai jam ' + new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).format(new Date()).replace(':', '.');
+    if (r.mode === 'hari' && r.gh === 0) banding.textContent += (banding.textContent ? ' · hari' : 'Hari') + ' ini baru berjalan sampai jam ' + new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).format(new Date()).replace(':', '.');
     banding.className = 'ob-hero-banding' + (naik ? ' naik' : (turun ? ' turun' : ''));
     obIsi('obOmsetBaru', obRpPenuh(ini.omset_baru)); obIsi('obClosingBaru', (ini.closing_baru || 0) + ' closing');
     obIsi('obOmsetDu', obRpPenuh(ini.omset_du)); obIsi('obClosingDu', ini.closing_du ? ini.closing_du + ' daftar ulang' : 'Belum ada yang tercatat');
