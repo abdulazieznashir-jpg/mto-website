@@ -7376,7 +7376,7 @@
     renderBiaya(p, r);
     /* penjualan */
     obIsi('obJudulJual', 'Penjualan ' + (r.siklus ? (r.berjalan ? 'siklus ini' : 'siklus terpilih') : r.judul.replace('Omset ', '')));
-    obIsi('obStLead', cr.lead || 0); obIsi('obStLeadBanding', cr.lead_banding ? 'pembanding: ' + cr.lead_banding : '');
+    obIsi('obStLead', cr.lead || 0); obIsi('obStLeadBanding', cr.lead_banding ? (r.rata ? 'rata-rata 7 hari sebelumnya: ' : 'pembanding: ') + String(cr.lead_banding).replace('.', ',') : '');
     obIsi('obStClosing', cr.closing_baru || 0); obIsi('obStClosingBanding', 'omset baru ' + obRp(ini.omset_baru));
     obIsi('obStKonv', cr.lead ? Math.round((cr.closing_baru || 0) / cr.lead * 100) + '%' : '—');
     var db = document.getElementById('obDm'); db.textContent = '';
