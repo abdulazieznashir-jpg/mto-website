@@ -12,21 +12,25 @@
   var AMBANG = 70, MAKS = 120;
   var css = document.createElement('style');
   css.textContent =
-    '#mtoTarik{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);z-index:2147483000;width:40px;height:40px;margin-left:-20px;border-radius:50%;' +
-    'background:rgba(255,255,255,.96);color:#1D1D1F;border:1px solid rgba(0,0,0,.08);box-shadow:0 2px 10px rgba(0,0,0,.18);' +
-    'display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transform:translateY(-70px)}' +
+    '#mtoTarik{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);z-index:2147483000;height:40px;padding:0 16px 0 12px;border-radius:999px;' +
+    'background:rgba(255,255,255,.97);color:#1D1D1F;border:1px solid rgba(0,0,0,.08);box-shadow:0 4px 16px rgba(0,0,0,.2);' +
+    'display:flex;align-items:center;gap:8px;white-space:nowrap;font:600 14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;' +
+    'opacity:0;pointer-events:none;transform:translate(-50%,-70px)}' +
+    '#mtoTarik svg{flex:0 0 auto}' +
     '#mtoTarik.siap{color:#8A6A12}' +
     '#mtoTarik.muter svg{animation:mtoMuter .8s linear infinite}' +
-    '#mtoTarik.kembali{transition:transform .2s ease,opacity .2s ease}' +
+    '#mtoTarik.kembali{transition:transform .25s ease,opacity .25s ease}' +
+    'body.mtoMuat{transition:opacity .35s ease;opacity:.55}' +
     '@keyframes mtoMuter{to{transform:rotate(360deg)}}' +
     '@media print{#mtoTarik{display:none}}';
   document.head.appendChild(css);
 
   var ind = document.createElement('div');
   ind.id = 'mtoTarik'; ind.setAttribute('aria-hidden', 'true');
-  ind.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
-  document.body.appendChild(ind);
-  var ikon = ind.firstChild;
+  ind.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span></span>';
+  document.documentElement.appendChild(ind);   /* di luar <body> supaya tidak ikut memudar */
+  var ikon = ind.firstChild, label = ind.lastChild;
+  label.textContent = 'Tarik untuk menyegarkan';
 
   var y0 = 0, x0 = 0, tarik = false, jarak = 0, sibuk = false, aktif = false;
 
@@ -59,16 +63,17 @@
   }
 
   function gambar(d) {
-    var t = Math.min(d, MAKS);
+    var t = Math.min(d, MAKS), siap = d >= AMBANG;
     ind.style.opacity = String(Math.min(1, t / 40));
-    ind.style.transform = 'translateY(' + (t - 70 + 10) + 'px)';
+    ind.style.transform = 'translate(-50%,' + (t - 70 + 10) + 'px)';
     ikon.style.transform = 'rotate(' + Math.round(t * 3) + 'deg)';
-    ind.classList.toggle('siap', d >= AMBANG);
+    ind.classList.toggle('siap', siap);
+    label.textContent = siap ? 'Lepas untuk menyegarkan' : 'Tarik untuk menyegarkan';
   }
   function tutup() {
     ind.classList.add('kembali');
-    ind.style.opacity = '0'; ind.style.transform = 'translateY(-70px)';
-    setTimeout(function () { ind.classList.remove('kembali'); ikon.style.transform = ''; }, 220);
+    ind.style.opacity = '0'; ind.style.transform = 'translate(-50%,-70px)';
+    setTimeout(function () { ind.classList.remove('kembali'); ikon.style.transform = ''; label.textContent = 'Tarik untuk menyegarkan'; }, 260);
   }
 
   document.addEventListener('touchstart', function (e) {
@@ -101,14 +106,16 @@
     aktif = false; tarik = false;
     if (cukup) {
       sibuk = true;
-      ind.classList.add('kembali', 'muter');
-      ind.style.opacity = '1'; ind.style.transform = 'translateY(' + (AMBANG - 60) + 'px)';
-      setTimeout(function () { window.location.reload(); }, 250);
+      ind.classList.add('kembali', 'muter'); ind.classList.remove('siap');
+      ikon.style.transform = ''; label.textContent = 'Menyegarkan\u2026';
+      ind.style.opacity = '1'; ind.style.transform = 'translate(-50%,' + (AMBANG - 60) + 'px)';
+      if (document.body) document.body.classList.add('mtoMuat');
+      setTimeout(function () { window.location.reload(); }, 900);   /* cukup lama agar terlihat */
     } else if (jarak > 0) { tutup(); }
     jarak = 0;
   }
   /* Halaman dipulihkan dari cache (tombol kembali / aplikasi dibuka lagi): pastikan indikator tidak tertinggal dan tarik aktif lagi */
-  window.addEventListener('pageshow', function (e) { if (e.persisted) { sibuk = false; ind.classList.remove('muter', 'kembali'); ind.style.opacity = '0'; ind.style.transform = 'translateY(-70px)'; } });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { sibuk = false; ind.classList.remove('muter', 'kembali'); ind.style.opacity = '0'; ind.style.transform = 'translate(-50%,-70px)'; label.textContent = 'Tarik untuk menyegarkan'; if (document.body) document.body.classList.remove('mtoMuat'); } });
   document.addEventListener('touchend', selesai, { passive: true });
   document.addEventListener('touchcancel', function () { if (tarik) { tarik = false; aktif = false; jarak = 0; tutup(); } }, { passive: true });
 
