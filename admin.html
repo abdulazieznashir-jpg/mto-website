@@ -5289,6 +5289,33 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   }
   var KELAS_NAMA = { silver: 'Silver', gold: 'Gold', platinum: 'Platinum' };
   var HQV_CACHE = {};
+  /* Murid periode sebelumnya yang masa belajarnya sudah lewat dan masih perlu diajak: ikut tampil di periode berjalan */
+  var HQV_BAWAAN = {};
+  function hqvPeriodeJalan(p) { return HQ_PERIODE.some(function (x) { return x.periode === p && x.status === 'jalan'; }); }
+  function hqvMuatBawaan(p) {
+    var x = nomorPeriode(p);
+    if (!x || !hqvPeriodeJalan(p)) { HQV_BAWAAN[p] = []; return Promise.resolve(); }
+    var lalu = [x - 1, x - 2, x - 3].map(function (n) { return hqvMuatMurid('P' + n).catch(function () { return null; }); });
+    return Promise.all([hqvMuatMurid(p)].concat(lalu)).then(function (h) {
+      // id = baris pendaftaran, bukan orang; kenali orang dari nama + 9 angka akhir WA (keluarga bisa berbagi WA)
+      var orang = function (d) {
+        var wa = String(d.wa || '').replace(/\D/g, '').slice(-9);
+        return wa ? String(d.nama || '').replace(/\s+/g, ' ').trim().toLowerCase() + '|' + wa : 'id' + d.id;
+      };
+      var ada = {};
+      h[0].forEach(function (d) { ada[orang(d)] = true; });
+      var hasil = [];
+      h.slice(1).forEach(function (daftar) {
+        (daftar || []).forEach(function (d) {
+          if (ada[orang(d)] || !(Number(d.akhir_n) < x) || hqvKelompok(d) !== 'perlu') return;
+          ada[orang(d)] = true;
+          hasil.push(d);
+        });
+      });
+      HQV_BAWAAN[p] = hasil;
+      HQV_BAWAAN[p].gagal = h.slice(1).indexOf(null) >= 0;
+    });
+  }
   var HQV = { tab: 'murid', paket: 'semua', cari: '', gel: '', du: 'perlu', sisa: 'semua', urut: 'sisa_asc' };
   function nomorPeriode(p) { return parseInt(String(p || '').replace(/\D/g, ''), 10) || 0; }
   function hqvMuatMurid(periode) {
@@ -5391,7 +5418,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     atas.appendChild(pkEl('span', 'hqv-murid-nama', rapikanNama(d.nama)));
     atas.appendChild(pkEl('span', 'hqv-paket hqv-paket-' + hqvKelasPaket(d.kelas), KELAS_NAMA[d.kelas] || d.kelas || '—'));
     isi.appendChild(atas);
-    isi.appendChild(pkEl('span', 'hqv-murid-guru', d.guru || 'Belum ada ustadz'));
+    var dariLalu = Number(d.akhir_n) && Number(d.akhir_n) < nomorPeriode(HQ_PILIH) && hqvPeriodeJalan(HQ_PILIH);
+    isi.appendChild(pkEl('span', 'hqv-murid-guru', (d.guru || 'Belum ada ustadz') + (dariLalu ? ' · dari ' + d.periode_akhir : '')));
     art.appendChild(isi);
     var jadwal = pkEl('div', 'hqv-murid-jadwal');
     var warna = hqvWarna(d);
@@ -5459,6 +5487,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     var info = document.getElementById('hqMuridAktifInfo');
     var baris = HQV_CACHE[HQ_PILIH];
     if (!wadah || !info || !baris) return;
+    baris = baris.concat(HQV_BAWAAN[HQ_PILIH] || []);
     var cari = function (d) { return !HQV.cari || (String(d.nama || '') + ' ' + String(d.guru || '')).toLowerCase().indexOf(HQV.cari) >= 0; };
     var dasar = baris.filter(function (d) {
       if (HQV.gel && d.gelombang !== HQV.gel) return false;
@@ -5533,7 +5562,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     }
     wadah.textContent = '';
     var label = HQV.cari ? 'hasil pencarian (semua kelompok)' : ((DU_SEG.filter(function (o) { return o.k === HQV.du; })[0] || {}).label || '');
-    info.textContent = HQ_PILIH + (HQV.gel ? ' · ' + namaGelombang(HQV.gel) : '') + ' · ' + label.toLowerCase() + ': ' + hasil.length + ' murid' + (dasar.length !== hasil.length ? ' dari ' + dasar.length : '');
+    info.textContent = HQ_PILIH + (HQV.gel ? ' · ' + namaGelombang(HQV.gel) : '') + ' · ' + label.toLowerCase() + ': ' + hasil.length + ' murid' + (dasar.length !== hasil.length ? ' dari ' + dasar.length : '')
+      + ((HQV_BAWAAN[HQ_PILIH] || {}).gagal ? ' · murid periode lalu belum termuat semua' : '');
     var kartuDu = document.getElementById('hqvDuRingkas');
     if (kartuDu) {
       var tot = hit.semua || 0, sudahN = hit.sudah + hit.menunggu;
@@ -5552,7 +5582,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     }
     hasil.forEach(function (d) { wadah.appendChild(hqvBuatBaris(d)); });
   }
-  window.MTO_HQV_SEGAR = function () { HQV_CACHE = {}; hqvTampilkanMurid(); };
+  window.MTO_HQV_SEGAR = function () { HQV_CACHE = {}; HQV_BAWAAN = {}; hqvTampilkanMurid(); };
   function hqvTampilkanMurid() {
     var p = HQ_PILIH;
     var wadah = document.getElementById('hqMuridAktifDaftar');
@@ -5562,7 +5592,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       wadah.textContent = '';
       info.textContent = 'Memuat daftar murid…';
     }
-    hqvMuatMurid(p).then(function () {
+    hqvMuatMurid(p).then(function () { return hqvMuatBawaan(p); }).then(function () {
       if (HQ_PILIH !== p) return;
       var angka = document.getElementById('hqvMuridAktif');
       if (angka) angka.textContent = String(HQV_CACHE[p].length);
