@@ -1128,6 +1128,9 @@
   .ob-stepper button { width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; font-size: 26px; line-height: 1; color: var(--ob-accent-ink); cursor: pointer; }
   .ob-stepper button:active { background: var(--ob-fill); }
   .ob-stepper button:disabled { color: #C7C7CC; cursor: default; }
+  .ob-diperbarui { margin: -6px 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; color: var(--ob-ink2); }
+  .ob-diperbarui button { border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--ob-accent-ink); min-height: 36px; padding: 0 8px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .ob-diperbarui button:disabled { color: #C7C7CC; cursor: default; text-decoration: none; }
   .ob-kembali { align-self: center; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: var(--ob-accent-ink); padding: 8px 12px; min-height: 40px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .ob-kembali[hidden] { display: none; }
   @media (max-width: 520px) {
@@ -2075,6 +2078,7 @@
       <div class="adm-dash-wrap bd-wrap ob-beranda ob-muat" id="obBeranda">
         <h1 class="adm-dash-judul">Beranda</h1>
         <p class="adm-dash-sub" id="obSub">Pantauan usaha bulan ini</p>
+        <p class="ob-diperbarui"><span id="obDiperbarui" aria-live="polite"></span><button type="button" id="obMuatUlang">Muat ulang</button></p>
         <p class="ob-gagal" id="obGagal" hidden>Data beranda belum bisa dimuat. Coba muat ulang halaman.</p>
         <div class="ob-periode" id="obPeriode">
           <div class="ob-seg" id="obSeg" role="group" aria-label="Pilih periode">
@@ -7172,9 +7176,10 @@
       /* Hari / 7 / 30 / 90 hari: bisa digeser mundur dengan tombol ‹ › (gh = jumlah langkah mundur, 0 = sampai hari ini) */
       var n = OB_P.mode === 'hari' ? 1 : +OB_P.mode, gh = Math.max(-obBatasGeser(n), Math.min(0, OB_P.gh | 0)), ujung = obHari(h, gh * n);
       r.gh = gh; r.n = n; r.mulai = obHari(ujung, -(n - 1)); r.akhir = ujung; r.bMulai = obHari(ujung, -(2 * n - 1)); r.bAkhir = obHari(ujung, -n);
+      if (n === 1) { r.bMulai = obHari(ujung, -7); r.bAkhir = obHari(ujung, -1); r.rata = 7; } /* satu hari dibanding rata-rata 7 hari sebelumnya, bukan satu hari penuh kemarin */
       if (n === 1) {
-        r.kata = gh === 0 ? 'kemarin' : 'hari sebelumnya'; r.judul = gh === 0 ? 'Omset hari ini' : 'Omset ' + obNamaHari(ujung);
-        r.lb = gh === 0 ? ['Hari ini', 'Kemarin'] : [obTgl(ujung), obTgl(r.bAkhir)];
+        r.kata = 'rata-rata 7 hari sebelumnya'; r.judul = gh === 0 ? 'Omset hari ini' : 'Omset ' + obNamaHari(ujung);
+        r.lb = [gh === 0 ? 'Hari ini' : obTgl(ujung), 'Rata-rata per hari, 7 hari sebelumnya'];
       } else {
         r.kata = n + ' hari sebelumnya'; r.judul = gh === 0 ? 'Omset ' + n + ' hari terakhir' : 'Omset ' + n + ' hari';
         r.lb = [gh === 0 ? n + ' hari terakhir' : obRentangIso(r.mulai, r.akhir), n + ' hari sebelumnya'];
@@ -7221,6 +7226,13 @@
       di.max = sa.max = OB_DATA.hari_ini;
     }
   }
+  var OB_DIPERBARUI = null;
+  function obTulisDiperbarui() {
+    var e = document.getElementById('obDiperbarui'); if (!e || !OB_DIPERBARUI) return;
+    var mnt = Math.floor((Date.now() - OB_DIPERBARUI.getTime()) / 60000);
+    e.textContent = 'Diperbarui jam ' + new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).format(OB_DIPERBARUI).replace(':', '.') + (mnt >= 1 ? ' (' + mnt + ' menit lalu)' : '');
+  }
+  setInterval(obTulisDiperbarui, 30000);
   function muatPeriode() {
     if (!OB_DATA || !OB_DATA.siklus) return;
     var r = OB_PRENCANA = obRencanaP(), tok = ++OB_PTOKEN, be = document.getElementById('obBeranda');
@@ -7233,6 +7245,7 @@
       be.classList.remove('ob-ganti');
       if (x.error || !x.data) { if (pesan) pesan.hidden = false; return; }
       OB_PDATA = x.data;
+      OB_DIPERBARUI = new Date(); obTulisDiperbarui();
       try { renderPeriode(x.data, r); } catch (e) { console.error('Periode gagal ditampilkan', e); if (pesan) pesan.hidden = false; }
     }, function () { if (tok === OB_PTOKEN) { be.classList.remove('ob-ganti'); if (pesan) pesan.hidden = false; } });
   }
@@ -7338,6 +7351,7 @@
   }
   function renderPeriode(p, r) {
     var u = p.uang || {}, ini = u.ini || {}, bd = u.banding || {}, cr = p.corong || {}, rg = p.rentang || {};
+    if (r.rata) { bd = { omset: Math.round((Number(bd.omset) || 0) / r.rata), closing: Math.round((Number(bd.closing) || 0) / r.rata * 10) / 10 }; cr = Object.assign({}, cr, { lead_banding: cr.lead_banding ? Math.round(cr.lead_banding / r.rata * 10) / 10 : cr.lead_banding }); }
     obIsi('obJudulHero', r.judul);
     obIsi('obSiklusRentang', r.siklus ? r.rentang + (r.berjalan ? ' · hari ke-' + rg.hari + ' dari ' + rg.hari_total + ' · sisa ' + (rg.hari_total - rg.hari) + ' hari' : '') : (r.mode === 'hari' ? obTgl(r.mulai) + ' ' + r.mulai.slice(0, 4) : obRentangIso(r.mulai, r.akhir)));
     obHitung(document.getElementById('obOmset'), Number(ini.omset) || 0, obTulisRp);
@@ -7352,7 +7366,7 @@
     ['obRincianBaru', 'obRincianDu'].forEach(function (id) { var pn = document.getElementById(id); if (pn) { pn.removeAttribute('data-kunci'); if (!pn.hidden) obMuatRincian(id === 'obRincianBaru' ? 'baru' : 'daftar_ulang', pn); } });
     renderRagu(p.du_ragu, r);
     var cat = [];
-    cat.push('Pembanding: ' + (r.lb ? r.lb[1] : '') + ' = ' + obRpPenuh(bd.omset) + ' dari ' + (bd.closing || 0) + ' closing.');
+    cat.push('Pembanding: ' + (r.lb ? r.lb[1] : '') + ' = ' + obRpPenuh(bd.omset) + (r.rata ? ' (rata-rata ' + String(bd.closing || 0).replace('.', ',') + ' closing per hari).' : ' dari ' + (bd.closing || 0) + ' closing.'));
     if (OB_DATA.uang && OB_DATA.uang.closing_terakhir) cat.push('Closing terakhir tercatat ' + obTgl(OB_DATA.uang.closing_terakhir) + '.');
     cat.push('Siklus dihitung tanggal 10 sampai 9 bulan berikutnya. Sumber: log closing Deal Maker (peserta baru dan lama), pembayaran lunas di website yang belum ada di log, dan daftar ulang yang pasti dari bukti transfer admin.');
     obIsi('obUangCatatan', cat.join(' '));
@@ -7562,6 +7576,8 @@
     }
     document.getElementById('obSebelum').addEventListener('click', function () { geser(-1); });
     document.getElementById('obSesudah').addEventListener('click', function () { geser(1); });
+    var mu = document.getElementById('obMuatUlang');
+    mu.addEventListener('click', function () { mu.disabled = true; mu.textContent = 'Memuat…'; muatDashboard(); setTimeout(function () { mu.disabled = false; mu.textContent = 'Muat ulang'; obTulisDiperbarui(); }, 2500); });
     document.getElementById('obKembali').addEventListener('click', function () { OB_P.gh = 0; OB_P.geser = 0; OB_BIAYA_BUKA = ''; obSimpanP(); muatPeriode(); });
     document.getElementById('obTerapkan').addEventListener('click', function () {
       var a = document.getElementById('obDari').value, z = document.getElementById('obSampai').value, ps = document.getElementById('obKustomPesan');
