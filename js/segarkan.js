@@ -113,20 +113,41 @@
   document.addEventListener('touchcancel', function () { if (tarik) { tarik = false; aktif = false; jarak = 0; tutup(); } }, { passive: true });
 
   /* Penangkal gangguan iPhone: kadang menu bawah (position:fixed) "melayang" di tengah layar karena tinggi layar salah hitung.
-   * Bila bagian bawah menu tidak sama dengan dasar layar yang terlihat, paksa browser menghitung ulang letaknya. */
+   * Dua pembanding: (1) dasar layar yang dilaporkan browser, (2) tinggi layar fisik (screen.height) - cadangan untuk kasus ketika
+   * angka dari (1) ikut salah. Hanya iPhone (layar sempit), tidak saat mengetik/zoom. Bila menyimpang, paksa hitung ulang letaknya. */
   var tundaBetul = null;
-  function betulkan() {
+  function menuBawah() {
     var n = document.querySelector('.adm-bottomnav, .bottom-nav, nav[class*="bottomnav"]');
-    if (!n) return;
+    if (!n) return null;
     var cs = getComputedStyle(n);
-    if (cs.display === 'none' || cs.position !== 'fixed') return;
-    var vv = window.visualViewport, dasar = vv ? vv.offsetTop + vv.height : window.innerHeight;
-    if (Math.abs(n.getBoundingClientRect().bottom - dasar) <= 3) return;
+    return (cs.display === 'none' || cs.position !== 'fixed') ? null : n;
+  }
+  function melayang(n) {
+    var vv = window.visualViewport, bawah = n.getBoundingClientRect().bottom;
+    if (bawah <= 0) return false;
+    if (vv && vv.scale > 1.02) return false;                                  /* sedang di-zoom */
+    var a = document.activeElement;
+    if (a && a.matches && a.matches('input,textarea,select,[contenteditable="true"]')) return false;   /* keyboard terbuka */
+    var dasar = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    if (Math.abs(bawah - dasar) > 3) return true;
+    var sempit = Math.min(screen.width, screen.height) < 500;                 /* iPhone */
+    if (sempit && window.innerHeight > window.innerWidth && screen.height - bawah > 110) return true;
+    return false;
+  }
+  function betulkan() {
+    var n = menuBawah();
+    if (!n || !melayang(n)) return;
     n.style.display = 'none'; void n.offsetHeight; n.style.display = '';
+    var h = document.documentElement, t = h.style.height;
+    h.style.height = 'calc(100% + 1px)'; void h.offsetHeight; h.style.height = t;
+    window.scrollTo(window.pageXOffset, window.pageYOffset);
+    setTimeout(function () { var m = menuBawah(); if (m && melayang(m)) { m.style.display = 'none'; void m.offsetHeight; m.style.display = ''; } }, 350);
   }
   function jadwalBetul() { clearTimeout(tundaBetul); tundaBetul = setTimeout(betulkan, 250); }
-  ['scroll', 'resize', 'orientationchange', 'pageshow', 'focus', 'visibilitychange'].forEach(function (e) { window.addEventListener(e, jadwalBetul, { passive: true }); });
+  ['scroll', 'resize', 'orientationchange', 'pageshow', 'focus', 'visibilitychange', 'touchend'].forEach(function (e) { window.addEventListener(e, jadwalBetul, { passive: true }); });
   document.addEventListener('visibilitychange', jadwalBetul);
+  document.addEventListener('touchend', jadwalBetul, { passive: true });
   if (window.visualViewport) { window.visualViewport.addEventListener('resize', jadwalBetul); window.visualViewport.addEventListener('scroll', jadwalBetul); }
-  setInterval(betulkan, 4000);
+  setInterval(betulkan, 3000);
+  jadwalBetul();
 })();
