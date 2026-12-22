@@ -387,7 +387,7 @@
     }
 
     var belum = k === 'belum';
-    if (daftarUlang && d.bank_pembayaran) {
+    if (daftarUlang && REKENING.some(function (x) { return x[0] === d.bank_pembayaran; })) {
       $('rekBox').querySelector('h2').textContent = 'Rekening tujuan transfer';
       $('rekBox').querySelector('.pm-hint').textContent = 'Transfer hanya ke rekening yang dipilih untuk order ini.';
       document.querySelectorAll('#rekening .pm-rek-item').forEach(function(it){

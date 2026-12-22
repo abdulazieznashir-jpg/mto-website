@@ -45,6 +45,7 @@
   --adm-topbar-h: 72px;
   --adm-bottomnav-h: 64px;
 }
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;min-height:44px}
 </style>
 <style>
 .skip-link { position: absolute; left: -9999px; top: 8px; z-index: 1100; background: #8C6526; color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 600; }
@@ -4345,7 +4346,7 @@
       add('Kota','kota','text',x.kota);
       add('Hari belajar','hari_diminta','select',x.hari_diminta||'',[['','Pilih'],['weekday','Weekdays'],['weekend','Weekend']]);
       add('Jam mulai','jam_diminta','time',x.jam_diminta?String(x.jam_diminta).slice(0,5):'');
-      add('Rekening tujuan transfer','bank_pembayaran','select',x.bank_pembayaran||'',[['','Pilih rekening'],['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508']]);
+      add('Rekening tujuan transfer','bank_pembayaran','select',x.bank_pembayaran||'',[['','Pilih rekening'],['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508'],['GoPay','GoPay'],['OVO','OVO'],['ShopeePay','ShopeePay'],['Dana','Dana'],['LinkAja','LinkAja']]);
       add('Total pembayaran (Rp)','total','number',x.total);
       add('Tipe pendaftar','tipe_pendaftar','select',x.tipe_pendaftar||'baru',[['baru','Peserta baru'],['repeat','Peserta berulang']]);
       add('Pengampu','pengampu_nama','text',x.pengampu_nama);
@@ -4594,7 +4595,7 @@
     }
 
     function teksInvoice(d, url) {
-      var bk = d.bank_pembayaran || bank;
+      var bk = REKENING_DU[d.bank_pembayaran] ? d.bank_pembayaran : bank;
       return 'Assalamu’alaikum ' + (x.nama || '') + ',\n\n' +
         'Invoice daftar ulang Mahkota Tahfizh Online\n' +
         'Program: ' + (x.program || '-') + '\n' +
@@ -4616,7 +4617,7 @@
       inv.appendChild(pill);
       inv.appendChild(pkEl('h3', 'du-nama', x.nama || ''));
       var dl = document.createElement('dl'); dl.className = 'du-rincian';
-      var bk = d.bank_pembayaran || bank;
+      var bk = REKENING_DU[d.bank_pembayaran] ? d.bank_pembayaran : bank;
       [['Program', x.program || '—'], ['Paket', kelasLabel(x.kelas)], ['Durasi', (d.durasi || '—') + ' bulan'],
        ['Periode', periodeDU(d.periode_label)], ['Gelombang', gelDU(d.gelombang)],
        ['Mulai', tglPeriode(d.tanggal_mulai)], ['Selesai', tglPeriode(d.tanggal_berakhir)],
@@ -9213,7 +9214,7 @@
     field('Hari belajar', 'hari_diminta', null, '', [['', 'Pilih'], ['weekday', 'Weekday'], ['weekend', 'Weekend']]);
     field('Jam mulai (HH:MM)', 'jam_diminta', 'text', '');
     field('Total pembayaran (Rp)', 'nominal', 'number', l.harga || '');
-    field('Rekening tujuan', 'bank_pembayaran', null, '', [['', 'Pilih'], ['BSI', 'BSI'], ['BCA Syariah', 'BCA Syariah'], ['Mandiri', 'Mandiri'], ['CIMB Niaga', 'CIMB Niaga'], ['BRI', 'BRI']]);
+    field('Rekening tujuan', 'bank_pembayaran', null, '', [['', 'Pilih'], ['BSI', 'BSI'], ['BCA Syariah', 'BCA Syariah'], ['Mandiri', 'Mandiri'], ['CIMB Niaga', 'CIMB Niaga'], ['BRI', 'BRI'], ['GoPay', 'GoPay'], ['OVO', 'OVO'], ['ShopeePay', 'ShopeePay'], ['Dana', 'Dana'], ['LinkAja', 'LinkAja']]);
     form.appendChild(galat);
     var footer = document.createElement('div'); footer.className = 'dmv-dialog-foot';
     var simpan = pkEl('button', 'dmv-primary', 'Simpan draf'); simpan.type = 'submit';
@@ -9297,7 +9298,7 @@
       field('Kota (opsional)', 'kota', 'text', l.kota || '', false);
       field('Tanggal Closing', 'tanggal', 'date', new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10), true);
       field('Total pembayaran (Rp)', 'nominal', 'number', l.total || l.harga || '', true);
-      field('Rekening tujuan transfer', 'bank', 'select', '', true, [['','Pilih rekening'],['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508']]);
+      field('Rekening tujuan transfer', 'bank', 'select', '', true, [['','Pilih rekening'],['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508'],['GoPay','GoPay'],['OVO','OVO'],['ShopeePay','ShopeePay'],['Dana','Dana'],['LinkAja','LinkAja']]);
       field('Referensi pembayaran (opsional)', 'referensi', 'text', '', false);
       field('Catatan (opsional)', 'catatan', 'textarea', '', false);
     }
