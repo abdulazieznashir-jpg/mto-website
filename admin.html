@@ -4777,6 +4777,26 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
         });
       });
       box.appendChild(bayar);
+      /* Batalkan pesanan: hanya selama belum ada bukti transfer (dicek lagi di database) */
+      if (d.status !== 'menunggu_verifikasi' && !d.bukti_at) {
+        var batal = pkEl('button', 'du-tombol', 'Batalkan pesanan'); batal.type = 'button';
+        batal.style.cssText = 'color:#B42318;border-color:#F1C4C0;margin-top:8px';
+        batal.addEventListener('click', function () {
+          tombolTegas(batal, 'Batalkan pesanan', 'Yakin batalkan? Invoice dihapus', function () {
+            batal.disabled = true; bayar.disabled = true; status.textContent = 'Membatalkan…';
+            function gagal(psn) { batal.disabled = false; bayar.disabled = false; status.textContent = psn || 'Belum bisa dibatalkan. Coba lagi.'; }
+            sb.rpc('admin_batal_daftar_ulang', { p_id: Number(d.id) }).then(function (r) {
+              if (r.error) { gagal(r.error.message); return; }
+              kepala('Pesanan dibatalkan');
+              box.appendChild(pkEl('p', 'du-selesai', 'Pesanan daftar ulang ' + (x.nama || 'peserta') + ' sudah dibatalkan. Tautan invoice lama tidak berlaku lagi.'));
+              var ok = pkEl('button', 'du-tombol du-tombol-utama', 'Selesai'); ok.type = 'button'; ok.addEventListener('click', tutup);
+              box.appendChild(ok);
+              muatMurid(); if (window.MTO_HQV_SEGAR) window.MTO_HQV_SEGAR(); muatMenungguMasukGrup();
+            }).catch(function () { gagal(); });
+          });
+        });
+        box.appendChild(batal);
+      }
       box.appendChild(status);
     }
   }
