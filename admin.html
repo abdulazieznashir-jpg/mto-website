@@ -1512,6 +1512,8 @@
     background: var(--adm-surface, #FFFFFF);
     border-top: 1px solid var(--adm-line, #ECE7DE);
     box-sizing: border-box;
+    /* Lapisan sendiri supaya bar tidak ikut bergeser saat daftar panjang digulir di iPhone */
+    -webkit-transform: translate3d(0,0,0); transform: translate3d(0,0,0);
   }
   .adm-bottomnav a {
     flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -1677,6 +1679,11 @@
   .ob-omset-kosong{display:block;padding:14px 16px 14px 0;color:#6E6E73;font-size:14px}
   .ob-omset-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 16px 12px 0;border-top:.5px solid var(--ob-line,#E5E1D8);cursor:pointer;position:relative}
   .ob-omset-item:first-child{border-top:0}
+  .ob-omset-isi{display:block}
+  .ob-omset-kaki{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px 14px 0;border-top:.5px solid var(--ob-line,#E5E1D8)}
+  .ob-omset-hal{font-size:13px;color:#6E6E73}
+  .ob-omset-lagi{border:0;background:#F5F1E8;color:#1D1D1F;border-radius:12px;padding:9px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:38px}
+  .ob-omset-lagi:disabled{opacity:.6;cursor:wait}
   .ob-beranda .ob-hero-rinci .ob-omset-item b{font-size:16px;font-weight:600;text-align:left;overflow-wrap:anywhere}
   .ob-omset-item .ob-omset-nom{font-weight:600;font-size:16px;color:#1D1D1F;text-align:right}
   .ob-omset-item small{grid-column:1;font-size:13px;color:#6E6E73}
@@ -1991,7 +1998,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="css/kesepakatan.css?v=20261219a">
-<link rel="stylesheet" href="css/kokoh.css?v=20261220b">
+<link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 </head>
 <body>
 <a href="#konten" class="skip-link">Lewati ke konten utama</a>
@@ -7320,19 +7327,17 @@
       baris.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); buka(); } });
     });
   }
+  var OB_HAL = 30;
   function obMuatRincian(jenis, panel) {
     if (!OB_RENTANG) return;
     var kunci = jenis + '|' + OB_RENTANG.mulai + '|' + OB_RENTANG.akhir;
     if (panel.getAttribute('data-kunci') === kunci) return;
     panel.textContent = 'Memuat…'; panel.setAttribute('data-sedang', kunci);
-    sb.rpc('owner_omset_rincian', { p_mulai: OB_RENTANG.mulai, p_akhir: OB_RENTANG.akhir, p_jenis: jenis }).then(function (r) {
-      if (panel.getAttribute('data-sedang') !== kunci) return;
-      panel.textContent = '';
-      if (r.error || !Array.isArray(r.data)) { panel.textContent = 'Rincian belum bisa dimuat.'; return; }
-      panel.setAttribute('data-kunci', kunci);
-      if (!r.data.length) { panel.appendChild(obEl('span', 'ob-omset-kosong', 'Belum ada di periode ini.')); return; }
-      var bln = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-      r.data.forEach(function (u) {
+    var bln = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    var ditampilkan = 0, daftar = null, kaki = null;
+    function gambar(baris) {
+      var frag = document.createDocumentFragment();
+      baris.forEach(function (u) {
         var t = new Date(String(u.tanggal || '').slice(0, 10) + 'T00:00:00'); var tglTeks = isNaN(t) ? '' : t.getDate() + ' ' + bln[t.getMonth()];
         var it = obEl('div', 'ob-omset-item');
         it.appendChild(obEl('b', '', rapikanNama(u.nama)));
@@ -7345,9 +7350,42 @@
           it.appendChild(d);
           it.addEventListener('click', function () { bukaDetailAfterSales({ id: u.pendaftaran_id }, d); });
         }
-        panel.appendChild(it);
+        frag.appendChild(it);
       });
-    }, function () { panel.textContent = 'Rincian belum bisa dimuat.'; });
+      daftar.appendChild(frag);
+    }
+    function perbaruiKaki(total) {
+      kaki.textContent = '';
+      kaki.appendChild(obEl('small', 'ob-omset-hal', 'Menampilkan ' + Math.min(ditampilkan, total) + ' dari ' + total));
+      if (ditampilkan < total) {
+        var b = obEl('button', 'ob-omset-lagi', 'Tampilkan ' + Math.min(OB_HAL, total - ditampilkan) + ' lagi'); b.type = 'button';
+        b.addEventListener('click', function (e) { e.stopPropagation(); muat(b); });
+        kaki.appendChild(b);
+      }
+    }
+    function muat(tombol) {
+      if (tombol) { tombol.disabled = true; tombol.textContent = 'Memuat…'; }
+      sb.rpc('owner_omset_rincian_hal', { p_mulai: OB_RENTANG.mulai, p_akhir: OB_RENTANG.akhir, p_jenis: jenis, p_batas: OB_HAL, p_offset: ditampilkan }).then(function (r) {
+        if (panel.getAttribute('data-sedang') !== kunci) return;
+        if (r.error || !r.data || !Array.isArray(r.data.baris)) {
+          if (tombol) { tombol.disabled = false; tombol.textContent = 'Gagal memuat. Coba lagi'; } else { panel.textContent = 'Rincian belum bisa dimuat.'; }
+          return;
+        }
+        if (!daftar) {
+          panel.textContent = '';
+          panel.setAttribute('data-kunci', kunci);
+          if (!r.data.total) { panel.appendChild(obEl('span', 'ob-omset-kosong', 'Belum ada di periode ini.')); return; }
+          daftar = obEl('div', 'ob-omset-isi'); kaki = obEl('div', 'ob-omset-kaki');
+          panel.appendChild(daftar); panel.appendChild(kaki);
+        }
+        gambar(r.data.baris); ditampilkan += r.data.baris.length;
+        perbaruiKaki(Number(r.data.total) || 0);
+      }, function () {
+        if (panel.getAttribute('data-sedang') !== kunci) return;
+        if (tombol) { tombol.disabled = false; tombol.textContent = 'Gagal memuat. Coba lagi'; } else { panel.textContent = 'Rincian belum bisa dimuat.'; }
+      });
+    }
+    muat(null);
   }
   function renderPeriode(p, r) {
     var u = p.uang || {}, ini = u.ini || {}, bd = u.banding || {}, cr = p.corong || {}, rg = p.rentang || {};
@@ -9713,7 +9751,7 @@
 <script src="js/push.js?v=20261214a"></script>
 <script src="js/ttd-olah.js?v=20261219a"></script>
 <script src="js/kesepakatan.js?v=20261219a"></script>
-<script src="js/segarkan.js?v=20261219d" defer></script>
+<script src="js/segarkan.js?v=20261222e" defer></script>
 <script src="js/denyut.js?v=20261219a" defer></script>
 </body>
 </html>
