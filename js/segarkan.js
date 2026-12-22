@@ -1,3 +1,32 @@
+/* Ketuk logo/judul pojok kiri atas = muat ulang (berlaku di browser biasa maupun mode aplikasi). Tampilannya tidak berubah. */
+(function () {
+  'use strict';
+  if (window.__mtoKetukLogo) return;
+  window.__mtoKetukLogo = true;
+  /* profil.html hanya untuk mode guru; bagi peserta, logo tetap menuju beranda */
+  var SASARAN = '.adm-topbar-brand,.adm-side-brand,.hp-kiri,.kg-logo,.tm-atas a:not(.kembali),body.mode-guru .pf-brand';
+  var diketik = [];
+  var css = document.createElement('style');
+  css.textContent = SASARAN + '{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}';
+  document.head.appendChild(css);
+  /* Hanya isian yang benar-benar diketik pengguna (bukan kotak cari) yang perlu ditanyakan dulu */
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (e.isTrusted && t.matches && t.matches('textarea,input:not([type=search]):not([type=checkbox]):not([type=radio])') && !/cari/i.test(t.id + ' ' + (t.placeholder || '')) && diketik.indexOf(t) < 0) diketik.push(t);
+  }, true);
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest(SASARAN)) return;
+    e.preventDefault();
+    var belum = diketik.some(function (t) { return t.isConnected && t.offsetParent !== null && t.value !== ''; });
+    if (belum && !window.confirm('Ada isian yang belum disimpan. Tetap muat ulang?')) return;
+    document.body.style.transition = 'opacity .2s';
+    document.body.style.opacity = '.55';
+    window.location.reload();
+  }, true);
+  /* Kembali dari cache browser: pastikan halaman tidak tertinggal pudar */
+  window.addEventListener('pageshow', function () { if (document.body) document.body.style.opacity = ''; });
+})();
+
 /* Segarkan halaman dengan TARIK KE BAWAH (pull-to-refresh) untuk aplikasi di layar utama (mode standalone).
  * Di mode itu browser tidak punya tombol refresh dan gestur tarik bawaan Safari tidak ada.
  * Hanya aktif di mode aplikasi; di browser biasa dibiarkan (browser punya gestur sendiri).
