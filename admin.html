@@ -4346,7 +4346,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       add('Kota','kota','text',x.kota);
       add('Hari belajar','hari_diminta','select',x.hari_diminta||'',[['','Pilih'],['weekday','Weekdays'],['weekend','Weekend']]);
       add('Jam mulai','jam_diminta','time',x.jam_diminta?String(x.jam_diminta).slice(0,5):'');
-      add('Rekening tujuan transfer','bank_pembayaran','select',x.bank_pembayaran||'',[['','Pilih rekening'],['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508'],['GoPay','GoPay'],['OVO','OVO'],['ShopeePay','ShopeePay'],['Dana','Dana'],['LinkAja','LinkAja']]);
+      add('Rekening tujuan transfer','bank_pembayaran','select',x.bank_pembayaran||'',[['','Pilih rekening'],['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508'],['GoPay','GoPay · 085722366003'],['OVO','OVO · 085722366003'],['ShopeePay','ShopeePay · 085722366003'],['Dana','Dana · 085722366003'],['LinkAja','LinkAja · 085722366003']]);
       add('Total pembayaran (Rp)','total','number',x.total);
       add('Tipe pendaftar','tipe_pendaftar','select',x.tipe_pendaftar||'baru',[['baru','Peserta baru'],['repeat','Peserta berulang']]);
       add('Pengampu','pengampu_nama','text',x.pengampu_nama);
@@ -4442,7 +4442,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 
   /* Daftar ulang sederhana: pilih 1 atau 3 bulan → invoice → salin / WhatsApp → sudah bayar.
      Periode, gelombang, jam, jumlah peserta, dan rekening diambil dari data peserta saat ini. */
-  var REKENING_DU = { 'BSI': '7103439840', 'BCA Syariah': '0552004772', 'Mandiri': '1370022421529', 'CIMB Niaga': '763163454100', 'BRI': '307001011600508' };
+  var REKENING_DU = { 'BSI': '7103439840', 'BCA Syariah': '0552004772', 'Mandiri': '1370022421529', 'CIMB Niaga': '763163454100', 'BRI': '307001011600508', 'GoPay': '085722366003', 'OVO': '085722366003', 'ShopeePay': '085722366003', 'Dana': '085722366003', 'LinkAja': '085722366003' };
   var TARIF_DU = { silver: { 1: 199000, 3: 525000 }, gold: { 1: 349000, 3: 921000 }, platinum: { 1: 499000, 3: 1317000 } };
   var DISKON_NAMA_DU = ['Diskon peserta lama', 'Diskon hari besar', 'Diskon akhir pekan', 'Diskon rujukan teman', 'Voucher'];
   function rpDU(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
@@ -9318,7 +9318,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       field('Kota (opsional)', 'kota', 'text', l.kota || '', false);
       field('Tanggal Closing', 'tanggal', 'date', new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10), true);
       field('Total pembayaran (Rp)', 'nominal', 'number', l.total || l.harga || '', true);
-      field('Rekening tujuan transfer', 'bank', 'select', '', true, [['','Pilih rekening'],['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508'],['GoPay','GoPay'],['OVO','OVO'],['ShopeePay','ShopeePay'],['Dana','Dana'],['LinkAja','LinkAja']]);
+      field('Rekening tujuan transfer', 'bank', 'select', '', true, [['','Pilih rekening'],['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508'],['GoPay','GoPay · 085722366003'],['OVO','OVO · 085722366003'],['ShopeePay','ShopeePay · 085722366003'],['Dana','Dana · 085722366003'],['LinkAja','LinkAja · 085722366003']]);
       field('Referensi pembayaran (opsional)', 'referensi', 'text', '', false);
       field('Catatan (opsional)', 'catatan', 'textarea', '', false);
     }
