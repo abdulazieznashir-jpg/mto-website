@@ -9,15 +9,19 @@
   var css = document.createElement('style');
   css.textContent = SASARAN + '{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}';
   document.head.appendChild(css);
-  /* Hanya isian yang benar-benar diketik pengguna (bukan kotak cari) yang perlu ditanyakan dulu */
-  document.addEventListener('input', function (e) {
+  /* Catat isian yang benar-benar diubah pengguna (bukan kotak cari), termasuk pilihan dropdown dan coretan tanda tangan */
+  function catat(e) {
     var t = e.target;
-    if (e.isTrusted && t.matches && t.matches('textarea,input:not([type=search]):not([type=checkbox]):not([type=radio])') && !/cari/i.test(t.id + ' ' + (t.placeholder || '')) && diketik.indexOf(t) < 0) diketik.push(t);
-  }, true);
+    if (!e.isTrusted || !t.matches || !t.matches('textarea,select,canvas,[contenteditable="true"],input:not([type=search]):not([type=checkbox]):not([type=radio])')) return;
+    if (e.type === 'pointerdown' && t.tagName !== 'CANVAS') return;
+    if (/cari|periode|urut|filter|bulan/i.test(t.id + ' ' + (t.placeholder || ''))) return;
+    if (diketik.indexOf(t) < 0) diketik.push(t);
+  }
+  ['input', 'change', 'pointerdown'].forEach(function (n) { document.addEventListener(n, catat, true); });
   document.addEventListener('click', function (e) {
     if (!e.target.closest || !e.target.closest(SASARAN)) return;
     e.preventDefault();
-    var belum = diketik.some(function (t) { return t.isConnected && t.offsetParent !== null && t.value !== ''; });
+    var belum = diketik.some(function (t) { return t.isConnected && (t.tagName === 'CANVAS' || (t.value !== undefined ? t.value : t.textContent) !== ''); });
     if (belum && !window.confirm('Ada isian yang belum disimpan. Tetap muat ulang?')) return;
     document.body.style.transition = 'opacity .2s';
     document.body.style.opacity = '.55';
