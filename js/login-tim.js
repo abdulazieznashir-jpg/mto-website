@@ -86,6 +86,10 @@
       window.location.replace(tujuan || 'admin.html');
     }, function (e) {
       sedangProses = false;
+      if (e && e.klaim) {
+        info('Menunggu persetujuan', 'Akun Anda sebagai "' + e.nama + '" menunggu persetujuan admin. Setelah disetujui, masuk lagi di halaman ini.', true);
+        return;
+      }
       if (e && e.menunggu) {
         info('Akun sudah dibuat', 'Akun Anda sudah aktif, tetapi nama "' + e.nama + '" belum kami temukan di data pengajar. Admin akan menghubungkan akun ini ke data murid dan jadwal Anda. Setelah itu, masuk lagi di halaman ini.', true);
         return;
@@ -94,7 +98,7 @@
     });
   }
 
-  /* Guru daftar sendiri (tanpa link undangan): ajukan nama yang dipilih, tunggu persetujuan admin. */
+  /* Guru daftar sendiri (tanpa link undangan): nama dicocokkan ke data pengajar, lalu menunggu persetujuan admin. */
   function guruKlaim(meta) {
     return sb.rpc('profil_pengajar_saya').then(function (r) {
       if (r && r.data && r.data.is_pengajar) return { status: 'tersambung', tujuan: 'profil.html' };
@@ -104,6 +108,7 @@
       });
     }).then(function (d) {
       if (d.status === 'tersambung') return d.tujuan || 'profil.html';
+      if (d.status === 'menunggu') { var m = new Error('menunggu'); m.klaim = true; m.nama = d.nama || ''; throw m; }
       if (d.status === 'belum_cocok') { var e = new Error('belum_cocok'); e.menunggu = true; e.nama = d.nama || ''; throw e; }
       if (d.status === 'ditolak') throw new Error('Pengajuan akun guru Anda tidak disetujui admin. Hubungi admin Mahkota Tahfizh Online.');
       throw new Error('Akun ini belum terdaftar sebagai guru. Pilih tab "Daftar", pilih nama Anda, lalu daftar dengan email lain, atau hubungi admin.');
