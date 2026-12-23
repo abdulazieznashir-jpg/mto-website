@@ -4511,7 +4511,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       kepala('Daftar ulang · ' + (x.nama || ''));
       var sampai = lanjut.berakhir ? new Date(lanjut.berakhir + 'T00:00:00') : null;
       box.appendChild(pkEl('p', 'du-status', 'Sudah daftar ulang (' + periodeDU(lanjut.periode_label) + ')' + (sampai ? ', masa belajar sampai ' + tglPeriode(lanjut.berakhir) : '') + '.'));
-      if (sampai && sampai.getTime() - Date.now() <= 25 * 86400000) {
+      if (!sampai || sampai.getTime() - Date.now() <= 25 * 86400000) {
         var lagi = pkEl('button', 'bd-edit-save', 'Daftar ulang lagi'); lagi.type = 'button';
         lagi.addEventListener('click', function () { tutup(); hqvBukaDaftarUlang({ id: lanjut.id }, lagi); });
         box.appendChild(lagi);
