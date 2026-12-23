@@ -2430,6 +2430,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
         <section class="adm-bayar" aria-labelledby="bayarJudul" style="display:none">
           <h2 class="adm-dash-h2" id="bayarJudul">Pembayaran pendaftar</h2>
           <p class="adm-bayar-info" id="bayarInfo">Memuat…</p>
+          <p class="adm-bayar-info"><button type="button" class="adm-bayar-tombol" id="bayarSusulan">Kirim sinyal Purchase susulan (7 hari terakhir)</button> <span id="bayarSusulanHasil" role="status"></span></p>
           <div class="adm-bayar-kolom">
             <div>
               <h3 class="adm-bayar-sub">Belum lunas <span id="bayarJumlahBelum">0</span></h3>
@@ -3246,6 +3247,22 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   var halamanAktif = 1;
 
   var PESAN_BAYAR = ''; // hasil konfirmasi terakhir, ditampilkan setelah daftar dimuat ulang
+  /* Tombol sekali tekan: kirim Purchase untuk pembayaran 7 hari terakhir yang belum pernah terkirim (admin saja, dicek di database). */
+  (function () {
+    var t = document.getElementById('bayarSusulan');
+    if (!t) return;
+    t.addEventListener('click', function () {
+      var hasil = document.getElementById('bayarSusulanHasil');
+      if (!window.confirm('Kirim sinyal Purchase ke Meta untuk semua pembayaran 7 hari terakhir yang belum pernah dikirim? Data pelanggan dikirim dalam bentuk terenkripsi (hash) dan tidak bisa ditarik kembali.')) return;
+      t.disabled = true; hasil.textContent = 'Mengirim…';
+      sb.functions.invoke('meta-purchase', { body: { susulan_hari: 7 } }).then(function (res) {
+        var d = res && res.data;
+        t.disabled = false;
+        if (res.error || !d || !d.ok) { hasil.textContent = 'Belum berhasil. Coba lagi.'; return; }
+        hasil.textContent = d.jumlah + ' pembayaran: ' + d.terkirim + ' terkirim, ' + d.gagal + ' gagal, ' + d.lainnya + ' dilewati.';
+      }).catch(function () { t.disabled = false; hasil.textContent = 'Belum berhasil. Coba lagi.'; });
+    });
+  })();
   function muatPembayaran() {
     var info = document.getElementById('bayarInfo');
     if (!info) return;
