@@ -4505,6 +4505,19 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       box.appendChild(head);
     }
     var lengkapiDU = { jk: '', hari: '', jam: '' };
+    /* Sudah ada daftar ulang yang diterima: jangan buat dobel. Tawarkan lagi hanya bila masa belajarnya tinggal <= 25 hari. */
+    var lanjut = x.du_lanjutan;
+    if (lanjut && lanjut.id) {
+      kepala('Daftar ulang · ' + (x.nama || ''));
+      var sampai = lanjut.berakhir ? new Date(lanjut.berakhir + 'T00:00:00') : null;
+      box.appendChild(pkEl('p', 'du-status', 'Sudah daftar ulang (' + periodeDU(lanjut.periode_label) + ')' + (sampai ? ', masa belajar sampai ' + tglPeriode(lanjut.berakhir) : '') + '.'));
+      if (sampai && sampai.getTime() - Date.now() <= 25 * 86400000) {
+        var lagi = pkEl('button', 'bd-edit-save', 'Daftar ulang lagi'); lagi.type = 'button';
+        lagi.addEventListener('click', function () { tutup(); hqvBukaDaftarUlang({ id: lanjut.id }, lagi); });
+        box.appendChild(lagi);
+      }
+      return;
+    }
     var peserta = Math.max(1, Number(x.peserta) || 1);
     var bank = REKENING_DU[x.bank_pembayaran] ? x.bank_pembayaran : 'BSI';
     var kelas = String(x.kelas || '').toLowerCase();
@@ -4975,7 +4988,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       var actionBar=document.createElement('div');actionBar.className='bd-edit-footer';
       var editBtn=pkEl('button','bd-edit-save','Edit data');editBtn.type='button';editBtn.addEventListener('click',function(){dlg.close();dlg.remove();bukaEditAfterSales(x,editBtn);});
       var deleteBtn=pkEl('button','bd-hapus-data','Hapus');deleteBtn.type='button';deleteBtn.addEventListener('click',function(){dlg.close();dlg.remove();hapusAfterSales(x,deleteBtn);});
-      var renewBtn=pkEl('button','bd-edit-save','Daftar ulang');renewBtn.type='button';renewBtn.addEventListener('click',function(){bukaFormDaftarUlang(x,renewBtn);});
+      var renewBtn=pkEl('button','bd-edit-save',x.du_lanjutan?'Sudah daftar ulang ✓':'Daftar ulang');renewBtn.type='button';renewBtn.addEventListener('click',function(){bukaFormDaftarUlang(x,renewBtn);});
       actionBar.appendChild(renewBtn);actionBar.appendChild(editBtn);actionBar.appendChild(deleteBtn);box.appendChild(actionBar);
     }).catch(function() {
       if (tombol) tombol.disabled = false;
