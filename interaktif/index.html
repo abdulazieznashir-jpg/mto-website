@@ -597,10 +597,9 @@
       io.observe(card);
     });
 
-    // Contact: setiap tautan WhatsApp yang diklik
+    // Contact: setiap tautan WhatsApp yang diklik. Lead hanya dikirim setelah formulir benar-benar terisi.
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href*="wa.me"]');
-      if (a) window.mtoTrack('Lead', { content_name: a.textContent.trim().slice(0, 60) });
       if (a) window.mtoTrack('Contact', { content_name: a.textContent.trim().slice(0, 60) });
     });
   })();
