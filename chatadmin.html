@@ -1133,7 +1133,11 @@
       function lanjutWa() { window.location.href = url; }
       // Niat dicatat dulu (maksimal 1,5 detik), lalu WhatsApp dibuka. Kalau gagal, WhatsApp tetap terbuka.
       var catat = (klienSb && lead && lead.id) ? klienSb.rpc('kontak_niat', { p_id: lead.id, p_wa: wa, p_niat: niat, p_dari_iklan: dariIklan(), p_halaman: 'chatadmin' }) : Promise.resolve();
-      Promise.race([Promise.resolve(catat).catch(function () {}), new Promise(function (r) { setTimeout(r, 1500); })]).then(lanjutWa, lanjutWa);
+      // Penanda klik iklan ikut disimpan, supaya Purchase saat closing dikenali Meta berasal dari iklan ini.
+      var tanda = {};
+      try { tanda = window.mtoPenanda ? window.mtoPenanda() : {}; } catch (e) {}
+      var simpanTanda = (klienSb && lead && lead.id) ? klienSb.rpc('kontak_penanda', { p_id: lead.id, p_wa: wa, p_fbp: tanda.fbp || null, p_fbc: tanda.fbc || null }) : Promise.resolve();
+      Promise.race([Promise.all([Promise.resolve(catat).catch(function () {}), Promise.resolve(simpanTanda).catch(function () {})]), new Promise(function (r) { setTimeout(r, 1500); })]).then(lanjutWa, lanjutWa);
     }).catch(function () {
       err.textContent = 'Data belum berhasil dikirim ke admin. Periksa koneksi internet lalu tekan tombol ini lagi.';
       submitButton.disabled = false;

@@ -68,7 +68,8 @@ async function kirimPurchase(p: Record<string, any>): Promise<boolean> {
   if (p.meta_fbp) user.fbp = p.meta_fbp;
   if (p.meta_fbc) user.fbc = p.meta_fbc;
   if (p.meta_ua) user.client_user_agent = p.meta_ua;
-  const lunas = Date.parse(p.lunas_at);
+  // waktu_event dari database: closing Deal Maker hanya menyimpan tanggal (00.00), jadi lunas_at tidak dipakai langsung.
+  const lunas = Date.parse(p.waktu_event ?? p.lunas_at);
   const event: Record<string, unknown> = {
     event_name: 'Purchase',
     event_time: Math.floor((Number.isFinite(lunas) ? lunas : Date.now()) / 1000),
@@ -81,7 +82,8 @@ async function kirimPurchase(p: Record<string, any>): Promise<boolean> {
       content_name: String(p.kelas ?? ''), content_category: String(p.program ?? ''),
     },
   };
-  if (p.meta_ua) event.event_source_url = 'https://mahkotatahfizh.com/bimbingan-hafalan-30-juz/';
+  const halaman = /^[a-z0-9-]{1,60}$/.test(String(p.halaman ?? '')) ? String(p.halaman) : 'bimbingan-hafalan-30-juz';
+  if (p.meta_ua) event.event_source_url = `https://mahkotatahfizh.com/${halaman}`;
   const r = await fetch(`https://graph.facebook.com/${GRAPH_VERSION}/${PIXEL_ID}/events`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -100,7 +102,10 @@ async function kirimSatu(id: number, auth: string): Promise<string> {
   if (!k.ok) return 'ditolak';
   const row = await k.json().catch(() => null);
   if (!row) return 'sudah_terkirim_atau_belum_lunas';
-  if (!(await kirimPurchase(row))) {
+  // Penanda klik iklan dari kontak /chatadmin dan waktu event yang benar. Kalau gagal diambil, Purchase tetap dikirim.
+  const tanda = await rest('rpc/meta_purchase_penanda', { method: 'POST', body: JSON.stringify({ p_id: id }) })
+    .catch((e) => { console.error('meta_purchase_penanda', String(e)); return null; });
+  if (!(await kirimPurchase({ ...row, ...(tanda ?? {}) }).catch(() => false))) {
     await rest(`pendaftaran?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ meta_purchase_at: null }) }).catch(() => {});
     return 'gagal';
   }
