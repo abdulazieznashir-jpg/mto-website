@@ -1722,10 +1722,22 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .du-isian input,.du-isian select{font:inherit;font-size:16px;color:#1D1D1F;padding:12px;border-radius:12px;border:1px solid #D8D2C0;background:#fff;width:100%;box-sizing:border-box}
   .du-rp{display:flex;align-items:center;border:1px solid #D8D2C0;border-radius:12px;background:#fff;padding-left:12px}
   .du-rp i{font-style:normal;color:#6E6E73}
-  .du-rp input{border:0!important;background:transparent!important;padding-left:8px!important}
+  .du-rp input{border:0!important;background:transparent!important;padding-left:8px!important;flex:1 1 auto;width:auto!important;min-width:0}
+  .du-rp input:focus{outline:none}
+  .du-rp:focus-within{border-color:#8C6526;box-shadow:0 0 0 2px #8C652633}
   .du-sub{margin:0;font-size:13px;color:#6E6E73;font-weight:600}
   .du-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:-6px}
   .du-chip{border:1px solid #D8C9A4;background:#fff;color:#76541F;font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px;cursor:pointer}
+  .du-chip[aria-pressed="true"]{background:#8C6526;border-color:#8C6526;color:#fff}
+  .du-chip:focus-visible,.du-tombol:focus-visible{outline:2px solid #8C6526;outline-offset:2px}
+  .du-tombol-batal{display:flex;width:100%;margin-top:10px;color:#B42318;border-color:#F1C4C0;background:#fff}
+  .du-tombol-batal:disabled{opacity:.5}
+  @media(min-width:760px){
+    .du-panel{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+    .du-panel > .du-sub,.du-panel > .du-chips,.du-panel > .du-pratinjau,.du-panel > .du-tombol{grid-column:1 / -1}
+    .du-tombol-utama,.du-tombol-batal{min-height:48px}
+  }
+  @media(min-width:1600px){.bd-renew-dialog{width:min(780px,calc(100vw - 28px))}.du-total strong{font-size:26px}}
   .du-pratinjau{margin:0;font-size:14px;color:#76541F;font-weight:600}
   .du-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px dashed #E4DED2}
   .du-total strong{font-size:22px;color:#76541F}
@@ -4686,12 +4698,29 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
         var n = nilaiPot();
         pratinjau.textContent = n > 0 ? 'Total jadi ' + rpDU(Math.max(0, normalHarga - n)) + ' (hemat ' + rpDU(n) + ')' : 'Tanpa diskon. Total ' + rpDU(normalHarga);
       }
-      inPot.addEventListener('input', function () { var n = nilaiPot(); inPot.value = n ? n.toLocaleString('id-ID') : ''; segarPratinjau(); });
+      inPot.addEventListener('input', function () { var n = nilaiPot(); inPot.value = n ? n.toLocaleString('id-ID') : ''; segarPratinjau(); if (typeof tandaiChip === 'function') tandaiChip(null); });
+      inCat.addEventListener('input', function () { if (typeof tandaiChip === 'function') tandaiChip(null); });
       var chips = document.createElement('div'); chips.className = 'du-chips';
       var kls = String(x.kelas || '').toLowerCase(), dur = Number(d.durasi) || 1, pes = Math.max(1, Number(d.peserta) || 1);
       var HARGA_LAMA = { silver: 175000, platinum: 450000 };
-      function chip(teks, nilai, cat) { var c = pkEl('button', 'du-chip', teks); c.type = 'button'; c.addEventListener('click', function () { inPot.value = nilai ? Number(nilai).toLocaleString('id-ID') : ''; inCat.value = cat; segarPratinjau(); }); chips.appendChild(c); }
-      if (dur === 1 && HARGA_LAMA[kls] && TARIF_DU[kls]) chip('Diskon peserta lama', (TARIF_DU[kls][1] - HARGA_LAMA[kls]) * pes, 'Diskon peserta lama');
+      var semuaChip = [];
+      function tandaiChip(aktif) { semuaChip.forEach(function (c) { c.setAttribute('aria-pressed', c === aktif ? 'true' : 'false'); }); }
+      /* nilai = angka rupiah bila bisa dihitung otomatis; null = nama diisi, nominal diisi admin sendiri */
+      function chip(teks, nilai, cat) {
+        var c = pkEl('button', 'du-chip', teks); c.type = 'button'; c.setAttribute('aria-pressed', 'false');
+        c.addEventListener('click', function () {
+          inCat.value = cat;
+          if (nilai !== null) inPot.value = nilai ? Number(nilai).toLocaleString('id-ID') : '';
+          segarPratinjau(); tandaiChip(c);
+          if (nilai === null) { if (!nilaiPot()) pratinjau.textContent = 'Isi nominal diskon di kolom Nominal. Total sekarang ' + rpDU(normalHarga) + '.'; inPot.focus(); }
+        });
+        semuaChip.push(c); chips.appendChild(c);
+        if ((nilai === null ? (inCat.value === cat && nilaiPot() > 0) : (cat === '' ? (nilaiPot() === 0 && !inCat.value) : (inCat.value === cat && nilaiPot() === nilai)))) c.setAttribute('aria-pressed', 'true');
+      }
+      /* Diskon peserta lama bisa dihitung otomatis hanya untuk 1 bulan Silver/Platinum (harga lama diketahui); selain itu nominal diisi admin */
+      var otoLama = (dur === 1 && HARGA_LAMA[kls] && TARIF_DU[kls]) ? (TARIF_DU[kls][1] - HARGA_LAMA[kls]) * pes : null;
+      chip('Diskon peserta lama', otoLama, 'Diskon peserta lama');
+      DISKON_NAMA_DU.slice(1).forEach(function (n) { chip(n.replace(/^Diskon /, ''). replace(/^./, function (m) { return m.toUpperCase(); }), null, n); });
       chip('Tanpa diskon', 0, '');
       panel.appendChild(baris('Rekening tujuan transfer', selBank));
       panel.appendChild(pkEl('p', 'du-sub', 'Diskon'));
@@ -4807,8 +4836,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       box.appendChild(bayar);
       /* Batalkan pesanan: hanya selama belum ada bukti transfer (dicek lagi di database) */
       if (d.status !== 'menunggu_verifikasi' && !d.bukti_at) {
-        var batal = pkEl('button', 'du-tombol', 'Batalkan pesanan'); batal.type = 'button';
-        batal.style.cssText = 'color:#B42318;border-color:#F1C4C0;margin-top:8px';
+        var batal = pkEl('button', 'du-tombol du-tombol-batal', 'Batalkan pesanan'); batal.type = 'button';
         batal.addEventListener('click', function () {
           tombolTegas(batal, 'Batalkan pesanan', 'Yakin batalkan? Invoice dihapus', function () {
             batal.disabled = true; bayar.disabled = true; status.textContent = 'Membatalkan…';
