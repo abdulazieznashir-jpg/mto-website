@@ -3523,6 +3523,16 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     if (!hari && !jam) return '';
     return [hari, jam ? jam.slice(0, 5) : ''].filter(Boolean).join(' · ');
   }
+  /* Sinyal Purchase ke Meta setelah closing Deal Maker atau verifikasi daftar ulang.
+     Dikirim di belakang layar (edge function meta-purchase), sekali saja per pendaftar. Gagal tidak mengganggu pencatatan. */
+  function kirimPurchaseMeta(id) {
+    try {
+      var klien = (window.MTO_ADMIN && window.MTO_ADMIN.sb) || (typeof sb !== 'undefined' ? sb : null);
+      id = Number(id);
+      if (!klien || !id) return;
+      klien.functions.invoke('meta-purchase', { body: { id: id } }).catch(function () {});
+    } catch (e) {}
+  }
   function pkEl(tag, kelas, teks) {
     var el = document.createElement(tag);
     if (kelas) el.className = kelas;
@@ -4768,6 +4778,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
           bayar.disabled = true; status.textContent = 'Memverifikasi…';
           sb.rpc('admin_verifikasi_daftar_ulang', { p_id: Number(d.id) }).then(function (r) {
             if (r.error) { bayar.disabled = false; status.textContent = r.error.message || 'Belum bisa diverifikasi.'; return; }
+            kirimPurchaseMeta(d.id);
             kepala('Daftar ulang berhasil');
             box.appendChild(pkEl('p', 'du-selesai', (x.nama || 'Peserta') + ' lanjut ' + periodeDU(d.periode_label) + ' (' + gelDU(d.gelombang) + ')' + (x.pengampu_nama ? ' bersama ' + x.pengampu_nama : '') + '.'));
             var ok = pkEl('button', 'du-tombol du-tombol-utama', 'Selesai'); ok.type = 'button'; ok.addEventListener('click', tutup);
@@ -9365,6 +9376,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       save.disabled = true; status.textContent = 'Menyimpan…';
       sb.rpc(mode === 'closing' ? 'dm_tandai_closing_v4' : 'dm_catat_aktivitas', args).then(function (r) {
         if (r.error) { save.disabled = false; status.textContent = r.error.message || 'Gagal menyimpan.'; return; }
+        if (mode === 'closing') kirimPurchaseMeta(r.data && r.data.pendaftaran_id);
         status.textContent = mode === 'closing' ? 'Closing tersimpan dan peserta masuk ke After Sales.' : 'Follow-up tersimpan.';
         setTimeout(function () { dlg.close(); dlg.remove(); if (typeof muatDaftarDm === 'function') muatDaftarDm(); if (typeof muatFollowUp === 'function') muatFollowUp(); if (typeof muatDealMaker === 'function') muatDealMaker(); }, 650);
       });
