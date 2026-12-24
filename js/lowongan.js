@@ -21,6 +21,43 @@
   var LEVEL = ['Basic (Pemula)', 'Intermediate (Menengah)', 'Fluent (Fasih)', 'Pasif'];
   var BERSEDIA_SAVE = ['InsyaaAllah, saya bersedia', 'Saya tidak bersedia (otomatis tidak akan mendapatkan info lanjutan)'];
 
+  // Urut abjad agar tidak mengarahkan pilihan.
+  var USTADZ = ['Ustadz Abdul Somad', 'Ustadz Adi Hidayat', 'Ustadz Felix Siauw', 'Ustadz Firanda Andirja', 'Gus Baha',
+    'Ustadz Hanan Attaki', 'Ustadz Khalid Basalamah', 'Ustadz Nuzul Dzikri', 'Ustadz Syafiq Riza Basalamah', 'Ustadz Yazid Jawas'];
+
+  // Daftar kotak centang + "Lainnya" dengan kolom isian.
+  function kotakPilihan(k, id) {
+    var set = el('fieldset', 'low-field low-pilihan');
+    set.id = id;
+    set.appendChild(el('legend', null, k.n + (k.r ? ' *' : ' (opsional)')));
+    function baris(teks, nilai) {
+      var l = el('label'), c = el('input');
+      c.type = 'checkbox'; c.value = nilai;
+      l.appendChild(c); l.appendChild(el('span', null, teks));
+      set.appendChild(l);
+      return c;
+    }
+    k.o.forEach(function (o) { baris(o, o); });
+    var lain = baris('Lainnya', '');
+    lain.className = 'low-lain';
+    var isian = el('input', 'low-lain-isi');
+    isian.type = 'text'; isian.maxLength = 300; isian.placeholder = 'Tuliskan nama ustadz lainnya';
+    isian.setAttribute('aria-label', 'Nama ustadz lainnya');
+    isian.hidden = true;
+    lain.addEventListener('change', function () { isian.hidden = !lain.checked; if (lain.checked) isian.focus(); });
+    set.appendChild(isian);
+    return set;
+  }
+
+  function nilaiPilihan(set) {
+    var hasil = [];
+    Array.prototype.forEach.call(set.querySelectorAll('input[type=checkbox]:checked'), function (c) {
+      var v = c.value || set.querySelector('.low-lain-isi').value.trim();
+      if (v) hasil.push(v);
+    });
+    return hasil.join(', ');
+  }
+
   function kolomPengajar(formulir1) {
     var k = [
       { n: 'Nama', t: 'text', r: 1, ph: 'Nama lengkap', key: 'nama' },
@@ -36,7 +73,7 @@
       { n: 'Kesibukan Saat Ini', t: 'area', r: 1, ph: 'Pekerjaan atau kegiatan Anda saat ini' },
       { n: 'Nama akun Instagram (mohon tidak di-private selama tahap seleksi)', t: 'text', r: 1, ph: '@namaakun' },
       { n: 'Apakah akun Instagram Antum di-private?', t: 'select', r: 1, o: ['TIDAK', 'IYA, NAMUN INSYAA ALLAH SETELAH INI AKAN SAYA UBAH MENJADI PUBLIK'] },
-      { n: '5 Nama Ustadz Favorit (ustadz ternama di Indonesia)', t: 'area', r: 1, ph: 'Tuliskan 5 nama ustadz' },
+      { n: 'Ustadz yang sering Antum simak (pilih minimal 5)', t: 'pilih', r: 1, min: 5, o: USTADZ },
       { n: 'Berikan pendapat Antum terkait hukum musik', t: 'area', r: 1, ph: 'Tuliskan pendapat Antum' },
       { n: 'Kesiapan mengajar: Weekdays [Senin-Jum\'at] / Weekends [Sabtu & Ahad]?', t: 'area', r: 1, ph: 'Sebagian weekdays, seluruh weekends, atau keduanya' },
       { n: 'Jam berapa saja yang siap dialokasikan untuk mengajar online?', t: 'area', r: 1, ph: 'Contoh: Senin-Kamis 16.00-21.00 WIB' },
@@ -432,6 +469,7 @@
         return;
       }
       var id = 'f' + i;
+      if (k.t === 'pilih') { form.appendChild(kotakPilihan(k, id)); return; }
       var wrap = el('div', k.t === 'check' ? 'low-field low-check' : 'low-field');
       var inp;
       if (k.t === 'check') {
@@ -516,6 +554,14 @@
       var k = f.kolom[i];
       if (k.h || k.t === 'berkas') continue;
       var inp = form['f' + i];
+      if (k.t === 'pilih') {
+        var set = form.querySelector('#f' + i), lain = set.querySelector('.low-lain');
+        var isiLain = set.querySelector('.low-lain-isi');
+        if (lain.checked && !isiLain.value.trim()) { setPesan('Tuliskan nama ustadz pada isian "Lainnya".', true); isiLain.focus(); return; }
+        data[k.n] = nilaiPilihan(set);
+        if (set.querySelectorAll('input[type=checkbox]:checked').length < k.min) { setPesan('Centang minimal ' + k.min + ' ustadz.', true); set.querySelector('input').focus(); return; }
+        continue;
+      }
       if (k.t === 'file') {
         var fl = inp.files && inp.files[0];
         if (fl) {
