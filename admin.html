@@ -2085,6 +2085,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
             <div class="sw-grup" data-grup="lain">
               <p class="sw-judul">Panel lain</p>
               
+              <button type="button" class="sw-item" role="menuitem" data-tautan="bimbel100.html" data-bimbel><span class="sw-ava sw-ava-n" aria-hidden="true">B</span><span class="sw-teks"><b>Bimbel 100</b><small>Materi dan kuis Khalid</small></span></button>
               <button type="button" class="sw-item" role="menuitem" data-tautan="tim" data-asal="admTim"><span class="sw-ava sw-ava-n" aria-hidden="true">T</span><span class="sw-teks"><b>Tim</b><small>Pengajar dan staf</small></span></button>
               <button type="button" class="sw-item" role="menuitemradio" aria-checked="false" data-tampilan="peserta"><span class="sw-ava sw-ava-n" aria-hidden="true">P</span><span class="sw-teks"><b>Peserta</b><small>Untuk uji coba tampilan murid</small></span><span class="sw-cek" aria-hidden="true">✓</span></button>
             </div>
@@ -8303,6 +8304,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     if (bukanOwner) {
       var opsiOwner = menu.querySelector('[data-tampilan="owner"]');
       if (opsiOwner) opsiOwner.hidden = true;
+      var opsiBimbel = menu.querySelector('[data-bimbel]');
+      if (opsiBimbel) opsiBimbel.hidden = true;
       var opsiGuru = menu.querySelectorAll('[data-guru]');
       var emailSaya = ((window.MTO_ADMIN.user && window.MTO_ADMIN.user.email) || '').toLowerCase();
       /* Rahadi (admin Deal Maker) boleh melihat tampilan guru, hanya baca */
