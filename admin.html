@@ -2162,6 +2162,12 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
             <div class="ob-target-aksi"><button type="button" class="ob-tombol-dua" id="obTargetBatal">Batal</button><button type="submit" class="ob-tombol" id="obTargetSimpan">Simpan target</button></div>
           </form>
         </section>
+        <section class="bd-kartu ob-kartu" id="obAngka" aria-labelledby="obJudulAngka">
+          <h2 class="bd-judul" id="obJudulAngka">5 angka penting</h2>
+          <p class="ob-catatan" id="obAngkaCatatan" style="margin:0 0 12px">Memuat…</p>
+          <div class="ob-grup" id="obAngkaDaftar"></div>
+          <p class="ob-catatan" id="obAngkaNota"></p>
+        </section>
         <section class="bd-kartu ob-kartu" id="obBudget" aria-labelledby="obJudulBudget" style="display:none">
           <h2 class="bd-judul" id="obJudulBudget">Budget iklan</h2>
           <p class="ob-catatan" id="obBudgetRumus" style="margin:0 0 12px"></p>
@@ -7101,6 +7107,61 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     window.requestAnimationFrame(langkah);
     setTimeout(function () { tulis(el, nilai); }, dur + 150);
   }
+  /* ===== 5 angka penting: HPP & margin, laba, arus kas, titik impas, per peserta.
+     Arus kas memakai siklus berjalan; empat lainnya memakai siklus terakhir yang sudah selesai
+     (gaji guru baru dibayar tanggal 10 sesudahnya). Yang datanya belum ada tidak ditebak. ===== */
+  function obHitungAngka(lalu, kini) {
+    var by = lalu.biaya || {}, man = by.manual || {}, u = (lalu.uang || {}).ini || {};
+    var omset = Number(u.omset) || 0, closing = Number(u.closing) || 0, baru = Number(u.closing_baru) || 0;
+    var guru = man.guru != null ? Number(man.guru) : (Number(by.guru_sistem) || null);
+    var tim = man.tim != null ? Number(man.tim) : null, mkt = man.marketing != null ? Number(man.marketing) : null;
+    var k = kini.biaya || {}, km = k.manual || {}, masuk = Number(((kini.uang || {}).ini || {}).omset) || 0;
+    var keluarGuru = Number(k.guru_kas) || 0, keluar = keluarGuru + (Number(km.tim) || 0) + (Number(km.marketing) || 0);
+    var kurangKas = [];
+    if (!keluarGuru) kurangKas.push('gaji guru');
+    if (km.tim == null) kurangKas.push('biaya tim');
+    if (km.marketing == null) kurangKas.push('marketing');
+    var margin = guru != null && omset > 0 ? (omset - guru) / omset : null;
+    var kurang = [];
+    if (tim == null) kurang.push('biaya tim');
+    if (mkt == null) kurang.push('marketing');
+    var tetap = (tim || 0) + (mkt || 0);
+    return {
+      omset: omset, guru: guru, guruN: man.guru != null ? 0 : Number(by.guru_sistem_n) || 0, margin: margin, kurang: kurang,
+      laba: guru == null ? null : omset - guru - tetap,
+      impas: margin > 0 && mkt != null ? Math.round(tetap / margin) : null,
+      masuk: masuk, keluar: keluar, kas: masuk - keluar, kurangKas: kurangKas,
+      perBaru: mkt != null && baru > 0 ? Math.round(mkt / baru) : null,
+      nilai: closing > 0 ? Math.round(omset / closing) : null
+    };
+  }
+  function tampilAngka(lalu, kini, sk) {
+    var d = document.getElementById('obAngkaDaftar'); if (!d) return;
+    d.textContent = '';
+    var a = obHitungAngka(lalu, kini), belum = 'Belum ada';
+    var tanpa = a.kurang.length ? ' Belum dikurangi ' + a.kurang.join(' dan ') + '.' : '';
+    function baris(warna, judul, ket, kelas, nilai) { d.appendChild(obBudgetBaris(warna, judul, ket, kelas, nilai)); }
+    obIsi('obAngkaCatatan', 'Dari siklus terakhir yang sudah selesai (' + obRentang({ mulai: sk.mulai_lalu, akhir: sk.akhir_lalu }) + '), kecuali arus kas.');
+    baris('#E0A030', 'HPP dan margin kotor', a.margin == null ? 'Gaji guru siklus itu belum tercatat.' : 'HPP (gaji guru) ' + obRpPenuh(a.guru) + ' dari omset ' + obRpPenuh(a.omset) + (a.guruN ? '. Baru dari ' + a.guruN + ' pembayaran tercatat; kalau belum semua guru, margin aslinya lebih kecil.' : ''), a.guruN ? 'ob-merah' : '', a.margin == null ? belum : obPersen(a.margin, 1));
+    baris('#34A853', a.kurang.length ? 'Laba bersih sementara' : 'Laba bersih', a.laba == null ? 'Menunggu data gaji guru.' : 'Omset dikurangi gaji guru, tim, dan marketing.' + tanpa, a.kurang.length ? 'ob-merah' : '', a.laba == null ? belum : obRpPenuh(a.laba));
+    baris('#5B9BE8', 'Arus kas siklus ini', 'Masuk ' + obRpPenuh(a.masuk) + ', keluar tercatat ' + obRpPenuh(a.keluar) + '.' + (a.kurangKas.length ? ' Belum tercatat: ' + a.kurangKas.join(', ') + '.' : '') + ' Marketing diisi manual, bisa tertinggal.', a.kurangKas.length ? 'ob-merah' : '', obRpPenuh(a.kas));
+    baris('#A675D8', 'Titik impas', a.impas == null ? 'Butuh data gaji guru dan marketing.' : 'Omset minimal per siklus agar tidak rugi.' + (a.kurang.length ? ' Belum termasuk biaya tim, jadi aslinya lebih tinggi.' : ''), a.kurang.length && a.impas != null ? 'ob-merah' : '', a.impas == null ? belum : obRpPenuh(a.impas));
+    baris('#8E8E93', 'Marketing per peserta baru', (a.nilai == null ? '' : 'Rata-rata sekali bayar ' + obRpPenuh(a.nilai) + '. ') + 'Biaya = marketing dibagi jumlah closing baru.', '', a.perBaru == null ? belum : obRpPenuh(a.perBaru));
+    obIsi('obAngkaNota', 'Isi biaya tim di kartu Biaya dan keuntungan (pilih siklusnya) agar angkanya lengkap.');
+    document.getElementById('obAngkaNota').hidden = a.kurang.indexOf('biaya tim') < 0 && a.kurangKas.indexOf('biaya tim') < 0;
+  }
+  function muatAngka(sk) {
+    if (!document.getElementById('obAngka') || !sk || !sk.mulai_lalu) return;
+    function ambil(m, a) {
+      return sb.rpc('owner_periode', { p_mulai: m, p_akhir: a, p_b_mulai: m, p_b_akhir: a }).then(function (x) {
+        if (x.error || !x.data) throw x.error || new Error('kosong');
+        return x.data;
+      });
+    }
+    Promise.all([ambil(sk.mulai_lalu, sk.akhir_lalu), ambil(sk.mulai, sk.akhir)]).then(function (h) { tampilAngka(h[0], h[1], sk); })
+      .catch(function (e) { console.error('Angka penting gagal dimuat', e); obIsi('obAngkaCatatan', 'Angka penting belum bisa dimuat.'); });
+  }
+
   function renderOwnerBeranda(d) {
     OB_DATA = d;
     var sk = d.siklus || {}, u = d.uang || {}, ini = u.ini || {}, sd = u.lalu_sd || {}, lalu = u.lalu || {}, cr = d.corong || {};
@@ -7108,6 +7169,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 
     /* 1. Omset, grafik, biaya, penjualan dan sumber lead mengikuti periode terpilih: lihat renderPeriode() */
     document.getElementById('obBeranda').classList.remove('ob-muat');
+    muatAngka(sk);
 
     /* 2. Perlu perhatian: hanya yang menyimpang */
     var t = document.getElementById('obTunggu'); t.textContent = '';
