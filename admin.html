@@ -2168,6 +2168,11 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
           <div class="ob-grup" id="obAngkaDaftar"></div>
           <p class="ob-catatan" id="obAngkaNota"></p>
         </section>
+        <section class="bd-kartu ob-kartu" id="obTitip" aria-labelledby="obJudulTitip">
+          <h2 class="bd-judul" id="obJudulTitip">Uang titipan dan daftar ulang</h2>
+          <div class="ob-grup" id="obTitipDaftar"></div>
+          <p class="ob-catatan" id="obTitipNota">Memuat…</p>
+        </section>
         <section class="bd-kartu ob-kartu" id="obBudget" aria-labelledby="obJudulBudget" style="display:none">
           <h2 class="bd-judul" id="obJudulBudget">Budget iklan</h2>
           <p class="ob-catatan" id="obBudgetRumus" style="margin:0 0 12px"></p>
@@ -7150,6 +7155,14 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     obIsi('obAngkaNota', 'Isi biaya tim di kartu Biaya dan keuntungan (pilih siklusnya) agar angkanya lengkap.');
     document.getElementById('obAngkaNota').hidden = a.kurang.indexOf('biaya tim') < 0 && a.kurangKas.indexOf('biaya tim') < 0;
   }
+  function tampilTitip(d, sk) {
+    var k = document.getElementById('obTitipDaftar'); if (!k) return;
+    k.textContent = '';
+    var habis = Number(d.habis_orang) || 0, lanjut = Number(d.lanjut_orang) || 0;
+    k.appendChild(obBudgetBaris('#D9822B', 'Belum jadi hak kita', 'Sudah dibayar ' + (Number(d.titipan_orang) || 0) + ' peserta untuk masa belajar yang belum berjalan. Sisihkan untuk gaji guru dan pengembalian.', '', obRpPenuh(d.titipan)));
+    k.appendChild(obBudgetBaris('#1E8E3E', 'Daftar ulang', habis ? lanjut + ' dari ' + habis + ' peserta yang masa belajarnya habis ' + obRentang({ mulai: sk.mulai_lalu, akhir: sk.akhir_lalu }) + ' membayar lagi.' : 'Belum ada masa belajar yang habis di siklus lalu.', '', habis ? obPersen(lanjut, habis) : 'Belum ada'));
+    obIsi('obTitipNota', 'Perkiraan: masa belajar dihitung sejak tanggal bayar, dan peserta dicocokkan dari nama atau nomor. Daftar ulang yang belum tercatat membuat persennya lebih kecil.');
+  }
   function muatAngka(sk) {
     if (!document.getElementById('obAngka') || !sk || !sk.mulai_lalu) return;
     function ambil(m, a) {
@@ -7160,6 +7173,10 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     }
     Promise.all([ambil(sk.mulai_lalu, sk.akhir_lalu), ambil(sk.mulai, sk.akhir)]).then(function (h) { tampilAngka(h[0], h[1], sk); })
       .catch(function (e) { console.error('Angka penting gagal dimuat', e); obIsi('obAngkaCatatan', 'Angka penting belum bisa dimuat.'); });
+    sb.rpc('owner_kewajiban', { p_mulai: sk.mulai_lalu, p_akhir: sk.akhir_lalu }).then(function (x) {
+      if (x.error || !x.data) { obIsi('obTitipNota', 'Belum bisa dimuat.'); return; }
+      tampilTitip(x.data, sk);
+    }, function () { obIsi('obTitipNota', 'Belum bisa dimuat.'); });
   }
 
   function renderOwnerBeranda(d) {
