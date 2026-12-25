@@ -1197,7 +1197,7 @@
     h += blokSinkron();
     el.innerHTML = h;
   }
-  /* Sinkron ke Google Sheet: Owner membuat kunci, lalu memasangnya di Apps Script Logbook (supabase/sinkron-logbook.gs). */
+  /* Sinkron ke Google Sheet: Owner membuat kunci, lalu memasangnya di Apps Script Logbook (data/sinkron-logbook.gs). */
   function blokSinkron() {
     var st = ST.sinkron, k = ST.kunciBaru;
     var ket = st === undefined ? 'Memuat status…' : !st ? 'Belum diaktifkan.' :
@@ -1206,7 +1206,7 @@
     return '<div class="ts-sinkron"><p class="ts-subjudul">Sinkron ke Google Sheet</p>' +
       '<p class="ts-catatan-kecil">Absensi dan status tugas ditulis tiap jam ke Logbook Admin MTO v2, di sheet "🔄 Web Absensi" dan "🔄 Web Tugas". Sheet lain tidak disentuh. ' + esc(ket) + '</p>' +
       (k ? '<label class="ts-penuh">Kunci (hanya tampil sekali, simpan sekarang)<input type="text" id="tsKunci" readonly value="' + esc(k) + '"></label>' +
-        '<ol class="ts-langkah"><li>Buka Logbook Admin MTO v2 → Ekstensi → Apps Script.</li><li>Tempel isi <a href="supabase/sinkron-logbook.gs" target="_blank" rel="noopener">skrip sinkron</a>, lalu Simpan.</li>' +
+        '<ol class="ts-langkah"><li>Buka Logbook Admin MTO v2 → Ekstensi → Apps Script.</li><li>Tempel isi <a href="data/sinkron-logbook.gs" target="_blank" rel="noopener">skrip sinkron</a>, lalu Simpan.</li>' +
         '<li>Muat ulang Sheet → menu MTO Sinkron → Masukkan kunci → tempel kunci di atas.</li><li>MTO Sinkron → Aktifkan sinkron tiap jam.</li></ol>' : '') +
       '<div class="ts-tombol-grup">' + (k ? '<button type="button" class="ts-tombol ts-tombol-utama" data-ts-salin-kunci>Salin kunci</button>' : '') +
       '<button type="button" class="ts-tombol ts-tombol-kedua" data-ts-kunci-baru>' + (st ? 'Buat kunci baru' : 'Buat kunci sinkron') + '</button></div></div>';
