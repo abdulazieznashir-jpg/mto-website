@@ -11,64 +11,56 @@
 <link rel="stylesheet" href="css/style.css?v=20261207f">
 <style>
   body { background: #F5F5F7; }
-  .hrd { max-width: 1100px; margin: 0 auto; padding: 18px 16px 60px; }
-  .hrd h1 { font-size: 26px; margin: 0 0 6px; }
-  .hrd .sub { color: var(--text-secondary); margin: 0 0 20px; font-size: 15px; }
-  .hrd .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
-  .hrd select, .hrd input[type=search] { font: inherit; font-size: 15px; padding: 10px 12px; border: 1.5px solid #d2d2d7; border-radius: 12px; background: #fff; }
-  .hrd .ringkas { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-  .hrd .chip { background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 14px; }
-  .hrd table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 16px; overflow: hidden; font-size: 14.5px; }
-  .hrd th, .hrd td { padding: 11px 12px; border-bottom: 1px solid #ececf0; text-align: left; vertical-align: top; }
-  .hrd th { background: #FAFAFB; font-weight: 600; color: var(--text-secondary); }
-  .hrd tr.klik { cursor: pointer; }
-  .hrd tr.klik:hover { background: #FBF8F3; }
-  .hrd .wrap { overflow-x: auto; border-radius: 16px; }
-  .hrd .panel { background: #fff; border-radius: 16px; padding: 18px; margin-top: 18px; }
-  .hrd .panel dl { display: grid; grid-template-columns: minmax(140px, 240px) 1fr; gap: 8px 16px; margin: 0; font-size: 14.5px; }
-  .hrd .panel dt { color: var(--text-secondary); }
-  .hrd .panel dd { margin: 0; word-break: break-word; white-space: pre-wrap; }
-  .hrd .pesan { margin: 12px 0; font-size: 15px; }
+  .hrd { max-width: 720px; margin: 0 auto; padding: 14px 16px 60px; }
+  .hrd .pesan { margin: 10px 0; font-size: 15px; }
+  .hrd .pesan:empty { display: none; }
   .hrd .pesan.bad { color: #b3261e; }
   .hrd .masuk a { color: var(--primary-text); font-weight: 600; }
-  .hrd .chip.redup { background: transparent; color: var(--text-secondary); padding-left: 4px; }
-  .hrd .urut { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-  .hrd .urut::after { content: attr(data-arah); margin-left: 4px; }
-  .hrd .urut:hover, .hrd .urut:focus-visible { color: var(--text-primary, #1d1d1f); }
-  .hrd a.wa { color: #0b7a3f; text-decoration: none; font-weight: 500; }
-  .hrd a.wa:hover { text-decoration: underline; }
-  .hrd .status { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 500; white-space: nowrap; background: #f0f0f3; color: #3a3a3c; }
+  .hrd input[type=search], .hrd select { font: inherit; font-size: 16px; border: 0; border-radius: 12px; min-height: 44px; }
+  .hrd input[type=search] { width: 100%; padding: 10px 14px; background: #e9e9ee; }
+  .hrd .bar { display: flex; gap: 8px; margin: 8px 0 10px; }
+  .hrd .bar select { flex: 1 1 0; min-width: 0; padding: 8px 10px; background: #fff; }
+  .hrd .saring { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 4px; }
+  .hrd .chip { flex: none; font: inherit; font-size: 14px; font-weight: 500; border: 0; border-radius: 999px; padding: 0 14px; min-height: 36px; background: #fff; color: #1d1d1f; cursor: pointer; }
+  .hrd .chip[aria-pressed=true] { background: #1d1d1f; color: #fff; }
+  .hrd .keterangan { margin: 8px 4px; font-size: 13px; color: #6e6e73; }
+  .hrd .daftar { list-style: none; margin: 0; padding: 0; background: #fff; border-radius: 16px; overflow: hidden; }
+  .hrd .baris { display: flex; align-items: center; }
+  .hrd .baris + .baris .isi { border-top: 1px solid #ececf0; }
+  .hrd .buka { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0 0 0 14px; font: inherit; text-align: left; background: none; border: 0; color: inherit; cursor: pointer; }
+  .hrd .buka:hover, .hrd .buka:active { background: #f5f5f7; }
+  .hrd .ava { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #F1E9DA; color: #6d4d1d; font-weight: 700; }
+  .hrd .isi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 12px 8px 12px 0; }
+  .hrd .nama { font-size: 16px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  .hrd .meta { font-size: 13px; color: #6e6e73; }
+  .hrd .tanda { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .hrd .wa-bulat { flex: none; width: 44px; height: 44px; margin-right: 10px; border-radius: 50%; display: grid; place-items: center; background: #E3F5EA; color: #0b7a3f; font-size: 12px; font-weight: 700; text-decoration: none; }
+  .hrd .kosong { padding: 28px 16px; text-align: center; color: #6e6e73; }
+  .hrd .status { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; background: #f0f0f3; color: #3a3a3c; }
   .hrd .s-diproses { background: #FFF4D6; color: #7A5600; }
   .hrd .s-dicek { background: #E5F0FF; color: #0B4FA8; }
   .hrd .s-tahap2, .hrd .s-interview { background: #EFE7FB; color: #5B2E9E; }
-  .hrd .tanda-t2 { display: block; margin-top: 4px; font-size: 12px; color: #1E6B32; font-weight: 600; }
-  .hrd dt.judul-t2 { margin-top: 18px; padding-top: 14px; border-top: 2px solid #E5D7BD; font-weight: 700; color: #1E6B32; }
-  .hrd dd.judul-t2 { color: #6b6b70; font-size: 13px; }
   .hrd .s-diterima { background: #E3F5EA; color: #11683A; }
   .hrd .s-tidak_lolos { background: #FDE8E7; color: #A2271E; }
-  /* HP: tiap pelamar jadi kartu, filter sejajar, ringkasan satu baris. */
+  .hrd .tanda-t2 { font-size: 12px; color: #1E6B32; font-weight: 600; }
+  /* Detail pelamar: lembar dari bawah di HP, jendela di tengah pada layar lebar. */
+  .hrd dialog { margin: auto; width: 560px; max-width: 100%; max-height: 88vh; max-height: 88dvh; padding: 0; border: 0; border-radius: 20px; background: #F5F5F7; color: inherit; }
+  .hrd dialog::backdrop { background: rgba(0,0,0,.4); }
+  .hrd .lembar-kepala { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 16px 10px; background: #F5F5F7; }
+  .hrd .lembar-kepala h2 { margin: 0; font-size: 20px; line-height: 1.3; overflow-wrap: anywhere; }
+  .hrd .lembar-kepala p { margin: 2px 0 0; font-size: 13.5px; color: #6e6e73; }
+  .hrd .tutup { flex: none; font: inherit; font-weight: 600; min-width: 44px; min-height: 44px; border: 0; border-radius: 999px; padding: 0 16px; background: #e5e5ea; cursor: pointer; }
+  .hrd .lembar-isi { padding: 0 16px calc(20px + env(safe-area-inset-bottom)); }
+  .hrd .wa-besar { display: block; text-align: center; padding: 13px; margin-bottom: 10px; border-radius: 14px; background: #1E8E3E; color: #fff; font-weight: 600; text-decoration: none; }
+  .hrd .ubah { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 8px 6px 14px; margin-bottom: 16px; background: #fff; border-radius: 14px; font-weight: 600; }
+  .hrd .ubah select { background: #f0f0f3; padding: 8px 10px; }
+  .hrd dl { margin: 0; background: #fff; border-radius: 14px; padding: 0 14px; font-size: 15px; }
+  .hrd dt { padding-top: 10px; font-size: 12.5px; color: #6e6e73; }
+  .hrd dd { margin: 0; padding: 2px 0 10px; border-bottom: 1px solid #ececf0; word-break: break-word; white-space: pre-wrap; }
+  .hrd dd:last-child { border-bottom: 0; }
+  .hrd dt.judul-t2 { margin-top: 6px; font-size: 14px; font-weight: 700; color: #1E6B32; }
   @media (max-width: 640px) {
-    .hrd .panel dl { grid-template-columns: 1fr; }
-    .hrd .bar select { flex: 1 1 0; min-width: 0; }
-    .hrd input[type=search] { flex: 1 0 100%; }
-    .hrd .ringkas { flex-wrap: nowrap; overflow-x: auto; }
-    .hrd .chip { flex: none; }
-    .hrd table, .hrd thead, .hrd tbody { display: block; }
-    .hrd table { background: transparent; border-radius: 0; }
-    .hrd thead tr { display: flex; gap: 16px; align-items: center; margin-bottom: 8px; }
-    .hrd thead tr::before { content: "Urutkan:"; color: var(--text-secondary); }
-    .hrd th { padding: 4px 0; border: 0; background: transparent; }
-    .hrd th:nth-child(2), .hrd th:nth-child(3) { display: none; }
-    .hrd tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 10px; }
-    .hrd td { display: block; padding: 0; border: 0; min-width: 0; }
-    .hrd td:nth-child(1) { grid-area: 1 / 1; font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
-    .hrd td:nth-child(5) { grid-area: 1 / 2; text-align: right; }
-    .hrd td:nth-child(3) { grid-area: 2 / 1 / 3 / -1; }
-    .hrd td:nth-child(4) { grid-area: 3 / 1 / 4 / -1; color: var(--text-secondary); font-size: 13px; }
-    .hrd td:nth-child(2) { grid-area: 4 / 1 / 5 / -1; margin-top: 8px; }
-    .hrd td[colspan] { grid-area: 1 / 1 / 2 / -1; font-weight: 400; }
-    .hrd td a.wa { display: block; text-align: center; padding: 11px; border-radius: 12px; background: #E3F5EA; font-weight: 600; }
-    .hrd td a.wa::before { content: "WhatsApp "; }
+    .hrd dialog { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 20px 20px 0 0; max-height: 92dvh; }
   }
 </style>
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
@@ -88,18 +80,14 @@
 <main class="hrd" id="konten">
   <div id="ksHost"></div>
   <section id="hpHariIni" hidden>
-    <div id="hpAbsen" class="hp-kartu"></div>
     <div class="hp-tab" role="tablist" id="hpTab">
       <button type="button" role="tab" id="hpTabTugas" aria-selected="true" data-pane="hpPaneTugas">Tugas</button>
       <button type="button" role="tab" id="hpTabPelamar" aria-selected="false" data-pane="hpPanePelamar">Pelamar</button>
     </div>
     <p class="hp-pesan" id="hpPesan" role="status" aria-live="polite" hidden></p>
-    <div id="hpPaneTugas"><div id="hpTugas"></div></div>
+    <div id="hpPaneTugas"><div id="hpAbsen" class="hp-kartu"></div><div id="hpTugas"></div></div>
   </section>
   <div id="hpPanePelamar">
-  <h1>Pelamar</h1>
-  <p class="sub">Daftar pelamar lowongan. Data ini hanya tampil untuk akun HRD. Jangan dibagikan ke luar.</p>
-
   <div id="hrdMasuk" class="masuk pesan" hidden>
     Anda belum masuk. <a href="login.html">Masuk dengan akun HRD</a>, lalu buka halaman ini lagi.
   </div>
@@ -109,6 +97,7 @@
   <div id="hrdPesan" class="pesan" role="alert"></div>
 
   <div id="hrdIsi" hidden>
+    <input type="search" id="cariNama" placeholder="Cari nama atau nomor" aria-label="Cari">
     <div class="bar">
       <select id="filterPosisi" aria-label="Filter posisi">
         <option value="">Semua posisi</option>
@@ -118,46 +107,40 @@
         <option value="koordinator">Koordinator Pengajar</option>
         <option value="deal_maker">Deal Maker</option>
       </select>
-      <select id="filterStatus" aria-label="Filter status">
-        <option value="">Semua status</option>
-        <option value="diproses">Sedang diproses</option>
-        <option value="dicek">Sedang dicek</option>
-        <option value="tahap2">Tahap 2</option>
-        <option value="interview">Interview</option>
-        <option value="diterima">Diterima</option>
-        <option value="tidak_lolos">Belum lolos</option>
+      <select id="urutkan" aria-label="Urutkan">
+        <option value="baru">Terbaru dulu</option>
+        <option value="lama">Terlama dulu</option>
+        <option value="nama">Nama A–Z</option>
       </select>
-      <input type="search" id="cariNama" placeholder="Cari nama atau nomor" aria-label="Cari">
     </div>
-    <div class="ringkas" id="ringkas"></div>
-    <div class="wrap">
-      <table>
-        <thead><tr><th><button type="button" class="urut" data-urut="nama">Nama</button></th><th>WhatsApp</th><th>Posisi</th><th><button type="button" class="urut" data-urut="dibuat_at">Dikirim</button></th><th><button type="button" class="urut" data-urut="status">Status</button></th></tr></thead>
-        <tbody id="hrdBody"></tbody>
-      </table>
-    </div>
-    <div class="panel" id="hrdDetail" hidden>
-      <div class="bar" style="justify-content:space-between">
-        <strong id="detailJudul"></strong>
-        <label>Ubah status
-          <select id="detailStatus"></select>
-        </label>
+    <div class="saring" id="ringkas" role="group" aria-label="Filter status"></div>
+    <p class="keterangan" id="hrdKet"></p>
+    <ul class="daftar" id="hrdBody"></ul>
+    <p class="keterangan">Data pelamar hanya untuk HRD. Jangan dibagikan ke luar.</p>
+    <dialog id="hrdDetail" aria-labelledby="detailJudul">
+      <div class="lembar-kepala">
+        <div><h2 id="detailJudul"></h2><p id="detailSub"></p></div>
+        <button type="button" class="tutup" id="detailTutup">Tutup</button>
       </div>
-      <dl id="detailIsi"></dl>
-    </div>
+      <div class="lembar-isi">
+        <div id="detailWa"></div>
+        <label class="ubah">Status <select id="detailStatus"></select></label>
+        <dl id="detailIsi"></dl>
+      </div>
+    </dialog>
   </div>
   </div>
 </main>
 
 <link rel="stylesheet" href="css/switch-global.css?v=20261217a">
 <link rel="stylesheet" href="css/switch-akun.css?v=20261217b">
-<link rel="stylesheet" href="css/hrd-panel.css?v=20261217c">
+<link rel="stylesheet" href="css/hrd-panel.css?v=20261225a">
 <link rel="stylesheet" href="css/tugas-staf.css?v=20261220b">
 <link rel="stylesheet" href="css/kesepakatan.css?v=20261219a">
 <script src="js/switch-global.js?v=20261220c"></script>
-<script src="js/hrd.js?v=20261217c"></script>
+<script src="js/hrd.js?v=20261225a"></script>
 <script src="js/riwayat-online.js?v=20261220a"></script>
-<script src="js/hrd-staf.js?v=20261220b"></script>
+<script src="js/hrd-staf.js?v=20261225a"></script>
 <script src="js/ttd-olah.js?v=20261219a"></script>
 <script src="js/kesepakatan.js?v=20261219a"></script>
 <script src="js/segarkan.js?v=20261222g" defer></script>

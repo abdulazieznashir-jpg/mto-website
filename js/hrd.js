@@ -11,8 +11,7 @@
   var LABEL_JENIS = { pengajar_1: 'Pengajar · Formulir 1', pengajar_2: 'Pengajar · Formulir 2', koordinator: 'Koordinator Pengajar', deal_maker: 'Deal Maker' };
   var LABEL_STATUS = { diproses: 'Sedang diproses', dicek: 'Sedang dicek', tahap2: 'Tahap 2', interview: 'Interview', diterima: 'Diterima', tidak_lolos: 'Belum lolos' };
   var URUTAN_STATUS = Object.keys(LABEL_STATUS);
-  var semua = [], sb = null, pesanTimer = null, terakhir = null;
-  var urut = { kolom: 'dibuat_at', arah: -1 };   // bawaan: terbaru di atas
+  var semua = [], sb = null, pesanTimer = null, terakhir = null, saringStatus = '', ditolak = false;
 
   // Pesan sukses hilang sendiri setelah 5 detik; pesan error tetap tampil.
   function pesan(t, buruk) {
@@ -38,17 +37,6 @@
   }
   function badgeStatus(st) { return el('span', 'status s-' + st, LABEL_STATUS[st] || st); }
 
-  // Ringkasan jawaban kuis penyaring dari isian formulir.
-  function ringkasKuis(data) {
-    var bagian = [];
-    Object.keys(data || {}).forEach(function (k) {
-      if (k.indexOf('Penyaring:') !== 0) return;
-      var t = k.toLowerCase(), v = String(data[k] || '').toLowerCase();
-      if (t.indexOf('musik') >= 0) bagian.push('Musik: ' + (v.indexOf('haram') >= 0 ? 'haram' : 'mubah'));
-      else if (t.indexOf('ilmu') >= 0) bagian.push('Guru: ' + (v.indexOf('selektif') >= 0 ? 'selektif' : 'ambil dari semua ustadz'));
-    });
-    return bagian.join(' · ');
-  }
   function labelIsian(k) {
     if (k.indexOf('Penyaring:') !== 0) return k;
     var t = k.toLowerCase();
@@ -78,7 +66,7 @@
     panggilDaftar().then(function (r) {
       if (r.error) {
         var m = r.error.message || '';
-        if (m.indexOf('Akses khusus HRD') >= 0) { $('hrdTidakBerhak').hidden = false; return; }
+        if (m.indexOf('Akses khusus HRD') >= 0) { ditolak = true; $('hrdTidakBerhak').hidden = false; return; }
         pesan('Data belum bisa dimuat: ' + m, true);
         return;
       }
@@ -89,24 +77,9 @@
     });
   }
 
-  // Kesepakatan kerja yang menunggu diisi: tampilkan pengingat yang membuka halaman Tugas di admin.
-  function cekKesepakatan() {
-    sb.rpc('ks_saya').then(function (r) {
-      var n = ((r && r.data && r.data.dokumen) || []).filter(function (d) { return d.status === 'ditawarkan'; }).length;
-      if (!n || $('hrdKs')) return;
-      var box = el('div', 'pesan', ''); box.id = 'hrdKs';
-      box.style.cssText = 'background:#FFF4D6;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap';
-      box.appendChild(el('span', '', n + ' kesepakatan kerja menunggu Anda pilih dan setujui.'));
-      var a = el('a', '', 'Buka kesepakatan'); a.href = 'admin.html#tugas';
-      a.style.cssText = 'background:#8B6328;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:600';
-      box.appendChild(a);
-      var sub = document.querySelector('.hrd .sub'); sub.parentNode.insertBefore(box, sub.nextSibling);
-    }, function () { /* bukan staf */ });
-  }
-
   // Muat ulang data tiap 60 detik selama tab terbuka, tanpa mengganggu filter dan detail yang sedang dibuka.
   function segarkan() {
-    if (document.hidden || !sb) return;
+    if (document.hidden || !sb || ditolak) return;   // akun tanpa akses HRD tidak perlu mencoba terus
     panggilDaftar().then(function (r) {
       if (r.error) return;
       var lama = {}; semua.forEach(function (x) { lama[x.id] = true; });
@@ -119,18 +92,10 @@
   }
 
   function bandingkan(a, b) {
-    var k = urut.kolom, h;
-    if (k === 'nama') h = String(a.nama || '').localeCompare(String(b.nama || ''), 'id', { sensitivity: 'base' });
-    else if (k === 'status') h = URUTAN_STATUS.indexOf(a.status) - URUTAN_STATUS.indexOf(b.status);
-    else h = new Date(a.dibuat_at || 0) - new Date(b.dibuat_at || 0);
-    return h * urut.arah;
-  }
-  function tandaiUrut() {
-    Array.prototype.forEach.call(document.querySelectorAll('[data-urut]'), function (b) {
-      var aktif = b.getAttribute('data-urut') === urut.kolom;
-      b.parentNode.setAttribute('aria-sort', aktif ? (urut.arah > 0 ? 'ascending' : 'descending') : 'none');
-      b.setAttribute('data-arah', aktif ? (urut.arah > 0 ? '↑' : '↓') : '');
-    });
+    var k = $('urutkan').value;
+    if (k === 'nama') return String(a.nama || '').localeCompare(String(b.nama || ''), 'id', { sensitivity: 'base' });
+    var h = new Date(a.dibuat_at || 0) - new Date(b.dibuat_at || 0);
+    return k === 'lama' ? h : -h;
   }
 
   function posisiCocok(x, f) {
@@ -138,50 +103,46 @@
     if (f === 'pengajar') return x.jenis === 'pengajar_1' || x.jenis === 'pengajar_2';
     return x.jenis === f;
   }
+  function tglPendek(s) { return s ? new Date(s).toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short' }) : '-'; }
 
   function tampil() {
-    var fp = $('filterPosisi').value, fs = $('filterStatus').value;
-    var q = $('cariNama').value.trim().toLowerCase().replace(/\D/g, '');
-    var qt = $('cariNama').value.trim().toLowerCase();
+    var fp = $('filterPosisi').value;
+    var qt = $('cariNama').value.trim().toLowerCase(), q = qt.replace(/\D/g, '');
     var body = $('hrdBody'); body.textContent = '';
 
-    var hasil = semua.filter(function (x) {
+    // Angka di tombol status mengikuti posisi dan pencarian.
+    var cocok = semua.filter(function (x) {
       if (!posisiCocok(x, fp)) return false;
-      if (fs && x.status !== fs) return false;
-      if (qt) {
-        var nama = (x.nama || '').toLowerCase();
-        var wa = (x.wa || '');
-        if (nama.indexOf(qt) < 0 && (!q || wa.indexOf(q) < 0)) return false;
-      }
-      return true;
+      if (!qt) return true;
+      return (x.nama || '').toLowerCase().indexOf(qt) >= 0 || (!!q && (x.wa || '').indexOf(q) >= 0);
     });
-    hasil.sort(bandingkan);
-    tandaiUrut();
-
-    // Angka ringkasan mengikuti filter yang sedang dipakai.
     var hitung = {};
-    hasil.forEach(function (x) { hitung[x.status] = (hitung[x.status] || 0) + 1; });
-    var ringkas = $('ringkas'); ringkas.textContent = '';
-    var difilter = !!(fp || fs || qt);
-    ringkas.appendChild(chip(difilter ? 'Ditampilkan ' + hasil.length + ' dari ' + semua.length : 'Total ' + semua.length));
-    Object.keys(LABEL_STATUS).forEach(function (k) { if (hitung[k]) ringkas.appendChild(chip(LABEL_STATUS[k] + ': ' + hitung[k])); });
-    if (terakhir) { var c = chip('Diperbarui ' + jam(terakhir)); c.className = 'chip redup'; ringkas.appendChild(c); }
+    cocok.forEach(function (x) { hitung[x.status] = (hitung[x.status] || 0) + 1; });
+    var ringkas = $('ringkas'), geser = ringkas.scrollLeft; ringkas.textContent = '';
+    ringkas.appendChild(chip('', 'Semua ' + cocok.length));
+    URUTAN_STATUS.forEach(function (k) { if (hitung[k] || saringStatus === k) ringkas.appendChild(chip(k, LABEL_STATUS[k] + ' ' + (hitung[k] || 0))); });
+    ringkas.scrollLeft = geser;
+    $('hrdKet').textContent = terakhir ? 'Diperbarui ' + jam(terakhir) : '';
 
-    if (!hasil.length) { var tr0 = el('tr'); var td0 = el('td', null, 'Tidak ada data yang cocok.'); td0.colSpan = 5; tr0.appendChild(td0); body.appendChild(tr0); }
+    var hasil = cocok.filter(function (x) { return !saringStatus || x.status === saringStatus; });
+    hasil.sort(bandingkan);
+    if (!hasil.length) { body.appendChild(el('li', 'kosong', 'Tidak ada pelamar yang cocok.')); return; }
     hasil.forEach(function (x) {
-      var tr = el('tr', 'klik');
-      tr.tabIndex = 0;
-      tr.appendChild(el('td', null, x.nama));
-      var tdWa = el('td'); var a = tautanWa(x.wa); if (a) tdWa.appendChild(a); else tdWa.textContent = x.wa || '-';
-      tr.appendChild(tdWa);
-      tr.appendChild(el('td', null, LABEL_JENIS[x.jenis] || x.jenis));
-      tr.appendChild(el('td', null, tgl(x.dibuat_at)));
-      var tdSt = el('td'); tdSt.appendChild(badgeStatus(x.status));
-      if (x.tahap2_at) tdSt.appendChild(el('span', 'tanda-t2', 'Formulir Tahap 2 terisi'));
-      tr.appendChild(tdSt);
-      tr.addEventListener('click', function () { buka(x); });
-      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') buka(x); });
-      body.appendChild(tr);
+      var li = el('li', 'baris');
+      var b = el('button', 'buka'); b.type = 'button';
+      var ava = el('span', 'ava', (String(x.nama || '').trim().charAt(0) || '?').toUpperCase()); ava.setAttribute('aria-hidden', 'true');
+      var isi = el('span', 'isi');
+      isi.appendChild(el('span', 'nama', x.nama));
+      isi.appendChild(el('span', 'meta', (LABEL_JENIS[x.jenis] || x.jenis) + ' · ' + tglPendek(x.dibuat_at)));
+      var tanda = el('span', 'tanda'); tanda.appendChild(badgeStatus(x.status));
+      if (x.tahap2_at) tanda.appendChild(el('span', 'tanda-t2', 'Formulir Tahap 2 terisi'));
+      isi.appendChild(tanda);
+      b.appendChild(ava); b.appendChild(isi);
+      b.addEventListener('click', function () { buka(x); });
+      li.appendChild(b);
+      var a = tautanWa(x.wa);
+      if (a) { a.className = 'wa-bulat'; a.textContent = 'WA'; a.setAttribute('aria-label', 'WhatsApp ' + (x.nama || '')); li.appendChild(a); }
+      body.appendChild(li);
     });
   }
 
@@ -191,12 +152,18 @@
     if (text != null) e.textContent = text;
     return e;
   }
-  function chip(t) { return el('span', 'chip', t); }
+  function chip(k, t) {
+    var c = el('button', 'chip', t); c.type = 'button'; c.setAttribute('aria-pressed', String(saringStatus === k));
+    c.addEventListener('click', function () { saringStatus = k; tampil(); });
+    return c;
+  }
 
   function buka(x) {
     var panel = $('hrdDetail');
-    panel.hidden = false;
-    $('detailJudul').textContent = x.nama + ' · ' + (LABEL_JENIS[x.jenis] || x.jenis);
+    $('detailJudul').textContent = x.nama;
+    $('detailSub').textContent = (LABEL_JENIS[x.jenis] || x.jenis) + ' · dikirim ' + tgl(x.dibuat_at);
+    var wa = $('detailWa'); wa.textContent = '';
+    var tw = tautanWa(x.wa); if (tw) { tw.className = 'wa-besar'; tw.textContent = 'Chat WhatsApp ' + x.wa; wa.appendChild(tw); }
     var sel = $('detailStatus'); sel.textContent = '';
     Object.keys(LABEL_STATUS).forEach(function (k) {
       var o = el('option', null, LABEL_STATUS[k]); o.value = k; if (k === x.status) o.selected = true; sel.appendChild(o);
@@ -213,12 +180,8 @@
       if (v && v.nodeType) { var dd = el('dd'); dd.appendChild(v); dl.appendChild(dd); return; }
       dl.appendChild(el('dd', null, v == null || v === '' ? '-' : String(v)));
     }
-    baris('Nama', x.nama);
-    baris('WhatsApp', tautanWa(x.wa) || x.wa);
-    baris('Dikirim', tgl(x.dibuat_at));
-    baris('Status diubah', tgl(x.status_diubah_at));
-    var kuis = ringkasKuis(x.data);
-    if (kuis) baris('Jawaban kuis', kuis);
+    if (!tw) baris('WhatsApp', x.wa);
+    if (x.status_diubah_at) baris('Status diubah', tgl(x.status_diubah_at));
     Object.keys(x.data || {}).forEach(function (k) { baris(labelIsian(k), x.data[k]); });
     if (x.tahap2) {
       var hd = el('dt', 'judul-t2', 'Formulir Tahap 2 · dikirim ' + tgl(x.tahap2_at));
@@ -227,31 +190,28 @@
     } else if (x.status === 'tahap2') {
       baris('Formulir Tahap 2', 'Belum diisi');
     }
-    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!panel.open) panel.showModal();
+    panel.scrollTop = 0;
   }
 
   function ubahStatus(x, status, sel) {
     sel.disabled = true;
     sb.rpc('hrd_ubah_status', { p_id: x.id, p_status: status }).then(function (r) {
       sel.disabled = false;
-      if (r.error) { pesan('Status belum berubah: ' + (r.error.message || ''), true); return; }
-      x.status = status; x.status_diubah_at = new Date().toISOString();
+      if (r.error) { sel.value = x.status; window.alert('Status belum berubah: ' + (r.error.message || '')); return; }
+      var kini = semua.filter(function (y) { return y.id === x.id; })[0] || x;   // daftar bisa sudah dimuat ulang
+      x.status = kini.status = status; x.status_diubah_at = kini.status_diubah_at = new Date().toISOString();
+      $('hrdDetail').close();
       pesan('Status ' + x.nama + ' diubah menjadi "' + LABEL_STATUS[status] + '".');
       tampil();
     });
   }
 
   function mulai() {
-    ['filterPosisi', 'filterStatus'].forEach(function (id) { $(id).addEventListener('change', tampil); });
+    ['filterPosisi', 'urutkan'].forEach(function (id) { $(id).addEventListener('change', tampil); });
     $('cariNama').addEventListener('input', tampil);
-    Array.prototype.forEach.call(document.querySelectorAll('[data-urut]'), function (b) {
-      b.addEventListener('click', function () {
-        var k = b.getAttribute('data-urut');
-        if (urut.kolom === k) urut.arah = -urut.arah;
-        else { urut.kolom = k; urut.arah = k === 'dibuat_at' ? -1 : 1; }
-        tampil();
-      });
-    });
+    $('detailTutup').addEventListener('click', function () { $('hrdDetail').close(); });
+    $('hrdDetail').addEventListener('click', function (e) { if (e.target === this) this.close(); });   // ketuk area gelap = tutup
     setInterval(segarkan, 60000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) segarkan(); });
     muat(function () {

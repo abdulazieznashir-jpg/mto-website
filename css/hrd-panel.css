@@ -36,15 +36,28 @@
 .hp-hitung { font-variant-numeric: tabular-nums; font-size: 28px; font-weight: 700; margin: 4px 0 10px; }
 .hp-kecil { font-size: 13px; color: #6e6e73; }
 
-.hp-tab { display: inline-flex; background: #e9e9ee; border-radius: 12px; padding: 3px; margin-bottom: 14px; }
-.hp-tab button { font: inherit; font-size: 15px; font-weight: 600; border: 0; background: transparent; padding: 8px 22px; border-radius: 10px; cursor: pointer; color: #3a3a3c; }
+.hp-tab { display: flex; background: #e9e9ee; border-radius: 12px; padding: 3px; margin-bottom: 14px; }
+.hp-tab[hidden] { display: none; }
+.hp-tab button { flex: 1; min-height: 40px; font: inherit; font-size: 15px; font-weight: 600; border: 0; background: transparent; padding: 8px 22px; border-radius: 10px; cursor: pointer; color: #3a3a3c; }
 .hp-tab button[aria-selected=true] { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .hp-pesan { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #E3F5EA; color: #11683A; font-size: 14.5px; }
 .hp-pesan.bad { background: #FDE8E7; color: #A2271E; }
 
 .hp-grup { margin: 18px 0 8px; font-size: 13px; font-weight: 700; color: #6e6e73; text-transform: uppercase; letter-spacing: .04em; }
-.hp-tugas { background: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; }
-.hp-tugas.selesai { opacity: .72; }
+.hp-maju { display: flex; flex-direction: column; gap: 6px; margin: 0 4px; font-size: 14px; font-weight: 600; }
+.hp-maju progress { width: 100%; height: 6px; border: 0; border-radius: 99px; overflow: hidden; background: #e5e5ea; -webkit-appearance: none; appearance: none; }
+.hp-maju progress::-webkit-progress-bar { background: #e5e5ea; }
+.hp-maju progress::-webkit-progress-value { background: #1E8E3E; }
+.hp-maju progress::-moz-progress-bar { background: #1E8E3E; }
+.hp-daftar { background: #fff; border-radius: 16px; overflow: hidden; }
+.hp-tugas { display: flex; gap: 4px; padding-left: 4px; }
+.hp-tugas + .hp-tugas .hp-tugas-isi { border-top: 1px solid #ececf0; }
+.hp-tugas.selesai .hp-tugas-nama { color: #8e8e93; }
+.hp-cek { flex: none; align-self: flex-start; width: 44px; height: 44px; margin-top: 4px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.hp-cek span { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #c7c7cc; display: grid; place-items: center; color: #fff; font-size: 14px; font-weight: 700; box-sizing: border-box; }
+.hp-cek[aria-pressed=true] span { background: #1E8E3E; border-color: #1E8E3E; }
+.hp-cek:disabled { cursor: not-allowed; opacity: .6; }
+.hp-tugas-isi { flex: 1; min-width: 0; padding: 14px 14px 10px 0; }
 .hp-tugas-atas { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
 .hp-tugas-nama { font-weight: 600; font-size: 15.5px; line-height: 1.35; }
 .hp-tugas-ket { margin: 4px 0 0; font-size: 13.5px; color: #6e6e73; }
@@ -53,15 +66,19 @@
 .hp-lencana.done { background: #E3F5EA; color: #11683A; }
 .hp-lencana.pending, .hp-lencana.blocked { background: #FDE8E7; color: #A2271E; }
 .hp-lencana.skip { background: #EFE7FB; color: #5B2E9E; }
-.hp-tugas-bawah { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.hp-tugas-bawah { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+.hp-tugas-bawah .hp-link { min-height: 40px; }
+.hp-tugas-bawah .hp-link:disabled { color: #aeaeb2; cursor: not-allowed; }
 .hp-jam { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; background: #f5f5f7; border-radius: 10px; padding: 7px 12px; }
-.hp-jam-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hp-jam-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 .hp-jam-form input[type=time] { font: inherit; font-size: 15px; padding: 7px 10px; border: 1.5px solid #d2d2d7; border-radius: 10px; }
 .hp-alasan { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .hp-alasan input { flex: 1 1 200px; font: inherit; font-size: 15px; padding: 9px 12px; border: 1.5px solid #d2d2d7; border-radius: 10px; }
 .hp-kosong { text-align: center; color: #6e6e73; padding: 28px 12px; background: #fff; border-radius: 16px; }
 @media (max-width: 640px) {
-  .hp-kepala { padding-right: 130px; }
-  .hp-keluar { display: none; }
+  .hp-kepala { padding-right: 66px; gap: 4px; }
+  .hp-baris label { flex: 1 1 0; }
+  .hp-baris input[type=time] { min-width: 0; width: 100%; box-sizing: border-box; }
+  .hp-baris .hp-btn { width: 100%; }
   .hp-btn.kecil { flex: 1 1 auto; }
 }

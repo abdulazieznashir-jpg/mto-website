@@ -152,70 +152,90 @@
   function kartuTugas(t) {
     var sel = t.status === 'Done' || t.status === 'Skip';
     var c = el('div', 'hp-tugas' + (sel ? ' selesai' : ''));
-    var atas = el('div', 'hp-tugas-atas');
-    var kiri = el('div'); kiri.appendChild(el('div', 'hp-tugas-nama', t.nama));
-    if (t.keterangan) kiri.appendChild(el('p', 'hp-tugas-ket', t.keterangan));
-    atas.appendChild(kiri);
-    var L = LABEL[t.status]; if (L) atas.appendChild(el('span', 'hp-lencana ' + L[0], L[1]));
-    c.appendChild(atas);
-    var bawah = el('div', 'hp-tugas-bawah'), now = sekarang();
+    var ro = !!ST.lihat, now = sekarang();
     var rm = t.rencana_mulai ? new Date(t.rencana_mulai) : null, rs = t.rencana_selesai ? new Date(t.rencana_selesai) : null;
-    var ro = !!ST.lihat;
-    if (!sel) {
-      if (rm && rs && !ST.buka[t.id]) {
-        bawah.appendChild(el('span', 'hp-jam', hhmm(rm) + ' – ' + hhmm(rs)));
+
+    var cek = el('button', 'hp-cek'); cek.type = 'button'; cek.disabled = ro;
+    cek.setAttribute('aria-pressed', String(sel));
+    cek.setAttribute('aria-label', (sel ? 'Buka lagi: ' : 'Tandai selesai: ') + t.nama);
+    cek.appendChild(el('span', '', sel ? '✓' : ''));
+    cek.addEventListener('click', function () { aksi(t, sel ? 'reset' : 'Done', null, cek); });
+    c.appendChild(cek);
+
+    var isi = el('div', 'hp-tugas-isi');
+    var atas = el('div', 'hp-tugas-atas');
+    atas.appendChild(el('div', 'hp-tugas-nama', t.nama));
+    var L = LABEL[t.status]; if (L && !sel) atas.appendChild(el('span', 'hp-lencana ' + L[0], L[1]));
+    isi.appendChild(atas);
+    if (t.keterangan && !sel) isi.appendChild(el('p', 'hp-tugas-ket', t.keterangan));
+
+    if (sel) {
+      isi.appendChild(el('p', 'hp-tugas-ket', (t.status === 'Skip' ? 'Dilewati' : 'Selesai') + (t.selesai_at ? ' ' + hhmm(new Date(t.selesai_at)) + ' WIB' : '')));
+      c.appendChild(isi); return c;
+    }
+    var bawah = el('div', 'hp-tugas-bawah');
+    if (rm && rs) {
+      bawah.appendChild(el('span', 'hp-jam', hhmm(rm) + ' – ' + hhmm(rs)));
+      if (t.status !== 'On Progress') {
         var dalam = now >= rm && now <= rs;
-        var mulai = el('button', 'hp-btn hijau kecil', t.status === 'On Progress' ? 'Sedang berjalan' : (now < rm ? 'Mulai pukul ' + hhmm(rm) : (now > rs ? 'Jam sudah lewat' : 'Mulai')));
-        mulai.type = 'button'; mulai.disabled = ro || t.status === 'On Progress' || !dalam;
+        var mulai = el('button', 'hp-btn hijau kecil', now < rm ? 'Mulai pukul ' + hhmm(rm) : (now > rs ? 'Jam sudah lewat' : 'Mulai'));
+        mulai.type = 'button'; mulai.disabled = ro || !dalam;
         mulai.addEventListener('click', function () { aksi(t, 'On Progress', null, mulai); });
         bawah.appendChild(mulai);
-        if (!ro && t.status !== 'On Progress') { var ub = el('button', 'hp-link', 'Ubah jam'); ub.type = 'button'; ub.addEventListener('click', function () { ST.buka[t.id] = true; renderTugas(); }); bawah.appendChild(ub); }
-      } else {
-        var f = el('div', 'hp-jam-form'), u = usulan();
-        var i1 = el('input'); i1.type = 'time'; i1.value = u.mulai; i1.setAttribute('aria-label', 'Jam mulai tugas');
-        var i2 = el('input'); i2.type = 'time'; i2.value = u.selesai; i2.setAttribute('aria-label', 'Jam selesai tugas');
-        var sm = el('button', 'hp-btn abu kecil', 'Atur jam'); sm.type = 'button'; sm.disabled = ro;
-        sm.addEventListener('click', function () {
-          sm.disabled = true;
-          rpc('tugas_rencana_set', { p_tugas: t.id, p_mulai: i1.value, p_selesai: i2.value })
-            .then(function () { delete ST.buka[t.id]; return segarkanTugas(); }).catch(function (e) { pesan(e.message, true); sm.disabled = false; });
-        });
-        f.appendChild(i1); f.appendChild(el('span', 'hp-kecil', 's/d')); f.appendChild(i2); f.appendChild(sm);
-        bawah.appendChild(f);
       }
-      var dn = el('button', 'hp-btn kecil', 'Selesai'); dn.type = 'button'; dn.disabled = ro;
-      dn.addEventListener('click', function () { aksi(t, 'Done', null, dn); });
-      bawah.appendChild(dn);
-      [['Pending', 'Tunda'], ['Blocked', 'Terhambat']].forEach(function (x) {
-        var b = el('button', 'hp-btn abu kecil', x[1]); b.type = 'button'; b.disabled = ro;
-        b.addEventListener('click', function () { ST.alasan = { id: t.id, status: x[0] }; renderTugas(); });
-        bawah.appendChild(b);
-      });
-    } else {
-      var rb = el('button', 'hp-link', 'Buka lagi'); rb.type = 'button'; rb.disabled = ro;
-      rb.addEventListener('click', function () { aksi(t, 'reset', null, rb); });
-      if (t.selesai_at) bawah.appendChild(el('span', 'hp-kecil', 'Selesai ' + hhmm(new Date(t.selesai_at)) + ' WIB'));
-      bawah.appendChild(rb);
     }
-    c.appendChild(bawah);
+    var lain = el('button', 'hp-link', ST.buka[t.id] ? 'Tutup' : (rm && rs ? 'Lainnya' : 'Atur jam & lainnya'));
+    lain.type = 'button'; lain.setAttribute('aria-expanded', String(!!ST.buka[t.id])); lain.disabled = ro;
+    lain.addEventListener('click', function () { if (ST.buka[t.id]) { delete ST.buka[t.id]; ST.alasan = null; } else ST.buka[t.id] = true; renderTugas(); });
+    bawah.appendChild(lain);
+    isi.appendChild(bawah);
+
+    if (ST.buka[t.id]) {
+      var f = el('div', 'hp-jam-form'), u = usulan();
+      var i1 = el('input'); i1.type = 'time'; i1.value = rm ? nilaiJam(rm) : u.mulai; i1.setAttribute('aria-label', 'Jam mulai tugas');
+      var i2 = el('input'); i2.type = 'time'; i2.value = rs ? nilaiJam(rs) : u.selesai; i2.setAttribute('aria-label', 'Jam selesai tugas');
+      var sm = el('button', 'hp-btn abu kecil', 'Simpan jam'); sm.type = 'button';
+      sm.addEventListener('click', function () {
+        sm.disabled = true;
+        rpc('tugas_rencana_set', { p_tugas: t.id, p_mulai: i1.value, p_selesai: i2.value })
+          .then(function () { delete ST.buka[t.id]; return segarkanTugas(); }).catch(function (e) { pesan(e.message, true); sm.disabled = false; });
+      });
+      f.appendChild(i1); f.appendChild(el('span', 'hp-kecil', 's/d')); f.appendChild(i2); f.appendChild(sm);
+      isi.appendChild(f);
+      var tunda = el('div', 'hp-tugas-bawah');
+      [['Pending', 'Tunda'], ['Blocked', 'Terhambat']].forEach(function (x) {
+        var b = el('button', 'hp-btn abu kecil', x[1]); b.type = 'button';
+        b.addEventListener('click', function () { ST.alasan = { id: t.id, status: x[0] }; renderTugas(); });
+        tunda.appendChild(b);
+      });
+      isi.appendChild(tunda);
+    }
     if (ST.alasan && ST.alasan.id === t.id) {
       var w = el('div', 'hp-alasan'), inp = el('input'); inp.type = 'text'; inp.placeholder = 'Tulis alasannya'; inp.setAttribute('aria-label', 'Alasan');
       var ok = el('button', 'hp-btn kecil', 'Simpan'); ok.type = 'button';
       ok.addEventListener('click', function () { if (!inp.value.trim()) { pesan('Tulis alasannya dulu', true); return; } aksi(t, ST.alasan.status, inp.value, ok); });
-      w.appendChild(inp); w.appendChild(ok); c.appendChild(w);
+      w.appendChild(inp); w.appendChild(ok); isi.appendChild(w);
       setTimeout(function () { try { inp.focus(); } catch (e) { /* abaikan */ } }, 0);
     }
+    c.appendChild(isi);
     return c;
   }
   function renderTugas() {
     var h = $('hpTugas'); h.textContent = '';
     if (!ST.tugas.length) { h.appendChild(el('div', 'hp-kosong', 'Belum ada tugas untuk hari ini.')); return; }
+    var beres = ST.tugas.filter(function (t) { return t.status === 'Done' || t.status === 'Skip'; }).length;
+    var ring = el('div', 'hp-maju');
+    ring.appendChild(el('span', '', beres + ' dari ' + ST.tugas.length + ' tugas selesai'));
+    var bar = el('progress'); bar.max = ST.tugas.length; bar.value = beres; bar.setAttribute('aria-label', 'Kemajuan tugas');
+    ring.appendChild(bar); h.appendChild(ring);
     var per = {};
     ST.tugas.forEach(function (t) { (per[t.siklus] = per[t.siklus] || []).push(t); });
     URUT_GRUP.forEach(function (g) {
       if (!per[g]) return;
       h.appendChild(el('div', 'hp-grup', GRUP[g] || g));
-      per[g].forEach(function (t) { h.appendChild(kartuTugas(t)); });
+      var kotak = el('div', 'hp-daftar');
+      per[g].forEach(function (t) { kotak.appendChild(kartuTugas(t)); });
+      h.appendChild(kotak);
     });
   }
 
@@ -265,14 +285,17 @@
           if (s && s.staf) {
             $('hpNama').textContent = s.staf.nama; $('hpAvatar').textContent = awalNama(s.staf.nama);
             var med = s.staf.peran === 'medsos';
-            if (med) { $('hpTabPelamar').hidden = true; $('hpPanePelamar').hidden = true; }   // daftar pelamar khusus HRD
+            if (med) { $('hpTab').hidden = true; $('hpTabPelamar').hidden = true; $('hpPanePelamar').hidden = true; }   // daftar pelamar khusus HRD
             $('hpPeran').textContent = (med ? 'Admin Medsos' : 'HRD') + ' · Mahkota Tahfizh Online'; document.title = s.staf.nama + (med ? ' — Panel Admin Medsos' : ' — Panel HRD');
           }
           if (ST.lihat) { var m = el('div', 'hp-lihat', 'Mode lihat: Anda melihat panel ' + (s && s.staf ? s.staf.nama : 'HRD') + '. Tombol hanya bisa ditekan oleh orangnya sendiri.'); $('hpHariIni').insertBefore(m, $('hpAbsen')); }
           clearInterval(ST.tick);
           ST.tick = setInterval(function () { if (ST.tickFn) ST.tickFn(); }, 1000);
           if (ST.tickFn) ST.tickFn();
-          setInterval(function () { if (!document.hidden) segarkan(); }, 60000);
+          setInterval(function () {
+            var a = document.activeElement;   // jangan gambar ulang saat jam atau alasan sedang diisi
+            if (!document.hidden && !(a && a.tagName === 'INPUT' && $('hpHariIni').contains(a))) segarkan();
+          }, 60000);
         });
       });
     }).catch(function (e) { pesan(e.message, true); });
