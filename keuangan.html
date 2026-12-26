@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/switch-global.css?v=20261217a">
 <link rel="stylesheet" href="css/switch-akun.css?v=20261217b">
-<link rel="stylesheet" href="css/keuangan.css?v=20261214b">
+<link rel="stylesheet" href="css/keuangan.css?v=20261226a">
 <link rel="stylesheet" href="css/push.css?v=20261214a">
 <link rel="manifest" href="/manifest-keuangan.webmanifest">
 <link rel="apple-touch-icon" href="/img/ikon-192.png">
@@ -30,14 +30,20 @@
     <p class="kg-sub">Rekap gaji, rekening tujuan, dan centang transfer. Data ini rahasia; jangan dibagikan ke luar.</p>
     <div class="kg-tabs" role="tablist">
       <button type="button" role="tab" data-t="mk" aria-selected="true">Mukafaah Pengajar</button>
+      <button type="button" role="tab" data-t="kr" aria-selected="false">Koreksi <span class="kg-lencana" id="kgLencanaKr" hidden>0</span></button>
       <button type="button" role="tab" data-t="gj" aria-selected="false">Gaji Tim</button>
       <button type="button" role="tab" data-t="nt" aria-selected="false">Notifikasi <span class="kg-lencana" id="kgLencana" hidden>0</span></button>
     </div>
     <div id="kgMk">
-      <div class="kg-bar"><label>Periode <select id="kgPeriode"></select></label><input type="search" id="kgCari" placeholder="Cari nama" aria-label="Cari nama"></div>
+      <div class="kg-bar"><label>Periode <select id="kgPeriode"></select></label><input type="search" id="kgCari" placeholder="Cari nama" aria-label="Cari nama"><button type="button" class="kg-pri" id="kgUpSemua">Unggah semua bukti</button></div>
       <div id="kgRekap" class="kg-rekap"></div>
       <div class="kg-wrap"><table class="kg-tabel"><thead><tr><th>No</th><th>Nama pengajar</th><th>Kategori</th><th>Skema</th><th class="k-n">Peserta</th><th class="k-n">Total gaji (Rp)</th><th>Bank</th><th>No. rekening</th><th>Status penyaluran</th><th>Tanggal</th></tr></thead><tbody id="kgMkBody"></tbody></table></div>
       <p class="kg-cat">Angka dihitung dari ketentuan Payroll MTO v2 (tarif per peserta per periode). Bonus rapat dan testimoni belum termasuk. Centang kolom Status setelah transfer; tanggal terisi otomatis hari ini.</p>
+    </div>
+    <div id="kgKr" hidden>
+      <div class="kg-bar"><button type="button" class="kg-sek" id="kgKrCatat">+ Catat koreksi (dari WhatsApp)</button></div>
+      <div id="kgKrDaftar"><p class="kg-sub">Memuat…</p></div>
+      <p class="kg-cat">Koreksi diajukan pengajar dari menu Mukafaah di akunnya. "Sudah ditransfer" baru bisa dicatat setelah bukti transfer diunggah.</p>
     </div>
     <div id="kgNt" class="kg-nt" hidden>
       <div id="kgNtKartu"></div>
@@ -59,9 +65,32 @@
   <label>Atas nama<input name="nama" required maxlength="80"></label>
   <div class="kg-dlg-aksi"><button type="button" id="kgRekBatal" class="kg-sek">Batal</button><button type="submit" class="kg-pri">Simpan</button></div>
 </form></dialog>
+<dialog id="kgUp" class="kg-dlg kg-dlg-lebar"><form method="dialog" id="kgUpForm">
+  <h2 id="kgUpJudul">Unggah bukti</h2>
+  <p class="kg-cat" id="kgUpKet"></p>
+  <label>Berkas bukti transfer<input type="file" id="kgUpFile" accept="image/jpeg,image/png,image/webp,application/pdf" multiple></label>
+  <div id="kgUpList"></div>
+  <label class="kg-cek" id="kgUpTandaiBaris"><input type="checkbox" id="kgUpTandai" checked> Sekaligus tandai "Sudah ditransfer"</label>
+  <p class="kg-cat" id="kgUpInfo" role="status"></p>
+  <div class="kg-dlg-aksi"><button type="button" id="kgUpBatal" class="kg-sek">Batal</button><button type="submit" class="kg-pri" id="kgUpKirim" disabled>Kirim</button></div>
+</form></dialog>
+<dialog id="kgLihat" class="kg-dlg kg-dlg-lebar">
+  <h2 id="kgLihatJudul">Bukti transfer</h2>
+  <div id="kgLihatIsi" class="kg-thumbs"></div>
+  <div class="kg-dlg-aksi"><button type="button" id="kgLihatTutup" class="kg-sek">Tutup</button></div>
+</dialog>
+<dialog id="kgKrDlg" class="kg-dlg"><form method="dialog" id="kgKrForm">
+  <h2 id="kgKrJudul">Catat koreksi</h2>
+  <label>Pengajar<select name="email" required></select></label>
+  <label>Jenis<select name="kategori" required></select></label>
+  <label>Kurang berapa (Rp, boleh kosong)<input name="selisih" inputmode="numeric" maxlength="12"></label>
+  <label>Karena apa<textarea name="alasan" required minlength="5" maxlength="600" rows="3"></textarea></label>
+  <p class="kg-cat" id="kgKrInfo" role="status"></p>
+  <div class="kg-dlg-aksi"><button type="button" id="kgKrBatal" class="kg-sek">Batal</button><button type="submit" class="kg-pri">Simpan</button></div>
+</form></dialog>
 <script src="js/switch-global.js?v=20261220c"></script>
 <script src="js/push.js?v=20261214b"></script>
-<script src="js/keuangan.js?v=20261214b"></script>
+<script src="js/keuangan.js?v=20261226a"></script>
 <script src="js/segarkan.js?v=20261222g" defer></script>
 </body>
 </html>

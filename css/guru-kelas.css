@@ -365,3 +365,19 @@ body.gk-baca .gk-tulis, body.gk-baca .gk-meet, body.gk-baca .gk-bahaya, body.gk-
 }
 @media (min-width: 700px) { .gk-mk-grid { grid-template-columns: 1fr !important; } }
 
+
+/* Bukti transfer dan koreksi gaji */
+.gk-mk-bukti, .gk-mk-koreksi { border-top: 1px solid var(--gk-line); padding-top: 12px; margin-top: 12px; }
+.gk-mk-bukti > small, .gk-mk-koreksi > small { color: var(--gk-ink2); font-size: 12.5px; }
+.gk-mk-foto { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.gk-mk-foto img { display: block; width: 96px; height: 140px; object-fit: cover; border-radius: 12px; border: 1px solid var(--gk-line); }
+.gk-mk-pdf { display: flex; align-items: center; justify-content: center; width: 96px; height: 96px; border-radius: 12px; background: var(--gk-fill2); font-weight: 700; color: var(--gk-ink2); }
+.gk-mk-koreksi-atas { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.gk-mk-koreksi p { margin: 6px 0 0; font-size: 14px; white-space: pre-line; overflow-wrap: anywhere; }
+.gk-mk-ajukan { width: 100%; margin-top: 12px; }
+.gk-mk-ajukan[hidden], .gk-mk-form[hidden] { display: none; }
+.gk-mk-form { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--gk-line); }
+.gk-mk-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--gk-ink2); }
+.gk-mk-form select, .gk-mk-form input, .gk-mk-form textarea { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; font: 400 16px var(--gk-font); color: var(--gk-ink); background: #fff; border: 1px solid var(--gk-line); border-radius: 12px; }
+.gk-mk-form-aksi { display: flex; gap: 8px; }
+.gk-mk-form-aksi > * { flex: 1; }

@@ -5,7 +5,8 @@
   var KUNCI = 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g';
   var JS_SB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';
   var $ = function (id) { return document.getElementById(id); };
-  var sb, REK = {}, MK = [], GJ = [], PER = null, BULAN = '', OWNER = false;
+  var sb, REK = {}, MK = [], GJ = [], PER = null, BULAN = '', OWNER = false, BK = [], KR = [], UP = null, SIBUK = false;
+  var KATEGORI = { murid_kurang: 'Murid belum masuk hitungan', tarif_salah: 'Tarif / jenis peserta keliru', pertemuan: 'Jumlah pertemuan / prorata', bonus: 'Bonus belum masuk', belum_masuk: 'Transfer belum masuk', lainnya: 'Lainnya' };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function rp(n) { return n == null ? '—' : Number(n).toLocaleString('id-ID'); }
@@ -24,8 +25,8 @@
   function muatMk() {
     if (!PER) return;
     $('kgMkBody').innerHTML = '<tr><td colspan="10">Memuat…</td></tr>';
-    Promise.all([rpc('admin_mukafaah', { p_periode: PER.periode, p_gel: PER.gelombang }), rpc('keu_rekening_daftar')]).then(function (x) {
-      MK = x[0] || []; REK = x[1] || {}; gambarMk();
+    Promise.all([rpc('admin_mukafaah', { p_periode: PER.periode, p_gel: PER.gelombang }), rpc('keu_rekening_daftar'), rpc('keu_bukti_daftar', { p_periode: PER.periode, p_gel: PER.gelombang })]).then(function (x) {
+      MK = x[0] || []; REK = x[1] || {}; BK = x[2] || []; gambarMk();
     }).catch(function (e) { $('kgMkBody').innerHTML = '<tr><td colspan="10" class="kg-kosong">' + esc(e.message) + '</td></tr>'; });
   }
   function gambarMk() {
@@ -43,7 +44,7 @@
         '<td data-label="Skema">' + (g.skema ? '<span class="kg-skema ' + esc(g.skema) + '">' + (g.skema === 'baru' ? 'Baru' : 'Lama') + '</span>' : '—') + '</td>' +
         '<td class="k-n" data-label="Peserta">' + (d.rincian || []).length + '</td><td class="k-n" data-label="Total gaji">Rp' + rp(d.total || 0) + '</td>' +
         rekCell(g.email, g.nama) +
-        '<td class="k-stat" data-label="Status penyaluran"><label class="kg-cek"><input type="checkbox" data-bayar="' + esc(g.email) + '"' + (ok ? ' checked' : '') + ((d.total || 0) === 0 ? ' disabled' : '') + '> ' + (ok ? 'Sudah ditransfer' : 'Belum') + '</label></td>' +
+        '<td class="k-stat" data-label="Status penyaluran"><label class="kg-cek"><input type="checkbox" data-bayar="' + esc(g.email) + '"' + (ok ? ' checked' : '') + ((d.total || 0) === 0 ? ' disabled' : '') + '> ' + (ok ? 'Sudah ditransfer' : 'Belum') + '</label>' + tombolBukti(g) + '</td>' +
         '<td data-label="Tanggal">' + (ok && b.dibayar_tgl ? esc(tgl(b.dibayar_tgl)) : '—') + '</td></tr>';
     }).join('') || '<tr><td colspan="10">Belum ada pengajar di periode ini.</td></tr>';
   }
@@ -53,6 +54,186 @@
     c.disabled = true;
     rpc('admin_mukafaah_bayar', { p_email: email, p_periode: PER.periode, p_gel: PER.gelombang, p_status: c.checked ? 'lunas' : 'dijadwalkan', p_jumlah: g.data.total, p_tgl: c.checked ? hariIni() : null, p_catatan: null })
       .then(function () { pesan(''); muatMk(); }).catch(function (er) { c.checked = !c.checked; c.disabled = false; pesan(er.message, true); });
+  });
+
+  /* ---------- Bukti transfer ---------- */
+  function buktiGuru(email) { return BK.filter(function (b) { return b.email === email && !b.koreksi_id; }); }
+  function tombolBukti(g) {
+    var n = buktiGuru(g.email).length;
+    return '<span class="kg-bukti-aksi">' + (n ? '<button type="button" class="kg-mini" data-lihat="' + esc(g.email) + '">Lihat bukti (' + n + ')</button>' : '') +
+      ((g.data || {}).total ? '<button type="button" class="kg-mini" data-unggah="' + esc(g.email) + '">+ Bukti</button>' : '') + '</span>';
+  }
+  function tautan(paths) {
+    if (!paths.length) return Promise.resolve({});
+    return sb.storage.from('bukti-gaji').createSignedUrls(paths, 3600).then(function (r) {
+      var m = {}; (r.data || []).forEach(function (x) { if (x.signedUrl) m[x.path] = x.signedUrl; }); return m;
+    });
+  }
+  function gambarBukti(url, path) {
+    if (!url) return '<span class="kg-file">Berkas tidak bisa dibuka</span>';
+    return '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + (/\.pdf$/i.test(path) ? '<span class="kg-file">PDF</span>' : '<img src="' + esc(url) + '" alt="Bukti transfer" loading="lazy">') + '</a>';
+  }
+  function bukaLihat(email) {
+    var g = MK.filter(function (x) { return x.email === email; })[0], daftar = buktiGuru(email);
+    tautan(daftar.map(function (b) { return b.path; })).then(function (u) {
+      $('kgLihatJudul').textContent = 'Bukti transfer ' + (g ? g.nama : '') + ' · ' + PER.periode + ' ' + PER.gelombang;
+      $('kgLihatIsi').innerHTML = daftar.map(function (b) { return '<figure>' + gambarBukti(u[b.path], b.path) + '<button type="button" class="kg-mini" data-hapus="' + b.id + '">Hapus</button></figure>'; }).join('');
+      $('kgLihat').showModal();
+    });
+  }
+  $('kgLihatTutup').addEventListener('click', function () { $('kgLihat').close(); });
+  function hapusBukti(t) {
+    if (!window.confirm('Hapus bukti ini? Pengajar tidak bisa melihatnya lagi.')) return;
+    t.disabled = true;
+    rpc('keu_bukti_hapus', { p_id: Number(t.getAttribute('data-hapus')) }).then(function (path) { return path ? sb.storage.from('bukti-gaji').remove([path]) : null; })
+      .then(function (r) {
+        if (r && r.error) throw new Error('Bukti sudah dilepas dari akun pengajar, tetapi berkasnya gagal dihapus: ' + r.error.message);
+        pesan('');
+      }).catch(function (er) { pesan(er.message, true); }).then(function () { $('kgLihat').close(); muatMk(); muatKr(); });
+  }
+  $('kgLihatIsi').addEventListener('click', function (e) { var t = e.target.closest('[data-hapus]'); if (t) hapusBukti(t); });
+
+  /* Tebakan pengajar dari nama berkas. Hanya dipakai bila tepat satu nama cocok; selebihnya dipilih manual. */
+  function tebak(namaBerkas, daftar) {
+    var f = namaBerkas.toLowerCase().replace(/[^a-z]+/g, ' '), cocok = [], terbaik = 0;
+    daftar.forEach(function (g) {
+      var n = String(g.nama || '').toLowerCase().replace(/ustadzah|ustadz/g, '').split(/[^a-z]+/).filter(function (w) { return w.length >= 4 && f.indexOf(w) !== -1; }).length;
+      if (n > terbaik) { terbaik = n; cocok = [g.email]; } else if (n && n === terbaik) cocok.push(g.email);
+    });
+    return cocok.length === 1 ? cocok[0] : '';
+  }
+  /* opsi: {email, nama, periode, gelombang, koreksi}. Tanpa email = unggah massal, pengajar dipilih per berkas. */
+  function bukaUnggah(opsi) {
+    if (SIBUK) return;
+    UP = { opsi: opsi, berkas: [] };
+    var massal = !opsi.email;
+    $('kgUpJudul').textContent = (massal ? 'Unggah semua bukti transfer' : 'Bukti transfer ' + opsi.nama) + ' · ' + opsi.periode + ' ' + opsi.gelombang;
+    $('kgUpKet').textContent = massal ? 'Pilih semua tangkapan layar sekaligus, lalu cocokkan tiap gambar dengan pengajarnya. Setiap pengajar hanya melihat bukti miliknya.' : 'Pilih tangkapan layar atau PDF bukti transfer.';
+    $('kgUpTandaiBaris').hidden = !!opsi.koreksi;
+    $('kgUpFile').value = ''; $('kgUpInfo').textContent = ''; $('kgUpList').innerHTML = ''; $('kgUpKirim').disabled = true; $('kgUpKirim').textContent = 'Kirim';
+    $('kgUp').showModal();
+  }
+  function cekSiap() {
+    var n = UP.berkas.length, kosong = UP.berkas.filter(function (b) { return !b.email; }).length;
+    $('kgUpKirim').disabled = SIBUK || !n || !!kosong;
+    $('kgUpKirim').textContent = n ? 'Kirim ' + n + ' bukti' : 'Kirim';
+    $('kgUpInfo').textContent = kosong ? kosong + ' gambar belum dipilih pengajarnya.' : '';
+  }
+  function gambarUnggah() {
+    var daftar = MK.filter(function (g) { return (g.data || {}).total; });
+    $('kgUpList').innerHTML = UP.berkas.map(function (b, i) {
+      var pilih = UP.opsi.email ? '<b>' + esc(UP.opsi.nama) + '</b>' : '<select data-i="' + i + '" aria-label="Pengajar"><option value="">Pilih pengajar…</option>' + daftar.map(function (g) {
+        var r = REK[g.email];
+        return '<option value="' + esc(g.email) + '"' + (g.email === b.email ? ' selected' : '') + '>' + esc(g.nama + ' · Rp' + rp(g.data.total) + (r ? ' · ' + r.bank + ' ' + String(r.no_rek).slice(-4) : '')) + '</option>';
+      }).join('') + '</select>';
+      return '<div class="kg-up-item">' + (b.file.type === 'application/pdf' ? '<span class="kg-file">PDF</span>' : '<img src="' + b.url + '" alt="">') +
+        '<div><small>' + esc(b.file.name) + '</small>' + pilih + '</div><button type="button" class="kg-mini" data-buang="' + i + '">Buang</button></div>';
+    }).join('');
+    cekSiap();
+  }
+  $('kgUpFile').addEventListener('change', function () {
+    var tolak = 0;
+    Array.prototype.forEach.call(this.files || [], function (f) {
+      if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.type) || f.size > 6 * 1048576 || UP.berkas.length >= 80) { tolak++; return; }
+      UP.berkas.push({ file: f, url: URL.createObjectURL(f), email: UP.opsi.email || tebak(f.name, MK.filter(function (g) { return (g.data || {}).total; })) });
+    });
+    this.value = ''; gambarUnggah();
+    if (tolak) $('kgUpInfo').textContent = tolak + ' berkas dilewati (hanya JPG, PNG, WEBP, atau PDF, maksimal 6 MB).';
+  });
+  $('kgUpList').addEventListener('change', function (e) { var s = e.target.closest('select[data-i]'); if (s) { UP.berkas[+s.getAttribute('data-i')].email = s.value; cekSiap(); } });
+  $('kgUpList').addEventListener('click', function (e) { var t = e.target.closest('[data-buang]'); if (t) { UP.berkas.splice(+t.getAttribute('data-buang'), 1); gambarUnggah(); } });
+  $('kgUpBatal').addEventListener('click', function () { $('kgUp').close(); });
+  /* Selama mengunggah, seluruh isi dialog terkunci dan tombol Escape diabaikan. */
+  function kunci(ya) {
+    SIBUK = ya;
+    Array.prototype.forEach.call($('kgUpForm').querySelectorAll('input, select, button'), function (x) { x.disabled = ya; });
+  }
+  $('kgUp').addEventListener('cancel', function (e) { if (SIBUK) e.preventDefault(); });
+  function idAcak() { return window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2); }
+  $('kgUpForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (SIBUK) return;
+    var o = UP.opsi, berkas = UP.berkas.slice(), naik = [], items = [], tandai = !o.koreksi && $('kgUpTandai').checked, dikirim = false;
+    var tombol = $('kgUpKirim'); kunci(true);
+    var ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' };
+    berkas.reduce(function (p, b, i) {
+      return p.then(function () {
+        tombol.textContent = 'Mengunggah ' + (i + 1) + '/' + berkas.length + '…';
+        var path = o.periode + '-' + o.gelombang + '/' + idAcak() + '.' + ext[b.file.type];
+        return sb.storage.from('bukti-gaji').upload(path, b.file, { contentType: b.file.type }).then(function (r) {
+          if (r.error) throw new Error(r.error.message);
+          naik.push(path); items.push({ email: b.email, periode: o.periode, gelombang: o.gelombang, path: path, koreksi_id: o.koreksi || null });
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      dikirim = true;
+      return sb.rpc('keu_bukti_simpan', { p_items: items, p_tandai: tandai }).then(function (r) {
+        if (!r.error) return;
+        var er = new Error(r.error.message); er.ditolak = !!r.error.code; throw er;
+      });
+    }).then(function () {
+      kunci(false); $('kgUp').close(); pesan(items.length + ' bukti terkirim ke akun pengajar.'); muatMk(); muatKr();
+    }).catch(function (er) {
+      kunci(false);
+      /* Berkas hanya dihapus bila pasti tidak tersimpan. Bila jawaban server hilang di jalan, berkas dibiarkan. */
+      if (dikirim && !er.ditolak) { $('kgUp').close(); pesan('Sambungan terputus. Periksa dulu apakah buktinya sudah masuk sebelum mengunggah lagi.', true); muatMk(); muatKr(); return; }
+      if (naik.length) sb.storage.from('bukti-gaji').remove(naik);
+      cekSiap(); $('kgUpInfo').textContent = er.message;
+    });
+  });
+  $('kgUpSemua').addEventListener('click', function () { if (PER) bukaUnggah({ periode: PER.periode, gelombang: PER.gelombang }); });
+  $('kgMkBody').addEventListener('click', function (e) {
+    var l = e.target.closest('[data-lihat]'); if (l) { bukaLihat(l.getAttribute('data-lihat')); return; }
+    var u = e.target.closest('[data-unggah]'); if (!u) return;
+    var g = MK.filter(function (x) { return x.email === u.getAttribute('data-unggah'); })[0];
+    if (g) bukaUnggah({ email: g.email, nama: g.nama, periode: PER.periode, gelombang: PER.gelombang });
+  });
+
+  /* ---------- Koreksi gaji ---------- */
+  function angkaRp(s) { return parseInt(String(s).trim().replace(/[.,]\d{1,2}$/, '').replace(/\D/g, ''), 10); }
+  function lencanaKr() { var n = KR.filter(function (k) { return k.status === 'diajukan'; }).length, l = $('kgLencanaKr'); l.hidden = !n; l.textContent = String(n); }
+  function muatKr() {
+    rpc('keu_koreksi_daftar').then(function (r) {
+      KR = r || []; lencanaKr();
+      var paths = []; KR.forEach(function (k) { (k.bukti || []).forEach(function (b) { paths.push(b.path); }); });
+      return tautan(paths).then(gambarKr);
+    }).catch(function (e) { $('kgKrDaftar').innerHTML = '<p class="kg-kosong">' + esc(e.message) + '</p>'; });
+  }
+  function gambarKr(u) {
+    $('kgKrDaftar').innerHTML = KR.map(function (k) {
+      var buka = k.status === 'diajukan', lb = buka ? 'Menunggu' : (k.status === 'dibayar' ? 'Sudah ditransfer' : 'Dijawab, tidak dibayar');
+      return '<article class="kg-kr ' + esc(k.status) + '"><header><div><b>' + esc(k.nama) + '</b><small>' + esc(k.periode + ' · ' + k.gelombang + ' · ' + (KATEGORI[k.kategori] || k.kategori)) + ' · ' + esc(waktuRelatif(k.dibuat_at)) + (k.sendiri ? '' : ' · dicatat admin') + '</small></div><span class="kg-kr-tag">' + lb + '</span></header>' +
+        (k.selisih ? '<p class="kg-kr-nom">Kurang Rp' + rp(k.selisih) + '</p>' : '') + '<p>' + esc(k.alasan) + '</p>' +
+        (k.jawaban ? '<p class="kg-kr-jawab">Jawaban: ' + esc(k.jawaban) + '</p>' : '') +
+        ((k.bukti || []).length ? '<div class="kg-thumbs">' + k.bukti.map(function (b) { return '<figure>' + gambarBukti(u[b.path], b.path) + '<button type="button" class="kg-mini" data-hapus="' + b.id + '">Hapus</button></figure>'; }).join('') + '</div>' : '') +
+        (buka ? '<div class="kg-kr-aksi"><button type="button" class="kg-pri" data-kr-bayar="' + k.id + '">Sudah ditransfer: unggah bukti</button><button type="button" class="kg-sek" data-kr-tolak="' + k.id + '">Tidak dibayar</button></div>' : '') +
+        '</article>';
+    }).join('') || '<p class="kg-sub">Belum ada koreksi.</p>';
+  }
+  $('kgKrDaftar').addEventListener('click', function (e) {
+    var h = e.target.closest('[data-hapus]'); if (h) { hapusBukti(h); return; }
+    var b = e.target.closest('[data-kr-bayar]'), t = e.target.closest('[data-kr-tolak]'); if (!b && !t) return;
+    var id = Number((b || t).getAttribute(b ? 'data-kr-bayar' : 'data-kr-tolak')), k = KR.filter(function (x) { return x.id === id; })[0]; if (!k) return;
+    if (b) { bukaUnggah({ email: k.email, nama: k.nama, periode: k.periode, gelombang: k.gelombang, koreksi: k.id }); return; }
+    var alasan = window.prompt('Alasan tidak dibayar (akan dibaca pengajar):', '');
+    if (alasan === null) return;
+    rpc('keu_koreksi_selesai', { p_id: id, p_status: 'ditolak', p_jawaban: alasan }).then(function () { pesan(''); muatKr(); }).catch(function (er) { pesan(er.message, true); });
+  });
+  $('kgKrCatat').addEventListener('click', function () {
+    if (!PER) return;
+    var f = $('kgKrForm'); f.reset();
+    $('kgKrJudul').textContent = 'Catat koreksi · ' + PER.periode + ' ' + PER.gelombang;
+    f.email.innerHTML = '<option value="">Pilih pengajar…</option>' + MK.map(function (g) { return '<option value="' + esc(g.email) + '">' + esc(g.nama) + '</option>'; }).join('');
+    f.kategori.innerHTML = Object.keys(KATEGORI).map(function (x) { return '<option value="' + x + '">' + esc(KATEGORI[x]) + '</option>'; }).join('');
+    $('kgKrInfo').textContent = '';
+    $('kgKrDlg').showModal();
+  });
+  $('kgKrBatal').addEventListener('click', function () { $('kgKrDlg').close(); });
+  $('kgKrForm').addEventListener('submit', function (e) {
+    e.preventDefault(); var f = e.target;
+    var n = angkaRp(f.selisih.value);
+    rpc('keu_koreksi_catat', { p_email: f.email.value, p_periode: PER.periode, p_gel: PER.gelombang, p_kategori: f.kategori.value, p_selisih: n > 0 ? n : null, p_alasan: f.alasan.value })
+      .then(function () { $('kgKrDlg').close(); muatKr(); }).catch(function (er) { $('kgKrInfo').textContent = er.message; });
   });
 
   /* ---------- Gaji tim ---------- */
@@ -135,7 +316,8 @@
   document.querySelector('.kg-tabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-t]'); if (!b) return;
     document.querySelectorAll('.kg-tabs button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
-    var tt = b.getAttribute('data-t'); $('kgMk').hidden = tt !== 'mk'; $('kgGj').hidden = tt !== 'gj'; $('kgNt').hidden = tt !== 'nt';
+    var tt = b.getAttribute('data-t'); $('kgMk').hidden = tt !== 'mk'; $('kgKr').hidden = tt !== 'kr'; $('kgGj').hidden = tt !== 'gj'; $('kgNt').hidden = tt !== 'nt';
+    if (tt === 'kr') muatKr();
     if (tt === 'gj') muatGj();
     if (tt === 'nt') muatNt();
   });
@@ -158,7 +340,8 @@
           $('kgPeriode').innerHTML = (p || []).map(function (x) { return '<option value="' + esc(JSON.stringify(x)) + '">' + esc(x.periode + ' · ' + x.gelombang) + '</option>'; }).join('');
           PER = p && p[0] ? p[0] : null;
           var d = new Date(Date.now() + 7 * 3600e3); BULAN = d.toISOString().slice(0, 7); $('kgBulan').value = BULAN;
-          pesan(''); $('kgPanel').hidden = false; muatMk();
+          pesan(''); $('kgPanel').hidden = false; muatMk(); muatKr();
+          if (location.hash === '#koreksi') document.querySelector('.kg-tabs [data-t="kr"]').click();
         });
       });
     }).catch(function (e) { pesan(e.message, true); });

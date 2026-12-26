@@ -906,7 +906,7 @@
   function rp(n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); }
   function muatMukafaah(tempat) {
     tempat.innerHTML = '<p class="mr-kosong">Memuat mukafaah…</p>';
-    rpc('guru_mukafaah', arg()).then(function (d) { MK = d; gambarMukafaah(tempat); })
+    Promise.all([rpc('guru_mukafaah', arg()), muatGajiTambahan()]).then(function (x) { MK = x[0]; gambarMukafaah(tempat); })
       .catch(function (er) { tempat.innerHTML = '<p class="mr-kosong">' + esc(er.message || 'Mukafaah belum bisa dimuat.') + '</p>'; });
   }
   /* Status periode ditentukan dari tanggal, bukan dari kolom server:
@@ -921,6 +921,58 @@
     if (b && b.status === 'dijadwalkan') return ['Dijadwalkan ' + tgl(p.cair), 'jadwal'];
     return ['Menunggu pembayaran', 'tunggu'];
   }
+  /* Koreksi gaji dan bukti transfer. Bila gagal dimuat, rincian mukafaah tetap tampil. */
+  var TAMBAH = null;
+  var KATEGORI = [['murid_kurang', 'Ada murid yang belum masuk hitungan'], ['tarif_salah', 'Tarif atau jenis peserta keliru'], ['pertemuan', 'Jumlah pertemuan / prorata'], ['bonus', 'Bonus belum masuk'], ['belum_masuk', 'Transfer belum masuk ke rekening'], ['lainnya', 'Lainnya']];
+  function muatGajiTambahan() {
+    return rpc('guru_gaji_tambahan', arg()).then(function (d) {
+      TAMBAH = d || { koreksi: [], bukti: [] }; TAMBAH.url = {};
+      var paths = TAMBAH.bukti.map(function (b) { return b.path; });
+      if (!paths.length) return null;
+      return sb.storage.from('bukti-gaji').createSignedUrls(paths, 3600).then(function (r) { (r.data || []).forEach(function (x) { if (x.signedUrl) TAMBAH.url[x.path] = x.signedUrl; }); })
+        .catch(function () { /* gambar tidak bisa dibuka; daftar koreksi tetap tampil */ });
+    }).catch(function () { TAMBAH = null; });
+  }
+  function fotoBukti(daftar) {
+    var h = daftar.map(function (b) {
+      var u = TAMBAH.url[b.path]; if (!u) return '';
+      return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + (/\.pdf$/i.test(b.path) ? '<span class="gk-mk-pdf">PDF</span>' : '<img src="' + esc(u) + '" alt="Bukti transfer" loading="lazy">') + '</a>';
+    }).join('');
+    return h ? '<div class="gk-mk-foto">' + h + '</div>' : '';
+  }
+  function tambahanPeriode(k, p, f) {
+    if (!TAMBAH) return;
+    var sama = function (x) { return x.periode === p.periode && String(x.gelombang).toUpperCase() === String(p.gelombang).toUpperCase(); };
+    var pokok = fotoBukti(TAMBAH.bukti.filter(function (b) { return sama(b) && !b.koreksi_id; }));
+    if (pokok) k.appendChild(el('div', 'gk-mk-bukti', '<small>Bukti transfer (ketuk untuk memperbesar)</small>' + pokok));
+    TAMBAH.koreksi.filter(sama).forEach(function (c) {
+      var jenis = (KATEGORI.filter(function (x) { return x[0] === c.kategori; })[0] || ['', 'Lainnya'])[1];
+      var st = c.status === 'dibayar' ? ['Sudah ditransfer' + (c.dibayar_tgl ? ' ' + tgl(c.dibayar_tgl) : ''), 'lunas'] : (c.status === 'ditolak' ? ['Sudah dijawab', 'depan'] : ['Sedang dicek Finance', 'jadwal']);
+      k.appendChild(el('div', 'gk-mk-koreksi', '<div class="gk-mk-koreksi-atas"><b>Koreksi' + (c.selisih ? ' · kurang ' + rp(c.selisih) : '') + '</b><span class="gk-mk-tag ' + st[1] + '">' + esc(st[0]) + '</span></div>' +
+        '<small>' + esc(jenis) + '</small><p>' + esc(c.alasan) + '</p>' + (c.jawaban ? '<p><b>Jawaban:</b> ' + esc(c.jawaban) + '</p>' : '') +
+        fotoBukti(TAMBAH.bukti.filter(function (b) { return b.koreksi_id === c.id; }))));
+    });
+    if (LIHAT || f === 'depan') return;
+    var buka = el('button', 'gk-tbl gk-mk-ajukan', 'Ada kekeliruan? Ajukan koreksi');
+    buka.type = 'button';
+    var form = el('form', 'gk-mk-form', '<label>Kelirunya di mana?<select name="kategori">' + KATEGORI.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</select></label>' +
+      '<label>Kurang berapa? (Rp, boleh dikosongkan)<input name="selisih" inputmode="numeric" maxlength="12" placeholder="contoh: 200000"></label>' +
+      '<label>Karena apa?<textarea name="alasan" rows="3" required minlength="5" maxlength="600" placeholder="contoh: Ananda Fulanah belum tercantum, Platinum, peserta lanjut"></textarea></label>' +
+      '<div class="gk-mk-form-aksi"><button type="button" class="gk-tbl" data-batal>Batal</button><button type="submit" class="mr-btn">Kirim ke Finance</button></div>');
+    form.hidden = true;
+    buka.addEventListener('click', function () { form.hidden = false; buka.hidden = true; });
+    form.querySelector('[data-batal]').addEventListener('click', function () { form.hidden = true; buka.hidden = false; });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var kirim = form.querySelector('[type="submit"]'); kirim.disabled = true;
+      /* "200.000,00" harus terbaca 200000, bukan 20000000 */
+      var n = parseInt(form.selisih.value.trim().replace(/[.,]\d{1,2}$/, '').replace(/\D/g, ''), 10);
+      rpc('guru_koreksi_ajukan', { p_periode: p.periode, p_gel: p.gelombang, p_kategori: form.kategori.value, p_selisih: n > 0 ? n : null, p_alasan: form.alasan.value })
+        .then(function () { toast('Koreksi terkirim ke Finance'); return muatGajiTambahan().then(function () { var t = k.closest('.gk-mk-wadah'); if (t) gambarMukafaah(t); }); })
+        .catch(function (er) { kirim.disabled = false; toast(er.message, true); });
+    });
+    k.appendChild(buka); k.appendChild(form);
+  }
   function kartuPeriode(p, f) {
     var lb = labelBayar(p, f);
     var k = el('section', 'gk-mk-kartu gk-mk-' + f);
@@ -930,6 +982,7 @@
       k.appendChild(el('div', 'gk-mk-baris', '<div><span>' + esc(namaRapi(r.nama)) + '</span><small>' + esc(kelasLabel(r.kelas) + ' · ' + (r.jadwal === 'weekend' ? 'Weekend' : 'Weekday') + ' · ' + (r.tipe === 'PB' ? 'Peserta baru' : 'Peserta lanjut')) + '</small></div><b>' + rp(r.tarif) + '</b>'));
     });
     k.appendChild(el('div', 'gk-mk-total', '<span>Total' + (f === 'selesai' ? '' : ' (estimasi)') + '</span><b>' + rp(p.total) + '</b>'));
+    tambahanPeriode(k, p, f);
     return k;
   }
   function gambarMukafaah(tempat) {
@@ -957,6 +1010,7 @@
       hero.innerHTML = '<div><span class="gk-mk-skema">' + esc(skemaTeks) + '</span><small>Belum ada murid yang tercatat, jadi belum ada mukafaah yang dihitung.</small></div>';
     }
     tempat.appendChild(hero);
+    if (!TAMBAH) tempat.appendChild(el('p', 'gk-ket', 'Bukti transfer dan koreksi gagal dimuat. Koreksi yang sudah terkirim tetap tersimpan; muat ulang halaman untuk melihatnya.'));
     [['Sedang berjalan', jalan, 'jalan'], ['Akan datang', depan, 'depan'], ['Menunggu pembayaran', tunggu, 'selesai'], ['Sudah dibayar', riwayat, 'selesai']].forEach(function (g) {
       if (!g[1].length) return;
       var sec = el('div', 'gk-mk-grup', '<h3>' + g[0] + '</h3>');
@@ -970,7 +1024,7 @@
     }).join('');
     tb.innerHTML = '<summary>Tarif per murid per periode (' + esc(skemaTeks.toLowerCase()) + ')</summary>' + baris;
     tempat.appendChild(tb);
-    tempat.appendChild(el('p', 'gk-ket', 'Mukafaah dihitung per murid per periode, dibayarkan sehari setelah periode berakhir. Angka ini belum termasuk bonus kehadiran rapat dan bonus testimoni yang dicatat Pembina. Tipe murid baru atau lanjut dan hasil akhir dikonfirmasi Pembina; bila ada yang keliru, hubungi admin.'));
+    tempat.appendChild(el('p', 'gk-ket', 'Mukafaah dihitung per murid per periode, dibayarkan sehari setelah periode berakhir. Angka ini belum termasuk bonus kehadiran rapat dan bonus testimoni yang dicatat Pembina. Tipe murid baru atau lanjut dan hasil akhir dikonfirmasi Pembina; bila ada yang keliru, ajukan koreksi dari kartu periodenya.'));
   }
 
   function init(client, opsi) {
