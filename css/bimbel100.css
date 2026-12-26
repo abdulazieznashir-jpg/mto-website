@@ -149,3 +149,14 @@ body.sw-terbuka .bb-top { -webkit-backdrop-filter: none; backdrop-filter: none; 
 .bb-penjelasan p:last-child { margin-bottom: 0; }
 .bb-penjelasan b { color: var(--bb-hijau); }
 .bb-salah .pj { margin-top: 4px; color: var(--bb-muted); }
+
+/* Riwayat belajar */
+.bb-rw-tombol { margin-top: 22px; }
+.bb-simpan { margin: -8px 0 14px; font-size: 14px; color: var(--bb-muted); text-align: center; }
+.bb-rw-akun { display: block; margin: 16px 0 14px; font-size: 14px; font-weight: 600; color: var(--bb-muted); }
+.bb-rw-akun select { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; border: 1px solid #D2D2D7; border-radius: 14px; background: #fff; font-size: 16px; color: var(--bb-teks); }
+.bb-rw { list-style: none; margin: 0; padding: 0; }
+.bb-rw-hari { margin: 22px 4px 8px; font-size: 14px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--bb-emas); }
+.bb-rw-baris { margin: 0 0 10px; padding: 14px 16px; background: var(--bb-card); border-radius: 18px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.05); }
+.bb-rw-baris b { display: block; font-size: 16px; line-height: 1.3; }
+.bb-rw-baris small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.4; color: var(--bb-muted); }

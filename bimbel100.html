@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/switch-global.css?v=20261217a">
 <link rel="stylesheet" href="css/switch-akun.css?v=20261217b">
-<link rel="stylesheet" href="css/bimbel100.css?v=20261226e">
+<link rel="stylesheet" href="css/bimbel100.css?v=20261226f">
 <link rel="icon" href="/img/ikon-192.png">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 </head>
@@ -42,6 +42,7 @@
 
     <h2 class="bb-seksi">Pelajaran</h2>
     <ul class="bb-pel" id="bbPelajaran"></ul>
+    <button type="button" class="bb-tombol bb-tombol-abu bb-rw-tombol" id="btnRiwayat">Riwayat belajar</button>
     <p class="bb-kembali"><a href="profil.html">‹ Kembali ke akun saya</a></p>
   </section>
 
@@ -63,6 +64,18 @@
     <h1 class="bb-judul bb-judul-s" id="bbBacaJudul"></h1>
     <div class="bb-materi" id="bbBacaIsi"></div>
     <button type="button" class="bb-tombol" id="btnBacaKuis">Kerjakan kuis</button>
+  </section>
+
+  <!-- 2c. RIWAYAT belajar (dibaca dari server; Owner boleh memilih akun lain) -->
+  <section class="bb-view" id="vRiwayat" hidden>
+    <button type="button" class="bb-balik" data-ke="beranda">‹ Bimbel 100</button>
+    <p class="bb-kecil">Catatan belajar</p>
+    <h1 class="bb-judul bb-judul-s">Riwayat belajar</h1>
+    <label class="bb-rw-akun" id="bbRwAkunBox" hidden>Lihat riwayat akun
+      <select id="bbRwAkun"></select>
+    </label>
+    <p class="bb-sapa" id="bbRwRingkas">Memuat…</p>
+    <ul class="bb-rw" id="bbRwDaftar"></ul>
   </section>
 
   <!-- 3. KUIS (satu bagian) -->
@@ -93,6 +106,7 @@
       <div class="bb-bintang" id="bbBintang" role="img"></div>
       <h1 class="bb-judul bb-judul-s" id="bbSkorPesan"></h1>
       <p class="bb-sapa" id="bbSkorRinci"></p>
+      <p class="bb-simpan" id="bbSimpanInfo" role="status" aria-live="polite" hidden></p>
     </div>
     <div class="bb-aksi">
       <button type="button" class="bb-tombol" id="btnBerikut">Bagian berikutnya</button>
@@ -108,7 +122,7 @@
 
 <script src="js/switch-global.js?v=20261220c"></script>
 <script src="js/bimbel100-data.js?v=20261226e"></script>
-<script src="js/bimbel100-kuis.js?v=20261226e"></script>
-<script src="js/bimbel100.js?v=20261220c"></script>
+<script src="js/bimbel100-kuis.js?v=20261226f"></script>
+<script src="js/bimbel100.js?v=20261226f"></script>
 </body>
 </html>

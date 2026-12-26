@@ -1,12 +1,14 @@
 /* Mesin Bimbel 100: Beranda (daftar pelajaran) -> Pelajaran (video + daftar bagian) -> Kuis per bagian -> Hasil (bintang).
  * Data dari window.BIMBEL100_DATA.pelajaran. Soal tanpa kunci jawaban (k == null) tidak ditampilkan.
  * Fitur:
- *  - Kuis per bagian (mini-kuis), bintang 1-3 per bagian (hanya selama halaman terbuka).
+ *  - Kuis per bagian (mini-kuis), bintang 1-3 per bagian, dengan riwayat percobaan.
  *  - Klip video di menit jawabannya: dari pelajaran.klip = [{no, mulai, selesai, yakin}] (lihat bimbel100-data.js).
  *    Soal yang punya klip: bila salah, anak diberi kesempatan kedua setelah menonton klip.
  *  - "Dengarkan soal": suara bawaan perangkat (Web Speech), hanya muncul bila perangkat punya suara bahasa Indonesia.
  *  - Umpan balik ramah anak: pujian bervariasi, jawaban salah berwarna jingga lembut (bukan merah).
- * Nilai TIDAK disimpan ke server. Semua teks dipasang lewat textContent. */
+ * Riwayat: setiap kuis yang selesai dicatat ke server lewat rpc bimbel_simpan, dibaca lewat bimbel_riwayat (supabase/migrations/20261226120000_bimbel_riwayat.sql).
+ *   Jika server tidak bisa dihubungi, halaman tetap jalan dan riwayat sesi ini hanya ada di memori.
+ * Semua teks dipasang lewat textContent. */
 (function () {
   'use strict';
   var D = window.BIMBEL100_DATA;
@@ -16,12 +18,13 @@
   var P = null;                 /* pelajaran yang sedang dibuka */
   var bi = 0;                   /* indeks bagian yang sedang dikerjakan */
   var daftar = [], idx = 0, benar = 0, salah = [], terkunci = false, urut = [], kunciPos = 0, percobaan = 1;
-  var bintang = {};             /* 'idPelajaran:bagian' -> 1..3, hanya di memori */
+  var sb = null;                /* klien Supabase (dari bimbel100.js); null = tanpa server */
+  var rw = [];                  /* riwayat akun ini, terbaru dulu: {pelajaran,bagian,jenis,benar,total,bintang,dibuat} */
 
   function el(tag, kelas, teks) { var e = document.createElement(tag); if (kelas) e.className = kelas; if (teks != null) e.textContent = teks; return e; }
   function tampil(nama) {
     berhenti(); hapusKlip();   /* suara dan klip tidak boleh lanjut berbunyi di layar lain */
-    ['Beranda', 'Materi', 'Baca', 'Kuis', 'Hasil'].forEach(function (n) { var v = $('v' + n); if (v) v.hidden = (n.toLowerCase() !== nama); });
+    ['Beranda', 'Materi', 'Baca', 'Kuis', 'Hasil', 'Riwayat'].forEach(function (n) { var v = $('v' + n); if (v) v.hidden = (n.toLowerCase() !== nama); });
     window.scrollTo(0, 0);
   }
 
@@ -173,9 +176,103 @@
 
   function bintangUntuk(persen) { return persen >= 90 ? 3 : persen >= 60 ? 2 : 1; }
 
+  /* ---------- Riwayat ---------- */
+  function statBagian(id, i) {
+    var kali = 0, terbaik = 0, terakhir = null;
+    rw.forEach(function (r) { if (r.pelajaran === id && r.bagian === i && r.jenis === 'kuis') { kali++; if (r.bintang > terbaik) terbaik = r.bintang; if (!terakhir) terakhir = r.dibuat; } });
+    return { kali: kali, terbaik: terbaik, terakhir: terakhir };
+  }
+  var noSimpan = 0, noMuat = 0, noBuka = 0, emailSaya = '', lihatLain = false;
+  function pesanSimpan(teks) { $('bbSimpanInfo').textContent = teks; $('bbSimpanInfo').hidden = false; }
+  /* Kirim satu percobaan ke server. Yang gagal tetap di memori (_blm) dan dicoba lagi nanti. */
+  function kirim(r, tampilkan) {
+    if (!sb || r._kirim) return;
+    r._kirim = true; r._gagal = false;
+    var no = tampilkan ? ++noSimpan : 0;
+    function selesai(ok) {
+      r._kirim = false; r._gagal = !ok; if (ok) r._blm = false;
+      if (no && no === noSimpan) pesanSimpan(ok ? 'Riwayat tersimpan ✓' : 'Riwayat belum tersimpan (sambungan bermasalah). Nilai di layar ini tetap benar; akan dicoba lagi.');
+      if (ok) segarkan(segarkanLayar);
+    }
+    sb.rpc('bimbel_simpan', { p_pelajaran: r.pelajaran, p_bagian: r.bagian, p_jenis: r.jenis, p_benar: r.benar, p_total: r.total, p_bintang: r.bintang })
+      .then(function (x) { selesai(!(x && x.error)); }, function () { selesai(false); });
+  }
+  function kirimUlang() { rw.forEach(function (r) { if (r._blm && r._gagal) kirim(r, false); }); }
+  function catatHasil(n, total) {
+    var r = { pelajaran: P.id, bagian: bi, jenis: 'kuis', benar: benar, total: total, bintang: n, dibuat: new Date().toISOString(), _blm: !!sb };
+    rw.unshift(r);
+    $('bbSimpanInfo').hidden = true;
+    if (!sb) return;
+    pesanSimpan('Menyimpan riwayat…');
+    kirim(r, true); kirimUlang();
+  }
+  /* Gabungkan data server dengan percobaan yang belum terkonfirmasi, supaya tidak ada yang hilang. */
+  function gabung(baris) { return rw.filter(function (r) { return r._blm; }).concat(baris || []); }
+  /* Perbarui layar yang sedang terbuka setelah data di memori berubah (riwayat akun lain tidak ditimpa). */
+  function segarkanLayar() {
+    if (!$('vRiwayat').hidden && !lihatLain) isiRiwayat(rw);
+    if (P && !$('vMateri').hidden) isiBagian();
+  }
+  function segarkan(sesudah) {
+    var n = ++noMuat;
+    muatRiwayat().then(function (d) {
+      if (n !== noMuat || !d || !d.baris) return;   /* jawaban lama atau gagal: abaikan */
+      rw = gabung(d.baris);
+      if (sesudah) sesudah(d);
+    });
+  }
+  function muatRiwayat(email) {
+    if (!sb) return Promise.resolve({ email: '', akun: null, baris: rw });
+    return sb.rpc('bimbel_riwayat', { p_email: email || null }).then(function (r) { return r && !r.error && r.data ? r.data : null; }, function () { return null; });
+  }
+  function tglPendek(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }); }
+  function tglPanjang(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+  function jam(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':'); }
+  function bintangEl(n) { var bs = el('span', 'bb-bint'); bs.setAttribute('aria-label', n + ' bintang'); for (var k = 1; k <= 3; k++) bs.appendChild(el('span', k <= n ? '' : 'k', '★')); return bs; }
+  function isiRiwayat(baris) {
+    var ul = $('bbRwDaftar'); kosongkan(ul);
+    var ring = $('bbRwRingkas');
+    if (!baris.length) { ring.textContent = 'Belum ada riwayat. Kerjakan satu kuis, nanti catatannya muncul di sini.'; return; }
+    var hari = {}; baris.forEach(function (r) { hari[tglPanjang(r.dibuat)] = 1; });
+    ring.textContent = baris.length + ' kali mengerjakan · ' + Object.keys(hari).length + ' hari belajar';
+    /* percobaan ke-N per (pelajaran, bagian): hitung dari yang paling lama */
+    var urutLama = baris.slice().reverse(), hitung = {}, ke = new Map();
+    urutLama.forEach(function (r) { var k = r.pelajaran + ':' + r.bagian + ':' + r.jenis; hitung[k] = (hitung[k] || 0) + 1; ke.set(r, hitung[k]); });
+    var terakhirHari = null;
+    baris.forEach(function (r) {
+      var h = tglPanjang(r.dibuat);
+      if (h !== terakhirHari) { ul.appendChild(el('li', 'bb-rw-hari', h)); terakhirHari = h; }
+      var pel = null; D.pelajaran.forEach(function (x) { if (x.id === r.pelajaran) pel = x; });
+      var nama = pel && pel.bagian[r.bagian] ? pel.bagian[r.bagian] : 'Bagian ' + (r.bagian + 1);
+      var li = el('li', 'bb-rw-baris');
+      li.appendChild(el('b', '', (pel ? pel.judul + ' · ' : '') + (pel && adaBacaPel(pel) ? 'Materi ' : 'Bagian ') + (r.bagian + 1) + ' · ' + nama));
+      var k = el('small', '', (r.jenis === 'kuis' ? 'Kuis' : r.jenis) + ' · percobaan ke-' + ke.get(r) + ' · ' + r.benar + ' dari ' + r.total + ' benar · ');
+      k.appendChild(bintangEl(r.bintang)); k.appendChild(document.createTextNode(' · pukul ' + jam(r.dibuat) + (r._blm ? ' · belum tersimpan' : '')));
+      li.appendChild(k); ul.appendChild(li);
+    });
+  }
+  function adaBacaPel(pel) { return !pel.video && !!(pel.materi && pel.materi.some(function (t) { return t && t.length; })); }
+  function bukaRiwayat() {
+    $('bbRwRingkas').textContent = 'Memuat…'; kosongkan($('bbRwDaftar')); $('bbRwAkunBox').hidden = true;
+    lihatLain = false; tampil('riwayat'); kirimUlang();
+    var n = ++noBuka;
+    muatRiwayat().then(function (d) {
+      if (n !== noBuka) return;   /* dibuka lagi atau ditutup: abaikan */
+      if (!d || !d.baris) { isiRiwayat(rw); $('bbRwRingkas').textContent += ' (Belum bisa memuat dari server; ini hanya yang dikerjakan sejak halaman dibuka.)'; return; }
+      rw = gabung(d.baris); emailSaya = d.email || '';
+      isiRiwayat(rw);
+      var sel = $('bbRwAkun'), akun = d.akun;
+      if (akun && akun.length) {   /* hanya Owner yang menerima daftar akun */
+        kosongkan(sel);
+        akun.forEach(function (e) { var o = el('option', '', e); o.value = e; if (e === d.email) o.selected = true; sel.appendChild(o); });
+        $('bbRwAkunBox').hidden = false;
+      }
+    });
+  }
+
   function hasil() {
     var total = daftar.length, persen = Math.round(benar / total * 100), n = bintangUntuk(persen);
-    var kunci = P.id + ':' + bi; bintang[kunci] = Math.max(bintang[kunci] || 0, n);
+    catatHasil(n, total);
     $('bbBarIsi').style.width = '100%';
     $('bbHasilBagian').textContent = 'Bagian ' + (bi + 1) + ' · ' + P.bagian[bi];
     var b = $('bbBintang'); kosongkan(b); b.setAttribute('aria-label', n + ' dari 3 bintang');
@@ -215,9 +312,13 @@
       var b = el('button', 'bb-bg-main'); b.type = 'button'; b.disabled = !jml && !punyaTeks;
       b.appendChild(el('span', 'bb-bg-no', String(i + 1)));
       var t = el('span', 'bb-bg-t'); t.appendChild(el('b', '', nama));
-      var st = bintang[P.id + ':' + i];
+      var st = statBagian(P.id, i);
       var kecil = el('small', '', jml ? jml + ' soal' : punyaTeks ? 'Baca materi' : 'Segera hadir');
-      if (st) { var bs = el('span', 'bb-bint'); bs.setAttribute('aria-label', st + ' bintang'); for (var k = 1; k <= 3; k++) bs.appendChild(el('span', k <= st ? '' : 'k', '★')); kecil.appendChild(document.createTextNode(' · ')); kecil.appendChild(bs); }
+      if (st.kali) {
+        kecil.appendChild(document.createTextNode(' · terbaik '));
+        kecil.appendChild(bintangEl(st.terbaik));
+        kecil.appendChild(document.createTextNode(' · sudah ' + st.kali + ' kali coba' + (st.terakhir ? ', terakhir ' + tglPendek(st.terakhir) : '')));
+      }
       t.appendChild(kecil); b.appendChild(t); b.appendChild(el('span', 'bb-panah', '›'));
       b.addEventListener('click', function () { if (punyaTeks) bukaBaca(i); else mulaiBagian(i); });
       li.appendChild(b);
@@ -298,10 +399,17 @@
     });
   }
 
-  function init(nama) {
+  function init(nama, klien) {
+    sb = klien || null;
     D.pelajaran.forEach(function (pel) { pel.soal.forEach(function (s, i) { s.no = i + 1; }); }); /* nomor soal = urutan di dokumen */
     $('bbSapa').textContent = nama ? 'Halo, ' + nama + '! Ayo belajar hari ini.' : 'Ayo belajar hari ini.';
     isiBeranda();
+    segarkan(segarkanLayar);   /* dimuat di latar belakang */
+    $('btnRiwayat').addEventListener('click', bukaRiwayat);
+    $('bbRwAkun').addEventListener('change', function () {
+      var e = $('bbRwAkun').value; lihatLain = !!emailSaya && e !== emailSaya; $('bbRwRingkas').textContent = 'Memuat…'; kosongkan($('bbRwDaftar'));
+      muatRiwayat(e).then(function (d) { if (d) isiRiwayat(d.baris || []); else $('bbRwRingkas').textContent = 'Riwayat belum bisa dimuat.'; });
+    });
     [].forEach.call(document.querySelectorAll('[data-ke="beranda"]'), function (b) { b.addEventListener('click', function () { hentikanVideo(); isiBeranda(); tampil('beranda'); }); });
     $('btnLanjut').addEventListener('click', lanjut);
     $('btnKlip').addEventListener('click', putarKlip);

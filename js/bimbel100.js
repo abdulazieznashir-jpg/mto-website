@@ -17,7 +17,7 @@
       var nama = ((user.user_metadata && user.user_metadata.nama) || '').trim().split(/\s+/)[0];
       /* Isi halaman baru dibuka setelah login dan izin akun lolos */
       document.getElementById('konten').hidden = false;
-      if (window.MTO_BIMBEL) window.MTO_BIMBEL.init(nama);
+      if (window.MTO_BIMBEL) window.MTO_BIMBEL.init(nama, sb);
       window.MTO_SWITCH.pasang(sb, { host: document.getElementById('bbSwitch') });
     }, function () { window.location.replace('login'); });
     sb.auth.onAuthStateChange(function (e) { if (e === 'SIGNED_OUT') window.location.replace('login'); });
