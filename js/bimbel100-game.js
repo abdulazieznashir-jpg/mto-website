@@ -8,6 +8,10 @@
  *   Level 1 kartu bergambar (ikon), level 2 tanpa ikon. Salah ketuk hanya mengurangi bintang.
  *   cfg = { judul, kartu: [{ ikon, teks }, ...] (urutan BENAR), level: 2 }
  *
+ * KATA YANG HILANG: anak membaca beberapa kalimat, lalu sebagian kata hilang (jadi kotak kosong). Ia mengisinya dari kumpulan kata, dari kiri ke kanan.
+ *   Tiap level menghilangkan lebih banyak kata. Pengecoh diambil dari kata-kata penting di kalimat lain pada game yang sama.
+ *   cfg = { judul, kalimat: ['...', ...], level: [0.3, 0.6] }  (level = bagian kata penting yang dihilangkan; usahakan kecil untuk anak kelas 2)
+ *
  *   hook = { selesai(benar, total, bintang), kuis(), ulang(), kembali() }
  * Layar: #vGame (#bbGameJudul, #bbGameInfo, #bbGameIsi, #bbGameSimpan). Semua teks lewat textContent. */
 (function () {
@@ -196,5 +200,120 @@
     hafalkan();
   }
 
-  window.MTO_GAME = { cari: cari, urut: urut };
+  /* ---- Kata yang Hilang ---- */
+  var RE_KATA = /^([^\p{L}\p{N}]*)([\p{L}\p{N}](?:[\p{L}\p{N}'’\-]*[\p{L}\p{N}])?)([\s\S]*)$/u;
+  var KATA_SAMBUNG = ['yang', 'pada', 'dari', 'untuk', 'agar', 'lalu', 'juga', 'atau'];
+  function tokens(kal) {
+    return kal.split(/\s+/).filter(Boolean).map(function (t) {
+      var m = RE_KATA.exec(t);
+      if (!m) return { pre: '', core: '', suf: t, ok: false };
+      return { pre: m[1], core: m[2], suf: m[3], ok: m[2].length >= 4 && KATA_SAMBUNG.indexOf(m[2].toLowerCase()) === -1 };   /* kata pendek, kata sambung, dan ﷺ tidak dihilangkan */
+    });
+  }
+  function pilihKosong(tk, frac) {
+    var idx = []; tk.forEach(function (x, i) { if (x.ok) idx.push(i); });
+    if (!idx.length) return [];
+    var m = Math.max(1, Math.round(frac * idx.length)), out = [];
+    for (var j = 0; j < m; j++) out.push(idx[Math.min(idx.length - 1, Math.floor((j + 0.5) * idx.length / m))]);
+    return out.filter(function (v, i) { return out.indexOf(v) === i; });
+  }
+  function sama(a, b) { return a.toLowerCase() === b.toLowerCase(); }
+
+  function kata(cfg, hook) {
+    var isi = $('bbGameIsi'), info = $('bbGameInfo');
+    var tingkat = cfg.level || [0.3, 0.6];
+    /* kalimat tanpa kata yang layak dihilangkan dilewati (tidak ada yang bisa diisi) */
+    var daftar = cfg.kalimat.map(tokens).filter(function (tk) { return tk.some(function (x) { return x.ok; }); });
+    var pool = []; daftar.forEach(function (tk) { tk.forEach(function (x) { if (x.ok && !pool.some(function (p) { return sama(p, x.core); })) pool.push(x.core); }); });
+    var rencana = tingkat.map(function (f) { return daftar.map(function (tk) { return pilihKosong(tk, f); }); });
+    var jmlBenar = 0; rencana.forEach(function (r) { r.forEach(function (k) { jmlBenar += k.length; }); });
+    var ronde = 0, itemKe = 0, salahTotal = 0;
+    $('bbGameJudul').textContent = cfg.judul || 'Kata yang Hilang';
+    $('bbGameSimpan').hidden = true;
+
+    function barisKalimat(tk, kosong, terisi, aktif) {
+      var p = el('p', 'bb-kata-kalimat');
+      tk.forEach(function (x, i) {
+        if (i) p.appendChild(document.createTextNode(' '));
+        var tandai = kosong.indexOf(i) !== -1;
+        if (!tandai) { p.appendChild(document.createTextNode(x.pre + x.core + x.suf)); return; }
+        p.appendChild(document.createTextNode(x.pre));
+        var sp = el('span', 'bb-kosong' + (terisi[i] ? ' isi' : i === aktif ? ' aktif' : ''), terisi[i] ? x.core : '\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0');
+        if (!terisi[i]) { sp.setAttribute('role', 'img'); sp.setAttribute('aria-label', 'kata yang hilang'); }
+        p.appendChild(sp); p.appendChild(document.createTextNode(x.suf));
+      });
+      return p;
+    }
+    function semuaKalimat() {
+      var w = el('div', 'bb-kata-semua');
+      daftar.forEach(function (tk) { w.appendChild(barisKalimat(tk, [], {}, -1)); });
+      return w;
+    }
+
+    function hafalkan() {
+      kosongkan(isi);
+      info.textContent = 'Level ' + (ronde + 1) + ' dari ' + tingkat.length;
+      isi.appendChild(el('p', 'bb-game-tanya', 'Baca kalimat ini dengan suara pelan.'));
+      isi.appendChild(semuaKalimat());
+      isi.appendChild(el('p', 'bb-catatan', 'Ulangi dua kali. Sebentar lagi ada kata yang hilang, kamu yang akan mengisinya.'));
+      var b = el('button', 'bb-tombol', 'Aku sudah hafal'); b.type = 'button'; b.addEventListener('click', function () { itemKe = 0; kerjakan(); }); isi.appendChild(b);
+    }
+
+    function kerjakan() {
+      kosongkan(isi);
+      var tk = daftar[itemKe], kosong = rencana[ronde][itemKe], terisi = {}, urutIsi = 0, salahItem = 0;
+      info.textContent = 'Level ' + (ronde + 1) + ' dari ' + tingkat.length + ' · kalimat ' + (itemKe + 1) + ' dari ' + daftar.length;
+      isi.appendChild(el('p', 'bb-game-tanya', 'Ketuk kata yang pas untuk kotak kosong.'));
+      var kal = el('div', 'bb-kata-kotak'); isi.appendChild(kal);
+      var pesan = el('p', 'bb-game-pesan', ''); pesan.setAttribute('role', 'status'); pesan.setAttribute('aria-live', 'polite'); pesan.tabIndex = -1;
+      var bank = el('div', 'bb-kata-bank');
+      function gambar() { kosongkan(kal); kal.appendChild(barisKalimat(tk, kosong, terisi, kosong[urutIsi])); }
+      gambar();
+      var jawaban = kosong.map(function (i) { return tk[i].core; });
+      var lain = pool.filter(function (w) { return !jawaban.some(function (k) { return sama(k, w); }); });
+      var pilihan = acak(jawaban.concat(acak(lain).slice(0, 3)));
+      pilihan.forEach(function (w) {
+        var b = el('button', 'bb-kata-chip', w); b.type = 'button';
+        b.addEventListener('click', function () {
+          if (urutIsi >= kosong.length) return;
+          var target = tk[kosong[urutIsi]].core;
+          if (sama(w, target)) {
+            terisi[kosong[urutIsi]] = true; urutIsi++; b.parentNode.removeChild(b); gambar();
+            pesan.textContent = 'Betul!';
+            if (urutIsi === kosong.length) selesaiItem(salahItem);
+          } else {
+            salahTotal++; salahItem++; pesan.textContent = 'Belum pas. Coba kata yang lain!';
+            b.className += ' goyang'; setTimeout(function () { b.className = 'bb-kata-chip'; }, 400);
+          }
+        });
+        bank.appendChild(b);
+      });
+      var intip = el('button', 'bb-tombol bb-tombol-abu bb-intip', 'Lihat kalimatnya lagi'); intip.type = 'button';
+      var kotak = el('div', 'bb-intip-kotak'); kotak.hidden = true; kotak.appendChild(semuaKalimat());
+      intip.addEventListener('click', function () {
+        if (kotak.hidden) { salahTotal += kosong.length; salahItem += kosong.length; pesan.textContent = 'Mengintip dihitung ' + kosong.length + ' salah ketuk.'; }   /* satu per kotak kosong, supaya menyalin tidak untung */
+        kotak.hidden = !kotak.hidden; intip.textContent = kotak.hidden ? 'Lihat kalimatnya lagi' : 'Sembunyikan lagi';
+      });
+      isi.appendChild(pesan); isi.appendChild(bank); isi.appendChild(kotak); isi.appendChild(intip);
+      var slot = el('div', 'bb-kata-lanjut'); isi.appendChild(slot);
+
+      function selesaiItem(salahItemIni) {
+        intip.hidden = true; kotak.hidden = true; bank.hidden = true;
+        var akhirLevel = itemKe + 1 >= daftar.length, terakhir = akhirLevel && ronde + 1 >= tingkat.length;
+        var total = terakhir ? rekam(jmlBenar, salahTotal, hook) : 0;
+        var nb = el('button', 'bb-tombol', !akhirLevel ? 'Kalimat berikutnya' : terakhir ? 'Lihat hasil' : 'Level ' + (ronde + 1) + ' selesai · lanjut');
+        nb.type = 'button';
+        nb.addEventListener('click', function () {
+          if (!akhirLevel) { itemKe++; kerjakan(); }
+          else if (terakhir) tampilHasil(isi, info, jmlBenar, total, 'Kamu mengisi ' + jmlBenar + ' kata dengan benar.', hook);
+          else { ronde++; hafalkan(); }
+        });
+        slot.appendChild(nb); nb.focus();
+      }
+    }
+
+    hafalkan();
+  }
+
+  window.MTO_GAME = { cari: cari, urut: urut, kata: kata };
 })();

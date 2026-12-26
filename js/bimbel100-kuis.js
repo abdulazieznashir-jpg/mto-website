@@ -254,7 +254,7 @@
       li.appendChild(k); ul.appendChild(li);
     });
   }
-  var JENIS_NAMA = { kuis: 'Kuis', 'game:cari': 'Game Cari Nama', 'game:urut': 'Game Susun Cerita' };
+  var JENIS_NAMA = { kuis: 'Kuis', 'game:cari': 'Game Cari Nama', 'game:urut': 'Game Susun Cerita', 'game:kata': 'Game Kata yang Hilang' };
   function adaBacaPel(pel) { return !pel.video && !!(pel.materi && pel.materi.some(function (t) { return t && t.length; })); }
   function bukaRiwayat() {
     $('bbRwRingkas').textContent = 'Memuat…'; kosongkan($('bbRwDaftar')); $('bbRwAkunBox').hidden = true;

@@ -330,12 +330,25 @@
         bagian: ['Menjadi Nabi dan Rasul', 'Perintah untuk Berdakwah', 'As-Sabiqunal Awwalun', 'Di Atas Bukit Shafa', 'Pembelaan Abu Thalib', 'Hijrah ke Negeri Habasyah', 'Muraja\'ah Semester 2'],
         /* Cara mengingat per bagian (indeks bagian -> daftar kalimat). Singkatan/tepukan ini alat bantu buatan, bukan dari buku: minta guru memeriksa. */
         ingat: {
+          0: ['Ingat 3 kata kunci: Hira\', al-\'Alaq, Jibril. Hira\' tempatnya, al-\'Alaq surahnya, Jibril malaikatnya.',
+              'Angka yang penting: empat puluh tahun.'],
+          1: ['Wahyu pertama surah al-\'Alaq, wahyu kedua surah al-Muddatstsir. Urut abjad: A dulu, baru M.',
+              'Dakwah artinya mengajak manusia beribadah kepada Allah saja.'],
           2: ['Ada 4 nama. Ingat huruf depannya: Kha - Ab - Al - Za.',
               'Ucapkan sambil bertepuk tangan: Kha-di-jah (tep tep tep), A-bu Bakr (tep tep tep), A-li (tep tep), Za-id (tep tep).'],
           3: ['Ada 5 kejadian. Hitung dengan 5 jari tangan: (1) Allah memerintah, (2) Nabi ﷺ menyeru kaumnya berkumpul di Bukit Shafa, (3) Nabi ﷺ mengajak beribadah kepada Allah saja, (4) Abu Lahab marah, (5) Allah membela Nabi ﷺ.']
         },
         /* Game latihan per bagian. Kuis bagian itu baru terbuka setelah satu game selesai. Bagian tanpa game langsung ke kuis. */
         game: {
+          0: { jenis: 'kata', judul: 'Kata yang Hilang', level: [0.2, 0.4],
+               kalimat: ['Nabi Muhammad ﷺ menjadi nabi dan rasul pada usia empat puluh tahun.',
+                         'Wahyu pertama turun di Gua Hira\'.',
+                         'Wahyu pertama adalah surah al-\'Alaq ayat satu sampai lima.',
+                         'Malaikat yang bertugas menyampaikan wahyu adalah Malaikat Jibril.'] },
+          1: { jenis: 'kata', judul: 'Kata yang Hilang', level: [0.2, 0.4],
+               kalimat: ['Wahai orang yang berselimut. Bangunlah lalu berikanlah peringatan.',
+                         'Berdakwah adalah mengajak manusia beribadah kepada Allah saja.',
+                         'Nabi Muhammad ﷺ berdakwah pertama kali di Kota Makkah.'] },
           2: { jenis: 'cari', judul: 'Cari Nama',
                target: ['Khadijah', 'Abu Bakr', 'Ali', 'Zaid'],
                /* urut dari mudah: 4 nama lain dari buku, lalu nama para nabi (bukan sahabat di cerita ini) */
