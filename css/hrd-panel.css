@@ -69,9 +69,6 @@
 .hp-tugas-bawah { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
 .hp-tugas-bawah .hp-link { min-height: 40px; }
 .hp-tugas-bawah .hp-link:disabled { color: #aeaeb2; cursor: not-allowed; }
-.hp-jam { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; background: #f5f5f7; border-radius: 10px; padding: 7px 12px; }
-.hp-jam-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
-.hp-jam-form input[type=time] { font: inherit; font-size: 15px; padding: 7px 10px; border: 1.5px solid #d2d2d7; border-radius: 10px; }
 .hp-alasan { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .hp-alasan input { flex: 1 1 200px; font: inherit; font-size: 15px; padding: 9px 12px; border: 1.5px solid #d2d2d7; border-radius: 10px; }
 .hp-kosong { text-align: center; color: #6e6e73; padding: 28px 12px; background: #fff; border-radius: 16px; }

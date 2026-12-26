@@ -28,7 +28,7 @@ Pemilik proyek berbahasa Indonesia dan masih belajar memakai AI. Jawab dalam bah
 
 ## Absensi staf (per sesi)
 - Tabel: `staf`, `sesi_kerja` (5 sesi), `absensi_sesi`, `absensi_staf`, `pengajuan_absen`. UI: `js/tugas-staf.js`.
-- Jam paten wajib hadir. Tidak hadir atau terlambat di jam paten = ajukan izin (`izin_sesi` / `izin_telat`) sebelum sesi mulai. Keterlambatan tetap tercatat. Boleh mulai sampai 60 menit lebih awal. Toleransi 5 menit.
+- Jam paten wajib hadir. Tidak hadir atau terlambat di jam paten = ajukan izin (`izin_sesi` / `izin_telat`) sebelum sesi mulai. Keterlambatan tetap tercatat. Boleh mulai sampai 10 menit lebih awal. Tanpa jam paten, sesi yang tidak diabsen tidak dicap "tidak hadir". Toleransi 5 menit.
 - Status sesi dihitung di server (`sesi_status`, `sesi_json`); rekap bulanan `rekap_sesi_bulan`.
 - Jika `staf.jam_paten` kosong (belum tanda tangan Surat Kesepakatan), semua sesi dianggap wajib.
 

@@ -534,7 +534,7 @@
     if (x.masuk_at && !x.keluar_at) return 'jalan';
     if (x.masuk_at) return 'selesai';
     if (now > selesai) return 'lewat';
-    if (now >= mulai - 60 * 60000) return 'buka';
+    if (now >= mulai - 10 * 60000) return 'buka';
     return 'nanti';
   }
   function sesiBerjalan() {
@@ -582,7 +582,7 @@
       if (k === 'jalan') { ket = 'Mulai ' + esc(jam(x.masuk_at)) + ' ' + chipTelatSesi(x); kanan = '<span class="ts-chip ts-chip-jalan">Berjalan</span>'; }
       else if (k === 'selesai') {
         ket = esc(jam(x.masuk_at)) + '–' + esc(jam(x.keluar_at)) + ' · ' + esc(lama(x.masuk_at, x.keluar_at)) + ' ' + chipTelatSesi(x) +
-          (x.keluar_otomatis ? ' <span class="ts-chip ts-chip-tunda">Lupa tekan selesai</span>' : '');
+          (x.keluar_otomatis ? ' <span class="ts-chip ts-chip-kosong">Selesai sesuai jadwal</span>' : '');
         kanan = '<span class="ts-chip ts-chip-ok">✓ Selesai</span>';
       }
       else if (k === 'buka') { ket = 'Sudah waktunya'; kanan = '<button type="button" class="ts-tombol ts-tombol-utama" data-ts-sesi-masuk="' + x.no + '">Mulai sesi</button>'; }
@@ -590,12 +590,12 @@
         var c2 = CHIP_SESI[x.status];
         if (x.wajib === false && !x.status) { ket = 'Bukan jam paten'; kanan = '<span class="ts-chip ts-chip-kosong">Bukan jam paten</span>'; }
         else if (c2) { ket = x.status === 'alpa' ? 'Tidak diabsen dan tidak ada izin' : (x.status === 'izin' ? 'Tidak hadir dengan izin' : ''); kanan = '<span class="ts-chip ts-chip-' + c2[0] + '">' + esc(c2[1]) + '</span>'; }
-        else { ket = 'Tidak diabsen'; kanan = '<span class="ts-chip ts-chip-hambat">Terlewat</span>'; }
+        else { ket = 'Tidak diabsen'; kanan = d.punya_paten ? '<span class="ts-chip ts-chip-hambat">Terlewat</span>' : '<span class="ts-chip ts-chip-kosong">Terlewat</span>'; }
         /* Lupa menekan Mulai sesi: ajukan jam mulai yang benar (berlaku setelah disetujui Pembina). */
         if (!x.masuk_at && x.status !== 'izin' && !(x.wajib === false && !x.status))
           ket += ' · <button type="button" class="ts-tautan ts-tautan-tombol" data-ts-koreksi="koreksi_sesi" data-ts-tgl="' + esc(tgl) + '" data-ts-sesi="' + x.no + '">Lupa menekan Mulai? Ajukan koreksi</button>';
       }
-      else { ket = 'Bisa dimulai 60 menit sebelumnya'; kanan = '<span class="ts-chip ts-chip-kosong">Mulai ' + esc(jamTitik(x.mulai)) + '</span>'; }
+      else { ket = 'Bisa dimulai 10 menit sebelumnya'; kanan = '<span class="ts-chip ts-chip-kosong">Mulai ' + esc(jamTitik(x.mulai)) + '</span>'; }
       if ((k === 'nanti' || k === 'buka') && x.wajib !== false && !x.izin_sesi && !x.izin_hari) {
         var telatMulai = tsJadwal(tgl, x.mulai) < kini();
         ket += (ket ? ' · ' : '') + '<button type="button" class="ts-tautan ts-tautan-tombol" data-ts-izin-sesi="' + x.no + '" data-ts-tgl="' + esc(tgl) + '">' + (k === 'buka' ? 'Terlambat / tidak bisa hadir? Ajukan izin' : 'Tidak bisa hadir / akan terlambat? Ajukan izin') + '</button>';
@@ -970,15 +970,15 @@
       if (x.masuk_at) {
         ms += (x.keluar_at ? Date.parse(x.keluar_at) : now) - Date.parse(x.masuk_at);
         var tel = x.status ? (x.status === 'telat' || x.status === 'telat_izin') : (x.selisih_masuk_menit != null && x.selisih_masuk_menit > 5);
-        var c = x.keluar_at ? (x.keluar_otomatis ? 'tunda' : (tel ? 'hambat' : 'ok')) : 'jalan';
+        var c = x.keluar_at ? (tel ? 'hambat' : 'ok') : 'jalan';
         return '<span class="ts-chip ts-chip-' + c + '">' + esc(x.nama) + ' ' + esc(jam(x.masuk_at)) + (x.keluar_at ? '–' + esc(jam(x.keluar_at)) : ' · berjalan') +
-          (tel ? ' · telat ' + esc(durasiTeks(x.selisih_masuk_menit)) + (x.status === 'telat' ? ' tanpa izin' : ' (izin)') : '') + (x.keluar_otomatis ? ' · lupa selesai' : '') + '</span>';
+          (tel ? ' · telat ' + esc(durasiTeks(x.selisih_masuk_menit)) + (x.status === 'telat' ? ' tanpa izin' : ' (izin)') : '') + (x.keluar_otomatis ? ' · selesai sesuai jadwal' : '') + '</span>';
       }
       var lewat = Date.parse(r.tanggal + 'T' + x.selesai + ':00+07:00') < now;
       var cs = x.status && CHIP_SESI[x.status];
       if (cs && x.status !== 'tambahan') return '<span class="ts-chip ts-chip-' + cs[0] + '">' + esc(x.nama) + ' · ' + esc(cs[1].toLowerCase()) + '</span>';
       if (x.wajib === false) return '<span class="ts-chip ts-chip-kosong">' + esc(x.nama) + ' · bukan jam paten</span>';
-      return '<span class="ts-chip ts-chip-' + (lewat ? 'hambat' : 'kosong') + '">' + esc(x.nama) + (lewat ? ' · tidak absen' : ' ' + esc(jamTitik(x.mulai))) + '</span>';
+      return '<span class="ts-chip ts-chip-' + (lewat && r.punya_paten ? 'hambat' : 'kosong') + '">' + esc(x.nama) + (lewat ? ' · tidak absen' : ' ' + esc(jamTitik(x.mulai))) + '</span>';
     }).join('');
     var menit = Math.round(ms / 60000);
     var kunci = 'pv:' + String(s.email || '').toLowerCase(), buka = !!ST.buka[kunci], pv = '';

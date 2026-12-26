@@ -1,6 +1,6 @@
 /* Panel HRD: absen dengan jam fleksibel dan daftar tugas (tanpa Pagi/Siang/Sore/Malam).
  * Aturan: tentukan jam mulai dan selesai dulu; tombol Absen aktif hanya sejak jam mulai sampai batas toleransi.
- * Tugas boleh diberi jam sendiri; tombol Mulai aktif hanya di dalam jam itu. Semua dicek ulang di database.
+ * Tugas berupa ceklis biasa (tanpa jam per tugas). Semua dicek ulang di database.
  * Semua teks dari server dimasukkan lewat textContent.
  */
 (function () {
@@ -11,7 +11,6 @@
   function sekarang() { return new Date(Date.now() + ST.offset); }
   function wib(d) { return new Date(d.getTime() + 7 * 3600000); }
   function hhmm(d) { var w = wib(d); return ('0' + w.getUTCHours()).slice(-2) + '.' + ('0' + w.getUTCMinutes()).slice(-2); }
-  function nilaiJam(d) { var w = wib(d); return ('0' + w.getUTCHours()).slice(-2) + ':' + ('0' + w.getUTCMinutes()).slice(-2); }
   function hitung(ms) {
     var t = Math.max(0, Math.round(ms / 1000)), j = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
     function p(n) { return ('0' + n).slice(-2); }
@@ -152,8 +151,7 @@
   function kartuTugas(t) {
     var sel = t.status === 'Done' || t.status === 'Skip';
     var c = el('div', 'hp-tugas' + (sel ? ' selesai' : ''));
-    var ro = !!ST.lihat, now = sekarang();
-    var rm = t.rencana_mulai ? new Date(t.rencana_mulai) : null, rs = t.rencana_selesai ? new Date(t.rencana_selesai) : null;
+    var ro = !!ST.lihat;
 
     var cek = el('button', 'hp-cek'); cek.type = 'button'; cek.disabled = ro;
     cek.setAttribute('aria-pressed', String(sel));
@@ -170,38 +168,17 @@
     if (t.keterangan && !sel) isi.appendChild(el('p', 'hp-tugas-ket', t.keterangan));
 
     if (sel) {
-      isi.appendChild(el('p', 'hp-tugas-ket', (t.status === 'Skip' ? 'Dilewati' : 'Selesai') + (t.selesai_at ? ' ' + hhmm(new Date(t.selesai_at)) + ' WIB' : '')));
+      isi.appendChild(el('p', 'hp-tugas-ket', t.status === 'Skip' ? 'Dilewati' : 'Selesai'));
       c.appendChild(isi); return c;
     }
     var bawah = el('div', 'hp-tugas-bawah');
-    if (rm && rs) {
-      bawah.appendChild(el('span', 'hp-jam', hhmm(rm) + ' – ' + hhmm(rs)));
-      if (t.status !== 'On Progress') {
-        var dalam = now >= rm && now <= rs;
-        var mulai = el('button', 'hp-btn hijau kecil', now < rm ? 'Mulai pukul ' + hhmm(rm) : (now > rs ? 'Jam sudah lewat' : 'Mulai'));
-        mulai.type = 'button'; mulai.disabled = ro || !dalam;
-        mulai.addEventListener('click', function () { aksi(t, 'On Progress', null, mulai); });
-        bawah.appendChild(mulai);
-      }
-    }
-    var lain = el('button', 'hp-link', ST.buka[t.id] ? 'Tutup' : (rm && rs ? 'Lainnya' : 'Atur jam & lainnya'));
+    var lain = el('button', 'hp-link', ST.buka[t.id] ? 'Tutup' : 'Lainnya');
     lain.type = 'button'; lain.setAttribute('aria-expanded', String(!!ST.buka[t.id])); lain.disabled = ro;
     lain.addEventListener('click', function () { if (ST.buka[t.id]) { delete ST.buka[t.id]; ST.alasan = null; } else ST.buka[t.id] = true; renderTugas(); });
     bawah.appendChild(lain);
     isi.appendChild(bawah);
 
     if (ST.buka[t.id]) {
-      var f = el('div', 'hp-jam-form'), u = usulan();
-      var i1 = el('input'); i1.type = 'time'; i1.value = rm ? nilaiJam(rm) : u.mulai; i1.setAttribute('aria-label', 'Jam mulai tugas');
-      var i2 = el('input'); i2.type = 'time'; i2.value = rs ? nilaiJam(rs) : u.selesai; i2.setAttribute('aria-label', 'Jam selesai tugas');
-      var sm = el('button', 'hp-btn abu kecil', 'Simpan jam'); sm.type = 'button';
-      sm.addEventListener('click', function () {
-        sm.disabled = true;
-        rpc('tugas_rencana_set', { p_tugas: t.id, p_mulai: i1.value, p_selesai: i2.value })
-          .then(function () { delete ST.buka[t.id]; return segarkanTugas(); }).catch(function (e) { pesan(e.message, true); sm.disabled = false; });
-      });
-      f.appendChild(i1); f.appendChild(el('span', 'hp-kecil', 's/d')); f.appendChild(i2); f.appendChild(sm);
-      isi.appendChild(f);
       var tunda = el('div', 'hp-tugas-bawah');
       [['Pending', 'Tunda'], ['Blocked', 'Terhambat']].forEach(function (x) {
         var b = el('button', 'hp-btn abu kecil', x[1]); b.type = 'button';
