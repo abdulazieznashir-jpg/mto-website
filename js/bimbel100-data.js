@@ -328,6 +328,21 @@
         klip: [],
         mulaiBagian: [],
         bagian: ['Menjadi Nabi dan Rasul', 'Perintah untuk Berdakwah', 'As-Sabiqunal Awwalun', 'Di Atas Bukit Shafa', 'Pembelaan Abu Thalib', 'Hijrah ke Negeri Habasyah', 'Muraja\'ah Semester 2'],
+        /* Cara mengingat per bagian (indeks bagian -> daftar kalimat). Singkatan/tepukan ini alat bantu buatan, bukan dari buku: minta guru memeriksa. */
+        ingat: {
+          2: ['Ada 4 nama. Ingat huruf depannya: Kha - Ab - Al - Za.',
+              'Ucapkan sambil bertepuk tangan: Kha-di-jah (tep tep tep), A-bu Bakr (tep tep tep), A-li (tep tep), Za-id (tep tep).']
+        },
+        /* Game latihan per bagian. Kuis bagian itu baru terbuka setelah satu game selesai. Bagian tanpa game langsung ke kuis. */
+        game: {
+          2: { jenis: 'cari', judul: 'Cari Nama',
+               target: ['Khadijah', 'Abu Bakr', 'Ali', 'Zaid'],
+               /* urut dari mudah: 4 nama lain dari buku, lalu nama para nabi (bukan sahabat di cerita ini) */
+               pengecoh: ['Abu Lahab', 'Abu Thalib', 'Ashhamah', 'Jibril',
+                          'Ibrahim', 'Musa', 'Isa', 'Nuh', 'Yusuf', 'Dawud', 'Sulaiman', 'Yunus',
+                          'Ayyub', 'Idris', 'Adam', 'Ismail', 'Ishaq', 'Harun', 'Zakariya', "Ya'qub"],
+               level: [4, 12, 20] }
+        },
         materi: [
           ['Nabi Muhammad ﷺ menjadi nabi dan rasul pada usia empat puluh tahun.', 'Wahyu pertama turun di Gua Hira\'.', 'Wahyu pertama adalah surah al-\'Alaq ayat satu sampai lima.', 'Malaikat yang bertugas menyampaikan wahyu adalah Malaikat Jibril.'],
           ['Wahyu kedua yang turun kepada Nabi Muhammad ﷺ adalah surah al-Muddatstsir ayat satu sampai lima.', 'Dalam surah tersebut Allah memerintahkan Nabi Muhammad ﷺ untuk berdakwah.', 'Allah berfirman: “Wahai orang yang berselimut. Bangunlah lalu berikanlah peringatan.” (al-Muddatstsir: 1–2)', 'Berdakwah adalah mengajak manusia beribadah kepada Allah saja.', 'Nabi Muhammad ﷺ berdakwah pertama kali di Kota Makkah.'],
