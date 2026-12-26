@@ -179,3 +179,18 @@ body.sw-terbuka .bb-top { -webkit-backdrop-filter: none; backdrop-filter: none; 
 .bb-intip-kotak .bb-nama-baris { margin: 0; }
 .bb-intip-kotak .bb-nama-kartu { font-size: 18px; padding: 10px 14px; }
 .bb-tombol:disabled { opacity: .7; cursor: not-allowed; }
+
+/* Game Susun Cerita */
+.bb-urut-daftar { list-style: none; margin: 0 0 16px; padding: 0; }
+.bb-urut-kartu { margin: 0 0 8px; padding: 12px 14px; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(0,0,0,.06); }
+.bb-urut-kartu.ketemu { background: #E8F6EC; border: 2px solid #2E9E57; padding: 10px 12px; }
+.bb-urut-isi { display: flex; align-items: center; gap: 12px; text-align: left; }
+.bb-urut-no { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #BE966A; color: #fff; font-weight: 700; font-size: 17px; line-height: 32px; text-align: center; }
+.bb-urut-ikon { flex: none; font-size: 28px; line-height: 1; }
+.bb-urut-teks { font-size: 18px; line-height: 1.35; }
+.bb-urut-pilih { display: grid; gap: 10px; margin: 0 0 16px; }
+.bb-urut-tombol { padding: 14px; border: 2px solid transparent; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(0,0,0,.06); color: var(--bb-teks); cursor: pointer; font: inherit; }
+.bb-urut-tombol:active { transform: scale(.98); }
+.bb-urut-tombol.goyang { border-color: #D9822B; animation: bbGoyang .35s; }
+@keyframes bbGoyang { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .bb-urut-tombol.goyang { animation: none; } }

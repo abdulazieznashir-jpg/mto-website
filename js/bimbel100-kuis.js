@@ -249,12 +249,12 @@
       var li = el('li', 'bb-rw-baris');
       li.appendChild(el('b', '', (pel ? pel.judul + ' · ' : '') + (pel && adaBacaPel(pel) ? 'Materi ' : 'Bagian ') + (r.bagian + 1) + ' · ' + nama));
       var game = String(r.jenis).indexOf('game:') === 0;
-      var k = el('small', '', (JENIS_NAMA[r.jenis] || r.jenis) + ' · percobaan ke-' + ke.get(r) + ' · ' + (game ? r.benar + ' nama ketemu, ' + (r.total - r.benar) + ' salah ketuk' : r.benar + ' dari ' + r.total + ' benar') + ' · ');
+      var k = el('small', '', (JENIS_NAMA[r.jenis] || r.jenis) + ' · percobaan ke-' + ke.get(r) + ' · ' + (game ? r.benar + ' ketukan benar, ' + (r.total - r.benar) + ' salah ketuk' : r.benar + ' dari ' + r.total + ' benar') + ' · ');
       k.appendChild(bintangEl(r.bintang)); k.appendChild(document.createTextNode(' · pukul ' + jam(r.dibuat) + (r._blm ? ' · belum tersimpan' : '')));
       li.appendChild(k); ul.appendChild(li);
     });
   }
-  var JENIS_NAMA = { kuis: 'Kuis', 'game:cari': 'Game Cari Nama' };
+  var JENIS_NAMA = { kuis: 'Kuis', 'game:cari': 'Game Cari Nama', 'game:urut': 'Game Susun Cerita' };
   function adaBacaPel(pel) { return !pel.video && !!(pel.materi && pel.materi.some(function (t) { return t && t.length; })); }
   function bukaRiwayat() {
     $('bbRwRingkas').textContent = 'Memuat…'; kosongkan($('bbRwDaftar')); $('bbRwAkunBox').hidden = true;

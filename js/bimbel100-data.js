@@ -331,7 +331,8 @@
         /* Cara mengingat per bagian (indeks bagian -> daftar kalimat). Singkatan/tepukan ini alat bantu buatan, bukan dari buku: minta guru memeriksa. */
         ingat: {
           2: ['Ada 4 nama. Ingat huruf depannya: Kha - Ab - Al - Za.',
-              'Ucapkan sambil bertepuk tangan: Kha-di-jah (tep tep tep), A-bu Bakr (tep tep tep), A-li (tep tep), Za-id (tep tep).']
+              'Ucapkan sambil bertepuk tangan: Kha-di-jah (tep tep tep), A-bu Bakr (tep tep tep), A-li (tep tep), Za-id (tep tep).'],
+          3: ['Ada 5 kejadian. Hitung dengan 5 jari tangan: (1) Allah memerintah, (2) Nabi ﷺ menyeru kaumnya berkumpul di Bukit Shafa, (3) Nabi ﷺ mengajak beribadah kepada Allah saja, (4) Abu Lahab marah, (5) Allah membela Nabi ﷺ.']
         },
         /* Game latihan per bagian. Kuis bagian itu baru terbuka setelah satu game selesai. Bagian tanpa game langsung ke kuis. */
         game: {
@@ -341,7 +342,15 @@
                pengecoh: ['Abu Lahab', 'Abu Thalib', 'Ashhamah', 'Jibril',
                           'Ibrahim', 'Musa', 'Isa', 'Nuh', 'Yusuf', 'Dawud', 'Sulaiman', 'Yunus',
                           'Ayyub', 'Idris', 'Adam', 'Ismail', 'Ishaq', 'Harun', 'Zakariya', "Ya'qub"],
-               level: [4, 12, 20] }
+               level: [4, 12, 20] },
+          3: { jenis: 'urut', judul: 'Susun Cerita', level: 2,
+               kartu: [
+                 { ikon: '📖', teks: 'Allah memerintah Nabi ﷺ berdakwah kepada seluruh manusia.' },
+                 { ikon: '⛰️', teks: 'Nabi ﷺ menyeru kaumnya berkumpul di Bukit Shafa.' },
+                 { ikon: '📣', teks: 'Nabi ﷺ mengajak kaumnya beribadah kepada Allah dan melarang menyembah berhala.' },
+                 { ikon: '😠', teks: 'Abu Lahab marah dan tidak senang dengan dakwah Nabi ﷺ.' },
+                 { ikon: '🛡️', teks: 'Allah membela Nabi ﷺ.' }
+               ] }
         },
         materi: [
           ['Nabi Muhammad ﷺ menjadi nabi dan rasul pada usia empat puluh tahun.', 'Wahyu pertama turun di Gua Hira\'.', 'Wahyu pertama adalah surah al-\'Alaq ayat satu sampai lima.', 'Malaikat yang bertugas menyampaikan wahyu adalah Malaikat Jibril.'],
