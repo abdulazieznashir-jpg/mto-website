@@ -209,3 +209,16 @@ body.sw-terbuka .bb-top { -webkit-backdrop-filter: none; backdrop-filter: none; 
 .bb-kata-chip.goyang { border-color: #D9822B; animation: bbGoyang .35s; }
 .bb-kata-lanjut { margin: 0 0 12px; }
 @media (prefers-reduced-motion: reduce) { .bb-kata-chip.goyang { animation: none; } }
+
+/* Game Siapa Aku? dan Kartu Pasangan */
+.bb-petunjuk { list-style: none; margin: 0 0 12px; padding: 0; }
+.bb-petunjuk-baris { margin: 0 0 8px; padding: 14px 16px; border-radius: 16px; background: #FFF8E8; font-size: 19px; line-height: 1.4; }
+.bb-pasang-daftar { list-style: none; margin: 0 0 14px; padding: 0; }
+.bb-pasang-baris { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; padding: 12px 14px; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(0,0,0,.06); font-size: 17px; line-height: 1.35; }
+.bb-pasang-baris b { font-size: 18px; }
+.bb-pasang-panah { color: #BE966A; font-weight: 700; }
+.bb-kartu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
+.bb-kartu-pasang { min-height: 96px; padding: 10px; border: 2px solid transparent; border-radius: 16px; background: #BE966A; color: #fff; font: inherit; font-size: 28px; font-weight: 700; cursor: pointer; }
+.bb-kartu-pasang.terbuka { background: #fff; color: var(--bb-teks); border-color: #BE966A; font-size: 17px; font-weight: 600; line-height: 1.3; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.bb-kartu-pasang.cocok { background: #E8F6EC; color: #1F7A42; border-color: #2E9E57; font-size: 17px; font-weight: 600; line-height: 1.3; }
+.bb-kartu-pasang:disabled { cursor: default; }
