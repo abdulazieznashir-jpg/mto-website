@@ -116,6 +116,7 @@
     $('bbBagianNama').textContent = 'Bagian ' + (bi + 1) + ' · ' + P.bagian[bi];
     $('bbSoal').textContent = s.q;
     var u = $('bbUmpan'); u.textContent = ''; u.className = 'bb-umpan';
+    kosongkan($('bbPenjelasan'));   /* kosong = tidak terlihat; wadah tetap ada supaya pembaca layar membacakan isinya */
     $('btnLanjut').hidden = true;
     $('btnLanjut').textContent = (i === daftar.length - 1) ? 'Lihat hasil' : 'Lanjut';
     var box = $('bbOpsi'); box.textContent = '';
@@ -132,6 +133,13 @@
   function kunciSemua() { var t = $('bbOpsi').children; for (var i = 0; i < t.length; i++) t[i].disabled = true; }
   function selesaiSoal() { terkunci = true; kunciSemua(); var l = $('btnLanjut'); l.hidden = false; l.focus({ preventScroll: false }); }
 
+  /* Jawaban benar + penjelasan (s.pj, opsional) ditampilkan setelah anak salah dan jawabannya dibuka */
+  function tampilPenjelasan(s) {
+    var h = $('bbPenjelasan'); kosongkan(h);
+    var a = el('p'); a.appendChild(el('b', '', 'Jawaban yang benar: ')); a.appendChild(document.createTextNode(s.o[s.k])); h.appendChild(a);
+    if (s.pj) { var b = el('p'); b.appendChild(el('b', '', 'Penjelasan: ')); b.appendChild(document.createTextNode(s.pj)); h.appendChild(b); }
+  }
+
   function jawab(n) {
     if (terkunci) return;
     berhenti();
@@ -141,6 +149,7 @@
       tombol[n].classList.add('benar');
       u.textContent = percobaan === 1 ? PUJI[Math.floor(Math.random() * PUJI.length)] : 'Betul! Sekarang kamu sudah tahu jawabannya.';
       u.className = 'bb-umpan benar';
+      if (percobaan === 2) tampilPenjelasan(s);   /* benar di percobaan kedua (setelah klip): tetap beri penjelasan */
       tampilKlip(klip, 'Mau lihat lagi di video?');
       selesaiSoal(); return;
     }
@@ -155,6 +164,7 @@
     }
     tombol[kunciPos].classList.add('benar');
     u.textContent = 'Belum tepat. Jawaban yang benar sudah ditandai hijau.'; u.className = 'bb-umpan salah';
+    tampilPenjelasan(s);
     tampilKlip(klip, 'Yuk lihat jawabannya di video');
     selesaiSoal();
   }
@@ -177,6 +187,7 @@
       var li = el('li'); li.appendChild(el('b', '', x.s.q));
       li.appendChild(el('div', 'x', 'Jawabanmu: ' + x.jawab));
       li.appendChild(el('div', 'v', 'Yang benar: ' + x.s.o[x.s.k]));
+      if (x.s.pj) li.appendChild(el('div', 'pj', x.s.pj));
       ul.appendChild(li);
     });
     $('bbSalahBox').hidden = !salah.length;

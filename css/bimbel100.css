@@ -141,3 +141,11 @@ body.sw-terbuka .bb-top { -webkit-backdrop-filter: none; backdrop-filter: none; 
 .bb-materi .bb-kartu + .bb-kartu { margin-top: 14px; }
 .bb-materi p { margin: 0 0 12px; font-size: 20px; line-height: 1.6; }
 .bb-materi p:last-child { margin-bottom: 0; }
+
+/* Penjelasan setelah salah menjawab */
+.bb-penjelasan { margin: 0 0 14px; padding: 14px 16px; border-radius: 16px; background: var(--bb-hijau-bg); font-size: 17px; line-height: 1.5; }
+.bb-penjelasan:empty { padding: 0; margin: 0; height: 0; overflow: hidden; }
+.bb-penjelasan p { margin: 0 0 8px; }
+.bb-penjelasan p:last-child { margin-bottom: 0; }
+.bb-penjelasan b { color: var(--bb-hijau); }
+.bb-salah .pj { margin-top: 4px; color: var(--bb-muted); }

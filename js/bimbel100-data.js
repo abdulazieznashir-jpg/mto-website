@@ -3,6 +3,8 @@
  *   kunci : huruf 'A'-'D' (atau 0-3), atau null bila kunci belum dipastikan (soal itu TIDAK ditampilkan sampai kuncinya diisi).
  *   cek   : true bila kunci masih tebakan terpelajar. Soal ber-cek TIDAK ditampilkan ke anak sampai dicocokkan dengan video
  *           (lalu hapus ", true" di soal itu). Ubah TAMPILKAN_CEK ke true hanya untuk uji coba.
+ * e(bagian, soal, [A,B,C,D], kunci, penjelasan, cek) = sama seperti s(), plus penjelasan singkat. Bila anak salah, jawaban benar + penjelasan ditampilkan.
+ * Soal s() tanpa penjelasan hanya menampilkan jawaban yang benar.
  * Menambah pelajaran: tambah satu objek di akhir `pelajaran` (id, judul, seri, video, durasi, gambar, bagian, soal).
  * PELAJARAN TANPA VIDEO: isi `video: ''`. Tampil sebagai materi bacaan: isi `materi` = [[paragraf, ...] untuk bagian 1, [...] untuk bagian 2, ...]
  *   (urut sesuai `bagian`; array kosong = bagian itu tanpa teks). Anak memilih satu materi, membaca (1 kotak bila teks panjang, 2 kotak bila pendek), lalu kuis. `gambar` boleh dikosongkan. `klip` dan `mulaiBagian` tidak dipakai.
@@ -14,6 +16,7 @@
  * MULAI BAGIAN (opsional): mulaiBagian: ['00:00', '08:10', ...]  (urut sesuai `bagian`) -> tombol "Tonton bagian ini di video". */
 (function () {
   function s(b, q, o, k, cek) { return { b: b, q: q, o: o, k: typeof k === 'string' ? 'ABCD'.indexOf(k) : k, cek: !!cek }; }
+  function e(b, q, o, k, pj, cek) { var x = s(b, q, o, k, cek); x.pj = pj; return x; }   /* soal + penjelasan yang tampil bila anak salah */
   window.BIMBEL100_DATA = {
     TAMPILKAN_CEK: false,
     BATAS_SATU_KOTAK: 300,   /* materi bacaan: teks >= segini huruf -> 1 kotak; lebih pendek -> 2 kotak */
@@ -336,72 +339,72 @@
         ],
         soal: [
         /* Bagian 1: Menjadi Nabi dan Rasul */
-        s(0, 'Nabi Muhammad ﷺ menjadi nabi dan rasul pada usia … tahun.', ['30', '40', '41', '42'], 'B'),
-        s(0, 'Di manakah wahyu pertama turun?', ['Gua Tsur', 'Gua Hira\'', 'Bukit Shafa', 'Kota Madinah'], 'B'),
-        s(0, 'Wahyu yang pertama kali turun adalah surah …', ['Al-Muddatstsir', 'Al-Hijr', 'Al-Masad', 'Al-\'Alaq'], 'D'),
-        s(0, 'Surah al-\'Alaq yang pertama kali turun adalah ayat …', ['satu sampai lima', 'satu sampai sepuluh', 'enam sampai sepuluh', 'satu sampai tiga'], 'A'),
-        s(0, 'Malaikat yang bertugas menyampaikan wahyu adalah Malaikat …', ['Mikail', 'Ridhwan', 'Jibril', 'Malik'], 'C'),
-        s(0, 'Manakah pernyataan yang benar?', ['Wahyu pertama turun di Gua Tsur', 'Wahyu pertama turun di Gua Hira\'', 'Wahyu disampaikan oleh Malaikat Mikail', 'Nabi menjadi rasul pada usia 30 tahun'], 'B'),
+        e(0, 'Nabi Muhammad ﷺ menjadi nabi dan rasul pada usia … tahun.', ['30', '40', '41', '42'], 'B', 'Nabi Muhammad ﷺ menjadi nabi dan rasul pada usia empat puluh tahun.'),
+        e(0, 'Di manakah wahyu pertama turun?', ['Gua Tsur', 'Gua Hira\'', 'Bukit Shafa', 'Kota Madinah'], 'B', 'Wahyu pertama turun di Gua Hira\'.'),
+        e(0, 'Wahyu yang pertama kali turun adalah surah …', ['Al-Muddatstsir', 'Al-Hijr', 'Al-Masad', 'Al-\'Alaq'], 'D', 'Wahyu pertama adalah surah al-\'Alaq. Surah al-Muddatstsir adalah wahyu yang kedua.'),
+        e(0, 'Surah al-\'Alaq yang pertama kali turun adalah ayat …', ['satu sampai lima', 'satu sampai sepuluh', 'enam sampai sepuluh', 'satu sampai tiga'], 'A', 'Wahyu pertama adalah surah al-\'Alaq ayat satu sampai lima.'),
+        e(0, 'Malaikat yang bertugas menyampaikan wahyu adalah Malaikat …', ['Mikail', 'Ridhwan', 'Jibril', 'Malik'], 'C', 'Malaikat yang bertugas menyampaikan wahyu adalah Malaikat Jibril.'),
+        e(0, 'Manakah pernyataan yang benar?', ['Wahyu pertama turun di Gua Tsur', 'Wahyu pertama turun di Gua Hira\'', 'Wahyu disampaikan oleh Malaikat Mikail', 'Nabi menjadi rasul pada usia 30 tahun'], 'B', 'Wahyu pertama turun di Gua Hira\'. Wahyu disampaikan oleh Malaikat Jibril, dan Nabi menjadi rasul pada usia empat puluh tahun.'),
 
         /* Bagian 2: Perintah untuk Berdakwah */
-        s(1, 'Wahyu kedua yang turun kepada Nabi Muhammad ﷺ adalah surah …', ['Al-\'Alaq', 'Al-Hijr', 'Al-Masad', 'Al-Muddatstsir'], 'D'),
-        s(1, 'Surah al-Muddatstsir yang turun sebagai wahyu kedua adalah ayat …', ['satu sampai lima', 'enam sampai sepuluh', 'satu sampai tiga', 'satu sampai sepuluh'], 'A'),
-        s(1, 'Dalam surah al-Muddatstsir, Allah memerintahkan Nabi Muhammad ﷺ untuk …', ['berhijrah', 'berdagang', 'berdakwah', 'berperang'], 'C'),
-        s(1, 'Berdakwah adalah mengajak manusia beribadah kepada …', ['berhala', 'Allah saja', 'Allah dan berhala', 'matahari'], 'B'),
-        s(1, 'Nabi Muhammad ﷺ berdakwah pertama kali di Kota …', ['Madinah', 'Syam', 'Habasyah', 'Makkah'], 'D'),
-        s(1, 'Allah berfirman, “Wahai orang yang berselimut. Bangunlah lalu …”', ['tidurlah kembali', 'berikanlah peringatan', 'pergilah berhijrah', 'berdagang di pasar'], 'B'),
+        e(1, 'Wahyu kedua yang turun kepada Nabi Muhammad ﷺ adalah surah …', ['Al-\'Alaq', 'Al-Hijr', 'Al-Masad', 'Al-Muddatstsir'], 'D', 'Wahyu kedua adalah surah al-Muddatstsir. Wahyu pertama adalah surah al-\'Alaq.'),
+        e(1, 'Surah al-Muddatstsir yang turun sebagai wahyu kedua adalah ayat …', ['satu sampai lima', 'enam sampai sepuluh', 'satu sampai tiga', 'satu sampai sepuluh'], 'A', 'Wahyu kedua adalah surah al-Muddatstsir ayat satu sampai lima.'),
+        e(1, 'Dalam surah al-Muddatstsir, Allah memerintahkan Nabi Muhammad ﷺ untuk …', ['berhijrah', 'berdagang', 'berdakwah', 'berperang'], 'C', 'Dalam surah al-Muddatstsir, Allah memerintahkan Nabi Muhammad ﷺ untuk berdakwah.'),
+        e(1, 'Berdakwah adalah mengajak manusia beribadah kepada …', ['berhala', 'Allah saja', 'Allah dan berhala', 'matahari'], 'B', 'Berdakwah adalah mengajak manusia beribadah kepada Allah saja.'),
+        e(1, 'Nabi Muhammad ﷺ berdakwah pertama kali di Kota …', ['Madinah', 'Syam', 'Habasyah', 'Makkah'], 'D', 'Nabi Muhammad ﷺ berdakwah pertama kali di Kota Makkah.'),
+        e(1, 'Allah berfirman, “Wahai orang yang berselimut. Bangunlah lalu …”', ['tidurlah kembali', 'berikanlah peringatan', 'pergilah berhijrah', 'berdagang di pasar'], 'B', 'Allah berfirman, “Wahai orang yang berselimut. Bangunlah lalu berikanlah peringatan.” Ini perintah untuk berdakwah.'),
 
         /* Bagian 3: As-Sabiqunal Awwalun */
-        s(2, 'As-Sabiqunal Awwalun adalah …', ['orang-orang yang menyembah berhala', 'orang-orang yang awal masuk Islam', 'orang-orang yang berhijrah ke Habasyah', 'orang-orang yang menolak dakwah'], 'B'),
-        s(2, 'Siapakah di antara berikut yang termasuk as-Sabiqunal Awwalun?', ['Khalid bin Walid', 'Abu Lahab', 'Abu Bakr ash-Shiddiq', 'Abu Hurairah'], 'C'),
-        s(2, 'Siapakah di antara berikut yang termasuk as-Sabiqunal Awwalun?', ['Khadijah bintu Khuwailid', 'Khalid bin Walid', 'Abu Hurairah', 'Abu Lahab'], 'A'),
-        s(2, 'Manakah yang BUKAN termasuk as-Sabiqunal Awwalun?', ['Abu Bakr ash-Shiddiq', 'Ali bin Abi Thalib', 'Zaid bin Haritsah', 'Khalid bin Walid'], 'D'),
-        s(2, 'Zaid bin Haritsah termasuk …', ['kaum musyrikin', 'as-Sabiqunal Awwalun', 'raja Habasyah', 'orang yang menolak dakwah'], 'B'),
+        e(2, 'As-Sabiqunal Awwalun adalah …', ['orang-orang yang menyembah berhala', 'orang-orang yang awal masuk Islam', 'orang-orang yang berhijrah ke Habasyah', 'orang-orang yang menolak dakwah'], 'B', 'As-Sabiqunal Awwalun artinya orang-orang yang awal masuk Islam.'),
+        e(2, 'Siapakah di antara berikut yang termasuk as-Sabiqunal Awwalun?', ['Khalid bin Walid', 'Abu Lahab', 'Abu Bakr ash-Shiddiq', 'Abu Hurairah'], 'C', 'Abu Bakr ash-Shiddiq termasuk as-Sabiqunal Awwalun, yaitu orang yang awal masuk Islam.'),
+        e(2, 'Siapakah di antara berikut yang termasuk as-Sabiqunal Awwalun?', ['Khadijah bintu Khuwailid', 'Khalid bin Walid', 'Abu Hurairah', 'Abu Lahab'], 'A', 'Khadijah bintu Khuwailid termasuk as-Sabiqunal Awwalun, yaitu orang yang awal masuk Islam.'),
+        e(2, 'Manakah yang BUKAN termasuk as-Sabiqunal Awwalun?', ['Abu Bakr ash-Shiddiq', 'Ali bin Abi Thalib', 'Zaid bin Haritsah', 'Khalid bin Walid'], 'D', 'Yang termasuk as-Sabiqunal Awwalun adalah Khadijah, Abu Bakr, Ali, dan Zaid. Khalid bin Walid tidak termasuk.'),
+        e(2, 'Zaid bin Haritsah termasuk …', ['kaum musyrikin', 'as-Sabiqunal Awwalun', 'raja Habasyah', 'orang yang menolak dakwah'], 'B', 'Zaid bin Haritsah termasuk as-Sabiqunal Awwalun, yaitu orang yang awal masuk Islam.'),
 
         /* Bagian 4: Di Atas Bukit Shafa */
-        s(3, 'Allah memerintah Nabi Muhammad ﷺ untuk berdakwah kepada …', ['keluarganya saja', 'kaum muslimin saja', 'seluruh manusia', 'kaum Quraisy saja'], 'C'),
-        s(3, 'Nabi Muhammad ﷺ menyeru kaumnya agar berkumpul di Bukit …', ['Marwah', 'Shafa', 'Uhud', 'Arafah'], 'B'),
-        s(3, 'Di Bukit Shafa, Nabi Muhammad ﷺ mengajak kaumnya beribadah kepada …', ['patung', 'batu', 'matahari', 'Allah'], 'D'),
-        s(3, 'Nabi Muhammad ﷺ melarang kaumnya menyembah …', ['berhala', 'Allah', 'Jibril', 'Nabi'], 'A'),
-        s(3, 'Abu Lahab … dengan dakwah Nabi Muhammad ﷺ.', ['senang', 'membela', 'tidak senang', 'melindungi'], 'C'),
-        s(3, 'Allah membela …', ['Abu Lahab', 'kaum musyrikin', 'berhala', 'Nabi Muhammad ﷺ'], 'D'),
-        s(3, 'Allah berfirman, “Sampaikanlah secara terang-terangan apa yang … kepadamu.”', ['dilarang', 'dibisikkan', 'dijanjikan', 'diperintahkan'], 'D'),
-        s(3, 'Allah berfirman, “Binasalah kedua tangan … dan sesungguhnya dia akan binasa.”', ['Abu Thalib', 'Abu Lahab', 'Abu Bakr', 'Abu Hurairah'], 'B'),
+        e(3, 'Allah memerintah Nabi Muhammad ﷺ untuk berdakwah kepada …', ['keluarganya saja', 'kaum muslimin saja', 'seluruh manusia', 'kaum Quraisy saja'], 'C', 'Allah memerintah Nabi Muhammad ﷺ untuk berdakwah kepada seluruh manusia.'),
+        e(3, 'Nabi Muhammad ﷺ menyeru kaumnya agar berkumpul di Bukit …', ['Marwah', 'Shafa', 'Uhud', 'Arafah'], 'B', 'Nabi Muhammad ﷺ menyeru kaumnya agar berkumpul di Bukit Shafa.'),
+        e(3, 'Di Bukit Shafa, Nabi Muhammad ﷺ mengajak kaumnya beribadah kepada …', ['patung', 'batu', 'matahari', 'Allah'], 'D', 'Di Bukit Shafa, Nabi Muhammad ﷺ mengajak kaumnya beribadah kepada Allah.'),
+        e(3, 'Nabi Muhammad ﷺ melarang kaumnya menyembah …', ['berhala', 'Allah', 'Jibril', 'Nabi'], 'A', 'Nabi Muhammad ﷺ melarang kaumnya menyembah berhala.'),
+        e(3, 'Abu Lahab … dengan dakwah Nabi Muhammad ﷺ.', ['senang', 'membela', 'tidak senang', 'melindungi'], 'C', 'Abu Lahab marah. Abu Lahab tidak senang dengan dakwah Nabi Muhammad ﷺ.'),
+        e(3, 'Allah membela …', ['Abu Lahab', 'kaum musyrikin', 'berhala', 'Nabi Muhammad ﷺ'], 'D', 'Allah membela Nabi Muhammad ﷺ.'),
+        e(3, 'Allah berfirman, “Sampaikanlah secara terang-terangan apa yang … kepadamu.”', ['dilarang', 'dibisikkan', 'dijanjikan', 'diperintahkan'], 'D', 'Artinya, “Sampaikanlah secara terang-terangan apa yang diperintahkan kepadamu.” (al-Hijr: 94)'),
+        e(3, 'Allah berfirman, “Binasalah kedua tangan … dan sesungguhnya dia akan binasa.”', ['Abu Thalib', 'Abu Lahab', 'Abu Bakr', 'Abu Hurairah'], 'B', 'Allah berfirman, “Binasalah kedua tangan Abu Lahab dan sesungguhnya dia akan binasa.” (al-Masad: 1)'),
 
         /* Bagian 5: Pembelaan Abu Thalib */
-        s(4, 'Kaum musyrikin … dengan dakwah Nabi Muhammad ﷺ.', ['senang', 'membela', 'menolong', 'tidak senang'], 'D'),
-        s(4, 'Kaum musyrikin tidak mau beribadah kepada … saja.', ['Allah', 'berhala', 'raja', 'Nabi'], 'A'),
-        s(4, 'Kaum musyrikin lebih senang menyembah …', ['Allah', 'Jibril', 'berhala', 'Nabi'], 'C'),
-        s(4, 'Kaum musyrikin datang menemui …', ['Abu Lahab', 'Abu Thalib', 'Abu Bakr', 'Ashhamah'], 'B'),
-        s(4, 'Mereka meminta Abu Thalib … Nabi Muhammad ﷺ berdakwah.', ['membantu', 'menemani', 'mengizinkan', 'melarang'], 'D'),
-        s(4, 'Abu Thalib … permintaan mereka.', ['menolak', 'menerima', 'menyetujui', 'mengabulkan'], 'A'),
-        s(4, 'Abu Thalib … Nabi Muhammad ﷺ.', ['membenci', 'mengusir', 'menyayangi', 'menakuti'], 'C'),
-        s(4, 'Abu Thalib selalu … Nabi Muhammad ﷺ.', ['mengganggu dan menyakiti', 'menolak dan mengusir', 'melarang dan memarahi', 'membela dan melindungi'], 'D'),
+        e(4, 'Kaum musyrikin … dengan dakwah Nabi Muhammad ﷺ.', ['senang', 'membela', 'menolong', 'tidak senang'], 'D', 'Kaum musyrikin marah. Mereka tidak senang dengan dakwah Nabi Muhammad ﷺ.'),
+        e(4, 'Kaum musyrikin tidak mau beribadah kepada … saja.', ['Allah', 'berhala', 'raja', 'Nabi'], 'A', 'Kaum musyrikin tidak mau beribadah kepada Allah saja.'),
+        e(4, 'Kaum musyrikin lebih senang menyembah …', ['Allah', 'Jibril', 'berhala', 'Nabi'], 'C', 'Kaum musyrikin lebih senang menyembah berhala.'),
+        e(4, 'Kaum musyrikin datang menemui …', ['Abu Lahab', 'Abu Thalib', 'Abu Bakr', 'Ashhamah'], 'B', 'Kaum musyrikin datang menemui Abu Thalib.'),
+        e(4, 'Mereka meminta Abu Thalib … Nabi Muhammad ﷺ berdakwah.', ['membantu', 'menemani', 'mengizinkan', 'melarang'], 'D', 'Mereka meminta Abu Thalib melarang Nabi Muhammad ﷺ berdakwah.'),
+        e(4, 'Abu Thalib … permintaan mereka.', ['menolak', 'menerima', 'menyetujui', 'mengabulkan'], 'A', 'Abu Thalib menolak permintaan kaum musyrikin.'),
+        e(4, 'Abu Thalib … Nabi Muhammad ﷺ.', ['membenci', 'mengusir', 'menyayangi', 'menakuti'], 'C', 'Abu Thalib menyayangi Nabi Muhammad ﷺ.'),
+        e(4, 'Abu Thalib selalu … Nabi Muhammad ﷺ.', ['mengganggu dan menyakiti', 'menolak dan mengusir', 'melarang dan memarahi', 'membela dan melindungi'], 'D', 'Abu Thalib selalu membela dan melindungi Nabi Muhammad ﷺ.'),
 
         /* Bagian 6: Hijrah ke Negeri Habasyah */
-        s(5, 'Kaum musyrikin selalu … Nabi Muhammad ﷺ.', ['menolong', 'mengganggu dan menyakiti', 'mengunjungi', 'memuji'], 'B'),
-        s(5, 'Kaum musyrikin juga mengganggu dan menyakiti …', ['Raja Habasyah', 'Abu Thalib', 'kaum muslimin', 'Malaikat Jibril'], 'C'),
-        s(5, 'Nabi Muhammad ﷺ … melihat keadaan kaum muslimin.', ['gembira', 'marah', 'tertawa', 'sedih'], 'D'),
-        s(5, 'Nabi Muhammad ﷺ … kaum muslimin pergi berhijrah.', ['mengizinkan', 'melarang', 'memarahi', 'mengusir'], 'A'),
-        s(5, 'Hijrah adalah berpindah dari …', ['negeri Islam ke negeri kesyirikan', 'kota ke desa', 'negeri kesyirikan ke negeri Islam', 'pasar ke rumah'], 'C'),
-        s(5, 'Kaum muslimin berhijrah ke negeri …', ['Makkah', 'Habasyah', 'Syam', 'Yaman'], 'B'),
-        s(5, 'Negeri Habasyah dipimpin oleh seorang raja yang …', ['kejam dan pemarah', 'kikir', 'adil dan pemurah', 'sombong'], 'C'),
-        s(5, 'Raja Habasyah bernama …', ['Abu Thalib', 'Ashhamah', 'Abu Lahab', 'Zaid'], 'B'),
-        s(5, 'Raja Habasyah bergelar …', ['ash-Shiddiq', 'al-Amin', 'al-Faruq', 'an-Najasyi'], 'D'),
+        e(5, 'Kaum musyrikin selalu … Nabi Muhammad ﷺ.', ['menolong', 'mengganggu dan menyakiti', 'mengunjungi', 'memuji'], 'B', 'Kaum musyrikin selalu mengganggu dan menyakiti Nabi Muhammad ﷺ.'),
+        e(5, 'Kaum musyrikin juga mengganggu dan menyakiti …', ['Raja Habasyah', 'Abu Thalib', 'kaum muslimin', 'Malaikat Jibril'], 'C', 'Kaum musyrikin juga mengganggu dan menyakiti kaum muslimin.'),
+        e(5, 'Nabi Muhammad ﷺ … melihat keadaan kaum muslimin.', ['gembira', 'marah', 'tertawa', 'sedih'], 'D', 'Nabi Muhammad ﷺ sedih melihat keadaan kaum muslimin.'),
+        e(5, 'Nabi Muhammad ﷺ … kaum muslimin pergi berhijrah.', ['mengizinkan', 'melarang', 'memarahi', 'mengusir'], 'A', 'Nabi Muhammad ﷺ mengizinkan kaum muslimin pergi berhijrah.'),
+        e(5, 'Hijrah adalah berpindah dari …', ['negeri Islam ke negeri kesyirikan', 'kota ke desa', 'negeri kesyirikan ke negeri Islam', 'pasar ke rumah'], 'C', 'Hijrah adalah berpindah dari negeri kesyirikan ke negeri Islam.'),
+        e(5, 'Kaum muslimin berhijrah ke negeri …', ['Makkah', 'Habasyah', 'Syam', 'Yaman'], 'B', 'Kaum muslimin berhijrah ke negeri Habasyah.'),
+        e(5, 'Negeri Habasyah dipimpin oleh seorang raja yang …', ['kejam dan pemarah', 'kikir', 'adil dan pemurah', 'sombong'], 'C', 'Negeri Habasyah dipimpin oleh raja yang adil dan pemurah.'),
+        e(5, 'Raja Habasyah bernama …', ['Abu Thalib', 'Ashhamah', 'Abu Lahab', 'Zaid'], 'B', 'Raja Habasyah bernama Ashhamah.'),
+        e(5, 'Raja Habasyah bergelar …', ['ash-Shiddiq', 'al-Amin', 'al-Faruq', 'an-Najasyi'], 'D', 'Raja Habasyah bergelar an-Najasyi.'),
 
         /* Bagian 7: Muraja'ah Semester 2 */
-        s(6, 'Nabi Muhammad ﷺ menjadi nabi dan rasul pada usia … tahun.', ['39', '40', '41', '42'], 'B'),
-        s(6, 'Nabi Muhammad ﷺ berdakwah pertama kali di Kota …', ['Madinah', 'Syam', 'Habasyah', 'Makkah'], 'D'),
-        s(6, 'Nabi Muhammad ﷺ menyeru kaumnya agar berkumpul di Bukit …', ['Marwah', 'Uhud', 'Shafa', 'Tsur'], 'C'),
-        s(6, 'Abu Lahab … dengan dakwah Nabi Muhammad ﷺ.', ['Tidak senang', 'Membela', 'Melindungi', 'Menyayangi'], 'A'),
-        s(6, 'Wahyu yang pertama kali turun adalah surah … ayat satu sampai lima.', ['Al-\'Alaq', 'Al-Muddatstsir', 'Al-Hijr', 'Al-Masad'], 'A'),
-        s(6, 'Malaikat … bertugas menyampaikan wahyu.', ['Ridhwan', 'Malik', 'Jibril', 'Mikail'], 'C'),
-        s(6, 'Kuniah Nabi Muhammad ﷺ adalah …', ['Abu Fadhl', 'Abu Muhammad', 'Abu Bakr', 'Abul Qasim'], 'D'),
-        s(6, 'Nabi Muhammad ﷺ mengajak kaumnya beribadah kepada …', ['Patung', 'Allah', 'Batu', 'Matahari'], 'B'),
-        s(6, 'Nabi Muhammad ﷺ … kaumnya menyembah berhala.', ['Mengajak', 'Memerintahkan', 'Melarang', 'Mengizinkan'], 'C'),
-        s(6, 'Kaum muslimin berhijrah ke …', ['Habasyah', 'Makkah', 'Syam', 'Madinah'], 'A'),
-        s(6, 'Wahyu pertama kali turun di …', ['Gua Tsur', 'Bukit Shafa', 'Gua Hira\'', 'Kota Makkah'], 'C'),
-        s(6, 'Allah memerintah Nabi Muhammad ﷺ untuk berdakwah kepada …', ['seluruh manusia', 'keluarganya saja', 'kaum muslimin saja', 'kaum Quraisy saja'], 'A')
+        e(6, 'Nabi Muhammad ﷺ menjadi nabi dan rasul pada usia … tahun.', ['39', '40', '41', '42'], 'B', 'Nabi Muhammad ﷺ menjadi nabi dan rasul pada usia empat puluh tahun.'),
+        e(6, 'Nabi Muhammad ﷺ berdakwah pertama kali di Kota …', ['Madinah', 'Syam', 'Habasyah', 'Makkah'], 'D', 'Nabi Muhammad ﷺ berdakwah pertama kali di Kota Makkah.'),
+        e(6, 'Nabi Muhammad ﷺ menyeru kaumnya agar berkumpul di Bukit …', ['Marwah', 'Uhud', 'Shafa', 'Tsur'], 'C', 'Nabi Muhammad ﷺ menyeru kaumnya agar berkumpul di Bukit Shafa.'),
+        e(6, 'Abu Lahab … dengan dakwah Nabi Muhammad ﷺ.', ['Tidak senang', 'Membela', 'Melindungi', 'Menyayangi'], 'A', 'Abu Lahab marah. Abu Lahab tidak senang dengan dakwah Nabi Muhammad ﷺ.'),
+        e(6, 'Wahyu yang pertama kali turun adalah surah … ayat satu sampai lima.', ['Al-\'Alaq', 'Al-Muddatstsir', 'Al-Hijr', 'Al-Masad'], 'A', 'Wahyu pertama adalah surah al-\'Alaq ayat satu sampai lima.'),
+        e(6, 'Malaikat … bertugas menyampaikan wahyu.', ['Ridhwan', 'Malik', 'Jibril', 'Mikail'], 'C', 'Malaikat yang bertugas menyampaikan wahyu adalah Malaikat Jibril.'),
+        e(6, 'Kuniah Nabi Muhammad ﷺ adalah …', ['Abu Fadhl', 'Abu Muhammad', 'Abu Bakr', 'Abul Qasim'], 'D', 'Kuniah Nabi Muhammad ﷺ adalah Abul Qasim. Kuniah adalah nama panggilan yang diawali kata “Abu” atau “Ummu”.'),
+        e(6, 'Nabi Muhammad ﷺ mengajak kaumnya beribadah kepada …', ['Patung', 'Allah', 'Batu', 'Matahari'], 'B', 'Nabi Muhammad ﷺ mengajak kaumnya beribadah kepada Allah.'),
+        e(6, 'Nabi Muhammad ﷺ … kaumnya menyembah berhala.', ['Mengajak', 'Memerintahkan', 'Melarang', 'Mengizinkan'], 'C', 'Nabi Muhammad ﷺ melarang kaumnya menyembah berhala.'),
+        e(6, 'Kaum muslimin berhijrah ke …', ['Habasyah', 'Makkah', 'Syam', 'Madinah'], 'A', 'Kaum muslimin berhijrah ke negeri Habasyah.'),
+        e(6, 'Wahyu pertama kali turun di …', ['Gua Tsur', 'Bukit Shafa', 'Gua Hira\'', 'Kota Makkah'], 'C', 'Wahyu pertama turun di Gua Hira\'.'),
+        e(6, 'Allah memerintah Nabi Muhammad ﷺ untuk berdakwah kepada …', ['seluruh manusia', 'keluarganya saja', 'kaum muslimin saja', 'kaum Quraisy saja'], 'A', 'Allah memerintah Nabi Muhammad ﷺ untuk berdakwah kepada seluruh manusia.')
         ]
       }
     ]
