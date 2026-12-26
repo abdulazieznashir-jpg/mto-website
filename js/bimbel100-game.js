@@ -8,6 +8,13 @@
  *   Level 1 kartu bergambar (ikon), level 2 tanpa ikon. Salah ketuk hanya mengurangi bintang.
  *   cfg = { judul, kartu: [{ ikon, teks }, ...] (urutan BENAR), level: 2 }
  *
+ * SIAPA AKU?: petunjuk dibuka satu per satu, anak memilih tokoh yang dimaksud dari empat nama.
+ *   cfg = { judul, soal: [{ petunjuk: ['...', ...], jawab: 'Abu Thalib' }], pilihan: ['semua nama yang boleh jadi pengecoh'] }
+ *
+ * KARTU PASANGAN: kartu dibaca dulu (terbuka), lalu ditutup; anak membuka dua kartu dan mencocokkan pasangannya.
+ *   cfg = { judul, pasangan: [{ a: 'Gua Hira\'', b: 'Wahyu pertama turun' }, ...] }
+ *   Salah buka dihitung hanya bila melebihi jumlah pasangan (anak boleh salah sebanyak jumlah pasangan tanpa kehilangan bintang).
+ *
  * KATA YANG HILANG: anak membaca beberapa kalimat, lalu sebagian kata hilang (jadi kotak kosong). Ia mengisinya dari kumpulan kata, dari kiri ke kanan.
  *   Tiap level menghilangkan lebih banyak kata. Pengecoh diambil dari kata-kata penting di kalimat lain pada game yang sama.
  *   cfg = { judul, kalimat: ['...', ...], level: [0.3, 0.6] }  (level = bagian kata penting yang dihilangkan; usahakan kecil untuk anak kelas 2)
@@ -23,14 +30,14 @@
   function bintangUntuk(benar, total) { var p = Math.round(benar / total * 100); return p >= 90 ? 3 : p >= 60 ? 2 : 1; }   /* sama dengan server (bimbel_simpan) */
 
   /* Layar hasil bersama. benar = ketukan benar, total = semua ketukan. */
-  function tampilHasil(isi, info, benar, total, kalimat, hook) {
+  function tampilHasil(isi, info, benar, total, kalimat, hook, tanpaSalah) {
     var n = bintangUntuk(benar, total);   /* sama dengan yang dicatat (total sudah dibatasi) */
     kosongkan(isi); info.textContent = 'Hasil';
     var bs = el('div', 'bb-bintang'); bs.setAttribute('role', 'img'); bs.setAttribute('aria-label', n + ' dari 3 bintang');
     for (var i = 1; i <= 3; i++) bs.appendChild(el('span', i <= n ? 'on' : '', '★'));
     isi.appendChild(bs);
     isi.appendChild(el('h2', 'bb-judul bb-judul-s', n === 3 ? 'Luar biasa!' : n === 2 ? 'Bagus sekali!' : 'Kamu sudah berusaha!'));
-    isi.appendChild(el('p', 'bb-sapa', kalimat + ' Salah ketuk: ' + (total - benar) + ' kali' + (total - benar >= 150 ? ' atau lebih' : '') + '.' + (n < 3 ? ' Main lagi, pasti makin ingat!' : '')));
+    isi.appendChild(el('p', 'bb-sapa', kalimat + (tanpaSalah ? '' : ' Salah ketuk: ' + (total - benar) + ' kali' + (total - benar >= 150 ? ' atau lebih' : '') + '.') + (n < 3 ? ' Main lagi, pasti makin ingat!' : '')));
     var aksi = el('div', 'bb-aksi');
     var k = el('button', 'bb-tombol', 'Kerjakan kuis'); k.type = 'button'; k.addEventListener('click', hook.kuis);
     var u = el('button', 'bb-tombol bb-tombol-abu', 'Main lagi'); u.type = 'button'; u.addEventListener('click', hook.ulang);
@@ -315,5 +322,116 @@
     hafalkan();
   }
 
-  window.MTO_GAME = { cari: cari, urut: urut, kata: kata };
+  /* ---- Siapa Aku? ---- */
+  function tebak(cfg, hook) {
+    var isi = $('bbGameIsi'), info = $('bbGameInfo'), jml = cfg.soal.length, salahTotal = 0, ke = 0;
+    $('bbGameJudul').textContent = cfg.judul || 'Siapa Aku?';
+    $('bbGameSimpan').hidden = true;
+
+    function mulai() {
+      kosongkan(isi);
+      info.textContent = jml + ' tebakan';
+      isi.appendChild(el('p', 'bb-game-tanya', 'Tebak siapa aku! Petunjuk dibuka satu per satu.'));
+      isi.appendChild(el('p', 'bb-catatan', 'Kamu boleh menebak kapan saja. Kalau belum yakin, buka petunjuk berikutnya.'));
+      var b = el('button', 'bb-tombol', 'Mulai'); b.type = 'button'; b.addEventListener('click', soal); isi.appendChild(b);
+    }
+    function soal() {
+      kosongkan(isi);
+      var s = cfg.soal[ke], terbuka = 1, selesai = false;
+      info.textContent = 'Tebakan ' + (ke + 1) + ' dari ' + jml;
+      isi.appendChild(el('p', 'bb-game-tanya', 'Siapa aku?'));
+      var daftar = el('ol', 'bb-petunjuk');
+      var pesan = el('p', 'bb-game-pesan', ''); pesan.setAttribute('role', 'status'); pesan.setAttribute('aria-live', 'polite');
+      var lagi = el('button', 'bb-tombol bb-tombol-abu', 'Petunjuk berikutnya'); lagi.type = 'button';
+      function gambar() {
+        kosongkan(daftar);
+        for (var i = 0; i < terbuka; i++) daftar.appendChild(el('li', 'bb-petunjuk-baris', s.petunjuk[i]));
+        lagi.hidden = terbuka >= s.petunjuk.length || selesai;
+      }
+      lagi.addEventListener('click', function () { if (terbuka < s.petunjuk.length) { terbuka++; gambar(); } });
+      var lain = acak(cfg.pilihan.filter(function (n) { return n !== s.jawab; })).slice(0, 3);
+      var grid = el('div', 'bb-nama-grid');
+      acak(lain.concat([s.jawab])).forEach(function (n) {
+        var b = el('button', 'bb-nama-tombol', n); b.type = 'button';
+        b.addEventListener('click', function () {
+          if (b.disabled || selesai) return; b.disabled = true;
+          if (n === s.jawab) {
+            selesai = true; b.className += ' ketemu'; b.textContent = '✓ ' + n; pesan.textContent = 'Betul! Aku adalah ' + n + '.'; gambar();
+            [].forEach.call(grid.querySelectorAll('button'), function (x) { x.disabled = true; });
+            var akhir = ke + 1 >= jml, total = akhir ? rekam(jml, salahTotal, hook) : 0;
+            var nb = el('button', 'bb-tombol', akhir ? 'Lihat hasil' : 'Tebakan berikutnya'); nb.type = 'button';
+            nb.addEventListener('click', function () { if (akhir) tampilHasil(isi, info, jml, total, 'Kamu menebak ' + jml + ' tokoh dengan benar.', hook); else { ke++; soal(); } });
+            isi.appendChild(nb); nb.focus();
+          } else { b.className += ' bukan'; salahTotal++; pesan.textContent = 'Bukan ' + n + '. Coba lagi, atau buka petunjuk berikutnya!'; }
+        });
+        grid.appendChild(b);
+      });
+      isi.appendChild(daftar); isi.appendChild(lagi); isi.appendChild(pesan); isi.appendChild(grid);
+      gambar();
+      var judulSoal = isi.firstChild; judulSoal.tabIndex = -1; judulSoal.focus();   /* fokus pindah ke soal baru */
+    }
+    mulai();
+  }
+
+  /* ---- Kartu Pasangan ---- */
+  function pasang(cfg, hook) {
+    var isi = $('bbGameIsi'), info = $('bbGameInfo'), n = cfg.pasangan.length;
+    $('bbGameJudul').textContent = cfg.judul || 'Kartu Pasangan';
+    $('bbGameSimpan').hidden = true;
+
+    function belajar() {
+      kosongkan(isi);
+      info.textContent = n + ' pasang kartu';
+      isi.appendChild(el('p', 'bb-game-tanya', 'Lihat dulu pasangan-pasangannya.'));
+      var ul = el('ul', 'bb-pasang-daftar');
+      cfg.pasangan.forEach(function (p) {
+        var li = el('li', 'bb-pasang-baris'); li.appendChild(el('b', '', p.a)); li.appendChild(el('span', 'bb-pasang-panah', '↔')); li.appendChild(el('span', '', p.b)); ul.appendChild(li);
+      });
+      isi.appendChild(ul);
+      isi.appendChild(el('p', 'bb-catatan', 'Ucapkan pelan-pelan. Sebentar lagi semua kartu ditutup dan kamu mencari pasangannya.'));
+      var b = el('button', 'bb-tombol', 'Aku sudah hafal'); b.type = 'button'; b.addEventListener('click', main); isi.appendChild(b);
+    }
+
+    function main() {
+      kosongkan(isi);
+      var kartu = []; cfg.pasangan.forEach(function (p, i) { kartu.push({ id: i, teks: p.a }); kartu.push({ id: i, teks: p.b }); });
+      kartu = acak(kartu);
+      var cocok = 0, salah = 0, terbuka = [], kunci = false;
+      function judulInfo() { info.textContent = 'Pasangan ketemu ' + cocok + ' dari ' + n; }
+      judulInfo();
+      isi.appendChild(el('p', 'bb-game-tanya', 'Buka dua kartu. Cari yang berpasangan!'));
+      var pesan = el('p', 'bb-game-pesan', ''); pesan.setAttribute('role', 'status'); pesan.setAttribute('aria-live', 'polite');
+      var grid = el('div', 'bb-kartu-grid');
+      kartu.forEach(function (k) {
+        var b = el('button', 'bb-kartu-pasang', '?'); b.type = 'button'; b.setAttribute('aria-label', 'Kartu tertutup');
+        function buka() { b.textContent = k.teks; b.removeAttribute('aria-label'); b.className = 'bb-kartu-pasang terbuka'; }
+        function tutup() { b.textContent = '?'; b.setAttribute('aria-label', 'Kartu tertutup'); b.className = 'bb-kartu-pasang'; }
+        b.addEventListener('click', function () {
+          if (kunci || b.disabled || terbuka.some(function (t) { return t.b === b; })) return;
+          buka(); terbuka.push({ k: k, b: b, tutup: tutup });
+          if (terbuka.length < 2) return;
+          var x = terbuka[0], y = terbuka[1];
+          if (x.k.id === y.k.id) {
+            cocok++; x.b.disabled = y.b.disabled = true; x.b.className = y.b.className = 'bb-kartu-pasang cocok'; terbuka = [];
+            pesan.textContent = 'Cocok!'; judulInfo();
+            if (cocok === n) {
+              var total = rekam(n, Math.max(0, salah - n), hook);   /* boleh salah sebanyak jumlah pasangan tanpa kehilangan bintang */
+              var salahBuka = salah;
+              var nb = el('button', 'bb-tombol', 'Lihat hasil'); nb.type = 'button';
+              nb.addEventListener('click', function () { tampilHasil(isi, info, n, total, 'Kamu menemukan ' + n + ' pasangan. Salah buka kartu: ' + salahBuka + ' kali (sampai ' + n + ' kali tidak mengurangi bintang).', hook, true); });
+              isi.appendChild(nb); nb.focus();
+            }
+          } else {
+            salah++; kunci = true; pesan.textContent = 'Belum cocok. Ingat-ingat posisinya!';
+            setTimeout(function () { x.tutup(); y.tutup(); terbuka = []; kunci = false; }, 1100);
+          }
+        });
+        grid.appendChild(b);
+      });
+      isi.appendChild(pesan); isi.appendChild(grid);
+    }
+    belajar();
+  }
+
+  window.MTO_GAME = { cari: cari, urut: urut, kata: kata, tebak: tebak, pasang: pasang };
 })();

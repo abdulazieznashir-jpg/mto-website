@@ -336,7 +336,10 @@
               'Dakwah artinya mengajak manusia beribadah kepada Allah saja.'],
           2: ['Ada 4 nama. Ingat huruf depannya: Kha - Ab - Al - Za.',
               'Ucapkan sambil bertepuk tangan: Kha-di-jah (tep tep tep), A-bu Bakr (tep tep tep), A-li (tep tep), Za-id (tep tep).'],
-          3: ['Ada 5 kejadian. Hitung dengan 5 jari tangan: (1) Allah memerintah, (2) Nabi ﷺ menyeru kaumnya berkumpul di Bukit Shafa, (3) Nabi ﷺ mengajak beribadah kepada Allah saja, (4) Abu Lahab marah, (5) Allah membela Nabi ﷺ.']
+          3: ['Ada 5 kejadian. Hitung dengan 5 jari tangan: (1) Allah memerintah, (2) Nabi ﷺ menyeru kaumnya berkumpul di Bukit Shafa, (3) Nabi ﷺ mengajak beribadah kepada Allah saja, (4) Abu Lahab marah, (5) Allah membela Nabi ﷺ.'],
+          4: ['Singkatan bantu (buatan, bukan dari buku): dua tokoh yang sering tertukar. Abu Thalib: T untuk Tolong, karena ia melindungi Nabi ﷺ. Abu Lahab: L untuk Lawan, karena ia marah dan menentang.'],
+          5: ['Hijrah: pindah dari negeri syirik ke negeri Islam. Tujuannya Habasyah, rajanya Ashhamah yang bergelar an-Najasyi, adil dan pemurah.'],
+          6: ['Ada 4 kata penting dan 1 nama: dakwah, hijrah, as-Sabiqunal Awwalun, kuniah, dan Abul Qasim. Ingat artinya satu per satu. Abul Qasim adalah kuniah Nabi ﷺ.']
         },
         /* Game latihan per bagian. Kuis bagian itu baru terbuka setelah satu game selesai. Bagian tanpa game langsung ke kuis. */
         game: {
@@ -363,6 +366,27 @@
                  { ikon: '📣', teks: 'Nabi ﷺ mengajak kaumnya beribadah kepada Allah dan melarang menyembah berhala.' },
                  { ikon: '😠', teks: 'Abu Lahab marah dan tidak senang dengan dakwah Nabi ﷺ.' },
                  { ikon: '🛡️', teks: 'Allah membela Nabi ﷺ.' }
+               ] },
+          4: { jenis: 'tebak', judul: 'Siapa Aku?',
+               pilihan: ['Abu Thalib', 'Abu Lahab', 'Kaum musyrikin', 'Ashhamah', 'Khadijah', 'Jibril'],
+               soal: [
+                 { jawab: 'Abu Thalib', petunjuk: ['Kaum musyrikin datang menemuiku.', 'Mereka memintaku melarang Nabi Muhammad ﷺ berdakwah, tetapi aku menolak permintaan mereka.', 'Aku menyayangi Nabi Muhammad ﷺ dan selalu membela serta melindunginya.'] },
+                 { jawab: 'Kaum musyrikin', petunjuk: ['Kami tidak senang dengan dakwah Nabi Muhammad ﷺ.', 'Kami lebih senang menyembah berhala dan tidak mau beribadah kepada Allah saja.', 'Kami datang menemui Abu Thalib untuk melarang Nabi ﷺ berdakwah.'] }
+               ] },
+          5: { jenis: 'pasang', judul: 'Pasangkan Tempat',
+               pasangan: [
+                 { a: 'Gua Hira\'', b: 'Tempat wahyu pertama turun' },
+                 { a: 'Kota Makkah', b: 'Tempat Nabi ﷺ pertama kali berdakwah' },
+                 { a: 'Bukit Shafa', b: 'Tempat Nabi ﷺ menyeru kaumnya berkumpul' },
+                 { a: 'Negeri Habasyah', b: 'Tujuan hijrah, dipimpin raja yang adil' }
+               ] },
+          6: { jenis: 'pasang', judul: 'Kartu Istilah',
+               pasangan: [
+                 { a: 'Dakwah', b: 'Mengajak manusia beribadah kepada Allah saja' },
+                 { a: 'Hijrah', b: 'Berpindah dari negeri kesyirikan ke negeri Islam' },
+                 { a: 'As-Sabiqunal Awwalun', b: 'Orang-orang yang awal masuk Islam' },
+                 { a: 'Kuniah', b: 'Nama panggilan yang diawali "Abu" atau "Ummu"' },
+                 { a: 'Abul Qasim', b: 'Kuniah Nabi Muhammad ﷺ' }
                ] }
         },
         materi: [
