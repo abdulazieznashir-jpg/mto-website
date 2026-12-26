@@ -4383,7 +4383,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       add('Nama','nama','text',x.nama);
       add('Nomor WhatsApp','wa','tel',x.wa);
       add('Email peserta','email','email',x.email||'');
-      add('Tanggal lahir peserta','tanggal_lahir','date',x.tanggal_lahir||'');
+      add('Tanggal lahir peserta (opsional)','tanggal_lahir','date',x.tanggal_lahir||'');
       add('Jumlah peserta','peserta','number',x.peserta||'');
       var programEdit=x.program||'';
       if(programEdit==='Pra Tahsin')programEdit='Tahsin · Pra Tahsin';
@@ -4431,7 +4431,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
         kotakSorot.appendChild(ket);
         form.insertBefore(kotakSorot,grid);
         /* kolom wajib yang masih kosong ikut disorot */
-        ['nama','email','wa','program','kelas','jenis_kelamin','tanggal_lahir','peserta','durasi','total','jam_diminta','bank_pembayaran'].forEach(function(n){var el=form.querySelector('[name="'+n+'"]');if(el&&!String(el.value||'').trim()&&bidang.indexOf(n)<0)bidang.push(n);});
+        ['nama','email','wa','program','kelas','jenis_kelamin','peserta','durasi','total','jam_diminta','bank_pembayaran'].forEach(function(n){var el=form.querySelector('[name="'+n+'"]');if(el&&!String(el.value||'').trim()&&bidang.indexOf(n)<0)bidang.push(n);});
         var pertama=null;
         bidang.forEach(function(n){
           var el=form.querySelector('[name="'+n+'"]');if(!el)return;
@@ -4451,7 +4451,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
         setTimeout(function(){if(pertama){pertama.scrollIntoView({block:'center'});try{pertama.focus({preventScroll:true});}catch(e){}}},60);
       }
       pasangTotalOtomatis(form,x);
-      ['nama','email','wa','program','kelas','jenis_kelamin','tanggal_lahir','peserta','durasi','total','jam_diminta','bank_pembayaran','diterima_at'].forEach(function(n){var input=form.querySelector('[name="'+n+'"]');if(input)input.required=true;});
+      ['nama','email','wa','program','kelas','jenis_kelamin','peserta','durasi','total','jam_diminta','bank_pembayaran','diterima_at'].forEach(function(n){var input=form.querySelector('[name="'+n+'"]');if(input)input.required=true;});
       var status=document.createElement('p');status.className='bd-detail-status';status.setAttribute('role','status');form.appendChild(status);
       var foot=document.createElement('div');foot.className='bd-edit-footer';
       var cancel=document.createElement('button');cancel.type='button';cancel.className='bd-detail-close';cancel.textContent='Batal';cancel.addEventListener('click',function(){dlg.close();dlg.remove();});
@@ -9060,7 +9060,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   }
   /* Data fundamental wajib lengkap sebelum dikirim ke After Sales (sama dengan SOP closing).
    * Detail Deal Maker dan detail After Sales memakai fungsi yang sama, agar isinya sama. */
-  var FUNDAMENTAL_AS = ['nama', 'wa', 'email', 'tanggal_lahir', 'jenis_kelamin', 'program', 'kelas', 'durasi', 'peserta', 'hari_diminta', 'jam_diminta', 'total'];
+  var FUNDAMENTAL_AS = ['nama', 'wa', 'email', 'jenis_kelamin', 'program', 'kelas', 'durasi', 'peserta', 'hari_diminta', 'jam_diminta', 'total'];
   var BARIS_DETAIL_AS = [
     ['nama', 'Nama'], ['wa', 'No. WhatsApp'], ['email', 'Email'], ['tanggal_lahir', 'Tanggal lahir'], ['jenis_kelamin', 'Jenis kelamin'], ['kota', 'Kota'],
     ['program', 'Program / fokus belajar'], ['kelas', 'Paket / kelas'], ['durasi', 'Durasi'], ['peserta', 'Jumlah peserta'],
@@ -9083,7 +9083,6 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     if (kosongDetail(d.nama)) k.push('nama');
     if (String(d.wa || '').replace(/\D/g, '').length < 9) k.push('wa');
     if (!emailAsli(d.email)) k.push('email');
-    if (kosongDetail(d.tanggal_lahir)) k.push('tanggal_lahir');
     if (['L', 'P', 'laki-laki', 'perempuan'].indexOf(String(d.jenis_kelamin || '')) < 0) k.push('jenis_kelamin');
     if (kosongDetail(d.program)) k.push('program');
     if (kosongDetail(d.kelas)) k.push('kelas');
@@ -9195,7 +9194,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     wadah.appendChild(kepala3);
     tambahKolomDmt(wadah, 'dmt-nama', 'Nama lengkap peserta', kotakDmt('input', 'text', { autocomplete: 'off' }), false);
     tambahKolomDmt(wadah, 'dmt-jk', 'Jenis kelamin', pilihDmt([['P', 'Perempuan'], ['L', 'Laki-laki']], 'Pilih jenis kelamin'), false);
-    tambahKolomDmt(wadah, 'dmt-tgl', 'Tanggal lahir', kotakDmt('input', 'date'), false);
+    tambahKolomDmt(wadah, 'dmt-tgl', 'Tanggal lahir', kotakDmt('input', 'date'), true);
     tambahKolomDmt(wadah, 'dmt-wa', 'Nomor WhatsApp peserta', kotakDmt('input', 'tel', { inputmode: 'numeric' }), false);
     tambahKolomDmt(wadah, 'dmt-email', 'Email peserta', kotakDmt('input', 'email', { autocomplete: 'off' }), false);
     tambahKolomDmt(wadah, 'dmt-kota', 'Kota atau domisili', kotakDmt('input', 'text'), true);
@@ -9516,7 +9515,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     } else {
       field('Nomor WhatsApp peserta', 'wa', 'tel', l.wa || '', true);
       field('Email peserta', 'email', 'email', l.email || '', true);
-      field('Tanggal lahir peserta', 'tgl', 'date', l.tanggal_lahir || '', true);
+      field('Tanggal lahir peserta (opsional)', 'tgl', 'date', l.tanggal_lahir || '', false);
       field('Jumlah peserta', 'peserta', 'number', l.peserta || '', true);
       var programClosing=l.program||'';
       if(programClosing==='Pra Tahsin')programClosing='Tahsin · Pra Tahsin';
@@ -9546,7 +9545,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       e.preventDefault(); if (!form.reportValidity()) return;
       var f = new FormData(form), args;
       if (mode === 'followup') args = {p_sumber:String(l.sumber),p_id:String(l.id),p_tahap:Number(f.get('tahap')),p_metode:f.get('metode'),p_hasil:f.get('hasil'),p_catatan:f.get('catatan') || null,p_tanggal_follow_up_berikutnya:f.get('berikutnya') || null};
-      else args = {p_sumber:String(l.sumber),p_id:String(l.id),p_wa:String(f.get('wa') || '').trim(),p_email:String(f.get('email') || '').trim(),p_tanggal_lahir:f.get('tgl'),p_peserta:Number(f.get('peserta')),p_program:f.get('program'),p_kelas:f.get('kelas'),p_jenis_kelamin:f.get('gender'),p_durasi:Number(f.get('durasi')),p_hari_diminta:f.get('hari'),p_jam_diminta:f.get('jam'),p_kota:f.get('kota') || null,p_tipe_pendaftar:f.get('tipe'),p_tanggal_closing:f.get('tanggal'),p_nominal:Number(f.get('nominal')),p_bank:f.get('bank'),p_referensi:f.get('referensi') || null,p_catatan:f.get('catatan') || null};
+      else args = {p_sumber:String(l.sumber),p_id:String(l.id),p_wa:String(f.get('wa') || '').trim(),p_email:String(f.get('email') || '').trim(),p_tanggal_lahir:f.get('tgl') || null,p_peserta:Number(f.get('peserta')),p_program:f.get('program'),p_kelas:f.get('kelas'),p_jenis_kelamin:f.get('gender'),p_durasi:Number(f.get('durasi')),p_hari_diminta:f.get('hari'),p_jam_diminta:f.get('jam'),p_kota:f.get('kota') || null,p_tipe_pendaftar:f.get('tipe'),p_tanggal_closing:f.get('tanggal'),p_nominal:Number(f.get('nominal')),p_bank:f.get('bank'),p_referensi:f.get('referensi') || null,p_catatan:f.get('catatan') || null};
       save.disabled = true; status.textContent = 'Menyimpan…';
       sb.rpc(mode === 'closing' ? 'dm_tandai_closing_v4' : 'dm_catat_aktivitas', args).then(function (r) {
         if (r.error) { save.disabled = false; status.textContent = r.error.message || 'Gagal menyimpan.'; return; }
