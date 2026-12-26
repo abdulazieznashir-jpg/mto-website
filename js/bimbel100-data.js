@@ -5,7 +5,7 @@
  *           (lalu hapus ", true" di soal itu). Ubah TAMPILKAN_CEK ke true hanya untuk uji coba.
  * Menambah pelajaran: tambah satu objek di akhir `pelajaran` (id, judul, seri, video, durasi, gambar, bagian, soal).
  * PELAJARAN TANPA VIDEO: isi `video: ''`. Tampil sebagai materi bacaan: isi `materi` = [[paragraf, ...] untuk bagian 1, [...] untuk bagian 2, ...]
- *   (urut sesuai `bagian`; array kosong = bagian itu tanpa teks). `gambar` boleh dikosongkan. `klip` dan `mulaiBagian` tidak dipakai.
+ *   (urut sesuai `bagian`; array kosong = bagian itu tanpa teks). Anak memilih satu materi, membaca (1 kotak bila teks panjang, 2 kotak bila pendek), lalu kuis. `gambar` boleh dikosongkan. `klip` dan `mulaiBagian` tidak dipakai.
  *
  * KLIP JAWABAN (opsional) per pelajaran:  klip: [{ no: 1, mulai: '01:23', selesai: '01:40', yakin: 'tinggi' }, ...]
  *   no     = nomor soal di pelajaran itu (urutan di dokumen soal, termasuk soal tersembunyi). Sama dengan format JSON dari Gemini.
@@ -16,6 +16,7 @@
   function s(b, q, o, k, cek) { return { b: b, q: q, o: o, k: typeof k === 'string' ? 'ABCD'.indexOf(k) : k, cek: !!cek }; }
   window.BIMBEL100_DATA = {
     TAMPILKAN_CEK: false,
+    BATAS_SATU_KOTAK: 300,   /* materi bacaan: teks >= segini huruf -> 1 kotak; lebih pendek -> 2 kotak */
     pelajaran: [
       {
         id: 'p1',

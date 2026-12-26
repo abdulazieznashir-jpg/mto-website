@@ -21,7 +21,7 @@
   function el(tag, kelas, teks) { var e = document.createElement(tag); if (kelas) e.className = kelas; if (teks != null) e.textContent = teks; return e; }
   function tampil(nama) {
     berhenti(); hapusKlip();   /* suara dan klip tidak boleh lanjut berbunyi di layar lain */
-    ['Beranda', 'Materi', 'Kuis', 'Hasil'].forEach(function (n) { $('v' + n).hidden = (n.toLowerCase() !== nama); });
+    ['Beranda', 'Materi', 'Baca', 'Kuis', 'Hasil'].forEach(function (n) { var v = $('v' + n); if (v) v.hidden = (n.toLowerCase() !== nama); });
     window.scrollTo(0, 0);
   }
 
@@ -181,8 +181,9 @@
     });
     $('bbSalahBox').hidden = !salah.length;
     var next = -1;
-    for (var j = bi + 1; j < P.bagian.length; j++) if (soalBagian(P, j).length) { next = j; break; }
+    for (var j = bi + 1; j < P.bagian.length; j++) if (soalBagian(P, j).length || (adaBaca(P) && teksBagian(j).length)) { next = j; break; }
     var bt = $('btnBerikut'); bt.hidden = next < 0; bt.dataset.ke = String(next);
+    bt.textContent = (next >= 0 && adaBaca(P) && teksBagian(next).length) ? 'Materi berikutnya' : 'Bagian berikutnya';
     $('btnUlang').className = next < 0 ? 'bb-tombol' : 'bb-tombol bb-tombol-abu';
     tampil('hasil');
   }
@@ -199,14 +200,15 @@
     var mulai = P.mulaiBagian || [];
     P.bagian.forEach(function (nama, i) {
       var jml = soalBagian(P, i).length, li = el('li', 'bb-bg');
-      var b = el('button', 'bb-bg-main'); b.type = 'button'; b.disabled = !jml;
+      var punyaTeks = adaBaca(P) && teksBagian(i).length > 0;
+      var b = el('button', 'bb-bg-main'); b.type = 'button'; b.disabled = !jml && !punyaTeks;
       b.appendChild(el('span', 'bb-bg-no', String(i + 1)));
       var t = el('span', 'bb-bg-t'); t.appendChild(el('b', '', nama));
       var st = bintang[P.id + ':' + i];
-      var kecil = el('small', '', jml ? jml + ' soal' : 'Segera hadir');
+      var kecil = el('small', '', jml ? jml + ' soal' : punyaTeks ? 'Baca materi' : 'Segera hadir');
       if (st) { var bs = el('span', 'bb-bint'); bs.setAttribute('aria-label', st + ' bintang'); for (var k = 1; k <= 3; k++) bs.appendChild(el('span', k <= st ? '' : 'k', '★')); kecil.appendChild(document.createTextNode(' · ')); kecil.appendChild(bs); }
       t.appendChild(kecil); b.appendChild(t); b.appendChild(el('span', 'bb-panah', '›'));
-      b.addEventListener('click', function () { mulaiBagian(i); });
+      b.addEventListener('click', function () { if (punyaTeks) bukaBaca(i); else mulaiBagian(i); });
       li.appendChild(b);
       var a = P.video ? detik(mulai[i]) : null;   /* tombol tonton hanya untuk pelajaran berVideo */
       if (a != null) {
@@ -218,29 +220,46 @@
       ul.appendChild(li);
     });
   }
-  /* Materi bacaan (pelajaran tanpa video): pelajaran.materi = [[paragraf, ...] per bagian, ...] */
-  function isiMateri() {
-    var h = $('bbMateri'); kosongkan(h);
-    var m = P.materi || [], ada = false;
-    P.bagian.forEach(function (nama, i) {
-      var t = m[i]; if (!t || !t.length) return;
-      ada = true;
+  /* ---------- Materi bacaan (pelajaran tanpa video) ----------
+   * pelajaran.materi = [[paragraf, ...] per bagian, ...]. Anak memilih satu materi, membacanya, lalu mengerjakan kuis bagian itu.
+   * Teks panjang (>= D.BATAS_SATU_KOTAK huruf) ditaruh di 1 kotak. Teks pendek dibagi jadi 2 kotak. */
+  function adaBaca(pel) { return !pel.video && !!(pel.materi && pel.materi.some(function (t) { return t && t.length; })); }   /* hanya pelajaran tanpa video */
+  function teksBagian(i) { return (P.materi && P.materi[i]) || []; }
+  function pecahKalimat(p) { return p.match(/[^.!?]+[.!?]+[”"]?(?:\s+|$)|[^.!?]+$/g) || [p]; }
+  function bagiKotak(paras) {
+    var jumlah = paras.join(' ').length;
+    if (jumlah >= (D.BATAS_SATU_KOTAK || 300)) return [paras];
+    var unit = paras.length > 1 ? paras : pecahKalimat(paras[0] || '').map(function (x) { return x.trim(); }).filter(Boolean);
+    if (unit.length < 2) return [paras];
+    var sudah = 0, titik = 1;
+    for (var i = 0; i < unit.length - 1; i++) { sudah += unit[i].length; titik = i + 1; if (sudah >= jumlah / 2) break; }
+    return [unit.slice(0, titik), unit.slice(titik)];
+  }
+  function bukaBaca(i) {
+    bi = i; hentikanVideo();
+    $('bbBacaNo').textContent = 'Materi ' + (i + 1) + ' dari ' + P.bagian.length;
+    $('bbBacaJudul').textContent = P.bagian[i];
+    var h = $('bbBacaIsi'); kosongkan(h);
+    bagiKotak(teksBagian(i)).forEach(function (kotak) {
       var k = el('article', 'bb-kartu bb-pad');
-      k.appendChild(el('h2', 'bb-h3', nama));
-      t.forEach(function (p) { k.appendChild(el('p', '', p)); });
+      kotak.forEach(function (p) { k.appendChild(el('p', '', p)); });
       h.appendChild(k);
     });
-    h.hidden = !ada;
+    var jml = soalBagian(P, i).length, b = $('btnBacaKuis');
+    b.textContent = 'Kerjakan kuis · ' + jml + ' soal'; b.hidden = !jml;
+    tampil('baca');
   }
   function bukaDaftar() {
     hentikanVideo();
-    var adaVideo = !!P.video;
+    var adaVideo = !!P.video, baca = adaBaca(P);
     $('bbVideo').hidden = !adaVideo;
     if (adaVideo) pasangVideo();
-    isiMateri();
+    $('bbSeksiBagian').textContent = baca ? 'Pilih materi' : 'Kuis per bagian';
     $('bbCatatan').textContent = adaVideo
       ? 'Tonton videonya dulu. Lalu pilih satu bagian di bawah untuk mengerjakan kuisnya. Videonya boleh ditonton lagi kapan saja.'
-      : 'Baca materinya dulu. Lalu pilih satu bagian di bawah untuk mengerjakan kuisnya. Materinya boleh dibaca lagi kapan saja.';
+      : baca
+        ? 'Pilih satu materi. Baca dulu, lalu kerjakan kuisnya. Materinya boleh dibaca lagi kapan saja.'
+        : 'Pilih satu bagian di bawah untuk mengerjakan kuisnya.';
     isiBagian(); tampil('materi');
   }
   function bukaPelajaran(pel) { P = pel; $('bbJudulVideo').textContent = pel.judul; bukaDaftar(); }
@@ -278,7 +297,12 @@
     $('btnDengar').addEventListener('click', bacakan);
     $('btnKeluar').addEventListener('click', function () { if (confirm('Keluar dari kuis? Bintang bagian ini belum didapat.')) bukaDaftar(); });
     $('btnUlang').addEventListener('click', function () { mulaiBagian(bi); });
-    $('btnBerikut').addEventListener('click', function () { mulaiBagian(Number($('btnBerikut').dataset.ke)); });
+    $('btnBerikut').addEventListener('click', function () {
+      var k = Number($('btnBerikut').dataset.ke);
+      if (adaBaca(P) && teksBagian(k).length) bukaBaca(k); else mulaiBagian(k);
+    });
+    $('btnBacaKuis').addEventListener('click', function () { mulaiBagian(bi); });
+    $('btnBacaKembali').addEventListener('click', bukaDaftar);
     $('btnDaftar').addEventListener('click', bukaDaftar);
     if (tts) { segarkanDengar(); if (tts.addEventListener) tts.addEventListener('voiceschanged', segarkanDengar); }
     tampil('beranda');

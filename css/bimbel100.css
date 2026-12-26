@@ -137,7 +137,7 @@ body.sw-terbuka .bb-top { -webkit-backdrop-filter: none; backdrop-filter: none; 
 @media (prefers-reduced-motion: reduce) { .bb-bintang .on { animation: none; } }
 
 /* Materi bacaan (pelajaran tanpa video) */
-.bb-materi { margin: 14px 0 4px; }
+.bb-materi { margin: 14px 0 18px; }
 .bb-materi .bb-kartu + .bb-kartu { margin-top: 14px; }
-.bb-materi p { margin: 0 0 10px; font-size: 17px; line-height: 1.55; }
+.bb-materi p { margin: 0 0 12px; font-size: 20px; line-height: 1.6; }
 .bb-materi p:last-child { margin-bottom: 0; }

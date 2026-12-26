@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/switch-global.css?v=20261217a">
 <link rel="stylesheet" href="css/switch-akun.css?v=20261217b">
-<link rel="stylesheet" href="css/bimbel100.css?v=20261226a">
+<link rel="stylesheet" href="css/bimbel100.css?v=20261226c">
 <link rel="icon" href="/img/ikon-192.png">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 </head>
@@ -51,10 +51,18 @@
     <p class="bb-kecil">Pelajaran</p>
     <h1 class="bb-judul bb-judul-s" id="bbJudulVideo"></h1>
     <div class="bb-video" id="bbVideo"></div>
-    <div class="bb-materi" id="bbMateri" hidden></div>
     <p class="bb-catatan" id="bbCatatan">Tonton videonya dulu. Lalu pilih satu bagian di bawah untuk mengerjakan kuisnya. Videonya boleh ditonton lagi kapan saja.</p>
-    <h2 class="bb-seksi">Kuis per bagian</h2>
+    <h2 class="bb-seksi" id="bbSeksiBagian">Kuis per bagian</h2>
     <ul class="bb-bgl" id="bbBagian"></ul>
+  </section>
+
+  <!-- 2b. BACA: materi satu bagian (pelajaran bacaan) dalam 1 atau 2 kotak, lalu kuisnya -->
+  <section class="bb-view" id="vBaca" hidden>
+    <button type="button" class="bb-balik" id="btnBacaKembali">‹ Pilih materi</button>
+    <p class="bb-kecil" id="bbBacaNo"></p>
+    <h1 class="bb-judul bb-judul-s" id="bbBacaJudul"></h1>
+    <div class="bb-materi" id="bbBacaIsi"></div>
+    <button type="button" class="bb-tombol" id="btnBacaKuis">Kerjakan kuis</button>
   </section>
 
   <!-- 3. KUIS (satu bagian) -->
@@ -98,8 +106,8 @@
 </main>
 
 <script src="js/switch-global.js?v=20261220c"></script>
-<script src="js/bimbel100-data.js?v=20261226a"></script>
-<script src="js/bimbel100-kuis.js?v=20261226a"></script>
+<script src="js/bimbel100-data.js?v=20261226c"></script>
+<script src="js/bimbel100-kuis.js?v=20261226c"></script>
 <script src="js/bimbel100.js?v=20261220c"></script>
 </body>
 </html>
