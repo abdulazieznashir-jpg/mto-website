@@ -40,6 +40,7 @@
     function tutup() { if (dlg.open) dlg.close(); dlg.remove(); }
     isi.append(el('h2', '', beres === daftar.length && daftar.length ? 'Semua misi selesai 🎉' : 'Misi latihan'),
       el('p', 'tur-misi-ket', beres + ' dari ' + daftar.length + ' selesai. ' + (h.kunci === 'guru' ? 'Setiap misi punya contoh soal; tombol yang harus ditekan ditunjukkan satu per satu. ' : '') + 'Latihan tidak disimpan dan tidak mengubah data asli.'));
+    if (h.kunci === 'guru' && window.MTO_NOTIF) isi.appendChild(tombol('tur-lanjut', '1. Nyalakan notifikasi di HP', function () { tutup(); window.MTO_NOTIF.buka(); }));
     daftar.forEach(function (m) {
       var ok = misiSelesai(h, m), guru = h.kunci === 'guru' && contoh() && !document.body.classList.contains('gk-baca'); /* akun lihat-saja tidak punya tombol isi */
       var k = el('div', 'tur-misi-baris' + (ok ? ' beres' : ''));
@@ -242,6 +243,7 @@
       tombol.addEventListener('click', function () { var x = halaman(); if (x && x.siap) bukaMisi(x); });
       wadah.appendChild(tombol);
     }
+    if (h.kunci === 'guru' && window.MTO_NOTIF && window.MTO_NOTIF.perlu() && !document.body.classList.contains('lihat-guru') && !(trial() && trial().aktif())) return; /* notifikasi didahulukan */
     if (aktif || sudah(h) || (trial() && trial().latihan()) || document.querySelector('dialog[open]')) return;
     var r = h.siap.getBoundingClientRect(), atas = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     if (atas && (h.siap === atas || h.siap.contains(atas))) mulai(h);

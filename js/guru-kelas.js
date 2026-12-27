@@ -105,8 +105,8 @@
     var aktif = gabungLanjut(DATA.aktif || []), lama = DATA.lama || [];
     var pctList = aktif.map(function (m) { return persenHadir(m.kelas || {}); }).filter(function (x) { return x !== null; });
     var rataHadir = pctList.length ? Math.round(pctList.reduce(function (a, b) { return a + b; }, 0) / pctList.length) + '%' : '—';
-    var petunjukPush = (window.Notification && Notification.permission !== 'granted' && !LIHAT)
-      ? '<button type="button" class="gk-push" data-go="notifikasi"><b>Nyalakan notifikasi</b><span>Dapat pengingat sesi dan kabar penting langsung di HP. Ketuk di sini.</span></button>' : '';
+    var petunjukPush = (!LIHAT) /* iPhone di Safari biasa tidak punya Notification: tetap diajak */
+      ? '<button type="button" class="gk-push" data-notif><b>Nyalakan notifikasi</b><span>Dapat pengingat sesi dan kabar penting langsung di HP. Ketuk di sini.</span></button>' : '';
     wadah.innerHTML = petunjukPush +
       '<div class="gk-stat">' +
         '<div><b>' + aktif.length + '</b><span>Murid aktif</span></div>' +

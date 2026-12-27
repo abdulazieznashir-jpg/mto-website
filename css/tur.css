@@ -64,3 +64,22 @@ body.mto-contoh :is(#gkApp, .gk-panel) .ct-target, body.mto-contoh :is(#gkApp, .
 .ct-isian div { display: flex; gap: 12px; justify-content: space-between; padding: 9px 0; font-size: 15.5px; } .ct-isian div + div { border-top: 1px solid #E0E0E5; }
 .ct-isian dt { flex: none; color: #6E6E73; } .ct-isian dd { margin: 0; font-weight: 700; text-align: right; }
 @media (prefers-reduced-motion: reduce) { .ct-target, .ct-jari { animation: none !important; } }
+
+/* Tutorial notifikasi (js/notif-tutorial.js) */
+.nf .nf-teks { margin: 0; font-size: 17px; line-height: 1.5; }
+.nf button { min-height: 48px; }
+body.notif-aktif .gk-push { display: none !important; }
+.nf-pilih { display: flex; gap: 6px; } .tur-misi .nf-pilih button { flex: 1; background: #F2F2F7; color: #1D1D1F; }
+.tur-misi .nf-pilih button[aria-pressed="true"] { background: #1D1D1F; color: #fff; }
+.nf-pesan { margin: 0; padding: 10px 12px; border-radius: 12px; background: #FDF3DC; } .nf .nf-pesan .nf-teks { font-size: 14.5px; }
+.nf-bantu { margin: 0; padding-left: 20px; } .nf-bantu li { margin-bottom: 8px; }
+.nf-gambar { padding: 14px; border-radius: 16px; background: #E9E9EE; font-size: 14px; display: flex; flex-direction: column; gap: 8px; }
+.nf-gambar i { font-style: normal; color: #8E8E93; } .nf-gambar em { font-style: normal; color: #007AFF; font-weight: 700; }
+.nf-gambar svg { width: 22px; height: 22px; display: block; }
+.nf-sorot { outline: 3px solid #FFC93C; outline-offset: 2px; border-radius: 10px; }
+.nf-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: #fff; border-radius: 14px; }
+.nf-daftar { background: #fff; border-radius: 14px; } .nf-daftar div { padding: 11px 14px; display: flex; justify-content: space-between; } .nf-daftar div + div { border-top: 1px solid #eee; } .nf-daftar .nf-sorot { font-weight: 700; }
+.nf-ikon { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; justify-items: center; align-items: start; } .nf-ikon > i { width: 46px; height: 46px; border-radius: 11px; background: #C7C7CC; }
+.nf-ikon div { display: flex; flex-direction: column; align-items: center; gap: 3px; } .nf-ikon img { width: 46px; height: 46px; border-radius: 11px; }
+.nf-tanya { background: #fff; border-radius: 16px; text-align: center; } .nf-tanya p { margin: 0; padding: 14px; font-weight: 700; } .nf-tanya > div { display: flex; border-top: 1px solid #eee; } .nf-tanya span { flex: 1; padding: 11px; color: #007AFF; font-weight: 600; }
+.nf-notif { display: flex; gap: 10px; align-items: center; padding: 12px; background: #fff; } .nf-notif img { width: 38px; height: 38px; border-radius: 9px; } .nf-notif div { display: flex; flex-direction: column; }
