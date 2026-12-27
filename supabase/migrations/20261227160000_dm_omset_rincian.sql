@@ -38,7 +38,7 @@ begin
       select w, pic, tgl from dml where not ulang
       union all
       select w, pic, tgl from web where not ulang
-    ) x where length(w) >= 9 and pic is not null order by w, tgl
+    ) x where length(w) >= 9 order by w, tgl, pic nulls last
   ),
   bukti as (
     select b.id, b.nama, b.nominal, b.tanggal tgl, b.paket kelas,
@@ -63,6 +63,17 @@ begin
     from bukti b
     where exists (select 1 from asal a where a.w = any(b.ws) and a.pic = me and b.tgl > a.tgl)
       and not exists (select 1 from web w where w.ulang and w.w = any(b.ws) and w.nominal = b.nominal and abs(w.tgl - b.tgl) <= 14)
+      and not exists (select 1 from dml d where d.ulang and d.w = any(b.ws) and d.nominal = b.nominal and abs(d.tgl - b.tgl) <= 14)
+  ),
+  -- Daftar ulang yang diproses Deal Maker ini tetapi closing pertamanya tidak tercatat: tidak dihitung, hanya diberitahukan
+  tanpa_asal as (
+    select d.nominal::bigint nominal from dml d
+    where d.ulang and d.pic = me and d.tgl between p_mulai and p_akhir
+      and not exists (select 1 from asal a where a.w = d.w and a.pic is not null and a.tgl < d.tgl)
+    union all
+    select w.nominal from web w left join pendaftaran o on o.id = w.daftar_ulang_dari
+    where w.ulang and w.pic = me and w.tgl between p_mulai and p_akhir and nullif(trim(o.dealmaker_email), '') is null
+      and not exists (select 1 from asal a where a.w = w.w and a.pic is not null and a.tgl < w.tgl)
   ),
   baru as (
     select nama, nominal::bigint nominal, tgl, kelas, durasi, 'Log Deal Maker'::text via from dml where not ulang and pic = me and tgl between p_mulai and p_akhir
@@ -73,7 +84,8 @@ begin
     'baru', (select json_build_object('total', count(*), 'nominal', coalesce(sum(x.nominal), 0), 'baris',
                coalesce(json_agg(json_build_object('nama', x.nama, 'nominal', x.nominal, 'tanggal', x.tgl, 'kelas', x.kelas, 'durasi', x.durasi, 'via', x.via) order by x.tgl desc, x.nama), '[]'::json)) from baru x),
     'ulang', (select json_build_object('total', count(*), 'nominal', coalesce(sum(x.nominal), 0), 'baris',
-               coalesce(json_agg(json_build_object('nama', x.nama, 'nominal', x.nominal, 'tanggal', x.tgl, 'kelas', x.kelas, 'durasi', x.durasi, 'via', x.via) order by x.tgl desc, x.nama), '[]'::json)) from ulang x)
+               coalesce(json_agg(json_build_object('nama', x.nama, 'nominal', x.nominal, 'tanggal', x.tgl, 'kelas', x.kelas, 'durasi', x.durasi, 'via', x.via) order by x.tgl desc, x.nama), '[]'::json)) from ulang x),
+    'tanpa_asal', (select json_build_object('total', count(*), 'nominal', coalesce(sum(nominal), 0)) from tanpa_asal)
   ) into hasil;
   return hasil;
 end $$;

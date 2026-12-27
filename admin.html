@@ -2367,6 +2367,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
               <button type="button" class="dmv-rinci-baris" data-dm-omset="ulang" aria-expanded="false" aria-controls="dmRincianUlang"><span class="dmv-rinci-k">Daftar ulang<small id="dmClosingUlang"></small></span><b id="dmOmsetUlang">—</b><i aria-hidden="true">›</i></button>
               <div class="dmv-rinci-isi" id="dmRincianUlang" hidden></div>
             </div>
+            <p class="dmv-catatan dmv-rinci-ket" id="dmTanpaAsal" hidden></p>
             <dl class="dmv-bonus" id="dmBonus" hidden>
               <div><dt>Bonus target</dt><dd id="dmBonusTarget"></dd></div>
               <div><dt>1% omset baru dan daftar ulang</dt><dd id="dmBonusPersen"></dd></div>
@@ -9003,7 +9004,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 
   /* Omset Deal Maker: sumbernya sama dengan halaman Owner (pembayaran yang tercatat), bukan harga standar.
      Baru = di-closing Deal Maker ini. Daftar ulang = peserta yang pertama kali di-closing Deal Maker ini. */
-  var DM_OMSET = null, DM_OMSET_TOKEN = 0, DM_OMSET_KUNCI = '', DM_OMSET_SIAP = false;
+  var DM_OMSET = null, DM_OMSET_PESAN = 'Memuat…', DM_OMSET_TOKEN = 0, DM_OMSET_KUNCI = '', DM_OMSET_SIAP = false;
   var DM_RINCI = { baru: ['dmOmsetBaru', 'dmClosingBaru', 'dmRincianBaru'], ulang: ['dmOmsetUlang', 'dmClosingUlang', 'dmRincianUlang'] };
   function dmRp(n) { return 'Rp\u00a0' + (Number(n) || 0).toLocaleString('id-ID'); }
   function muatOmsetDm(paksa) {
@@ -9033,6 +9034,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     }, gagal);
   }
   function gambarOmsetDm(pesan) {
+    DM_OMSET_PESAN = pesan;
     var d = DM_OMSET, omset = d ? Number(d.baru.nominal) || 0 : 0, ulang = d ? Number(d.ulang.nominal) || 0 : 0;
     dmIsi('dmJudulOmset', 'Omset peserta baru');
     dmIsi('dmOmsetBulan', d ? dmRp(omset) : '—');
@@ -9054,15 +9056,20 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       dmIsi('dmBonusPersen', dmRp(bonusPersen));
       dmIsi('dmBonusTotal', dmRp(bonusTarget + bonusPersen));
     }
-    if (d) dmAlurIsi('dmAlurLunas', d.baru.total);
-    ['baru', 'ulang'].forEach(function (j) { var pn = document.getElementById(DM_RINCI[j][2]); if (pn && !pn.hidden) gambarRincianDm(j, 30, pesan); });
+    dmAlurIsi('dmAlurLunas', d ? d.baru.total : '—');
+    var ta = document.getElementById('dmTanpaAsal'), x = d && d.tanpa_asal;
+    if (ta) {
+      ta.hidden = !(x && x.total);
+      if (x && x.total) ta.textContent = x.total + ' daftar ulang (' + dmRp(x.nominal) + ') diproses Deal Maker ini, tetapi closing pertamanya tidak tercatat. Belum dihitung; perlu dicek Owner.';
+    }
+    ['baru', 'ulang'].forEach(function (j) { var pn = document.getElementById(DM_RINCI[j][2]); if (pn && !pn.hidden) gambarRincianDm(j, 30); });
   }
-  function gambarRincianDm(jenis, batas, pesan) {
+  function gambarRincianDm(jenis, batas) {
     var panel = document.getElementById(DM_RINCI[jenis][2]);
     if (!panel) return;
     panel.textContent = '';
     var baris = DM_OMSET ? DM_OMSET[jenis].baris || [] : [];
-    if (!baris.length) { panel.appendChild(pkEl('p', 'dmv-rinci-kosong', DM_OMSET ? 'Belum ada di periode ini.' : (pesan || 'Memuat…'))); return; }
+    if (!baris.length) { panel.appendChild(pkEl('p', 'dmv-rinci-kosong', DM_OMSET ? 'Belum ada di periode ini.' : DM_OMSET_PESAN)); return; }
     baris.slice(0, batas).forEach(function (u) {
       var it = pkEl('div', 'dmv-rinci-item'), t = String(u.tanggal || '');
       it.appendChild(pkEl('b', '', rapikanNama(u.nama)));
@@ -9943,12 +9950,12 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
         });
       });
     }
+    muatOmsetDm(true);
     sb.rpc('dm_daftar_lead', { p_filter: 'semua', p_email: fuPicAktif() }).then(function (r) {
       if (r.error || !r.data) return;
       DM_SEMUA = r.data.daftar || [];
       DM_MUAT_SELESAI = true;
       DM_TAMPIL_BATAS = 20;
-      muatOmsetDm(true);
       gambarDaftarDm();
       pasangKelengkapanSheet();
       var tautan = window.MTO_TAUTAN_LEAD; window.MTO_TAUTAN_LEAD = null;
