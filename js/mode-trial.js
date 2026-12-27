@@ -7,7 +7,7 @@
   var OWNER = 'abdulaziez.nashir@gmail.com';
   var UMUR = 5 * 60 * 1000;
   var SB = 'bvltmjurkgnzmwtgdaic.supabase.co';
-  var BACA = ('absen_status_saya absensi_bulan admin_daftar_belum_guru admin_daftar_guru_murid admin_daftar_isu admin_daftar_jadwal admin_daftar_lunas admin_daftar_menunggu_masuk_grup admin_daftar_murid_baru admin_daftar_notifikasi admin_daftar_pengajar admin_daftar_pertemuan admin_daftar_peserta_grup admin_daftar_sampah_after_sales admin_daftar_ulang_terbuka admin_detail_after_sales admin_detail_guru admin_jadwal_gelombang admin_kapasitas_halaqoh admin_log_jadwal admin_mukafaah admin_murid_periode admin_peserta_daftar_ulang admin_ringkasan admin_riwayat_bayar admin_riwayat_pendaftaran admin_statistik_daftar_ulang admin_tahap_peserta akses_saya bimbel_riwayat daftar_deal_maker daftar_ganti_admin daftar_keluar_admin data_diri_saya dm_beranda dm_bukti_path dm_daftar_aktivitas dm_daftar_lead dm_daftar_sampah dm_detail_pendaftaran dm_kelengkapan_sheet dm_transkrip gelombang_admin grup_besar_saya guru_gaji_tambahan guru_jadwal_mingguan guru_kelas_detail guru_klaim_daftar guru_mukafaah guru_nama_daftar guru_waktu_murid hrd_daftar_lamaran jadwal_murid_saya jadwal_saya keu_bukti_daftar keu_gaji_daftar keu_koreksi_daftar keu_notifikasi_saya keu_periode_daftar keu_rekening_daftar keu_saya ks_owner_daftar ks_saya murid_saya notifikasi_guru_lihat notifikasi_saya owner_admin_online owner_beranda owner_budget_iklan owner_daftar_rotasi owner_du_ragu_butir owner_kewajiban owner_omset_rincian_hal owner_periode pendaftaran_admin pendaftaran_saya pendaftaran_saya_lengkap pengajuan_daftar pengajuan_saya permintaan_saya pertemuan_saya profil_pengajar_saya profil_peserta_saya progres_juz_saya push_kunci_publik rekap_sesi_bulan rekap_tim ringkasan_mahkota sinkron_status staf_daftar staf_online_riwayat statistik_lamaran tim_anggota tim_undang_cek ustadz_cocok ustadz_terdekat owner_lihat_sebagai sesi_hari_ini rekap_sesi guru_kelas_saya').split(' ');
+  var BACA = ('absen_status_saya absensi_bulan admin_daftar_belum_guru admin_daftar_guru_murid admin_daftar_isu admin_daftar_jadwal admin_daftar_lunas admin_daftar_menunggu_masuk_grup admin_daftar_murid_baru admin_daftar_notifikasi admin_daftar_pengajar admin_daftar_pertemuan admin_daftar_peserta_grup admin_daftar_sampah_after_sales admin_daftar_ulang_terbuka admin_detail_after_sales admin_detail_guru admin_jadwal_gelombang admin_kapasitas_halaqoh admin_log_jadwal admin_mukafaah admin_murid_periode admin_peserta_daftar_ulang admin_ringkasan admin_riwayat_bayar admin_riwayat_pendaftaran admin_statistik_daftar_ulang admin_tahap_peserta akses_saya bimbel_riwayat daftar_deal_maker daftar_ganti_admin daftar_keluar_admin data_diri_saya dm_beranda dm_bukti_path dm_daftar_aktivitas dm_daftar_lead dm_daftar_sampah dm_detail_pendaftaran dm_kelengkapan_sheet dm_transkrip gelombang_admin grup_besar_saya guru_gaji_tambahan guru_jadwal_mingguan guru_kelas_detail guru_klaim_daftar guru_mukafaah guru_nama_daftar guru_waktu_murid hrd_daftar_lamaran jadwal_murid_saya jadwal_saya keu_bukti_daftar keu_gaji_daftar keu_koreksi_daftar keu_notifikasi_saya keu_periode_daftar keu_rekening_daftar keu_saya ks_owner_daftar ks_saya murid_saya notifikasi_guru_lihat notifikasi_saya owner_admin_online owner_beranda owner_budget_iklan owner_daftar_rotasi owner_du_ragu_butir owner_kewajiban owner_omset_rincian_hal owner_periode pendaftaran_admin pendaftaran_saya pendaftaran_saya_lengkap pengajuan_daftar pengajuan_saya permintaan_saya pertemuan_saya profil_pengajar_saya profil_peserta_saya progres_juz_saya push_kunci_publik rekap_sesi_bulan rekap_tim ringkasan_mahkota sinkron_status staf_daftar staf_online_riwayat statistik_lamaran tim_anggota tim_undang_cek ustadz_cocok ustadz_terdekat owner_lihat_sebagai sesi_hari_ini rekap_sesi guru_kelas_saya absen_status_saya absensi_bulan admin_daftar_usulan_transkrip admin_ringkasan_lengkap status_pendaftaran status_pendaftaran_token').split(' ');
   var asli = window.fetch.bind(window);
   var cache = {}; /* jawaban baca terakhir per tampilan, dasar simulasi */
 
@@ -17,6 +17,7 @@
   function tampilan() {
     var t = baca('mto_tampilan');
     if (!t || t === 'owner') return '';
+    if (document.body && document.body.getAttribute('data-tampilan') === 'owner') return '';
     return [t, baca('mto_pic'), baca('mto_guru'), baca('mto_hrd')].join('|');
   }
   function emailToken(token) {
@@ -89,7 +90,10 @@
     if (/^sesi_(masuk|keluar)$/.test(fn)) return tempel('sesi_hari_ini', c.sesi_hari_ini) || null;
     if (fn === 'pengajuan_batal') return tempel('pengajuan_saya', c.pengajuan_saya) || [];
     if (fn === 'tugas_set_status' || fn === 'tambahan_status') return hasilTugas(x);
-    return null;
+    if (fn === 'ks_isi' || fn === 'ks_tolak') return c.ks_saya || null;
+    if (/^ks_owner_/.test(fn)) return c.ks_owner_daftar || null;
+    /* Aksi lain: cukup "berhasil" dengan nomor palsu (negatif, tidak mungkin ada di database). */
+    return { ok: true, id: -x.w, pendaftaran_id: -x.w, nama: (x.a.p_data && x.a.p_data.nama) || '', kurang: [] };
   }
 
   function jawab(isi, status) { return new Response(JSON.stringify(isi), { status: status || 200, headers: { 'Content-Type': 'application/json' } }); }
@@ -113,7 +117,7 @@
       var fn = rpc[1], efektif = fn === 'owner_lihat_sebagai' ? args.p_fungsi : fn;
       if (BACA.indexOf(fn) !== -1) {
         return asli(input, init).then(function (r) {
-          if (!r.ok || !/^(absen_status_saya|sesi_hari_ini|pengajuan_saya|tugas_saya)$/.test(efektif)) return r;
+          if (!r.ok || !/^(absen_status_saya|sesi_hari_ini|pengajuan_saya|tugas_saya|ks_saya|ks_owner_daftar)$/.test(efektif)) return r;
           return r.clone().json().then(function (d) {
             (cache[tampilan()] = cache[tampilan()] || {})[efektif] = d;
             return jawab(tempel(efektif, d), r.status);
@@ -130,8 +134,24 @@
     if (/^\/storage\/v1\/object\/(sign|list)\//.test(p)) return asli(input, init);
     beriTahu();
     var tunggal = /vnd\.pgrst\.object/.test(kepala.get('accept') || '');
+    if (/^\/functions\/v1\//.test(p)) return Promise.resolve(jawab({ ok: true, purchase: 'trial' }));
     return Promise.resolve(jawab(/^\/rest\/v1\//.test(p) ? (tunggal ? {} : []) : {}));
   };
+
+  /* Notifikasi HP diatur di perangkat sendiri, bukan di database: ikut ditahan. */
+  if (window.PushManager && window.PushSubscription) {
+    var daftarAsli = PushManager.prototype.subscribe, cabutAsli = PushSubscription.prototype.unsubscribe;
+    PushManager.prototype.subscribe = function () {
+      if (aktifUntuk(emailSesi())) return Promise.reject(new Error('Mode trial: notifikasi HP tidak diubah.'));
+      return daftarAsli.apply(this, arguments);
+    };
+    PushSubscription.prototype.unsubscribe = function () {
+      if (aktifUntuk(emailSesi())) { beriTahu(); return Promise.resolve(true); }
+      return cabutAsli.apply(this, arguments);
+    };
+  }
+  /* Halaman yang dipulihkan tombol Back memuat ulang, supaya status trial sesuai tampilan sekarang. */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
 
   /* ---------- Spanduk ---------- */
   var bar, teks, tombolHapus, tombolMati, pesanSampai = 0;
@@ -139,7 +159,7 @@
   function el(tag, isi) { var e = document.createElement(tag); if (isi) e.textContent = isi; return e; }
   function pasang() {
     if (bar || !document.body) return;
-    var css = el('style', '#mtoTrial{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:2147483000;max-width:520px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-radius:16px;background:#1D1D1F;color:#fff;font:600 13px/1.35 -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3)}#mtoTrial[hidden]{display:none}#mtoTrial span{flex:1 1 200px}#mtoTrial button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #6E6E73;background:transparent;color:#fff;font:inherit;cursor:pointer}');
+    var css = el('style', '#mtoTrial{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:2147483000;max-width:520px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-radius:16px;background:#1D1D1F;color:#fff;font:600 13px/1.35 -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3)}#mtoTrial[hidden]{display:none}body.mto-trial .ts-lihat-banner,body.mto-trial .hp-lihat,body.mto-trial .lg-banner small{display:none}#mtoTrial span{flex:1 1 200px}#mtoTrial button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #6E6E73;background:transparent;color:#fff;font:inherit;cursor:pointer}');
     document.head.appendChild(css);
     bar = el('div'); bar.id = 'mtoTrial'; bar.setAttribute('role', 'status'); bar.hidden = true;
     teks = el('span'); tombolHapus = el('button', 'Hapus uji coba'); tombolMati = el('button');
@@ -164,6 +184,7 @@
     if (jumlahLalu !== null && a.length < jumlahLalu) { jumlahLalu = a.length; simpanCatatan(a); location.reload(); return; }
     jumlahLalu = a.length;
     bar.hidden = !(owner && v);
+    document.body.classList.toggle('mto-trial', aktifUntuk(emailSesi()));
     if (bar.hidden) return;
     var on = aktifUntuk(OWNER), sisa = a.length ? Math.ceil((a[0].w + UMUR - Date.now()) / 1000) : 0;
     teks.textContent = !on ? 'Mode trial MATI. Ini data asli.'

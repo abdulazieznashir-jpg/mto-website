@@ -3333,7 +3333,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
               sb.functions.invoke('admin-lunas', { body: { id: id } }).then(function (res) {
                 var d = res && res.data;
                 if (res.error || !d || !d.ok) { info.textContent = 'Konfirmasi belum berhasil. Coba lagi.'; return; }
-                PESAN_BAYAR = d.purchase === 'gagal'
+                PESAN_BAYAR = d.purchase === 'trial' ? 'Uji coba: ' + n + ' tidak disimpan dan tidak ada sinyal ke Meta.' : d.purchase === 'gagal'
                   ? n + ' lunas tersimpan, tetapi sinyal Purchase ke Meta belum terkirim.'
                   : n + ' lunas tersimpan dan sinyal Purchase sudah dikirim ke Meta.';
                 muatPembayaran();
@@ -8449,7 +8449,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     if (tomb) { if (lain) tomb.setAttribute('data-lain', '1'); else tomb.removeAttribute('data-lain'); }
     if (ban && teks) {
       ban.hidden = !lain;
-      teks.textContent = lain ? 'Sedang melihat sebagai ' + nama + '. Tombol aksi dimatikan; yang tampil adalah data asli.' : '';
+      teks.textContent = lain ? 'Sedang melihat sebagai ' + nama + (window.MTO_TRIAL && window.MTO_TRIAL.aktif() ? '. Mode trial: tombol bisa dicoba.' : '. Tombol aksi dimatikan; yang tampil adalah data asli.') : '';
     }
   }
   function pasangSwitch() {
@@ -8488,7 +8488,12 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     if (bukanOwner) terapkanTampilan(window.MTO_ADMIN.peran === 'aftersales' ? 'aftersales' : 'dealmaker');
     else {
       try { var picSimpan = sessionStorage.getItem('mto_pic') || ''; if (picSimpan) DM_PIC_AKTIF = picSimpan; } catch (e) { /* abaikan */ }
-      terapkanTampilan(TAMPILAN.indexOf(simpan) !== -1 ? simpan : 'owner');
+      if (TAMPILAN.indexOf(simpan) === -1) {
+        /* Kembali dari Keuangan/HRD/Peserta: hapus sisa pilihan lama supaya mode trial tidak ikut menyala di halaman Owner. */
+        try { sessionStorage.setItem('mto_tampilan', 'owner'); sessionStorage.removeItem('mto_pic'); sessionStorage.removeItem('mto_guru'); sessionStorage.removeItem('mto_hrd'); } catch (e) { /* abaikan */ }
+        simpan = 'owner';
+      }
+      terapkanTampilan(simpan);
     }
     var latar = document.getElementById('admSwitchLatar');
     function tutupSwitch() { document.body.classList.remove('sw-terbuka'); menu.hidden = true; if (latar) latar.hidden = true; tombol.setAttribute('aria-expanded', 'false'); }
