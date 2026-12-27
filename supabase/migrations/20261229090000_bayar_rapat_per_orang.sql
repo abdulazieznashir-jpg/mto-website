@@ -35,6 +35,7 @@ begin
     perform 1 from rapat where id = p_id for update;
     if exists (select 1 from rapat_hadir where rapat_id = p_id and dibayar_tgl is not null) then raise exception 'Sudah ada yang ditandai dibayar di Keuangan; batalkan tandanya dulu.'; end if;
     update rapat set status = 'draf', disetujui_at = null where id = p_id;
+    if not found then raise exception 'Rapat tidak ditemukan.'; end if;
   end if;
 end $$;
 

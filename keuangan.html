@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/switch-global.css?v=20261217a">
 <link rel="stylesheet" href="css/switch-akun.css?v=20261217b">
-<link rel="stylesheet" href="css/keuangan.css?v=20261227c">
+<link rel="stylesheet" href="css/keuangan.css?v=20261229a">
 <link rel="stylesheet" href="css/push.css?v=20261214a">
 <link rel="manifest" href="/manifest-keuangan.webmanifest">
 <link rel="apple-touch-icon" href="/img/ikon-192.png">
@@ -32,7 +32,7 @@
     <div class="kg-tabs" role="tablist">
       <button type="button" role="tab" data-t="mk" aria-selected="true">Pengajar</button>
       <button type="button" role="tab" data-t="kr" aria-selected="false">Koreksi <span class="kg-lencana" id="kgLencanaKr" hidden>0</span></button>
-      <button type="button" role="tab" data-t="rp" aria-selected="false">Bonus Rapat <span class="kg-lencana" id="kgLencanaRp" hidden>0</span></button>
+      <button type="button" role="tab" data-t="rp" aria-selected="false">Rapat <span class="kg-lencana" id="kgLencanaRp" hidden>0</span></button>
       <button type="button" role="tab" data-t="gj" aria-selected="false">Gaji Tim</button>
       <button type="button" role="tab" data-t="nt" aria-selected="false">Notifikasi <span class="kg-lencana" id="kgLencana" hidden>0</span></button>
     </div>
@@ -42,7 +42,7 @@
       <div id="kgRekap" class="kg-rekap kg-tiga"></div>
       <p class="kg-saring" id="kgSaringMk" role="status" hidden></p>
       <div class="kg-wrap"><table class="kg-tabel"><thead><tr><th>No</th><th>Nama pengajar</th><th>Kategori</th><th>Skema</th><th class="k-n">Peserta</th><th class="k-n">Total gaji (Rp)</th><th>Bank</th><th>No. rekening</th><th>Status penyaluran</th><th>Tanggal</th></tr></thead><tbody id="kgMkBody"></tbody></table></div>
-      <p class="kg-cat">Angka dihitung dari ketentuan Payroll MTO v2 (tarif per peserta per periode). Bonus rapat dibayar di tab "Bonus Rapat"; testimoni belum termasuk. Tekan "Tandai sudah ditransfer" setelah transfer; tanggal terisi otomatis hari ini.</p>
+      <p class="kg-cat">Angka dihitung dari ketentuan Payroll MTO v2 (tarif per peserta per periode). Bonus rapat dibayar di tab "Rapat"; testimoni belum termasuk. Tekan "Tandai sudah ditransfer" setelah transfer; tanggal terisi otomatis hari ini.</p>
     </div>
     <div id="kgKr" hidden>
       <div class="kg-bar"><button type="button" class="kg-sek" id="kgKrCatat">+ Catat koreksi (dari WhatsApp)</button></div>
@@ -54,7 +54,7 @@
     <div id="kgRp" hidden>
       <div id="kgRpRingkas" class="kg-rekap"></div>
       <div id="kgRpDaftar"><p class="kg-sub">Memuat…</p></div>
-      <p class="kg-cat">Daftar hadir diisi HRD di halaman <a href="rapat.html">Rapat</a> dan baru bisa dibayar setelah disetujui Pembina. Tekan "Tandai sudah ditransfer" setelah transfer ke orang itu.</p>
+      <p class="kg-cat">Daftar hadir diisi HRD di halaman Rapat dan baru bisa dibayar setelah disetujui Pembina. Tekan "Tandai sudah ditransfer" setelah transfer ke orang itu.</p>
     </div>
     <div id="kgNt" class="kg-nt" hidden>
       <div id="kgNtKartu"></div>

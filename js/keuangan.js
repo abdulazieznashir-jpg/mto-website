@@ -430,7 +430,7 @@
     $('kgRpRingkas').innerHTML = '<div class="belum"><small>Belum ditransfer (' + orang + ')</small><b>Rp' + rp(belum) + '</b></div><div class="ok"><small>Sudah ditransfer</small><b>Rp' + rp(lunas) + '</b></div>';
     $('kgRpDaftar').innerHTML = RP.map(function (r) {
       var judul = '<h2 class="kg-sub">Rapat ' + esc(tgl(r.tanggal)) + ' · Gelombang ' + esc(r.gelombang.slice(1)) + ' · ' + (r.kelompok === 'P' ? 'Akhwat' : 'Ikhwan') + '</h2>';
-      if (r.status !== 'disetujui') return judul + '<p class="kg-kosong">' + r.hadir.length + ' orang, Rp' + rp(r.tarif * r.hadir.length) + '. Menunggu persetujuan Pembina di halaman <a href="rapat.html">Rapat</a>.</p>';
+      if (r.status !== 'disetujui') return judul + '<p class="kg-kosong">' + r.hadir.length + ' orang, Rp' + rp(r.tarif * r.hadir.length) + '. Menunggu persetujuan Pembina di halaman ' + (OWNER ? '<a href="rapat.html">Rapat</a>' : 'Rapat') + '.</p>';
       var urut = r.hadir.slice().sort(function (a, b) { return !!a.dibayar_tgl - !!b.dibayar_tgl || a.nama.localeCompare(b.nama, 'id'); });
       return judul + '<div class="kg-wrap"><table class="kg-tabel"><thead><tr><th>No</th><th>Nama pengajar</th><th class="k-n">Bonus (Rp)</th><th>Bank</th><th>No. rekening</th><th>Status penyaluran</th></tr></thead><tbody>' +
         urut.map(function (h, i) {

@@ -105,7 +105,7 @@ body { margin: 0; background: var(--kg-bg); color: var(--kg-teks); font-family: 
 .kg-kr.diajukan .kg-kr-tag { background: var(--kg-jingga-muda); color: var(--kg-jingga); } .kg-kr.dibayar .kg-kr-tag { background: #DCF2E2; color: #1E6B32; }
 .kg-kr-aksi { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 /* Perombakan 27 Des 2026: status periode, kemajuan, dan kartu pengajar yang ringkas */
-.kg-tabs { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 4px; background: #E9E9EE; border-radius: 14px; padding: 4px; }
+.kg-tabs { display: grid; grid-template-columns: repeat(5, auto); justify-content: start; gap: 4px; background: #E9E9EE; border-radius: 14px; padding: 4px; }
 .kg-tabs button { background: none; border-radius: 11px; min-height: 40px; padding: 8px 16px; }
 .kg-tabs button[aria-selected="true"] { background: #fff; color: var(--kg-teks); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .kg-tabs button[aria-selected="true"] .kg-lencana { background: var(--kg-merah); color: #fff; }
@@ -133,8 +133,8 @@ body { margin: 0; background: var(--kg-bg); color: var(--kg-teks); font-family: 
 .kg-bayar:disabled, .kg-batal:disabled { opacity: .45; }
 .kg-salin { margin-left: 8px; border: 1px solid var(--kg-emas-garis); background: #fff; border-radius: 8px; padding: 5px 10px; font: 600 12px Inter, sans-serif; cursor: pointer; color: var(--kg-emas); }
 @media (max-width: 760px) {
-  .kg-tabs { grid-template-columns: repeat(4, minmax(0, auto)); justify-content: stretch; }
-  .kg-tabs button { padding: 8px 4px; font-size: 13px; }
+  .kg-tabs { grid-template-columns: repeat(5, minmax(0, auto)); justify-content: stretch; }
+  .kg-tabs button { padding: 8px 2px; font-size: 12px; }
   .kg-alat { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
   .kg-alat input { width: 100%; }
   .kg-alat #kgUpSemua { grid-column: 1 / -1; min-height: 44px; }
