@@ -298,7 +298,7 @@
 
   /* ---------- Koreksi gaji ---------- */
   function angkaRp(s) { return parseInt(String(s).trim().replace(/[.,]\d{1,2}$/, '').replace(/\D/g, ''), 10); }
-  function lencanaKr() { var n = KR.filter(function (k) { return k.status === 'diajukan'; }).length + (PER && MK.length ? daftarKurang().length : 0), l = $('kgLencanaKr'); l.hidden = !n; l.textContent = String(n); }
+  function lencanaKr() { var n = KR.concat(KB).filter(function (k) { return k.status === 'diajukan'; }).length + (PER && MK.length ? daftarKurang().length : 0), l = $('kgLencanaKr'); l.hidden = !n; l.textContent = String(n); }
   function muatKr() {
     muatKb();
     rpc('keu_koreksi_daftar').then(function (r) {
@@ -323,7 +323,7 @@
   function muatKb() {
     var wadah = $('kgKbDaftar'); if (!wadah) return;
     rpc('keu_kembali_daftar').then(function (r) {
-      KB = r || [];
+      KB = r || []; lencanaKr();
       return tautan(KB.map(function (x) { return x.path; })).then(function (u) {
         wadah.innerHTML = KB.map(function (k) {
           var buka = k.status === 'diajukan', lb = buka ? 'Cek mutasi' : (k.status === 'diterima' ? 'Diterima' : 'Belum cocok');

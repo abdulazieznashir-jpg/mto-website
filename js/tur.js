@@ -48,12 +48,12 @@
       k.append(el('b', '', (ok ? '✓ ' : '') + m.judul), el('span', '', bisa ? m.cara : m.belum));
       isi.appendChild(k);
     });
-    var hasil = jalan ? t.daftar() : [];
+    var hasil = jalan ? t.daftar().filter(function (x) { return NAMA_AKSI[x.f]; }) : []; /* pencatatan otomatis halaman tidak ditampilkan */
     if (hasil.length) {
       isi.appendChild(el('h3', '', 'Hasil latihan Anda'));
       hasil.forEach(function (x) {
         var r = el('div', 'tur-hasil');
-        r.append(el('span', '', (NAMA_AKSI[x.f] || 'Aksi lain') + ' · ' + new Date(x.w).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })), tombol('tur-hapus', 'Hapus', function () { t.hapus(x.w); }));
+        r.append(el('span', '', NAMA_AKSI[x.f] + ' · ' + new Date(x.w).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })), tombol('tur-hapus', 'Hapus', function () { t.hapus(x.w); }));
         isi.appendChild(r);
       });
       isi.appendChild(tombol('tur-balik', 'Hapus semua hasil latihan', function () { t.hapus(); }));
@@ -75,8 +75,11 @@
       try { localStorage.setItem(kunciMisi(h, m), '1'); } catch (e) { return; }
       var n = el('button', 'tur-beres', '✓ Misi selesai: ' + m.judul + '. Ketuk untuk misi berikutnya.'); n.type = 'button';
       n.addEventListener('click', function () { n.remove(); var x = halaman(); if (x) bukaMisi(x); });
-      document.body.appendChild(n);
-      setTimeout(function () { n.remove(); }, 8000);
+      /* Ditunda: panel yang baru dipakai menyimpan biasanya menutup sesaat setelah ini. */
+      setTimeout(function () {
+        (document.querySelector('dialog[open]') || document.body).appendChild(n);
+        setTimeout(function () { n.remove(); }, 8000);
+      }, 700);
     });
   }
   window.addEventListener('mto:aksi', cekMisi);
@@ -156,6 +159,8 @@
     aksi.append(lewati, balik, lanjut); kartu.append(urutan, judul, teks, aksi); dlg.append(sorot, kartu);
     document.body.appendChild(dlg);
 
+    var tabAktif = cari('.gk-seg [data-tab="aktif"]');
+    if (tabAktif && tabAwal !== 'aktif') tabAktif.click(); /* kartu murid hanya ada di tab ini */
     /* Langkah di tab lain (ada "buka") tetap dihitung; sisanya hanya bila targetnya ada sekarang. */
     var tabLain = false;
     var daftar = h.langkah.filter(function (s) {
@@ -239,7 +244,6 @@
       wadah.appendChild(tombol);
     }
     if (aktif || sudah(h) || (trial() && trial().latihan()) || document.querySelector('dialog[open]')) return;
-    h.siap.scrollIntoView({ block: 'nearest' });
     var r = h.siap.getBoundingClientRect(), atas = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     if (atas && (h.siap === atas || h.siap.contains(atas))) mulai(h);
   }

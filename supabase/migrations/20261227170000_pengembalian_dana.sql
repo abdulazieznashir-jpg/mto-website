@@ -23,7 +23,9 @@ create or replace function public._boleh_unggah_kembali(p_path text)
 returns boolean language sql stable security definer set search_path to 'public' as $$
   select split_part(p_path, '/', 1) = 'kembali'
      and split_part(p_path, '/', 2) = lower(coalesce(auth.jwt() ->> 'email', ''))
-     and exists (select 1 from public.pengajar p where lower(p.email) = lower(coalesce(auth.jwt() ->> 'email', '')) and p.aktif);
+     and exists (select 1 from public.pengajar p where lower(p.email) = lower(coalesce(auth.jwt() ->> 'email', '')) and p.aktif)
+     -- batas berkas per guru, supaya unggahan gagal/berulang tidak menumpuk tanpa batas
+     and (select count(*) from storage.objects o where o.bucket_id = 'bukti-gaji' and o.name like 'kembali/%' and split_part(o.name, '/', 2) = split_part(p_path, '/', 2)) <= 30;
 $$;
 drop policy if exists bukti_kembali_unggah on storage.objects;
 create policy bukti_kembali_unggah on storage.objects for insert to authenticated

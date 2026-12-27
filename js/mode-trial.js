@@ -150,7 +150,10 @@
       return Promise.resolve(jawab(jawabanAksi(fn, x)));
     }
     if (metode === 'GET' || metode === 'HEAD' || metode === 'OPTIONS') return asli(input, init);
-    if (/^\/auth\/v1\/(token|logout)$/.test(p)) return asli(input, init);
+    if (p === '/auth/v1/logout') { tulis('mto_latihan', null); tulis('mto_trial_data', null); return asli(input, init); } /* keluar akun = latihan berakhir */
+    if (p === '/auth/v1/token') return asli(input, init);
+    /* Data akun (sandi, nama, foto): ditolak terang-terangan; jawaban tiruan akan merusak sesi masuk. */
+    if (/^\/auth\/v1\//.test(p)) { beriTahu(); return Promise.resolve(jawab({ code: 400, msg: 'Mode latihan/trial: data akun tidak diubah.', message: 'Mode latihan/trial: data akun tidak diubah.' }, 400)); }
     if (/^\/storage\/v1\/object\/(sign|list)\//.test(p)) return asli(input, init);
     beriTahu();
     var tunggal = /vnd\.pgrst\.object/.test(kepala.get('accept') || '');
