@@ -28,8 +28,21 @@
   function inisial(n) { return String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(function (k) { return k.charAt(0).toUpperCase(); }).join(''); }
   function namaRapi(n) { return String(n || '').toLowerCase().replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }); }
   function persenHadir(k) { var t = (k.h || 0) + (k.i || 0) + (k.s || 0) + (k.a || 0); return t ? Math.round(k.h / t * 100) : null; }
+  /* [{hari, jam}] -> [{hari: 'Senin–Jumat', jam: '19:00'}]; hari dengan jam yang sama digabung. */
+  function grupSesi(arr) {
+    var g = [];
+    arr.forEach(function (x) {
+      var t = g.filter(function (y) { return y.jam === x.jam; })[0];
+      if (t) t.h.push(Number(x.hari)); else g.push({ jam: x.jam, h: [Number(x.hari)] });
+    });
+    return g.map(function (x) {
+      var n = x.h.length, urut = n > 2 && x.h[n - 1] - x.h[0] === n - 1;
+      return { hari: urut ? HARI_NAMA[x.h[0]] + '–' + HARI_NAMA[x.h[n - 1]] : x.h.map(function (h) { return HARI_NAMA[h]; }).join(', '), jam: x.jam };
+    });
+  }
   function jadwalTeks(m) {
     if (!m.jadwal_pasti) return 'Jam belum diisi';
+    if ((m.sesi || []).length) return grupSesi(m.sesi).map(function (x) { return x.hari + ' ' + x.jam.replace(':', '.'); }).join('; ') + ' WIB';
     var hari = m.hari === 'weekend' ? 'Weekend' : (m.hari === 'weekday' ? 'Weekdays' : '');
     var jam = m.jam ? m.jam + ' WIB' : '';
     var t = [hari, jam].filter(Boolean).join(' · ');
@@ -610,7 +623,7 @@
         var br = el('div', 'gk-isi-baris', '<div><span>' + esc(namaRapi(m.nama)) + '</span><small>' + esc([kelasLabel(m.kelas), petunjukWaktu(m)].filter(Boolean).join(' · ')) + '</small></div>');
         var bi = el('button', 'gk-tbl gk-tulis', 'Isi jam'); bi.type = 'button';
         bi.setAttribute('aria-label', 'Isi jam ' + namaRapi(m.nama));
-        bi.addEventListener('click', function () { bukaAturWaktu(m.email, function () { muatJadwal(tempat); }); });
+        bi.addEventListener('click', function () { bukaAturWaktu(m.email, function () { muat(); }); });
         br.appendChild(bi); mt.appendChild(br);
       });
       tempat.appendChild(mt);
@@ -658,7 +671,7 @@
       if (b.jenis === 'sesi') {
         r.appendChild(el('span', 'gk-slot-isi', '<b>' + esc(namaRapi(b.o.nama)) + '</b><small>' + esc(kelasLabel(b.o.kelas)) + ' · ' + b.o.menit + ' menit' + (bentrok ? ' · BENTROK' : '') + '</small>'));
         var kb = el('button', 'gk-tbl gk-tulis', 'Ubah jam'); kb.type = 'button';
-        kb.addEventListener('click', function () { bukaAturWaktu(b.o.email, function () { muatJadwal(tempat); }); });
+        kb.addEventListener('click', function () { bukaAturWaktu(b.o.email, function () { muat(); }); });
         r.appendChild(kb);
       } else {
         r.appendChild(el('span', 'gk-slot-isi', '<b>Kosong</b><small>' + (b.selesai - b.mulai) + ' menit, bisa diisi murid</small>'));
@@ -805,7 +818,7 @@
     var aw = dlg.querySelector('.gk-aw'), f = dlg.querySelector('form');
     if (!m) { aw.innerHTML = '<p class="mr-kosong">Murid ini tidak ada di daftar murid aktif Anda.</p>'; return; }
     var menit = lama.length ? Math.max.apply(null, lama.map(function (x) { return Number(x.menit) || 10; })) : ({ gold: 20, platinum: 30 }[m.kelas] || 10);
-    var jamHari = {}, asal = '';
+    var jamHari = {}, asal = '', sibuk = false;
     lama.forEach(function (x) { jamHari[Number(x.hari)] = x.jam; });
     var beda = lama.some(function (x) { return x.jam !== lama[0].jam; });
     var jamSama = lama.length ? lama[0].jam : '';
@@ -867,16 +880,12 @@
     }
     function galat(t) { var s = aw.querySelector('.gk-salah'); s.textContent = t || ''; s.hidden = !t; }
     function hitung() {
-      var v = hasil(), g = periksa(), grup = [];
+      var v = hasil(), g = periksa();
       galat(g && g[1] ? g[0] : '');
-      if (!g) v.forEach(function (x) { var t = grup[grup.length - 1]; if (t && t.jam === x.jam) t.h.push(x.hari); else grup.push({ jam: x.jam, h: [x.hari] }); });
-      aw.querySelector('.gk-jam-ringkas').textContent = g ? (g[1] ? '' : g[0]) : grup.map(function (x) {
-        var n = x.h.length, urut = n > 2 && x.h[n - 1] - x.h[0] === n - 1;
-        return (urut ? HARI_NAMA[x.h[0]] + '–' + HARI_NAMA[x.h[n - 1]] : x.h.map(function (h) { return HARI_NAMA[h]; }).join(', ')) + ' ' + jamStr(mnt(x.jam)) + '–' + jamStr(mnt(x.jam) + menit);
-      }).join('; ');
+      aw.querySelector('.gk-jam-ringkas').textContent = g ? (g[1] ? '' : g[0]) : grupSesi(v).map(function (x) { return x.hari + ' ' + jamStr(mnt(x.jam)) + '–' + jamStr(mnt(x.jam) + menit); }).join('; ');
     }
     aw.addEventListener('click', function (e) {
-      var t = e.target.closest && e.target.closest('button'); if (!t) return;
+      var t = e.target.closest && e.target.closest('button'); if (!t || sibuk) return;
       var h = Number(t.dataset.h), fokus = t.dataset.h ? '[data-h="' + h + '"]' : (t.dataset.paket ? '[data-paket="' + t.dataset.paket + '"]' : (t.dataset.saran ? '[data-saran="' + t.dataset.saran + '"]' : ''));
       if (t.dataset.h) { if (jamHari[h] !== undefined) delete jamHari[h]; else jamHari[h] = jamSama; }
       else if (t.dataset.paket) { var p = t.dataset.paket.split(',').map(Number), simpan = jamHari; jamHari = {}; p.forEach(function (x) { jamHari[x] = simpan[x] || jamSama; }); }
@@ -902,15 +911,17 @@
     });
     f.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (sibuk) return;
       var g = periksa(); if (g) { galat(g[0]); return; }
       var v = hasil();
       if (JSON.stringify(v) === asal) { galat('Belum ada yang diubah.'); return; }
-      var b = aw.querySelector('[type="submit"]'); b.disabled = true; b.textContent = 'Menyimpan…'; galat('');
+      var b = aw.querySelector('[type="submit"]'), kunci = function (x) { sibuk = x; aw.querySelectorAll('button, select, input').forEach(function (y) { y.disabled = x; }); b.textContent = x ? 'Menyimpan…' : 'Simpan'; };
+      kunci(true); galat('');
       rpc('guru_atur_jadwal', arg({ p_peserta: email, p_sesi: v })).then(function (r) {
         var trial = window.MTO_TRIAL && window.MTO_TRIAL.aktif();
         tutup(); if (selesai) selesai();
         toast(trial ? 'Uji coba: tampil sementara, TIDAK tersimpan.' : 'Waktu belajar tersimpan.' + (r && r.di_luar_jam_kosong ? ' Jam ini di luar jam kosong Anda.' : ''));
-      }).catch(function (er) { b.disabled = false; b.textContent = 'Simpan'; if (dlg.isConnected) galat(er.message); else toast(er.message, true); });
+      }).catch(function (er) { kunci(false); if (dlg.isConnected) galat(er.message); else toast(er.message, true); });
     });
     if (lama.length) asal = JSON.stringify(hasil());
     gambar();

@@ -11,12 +11,17 @@ begin
   if not exists (select 1 from public.pengajar where lower(email) = e and aktif) then raise exception 'Akses khusus pengajar'; end if;
   perform pg_advisory_xact_lock(hashtext('jadwal:' || e));
 
-  select k.id into kid from public.kelas_murid k where lower(k.pengajar_email) = e and lower(k.peserta_email) = m and k.status = 'aktif' order by k.id desc limit 1;
+  select k.id into kid from public.kelas_murid k where lower(k.pengajar_email) = e and lower(k.peserta_email) = m and k.status = 'aktif'
+     and not exists (select 1 from public.permintaan_keluar x where lower(x.pengajar_email) = e and lower(x.peserta_email) = m and x.status = 'disetujui' and x.diputuskan_at > k.dibuat_at)
+   order by k.id desc limit 1;
   if kid is null and not exists (select 1 from public.penugasan where lower(pengajar_email) = e and lower(peserta_email) = m) then
     raise exception 'Murid ini bukan murid aktif Anda.';
   end if;
   if exists (select 1 from public.penugasan where lower(peserta_email) = m and lower(pengajar_email) <> e) then
     raise exception 'Murid ini sudah punya jadwal dengan pengajar lain. Hubungi After Sales.';
+  end if;
+  if exists (select 1 from public.permintaan_ganti where lower(peserta_email) = m and status = 'diproses') then
+    raise exception 'Murid ini sedang dicarikan pengajar lain oleh After Sales.';
   end if;
 
   if p_sesi is null or jsonb_typeof(p_sesi) <> 'array' or jsonb_array_length(p_sesi) not between 1 and 7 then raise exception 'Pilih minimal satu hari belajar.'; end if;
@@ -55,6 +60,9 @@ begin
     hari_diminta = (select case when min(t.hari) >= 6 then 'weekend' else 'weekday' end from public.penugasan t where lower(t.pengajar_email) = e and lower(t.peserta_email) = m),
     jam_diminta = (select min(t.jam) from public.penugasan t where lower(t.pengajar_email) = e and lower(t.peserta_email) = m)
    where id = (select id from public.pendaftaran where lower(email) = m and status = 'diterima' and dihapus_at is null order by id desc limit 1);
+  -- Usulan lama dari admin tidak boleh menimpa jadwal ini
+  update public.usulan_jadwal set status = 'dibatalkan', diputuskan_at = now()
+   where status = 'menunggu' and pendaftaran_id in (select id from public.pendaftaran where lower(email) = m);
 
   select string_agg(hari_nama[t.hari] || ' ' || to_char(t.jam, 'HH24.MI'), ', ' order by t.hari) into baru
     from public.penugasan t where lower(t.pengajar_email) = e and lower(t.peserta_email) = m;
@@ -106,7 +114,9 @@ begin
           left join public.peserta pe on lower(pe.email) = lower(k.peserta_email)
           left join lateral (select z.nama, z.hari_diminta, z.jam_diminta, z.opsi_waktu, z.dibuat_at from public.pendaftaran z where lower(z.email) = lower(k.peserta_email) order by z.id desc limit 1) d on true
          where lower(k.pengajar_email) = e and k.status = 'aktif'
-           and not exists (select 1 from public.penugasan t where lower(t.pengajar_email) = e and lower(t.peserta_email) = lower(k.peserta_email))
+           and not exists (select 1 from public.penugasan t where lower(t.peserta_email) = lower(k.peserta_email))
+           and not exists (select 1 from public.permintaan_ganti g where lower(g.peserta_email) = lower(k.peserta_email) and g.status = 'diproses')
+           and not exists (select 1 from public.permintaan_keluar x where lower(x.pengajar_email) = e and lower(x.peserta_email) = lower(k.peserta_email) and x.status = 'disetujui' and x.diputuskan_at > k.dibuat_at)
          order by lower(k.peserta_email), k.id desc) m),
     'log', (select coalesce(json_agg(l order by l.id desc), '[]'::json) from (
         select g.id, g.aksi, g.detail, g.oleh, g.dibuat_at from public.jadwal_log g where lower(g.pengajar_email) = e order by g.id desc limit 15) l)
@@ -151,3 +161,23 @@ begin
                where u.pendaftaran_id = pd.id and u.status = 'menunggu' order by u.id desc limit 1)
   );
 end $$;
+
+-- Kartu murid di halaman guru: tambah rincian per hari ('sesi')
+create or replace function public._murid_info(e text, p_email text)
+returns jsonb language sql stable security definer set search_path to 'public' as $$
+  select jsonb_build_object(
+    'email', pe.email, 'nama', coalesce(pe.nama, pd.nama), 'paket', pe.paket, 'usia', pe.usia,
+    'jenis_kelamin', pe.jenis_kelamin, 'wali', pe.wali_nama,
+    'wa', coalesce((select k.wa from public.kelas_murid k where lower(k.peserta_email) = lower(p_email) and k.wa is not null order by k.id desc limit 1), pd.wa),
+    'domisili', coalesce((select k.domisili from public.kelas_murid k where lower(k.peserta_email) = lower(p_email) and k.domisili is not null order by k.id desc limit 1), pd.kota),
+    'hari', coalesce((select case when min(t.hari) <= 5 then 'weekday' else 'weekend' end from public.penugasan t where lower(t.pengajar_email) = e and lower(t.peserta_email) = lower(p_email) having count(*) > 0), pd.hari_diminta),
+    'jam', coalesce((select to_char(min(t.jam), 'HH24:MI') from public.penugasan t where lower(t.pengajar_email) = e and lower(t.peserta_email) = lower(p_email)), to_char(pd.jam_diminta, 'HH24:MI')),
+    'sesi', coalesce((select jsonb_agg(jsonb_build_object('hari', t.hari, 'jam', to_char(t.jam, 'HH24:MI')) order by t.hari) from public.penugasan t where lower(t.pengajar_email) = e and lower(t.peserta_email) = lower(p_email)), '[]'::jsonb),
+    'jadwal_pasti', exists (select 1 from public.penugasan t where lower(t.pengajar_email) = e and lower(t.peserta_email) = lower(p_email)),
+    'link_meet', (select t.link_meet from public.penugasan t where lower(t.pengajar_email) = e and lower(t.peserta_email) = lower(p_email) and t.link_meet is not null limit 1),
+    'pertemuan', (select count(*) from public.pertemuan t where lower(t.peserta_email) = lower(p_email)),
+    'keluar_status', (select x.status from public.permintaan_keluar x where lower(x.pengajar_email) = e and lower(x.peserta_email) = lower(p_email) order by x.id desc limit 1))
+  from (select 1) d
+  left join public.peserta pe on lower(pe.email) = lower(p_email)
+  left join lateral (select * from public.pendaftaran z where lower(z.email) = lower(p_email) order by z.id desc limit 1) pd on true;
+$$;

@@ -293,6 +293,7 @@ body.mto-trial .gk-toast { bottom: 140px; }
 .gk-isi-baris .gk-tbl { flex: none; background: var(--gk-green-bg); color: var(--gk-green); }
 .gk-aw { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
 .gk-aw .gk-ket { margin: 0; }
+.gk-jam .gk-panel-kepala { position: sticky; top: -8px; z-index: 2; background: #fff; padding: 8px 0; }
 .gk-aw-paket { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .gk-aw-paket button, .gk-aw-saran button { min-height: 44px; border: 0; border-radius: 12px; background: var(--gk-fill); color: var(--gk-ink); font-size: 14.5px; font-weight: 600; cursor: pointer; }
 .gk-aw .gk-aw-hari { grid-template-columns: repeat(7, 1fr); }

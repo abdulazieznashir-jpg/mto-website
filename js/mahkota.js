@@ -1393,7 +1393,10 @@
       if (kirim && kirim.disabled) return;
       var hari = $('jmPaket').value, jam = $('jmJam').value;
       if (!hari || !jam) { note('Pilih hari dan jam terlebih dahulu.', true); return; }
-      if (jadwalMurid && hari === jadwalMurid.hari && jam === jadwalMurid.jam) {
+      var sesiKini = (jadwalMurid && jadwalMurid.sesi) || [], paketHari = hari === 'weekend' ? '6,7' : '1,2,3,4,5';
+      var samaKini = sesiKini.length ? sesiKini.map(function (x) { return x.hari; }).join() === paketHari && sesiKini.every(function (x) { return x.jam === jam; })
+        : jadwalMurid && hari === jadwalMurid.hari && jam === jadwalMurid.jam;
+      if (samaKini) {
         note('Jadwal ini sama dengan jadwal Anda sekarang. Pilih hari atau jam yang berbeda.', true);
         return;
       }
