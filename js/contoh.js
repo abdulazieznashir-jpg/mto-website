@@ -280,6 +280,9 @@
     document.addEventListener(jenis, function (ev) {
       var J = jalan; if (!J || J.mandiri || J.selesai || dlgAktif) return;
       var t = ev.target, lbl = J.target && J.target.closest('label');
+      if (!terlihat(J.lapis)) return; /* kartu petunjuk hilang: jangan membuat layar seperti beku */
+      /* Sedang mengetik lalu mengetuk tempat lain: biarkan keyboard menutup supaya angka yang salah bisa diberitahukan. */
+      if (jenis === 'mousedown' && J.target && J.target === document.activeElement) return;
       if (J.lapis.contains(t) || (J.target && (J.target.contains(t) || (lbl && lbl.contains(t))))) return;
       ev.preventDefault(); ev.stopImmediatePropagation();
       if (jenis === 'click') salah('Bukan di situ. Tekan yang bergaris kuning.');
@@ -307,6 +310,7 @@
     var J = jalan; if (!J || J.mandiri || J.selesai) return;
     if (dlgAktif) return;
     var l = J.daftar[J.i], e = l.s();
+    document.body.classList.toggle('mto-contoh', J.no === 0 || terlihat(J.lapis));
     if (e && J.awal === undefined) J.awal = e.value || '';
     if (e && l.mau != null && e.value !== J.nilaiLalu) { J.nilaiLalu = e.value; if (!J.baru) { J.isiAt = Date.now(); salah(''); } }
     if (l.ok()) {

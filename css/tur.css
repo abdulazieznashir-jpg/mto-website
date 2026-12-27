@@ -56,6 +56,9 @@ body.mto-mandiri { padding-top: 170px; }
 body.mto-mandiri .gk-panel, body.mto-mandiri .gk-panel-isi { max-height: calc(100dvh - 186px); }
 body.mto-mandiri .gk-panel { margin-bottom: 0; }
 body.mto-contoh .gk-toast { display: none; }
+/* Di iPhone, kotak pilihan bisa terbuka walau ketukan ditahan: hanya kotak yang diminta yang bisa disentuh. */
+body.mto-contoh :is(#gkApp, .gk-panel) :is(input, select, textarea) { pointer-events: none; }
+body.mto-contoh :is(#gkApp, .gk-panel) .ct-target, body.mto-contoh :is(#gkApp, .gk-panel) .ct-target * { pointer-events: auto; }
 .ct-cerita { margin: 0; font-size: 17px; line-height: 1.5; } .ct-sub { font-size: 14px; }
 .ct-isian { margin: 0; border-radius: 14px; background: #F2F2F7; padding: 4px 14px; }
 .ct-isian div { display: flex; gap: 12px; justify-content: space-between; padding: 9px 0; font-size: 15.5px; } .ct-isian div + div { border-top: 1px solid #E0E0E5; }
