@@ -234,29 +234,60 @@
     return l.concat([simpan('Simpan jurnal')]);
   }
 
-  /* ---------- Lapisan pemandu ---------- */
+  /* ---------- Lapisan pemandu ----------
+   * TANPA hitungan koordinat layar: di iPhone, saat keyboard terbuka, elemen "fixed" bergeser dan garis penunjuk meleset.
+   * Garis kuning dipasang pada unsurnya sendiri (kelas ct-target) dan kartu petunjuk diselipkan tepat di atasnya,
+   * jadi keduanya selalu ikut bergerak bersama. */
   var jalan = null, dlgAktif = null; /* jalan = {s, x, daftar, i, ...} */
+  function tandai(e) {
+    if (jalan.target === e && e && e.classList.contains('ct-target')) return;
+    if (jalan.target) jalan.target.classList.remove('ct-target');
+    jalan.target = e; if (e) e.classList.add('ct-target');
+  }
   function hentikan() {
-    if (jalan) { clearInterval(jalan.jam); jalan.lapis.remove(); window.removeEventListener('scroll', letak, true); window.removeEventListener('resize', letak); }
+    if (jalan) { clearInterval(jalan.jam); if (!jalan.mandiri) tandai(null); jalan.lapis.remove(); }
     jalan = null; document.body.classList.remove('mto-contoh', 'mto-mandiri');
   }
   function buatLapis(s, x, mandiri) {
-    var lapis = el('div', 'ct' + (mandiri ? ' ct-mandiri' : '')), kt = el('div', 'ct-kartu');
-    jalan = { s: s, x: x, lapis: lapis, kartu: kt, mandiri: mandiri, daftar: langkah(s.m, x), i: 0, no: 0 };
+    var lapis = el('div', 'ct' + (mandiri ? ' ct-mandiri' : ' ct-pandu')), kt = el('div', 'ct-kartu');
+    jalan = { s: s, x: x, lapis: lapis, kartu: kt, mandiri: mandiri, daftar: langkah(s.m, x), i: 0, no: 0, target: null };
     lapis.appendChild(kt);
-    document.body.classList.add('mto-contoh');
+    if (!mandiri) document.body.classList.add('mto-contoh');
     document.body.classList.toggle('mto-mandiri', mandiri);
   }
-  /* Lapisan harus berada di dalam dialog yang terbuka; di luar dialog tombolnya tidak bisa ditekan. */
+  /* Coba sendiri: lapisan berada di dalam dialog yang terbuka; di luar dialog tombolnya tidak bisa ditekan. */
   function tempel() {
     var d = document.querySelectorAll('dialog[open]'), induk = d[d.length - 1] || document.body;
     if (jalan.lapis.parentNode !== induk) induk.appendChild(jalan.lapis);
   }
+  /* Baris yang memuat target: naik sampai induknya susunan atas-bawah, supaya kartu tidak merusak kolom atau deretan tombol. */
+  function barisDari(e) {
+    var n = e.closest('label') || e;
+    while (n.parentElement && !n.parentElement.matches('form, .gk-panel-isi, .gk-panel-badan, body')) {
+      var g = getComputedStyle(n.parentElement);
+      if (g.display === 'block' || (g.display === 'flex' && g.flexDirection === 'column')) { if (!n.parentElement.matches('label, button')) break; }
+      n = n.parentElement;
+    }
+    return n;
+  }
+  function sisipkan(e) {
+    var b = barisDari(e);
+    if (b.previousElementSibling === jalan.lapis) return false;
+    b.parentNode.insertBefore(jalan.lapis, b); return true;
+  }
+  /* Hanya target dan kartu petunjuk yang bisa ditekan; ketukan lain ditahan. */
+  ['click', 'mousedown'].forEach(function (jenis) {
+    document.addEventListener(jenis, function (ev) {
+      var J = jalan; if (!J || J.mandiri || J.selesai || dlgAktif) return;
+      var t = ev.target, lbl = J.target && J.target.closest('label');
+      if (J.lapis.contains(t) || (J.target && (J.target.contains(t) || (lbl && lbl.contains(t))))) return;
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      if (jenis === 'click') salah('Bukan di situ. Tekan yang bergaris kuning.');
+    }, true);
+  });
   function mulaiPandu(s, x) {
     hentikan(); buatLapis(s, x, false);
     var J = jalan, kt = J.kartu;
-    J.tutup = [0, 1, 2, 3].map(function () { var d = el('div', 'ct-tutup'); d.addEventListener('click', function () { salah('Bukan di situ. Tekan yang bergaris kuning.'); }); J.lapis.insertBefore(d, kt); return d; });
-    J.cincin = el('div', 'ct-cincin'); J.jari = el('div', 'ct-jari', '👆'); J.lapis.insertBefore(J.cincin, kt); J.lapis.insertBefore(J.jari, kt);
     J.atas = el('p', 'ct-atas'); J.teks = el('p', 'ct-teks'); J.salah = el('p', 'ct-salah'); J.salah.hidden = true;
     J.teks.setAttribute('aria-live', 'polite'); J.salah.setAttribute('role', 'alert');
     J.ketik = tombol('ct-ketik', 'Ketikkan untuk saya', function () {
@@ -265,21 +296,19 @@
     });
     var aksi = el('div', 'ct-aksi');
     aksi.append(tombol('ct-kecil', 'Lihat soal', function () { bukaSoal(s, true); }), J.ketik, tombol('ct-kecil', 'Keluar', keluar));
-    kt.append(J.atas, J.teks, J.salah, aksi);
-    window.addEventListener('scroll', letak, true); window.addEventListener('resize', letak);
+    kt.append(J.atas, J.teks, J.salah, aksi, el('div', 'ct-jari', '👇'));
     masuk(0); J.jam = setInterval(detak, 150); detak();
   }
-  function salah(t) { if (!jalan || jalan.mandiri) return; jalan.salah.textContent = t || ''; jalan.salah.hidden = !t; if (t) letak(); }
+  function salah(t) { if (!jalan || jalan.mandiri) return; jalan.salah.textContent = t || ''; jalan.salah.hidden = !t; }
   function masuk(i) {
-    var J = jalan; J.i = i; J.sejak = Date.now(); J.awal = undefined; J.gulir = null; J.baru = true; J.isiAt = 0; J.nilaiLalu = undefined; J.tempat = ''; J.lapis.classList.add('ct-sembunyi'); salah('');
+    var J = jalan; J.i = i; J.sejak = Date.now(); J.awal = undefined; J.baru = true; J.isiAt = 0; J.nilaiLalu = undefined; tandai(null); salah('');
   }
   function detak() {
     var J = jalan; if (!J || J.mandiri || J.selesai) return;
     if (dlgAktif) return;
-    tempel();
     var l = J.daftar[J.i], e = l.s();
     if (e && J.awal === undefined) J.awal = e.value || '';
-    if (e && l.mau != null && e.value !== J.nilaiLalu) { J.nilaiLalu = e.value; if (!J.baru) J.isiAt = Date.now(); }
+    if (e && l.mau != null && e.value !== J.nilaiLalu) { J.nilaiLalu = e.value; if (!J.baru) { J.isiAt = Date.now(); salah(''); } }
     if (l.ok()) {
       /* Ketikan: tunggu berhenti sebentar, supaya "10" tidak dianggap selesai di angka "1". */
       if (l.ketik && Date.now() - J.isiAt < 900) return;
@@ -287,42 +316,19 @@
       if (J.i + 1 < J.daftar.length) { masuk(J.i + 1); detak(); }
       return;
     }
-    if (l.mau != null && e && e.value && e.value !== J.awal && (!l.ketik || Date.now() - J.isiAt > 2500)) salah((l.ketik ? 'Tertulis "' : 'Terpilih "') + titik(e.value) + '". Yang diminta "' + titik(l.mau) + '". Coba lagi.');
+    /* Ketikan yang belum selesai tidak disalahkan: tunggu kotaknya ditinggalkan. */
+    if (l.mau != null && e && e.value && e.value !== J.awal && (!l.ketik || document.activeElement !== e)) salah((l.ketik ? 'Tertulis "' : 'Terpilih "') + titik(e.value) + '". Yang diminta "' + titik(l.mau) + '". Coba lagi.');
     if (!terlihat(e)) {
-      J.lapis.classList.add('ct-sembunyi');
-      if (Date.now() - J.sejak > 6000) { bukaSoal(J.s); return; } /* tersesat (panel ditutup, dsb.): mulai lagi dari soal */
+      if (Date.now() - J.sejak > 6000) bukaSoal(J.s); /* tersesat: mulai lagi dari soal */
       return;
     }
+    J.sejak = Date.now();
     if (J.baru) {
       J.baru = false; J.no++;
       J.atas.textContent = 'Contoh ' + (J.s.n + 1) + ' · Langkah ' + J.no; tebal(J.teks, l.t); J.ketik.hidden = !l.ketik;
-    }
-    J.sejak = Date.now();
-    var kr = e.getBoundingClientRect();
-    if (J.gulir !== e || kr.bottom < 10 || kr.top > window.innerHeight - 10) { J.gulir = e; e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); }
-    /* Panel yang baru dibuka masih bergerak: sorotan baru tampil setelah tombolnya diam. */
-    var r = e.getBoundingClientRect(), tempat = Math.round(r.left) + ',' + Math.round(r.top), diam = tempat === J.tempat && !bergerak();
-    J.tempat = tempat;
-    if (!diam && J.lapis.classList.contains('ct-sembunyi')) return;
-    J.lapis.classList.remove('ct-sembunyi');
-    letak();
-  }
-  function bergerak() {
-    var d = dialogInduk(); return !!d && !!d.getAnimations && d.getAnimations().some(function (a) { return a.playState === 'running'; });
-  }
-  function dialogInduk() { var i = jalan && jalan.lapis.parentNode; return i && i.tagName === 'DIALOG' ? i : null; }
-  function letak() {
-    var J = jalan; if (!J || J.mandiri || !J.cincin) return;
-    var e = J.daftar[J.i].s(); if (!terlihat(e)) return;
-    var v = window.visualViewport, W = window.innerWidth, H = window.innerHeight, atas = v ? v.offsetTop : 0, tinggi = v ? v.height : H;
-    var r = e.getBoundingClientRect(), a = Math.max(0, r.top - 5), b = Math.min(H, r.bottom + 5), ki = Math.max(0, r.left - 5), ka = Math.min(W, r.right + 5);
-    function kotak(d, x, y, w, h) { d.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + Math.max(0, w) + 'px;height:' + Math.max(0, h) + 'px'; }
-    kotak(J.tutup[0], 0, 0, W, a); kotak(J.tutup[1], 0, b, W, H - b); kotak(J.tutup[2], 0, a, ki, b - a); kotak(J.tutup[3], ka, a, W - ka, b - a);
-    kotak(J.cincin, ki, a, ka - ki, b - a);
-    J.jari.style.left = Math.min(W - 40, (ki + ka) / 2 - 6) + 'px'; J.jari.style.top = (b - 14) + 'px';
-    var k = J.kartu.getBoundingClientRect(), bawah = b + 30, naik = a - k.height - 14, dasar = atas + tinggi;
-    var y = bawah + k.height <= dasar - 8 ? bawah : (naik >= atas + 8 ? naik : (a - atas > dasar - b ? atas + 8 : dasar - k.height - 8));
-    J.kartu.style.top = y + 'px'; J.kartu.style.left = Math.min(Math.max(12, (ki + ka) / 2 - k.width / 2), W - k.width - 12) + 'px';
+      tandai(e); sisipkan(e);
+      J.lapis.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'instant' });
+    } else { tandai(e); sisipkan(e); } /* halaman menggambar ulang: pasang lagi tanpa menggeser layar */
   }
 
   /* ---------- Coba sendiri: hanya soal di atas layar, tanpa sorotan ---------- */
