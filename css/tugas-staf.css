@@ -318,3 +318,7 @@ body.mto-mode-lihat #tsHalaman select { cursor: not-allowed; opacity: .6; }
 .ts-tombol-tolak { background: var(--adm-surface, #fff); color: var(--adm-danger, #B3261E); border-color: #F0C4C0; }
 .ts-form-aju .ts-tombol-utama, .ts-aju-aksi .ts-tombol { flex: 1 1 140px; }
 #tsPesanAju { margin: 12px 0 0; }
+
+.ts-segmen input:checked + span { color: var(--adm-ink, #1D1D1F); }
+.ts-tombol-wa { background: #1B7F3A; color: #fff; text-decoration: none; }
+.ts-wa-langkah { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding: 14px; border-radius: 14px; background: var(--adm-ok-bg, #E6F4EA); font-size: 14px; line-height: 1.4; }
