@@ -358,12 +358,15 @@
     pasangLive();
     muatJadwalMurid();
     sb.rpc('profil_pengajar_saya', argGuru()).then(function (r) {
+      /* Koneksi putus sesaat: coba sekali lagi sebelum menyimpulkan bukan guru */
+      return r.error && LIHAT_GURU ? sb.rpc('profil_pengajar_saya', argGuru()) : r;
+    }).then(function (r) {
       isPengajar = !r.error && !!(r.data && r.data.is_pengajar);
       namaPengajar = isPengajar ? (r.data.nama || '') : '';
       if (isPengajar && !LIHAT_GURU && window.MTO_PINDAH_AKUN) window.MTO_PINDAH_AKUN(sb);
       pasangPengajarEvents();
       renderPengajar();
-      if (LIHAT_GURU) { var ln = $('lgNama'); if (ln) ln.textContent = isPengajar ? namaPengajar + ' (' + LIHAT_GURU + ')' : LIHAT_GURU + ' bukan akun guru aktif'; matikanAksiLihat(); }
+      if (LIHAT_GURU) { var ln = $('lgNama'); if (ln) ln.textContent = isPengajar ? namaPengajar + ' (' + LIHAT_GURU + ')' : (r.error ? 'Data guru belum bisa dimuat. Muat ulang halaman ini.' : LIHAT_GURU + ' bukan akun guru aktif'); matikanAksiLihat(); }
     });
     sb.rpc('pertemuan_saya').then(function (r) {
       pertemuanSelesai = (!r.error && typeof r.data === 'number') ? r.data : null;
