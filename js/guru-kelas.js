@@ -999,7 +999,7 @@
   function muatGajiTambahan() {
     return rpc('guru_gaji_tambahan', arg()).then(function (d) {
       TAMBAH = d || { koreksi: [], bukti: [] }; TAMBAH.url = {};
-      var paths = TAMBAH.bukti.map(function (b) { return b.path; });
+      var paths = TAMBAH.bukti.concat(TAMBAH.kembali || []).map(function (b) { return b.path; });
       if (!paths.length) return null;
       return sb.storage.from('bukti-gaji').createSignedUrls(paths, 3600).then(function (r) { (r.data || []).forEach(function (x) { if (x.signedUrl) TAMBAH.url[x.path] = x.signedUrl; }); })
         .catch(function () { /* gambar tidak bisa dibuka; daftar koreksi tetap tampil */ });
@@ -1045,6 +1045,74 @@
         .catch(function (er) { kirim.disabled = false; toast(er.message, true); });
     });
     k.appendChild(buka); k.appendChild(form);
+    kembaliDana(k, p);
+  }
+
+  /* ---------- Pengembalian kelebihan transfer ---------- */
+  /* Rekening resmi: sama dengan rekening bank di halaman pembayaran.html. Ubah di dua tempat bila berganti. */
+  var REK_KEMBALI = [['BSI', '7103439840'], ['BCA Syariah', '0552004772'], ['Mandiri', '1370022421529'], ['CIMB Niaga', '763163454100'], ['BRI', '307001011600508']];
+  var REK_NAMA = 'Abdul Aziez';
+  function kembaliDana(k, p) {
+    if (!TAMBAH.kembali) return; /* fitur belum dipasang di database */
+    var sama = function (x) { return x.periode === p.periode && String(x.gelombang).toUpperCase() === String(p.gelombang).toUpperCase(); };
+    TAMBAH.kembali.filter(sama).forEach(function (r) {
+      var st = r.status === 'diterima' ? ['Sudah diterima', 'lunas'] : (r.status === 'ditolak' ? ['Belum cocok', 'depan'] : ['Sedang dicek Finance', 'jadwal']);
+      k.appendChild(el('div', 'gk-mk-koreksi', '<div class="gk-mk-koreksi-atas"><b>Pengembalian ' + rp(r.jumlah) + '</b><span class="gk-mk-tag ' + st[1] + '">' + st[0] + '</span></div>' +
+        '<p>' + esc(r.alasan) + '</p>' + (r.jawaban ? '<p><b>Jawaban:</b> ' + esc(r.jawaban) + '</p>' : '') + fotoBukti([r])));
+    });
+    var t = el('button', 'gk-tbl gk-mk-ajukan', 'Kelebihan transfer? Kembalikan dana'); t.type = 'button';
+    t.addEventListener('click', function () {
+      if (LIHAT && !(window.MTO_TRIAL && window.MTO_TRIAL.aktif())) { toast('Mode lihat: pengembalian hanya bisa dikirim oleh pengajarnya sendiri.'); return; }
+      bukaKembali(p, k);
+    });
+    k.appendChild(t);
+  }
+  function bukaKembali(p, kartu) {
+    var dlg = el('dialog', 'gk-panel');
+    dlg.setAttribute('aria-label', 'Kembalikan kelebihan dana');
+    dlg.innerHTML = '<form class="gk-panel-isi"><div class="gk-panel-kepala"><div class="gk-nama"><b>Kembalikan kelebihan dana</b><span>' + esc(p.periode + ' · ' + p.gelombang) + '</span></div>' +
+      '<button type="button" class="gk-tutup" aria-label="Tutup">×</button></div><div class="gk-form-edit">' +
+      '<p class="gk-judul-kecil">1. Transfer ke salah satu rekening resmi a.n. ' + esc(REK_NAMA) + '</p><div class="gk-rek">' +
+      REK_KEMBALI.map(function (r) { return '<div><span><small>' + esc(r[0]) + '</small><b>' + esc(r[1]) + '</b></span><button type="button" class="gk-tbl" data-salin="' + esc(r[1]) + '">Salin</button></div>'; }).join('') + '</div>' +
+      '<p class="gk-judul-kecil">2. Laporkan</p>' +
+      '<label>Jumlah yang dikembalikan (Rp)<input name="jumlah" inputmode="numeric" required maxlength="12" placeholder="contoh: 120000"></label>' +
+      '<label>Karena apa?<textarea name="alasan" rows="3" required minlength="5" maxlength="600" placeholder="contoh: murid Fulanah sudah pindah guru, tetapi masih terhitung"></textarea></label>' +
+      '<label>Foto atau PDF bukti transfer (maksimal 6 MB)<input type="file" name="bukti" required accept="image/jpeg,image/png,image/webp,application/pdf"></label>' +
+      '<p class="gk-salah" role="alert" hidden></p><button type="submit" class="mr-btn">Kirim ke Finance</button></div></form>';
+    var f = dlg.querySelector('form'), salah = f.querySelector('.gk-salah'), kirim = f.querySelector('[type="submit"]');
+    function galat(t) { salah.textContent = t; salah.hidden = !t; }
+    function tutup() { dlg.close(); dlg.remove(); }
+    dlg.querySelector('.gk-tutup').addEventListener('click', tutup);
+    dlg.addEventListener('close', function () { if (dlg.parentNode) dlg.remove(); });
+    f.querySelectorAll('[data-salin]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        Promise.resolve(navigator.clipboard && navigator.clipboard.writeText(b.dataset.salin))
+          .then(function () { toast(navigator.clipboard ? 'Nomor rekening disalin' : 'Tekan lama nomornya untuk menyalin'); })
+          .catch(function () { toast('Salin gagal. Tekan lama nomor rekening.', true); });
+      });
+    });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); galat('');
+      var n = parseInt(f.jumlah.value.trim().replace(/[.,]\d{1,2}$/, '').replace(/\D/g, ''), 10), file = f.bukti.files[0];
+      if (!(n > 0 && n <= 20000000)) { galat('Isi jumlah yang benar.'); return; }
+      if (!file) { galat('Pilih bukti transfer.'); return; }
+      if (file.size > 6291456) { galat('Berkas lebih dari 6 MB.'); return; }
+      var ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' }[file.type];
+      if (!ext) { galat('Hanya foto (JPG, PNG, WEBP) atau PDF.'); return; }
+      kirim.disabled = true; kirim.textContent = 'Mengirim…';
+      var trial = window.MTO_TRIAL && window.MTO_TRIAL.aktif();
+      var email = String((DATA.guru && DATA.guru.email) || '').toLowerCase();
+      var path = 'kembali/' + email + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+      sb.storage.from('bukti-gaji').upload(path, file, { contentType: file.type }).then(function (r) {
+        if (r.error) throw new Error('Bukti gagal diunggah: ' + r.error.message);
+        return rpc('guru_kembali_ajukan', { p_periode: p.periode, p_gel: p.gelombang, p_jumlah: n, p_alasan: f.alasan.value, p_path: path });
+      }).then(function () {
+        tutup(); toast(trial ? 'Uji coba: TIDAK terkirim.' : 'Terkirim. Finance akan mengecek uang masuk.');
+        return muatGajiTambahan().then(function () { var t = kartu.closest('.gk-mk-wadah'); if (t) gambarMukafaah(t); });
+      }).catch(function (er) { kirim.disabled = false; kirim.textContent = 'Kirim ke Finance'; if (dlg.isConnected) galat(er.message); else toast(er.message, true); });
+    });
+    document.body.appendChild(dlg);
+    dlg.showModal();
   }
   function kartuPeriode(p, f) {
     var lb = labelBayar(p, f);
