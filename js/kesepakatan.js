@@ -28,7 +28,7 @@
   function owner() { return !!(window.MTO_ADMIN && window.MTO_ADMIN.peran === 'owner') && !lihatSebagai(); }
   function rpc(n, a) {
     var lihat = lihatSebagai();
-    if (lihat) {
+    if (lihat && !(n !== 'ks_saya' && (window.MTO_TRIAL && window.MTO_TRIAL.aktif()))) {
       if (n !== 'ks_saya') return Promise.reject(new Error('Mode lihat: tombol hanya bisa ditekan oleh admin itu sendiri.'));
       a = { p_email: lihat, p_fungsi: n, p_args: {} }; n = 'owner_lihat_sebagai';
     }

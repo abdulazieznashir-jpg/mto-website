@@ -65,7 +65,8 @@
     var k = sb();
     if (!k) return Promise.reject(new Error('Belum tersambung ke server'));
     var lihat = lihatSebagai();
-    if (lihat) {
+    /* Mode trial: aksi dipanggil biasa, lalu ditahan dan disimulasikan oleh js/mode-trial.js. */
+    if (lihat && !(BACA_SAJA.indexOf(nama) === -1 && (window.MTO_TRIAL && window.MTO_TRIAL.aktif()))) {
       if (BACA_SAJA.indexOf(nama) === -1) return Promise.reject(new Error('Mode lihat: tombol hanya bisa ditekan oleh admin itu sendiri.'));
       args = { p_email: lihat, p_fungsi: nama, p_args: args || {} };
       nama = 'owner_lihat_sebagai';
@@ -1551,7 +1552,7 @@
     }).catch(function () { /* fungsi belum tersedia: strip tidak ditampilkan */ });
   }
   function tandaiLihat() {
-    var on = !!lihatSebagai();
+    var on = !!lihatSebagai() && !(window.MTO_TRIAL && window.MTO_TRIAL.aktif());
     document.body.classList.toggle('mto-mode-lihat', on);
   }
   function gantiLihat() {
@@ -1567,7 +1568,7 @@
   /* Penjaga klik di mode lihat: hanya tombol untuk melihat (ganti hari, buka detail/riwayat, buka/tutup/cetak surat) yang jalan. */
   var BOLEH_LIHAT = '[data-ts-hari],[data-ts-detail],[data-ts-riwayat],summary,[data-ks-buka],[data-ks-tutup],[data-ks-cetak]';
   function jagaMode(e) {
-    if (!lihatSebagai()) return;
+    if (!lihatSebagai() || (window.MTO_TRIAL && window.MTO_TRIAL.aktif())) return;
     var t = e.target;
     if (!t || !t.closest) return;
     var area = t.closest('#tsHalaman,#tsStrip,#ksWadah,#ksStrip,#ksLembar');
@@ -1584,7 +1585,7 @@
   }
   document.addEventListener('click', jagaMode, true);
   document.addEventListener('submit', jagaMode, true);
-  document.addEventListener('change', function (e) { if (lihatSebagai() && e.target && e.target.closest && e.target.closest('#tsHalaman,#ksWadah,#ksLembar') && !e.target.closest('[data-ts-riwayat]')) { e.stopPropagation(); } }, true);
+  document.addEventListener('change', function (e) { if (lihatSebagai() && !(window.MTO_TRIAL && window.MTO_TRIAL.aktif()) && e.target && e.target.closest && e.target.closest('#tsHalaman,#ksWadah,#ksLembar') && !e.target.closest('[data-ts-riwayat]')) { e.stopPropagation(); } }, true);
   /* Mirroring: segarkan data admin yang sedang dilihat tiap 30 detik */
   setInterval(function () {
     if (!lihatSebagai() || !diHalamanTugas() || document.hidden) return;

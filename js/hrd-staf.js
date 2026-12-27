@@ -21,9 +21,10 @@
     p.textContent = t || ''; p.hidden = !t; p.className = 'hp-pesan' + (buruk ? ' bad' : '');
     if (t && !buruk) ST.pesanT = setTimeout(function () { p.hidden = true; }, 4500);
   }
+  function hanyaLihat() { return !!ST.lihat && !(window.MTO_TRIAL && window.MTO_TRIAL.aktif()); }
   function rpc(nama, args) {
     var BACA = ['absen_status_saya', 'tugas_saya'];
-    if (ST.lihat) {
+    if (ST.lihat && !(BACA.indexOf(nama) < 0 && (window.MTO_TRIAL && window.MTO_TRIAL.aktif()))) {
       if (BACA.indexOf(nama) < 0) return Promise.reject(new Error('Mode lihat: tombol hanya bisa ditekan oleh orangnya sendiri.'));
       args = { p_email: ST.lihat, p_fungsi: nama, p_args: args || {} }; nama = 'owner_lihat_sebagai';
     }
@@ -47,7 +48,7 @@
     var l1 = el('label', '', 'Mulai kerja'), i1 = el('input'); i1.type = 'time'; i1.value = u.mulai; l1.appendChild(i1);
     var l2 = el('label', '', 'Selesai kerja'), i2 = el('input'); i2.type = 'time'; i2.value = u.selesai; l2.appendChild(i2);
     var b = el('button', 'hp-btn', 'Simpan jam kerja'); b.type = 'button';
-    b.disabled = !!ST.lihat;
+    b.disabled = hanyaLihat();
     b.addEventListener('click', function () {
       b.disabled = true;
       rpc('absen_rencana_set', { p_mulai: i1.value, p_selesai: i2.value }).then(function () { pesan('Jam kerja disimpan. Absen dibuka pukul ' + i1.value.replace(':', '.') + '.'); return segarkan(); })
@@ -94,7 +95,7 @@
       k.appendChild(el('p', 'hp-ket', ket));
       var cnt = el('div', 'hp-hitung', ''); k.appendChild(cnt);
       ST.tickFn = function () { cnt.textContent = hitung(sekarang() - new Date(a.masuk_at)); };
-      var bp = el('button', 'hp-btn merah besar', 'Absen pulang'); bp.type = 'button'; bp.disabled = !!ST.lihat;
+      var bp = el('button', 'hp-btn merah besar', 'Absen pulang'); bp.type = 'button'; bp.disabled = hanyaLihat();
       bp.addEventListener('click', function () {
         bp.disabled = true;
         rpc('absen_pulang').then(function () { pesan('Absen pulang tercatat. Terima kasih.'); return segarkan(); }).catch(function (e) { pesan(e.message, true); bp.disabled = false; });
@@ -123,7 +124,7 @@
       var n = sekarang();
       if (n > tutup) { renderAbsen(); return; }
       if (n < buka) { cnt2.textContent = hitung(buka - n); info.textContent = 'Menuju jam mulai. Tombol aktif pukul ' + r.mulai.replace(':', '.') + '.'; b.disabled = true; }
-      else { cnt2.textContent = hitung(tutup - n); info.textContent = 'Sisa waktu untuk menekan absen. Setelah itu harus membuat jam baru.'; b.disabled = !!ST.lihat; }
+      else { cnt2.textContent = hitung(tutup - n); info.textContent = 'Sisa waktu untuk menekan absen. Setelah itu harus membuat jam baru.'; b.disabled = hanyaLihat(); }
     };
     b.addEventListener('click', function () {
       b.disabled = true;
@@ -151,7 +152,7 @@
   function kartuTugas(t) {
     var sel = t.status === 'Done' || t.status === 'Skip';
     var c = el('div', 'hp-tugas' + (sel ? ' selesai' : ''));
-    var ro = !!ST.lihat;
+    var ro = hanyaLihat();
 
     var cek = el('button', 'hp-cek'); cek.type = 'button'; cek.disabled = ro;
     cek.setAttribute('aria-pressed', String(sel));

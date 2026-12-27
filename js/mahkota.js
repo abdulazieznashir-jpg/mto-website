@@ -97,7 +97,7 @@
   /* Di mode lihat, tombol tampil seperti milik guru. Terima/tolak murid ditahan saat ditekan; blok lama tetap dimatikan. */
   var penahanLihat = false;
   function matikanAksiLihat() {
-    if (!LIHAT_GURU) return;
+    if (!LIHAT_GURU || (window.MTO_TRIAL && window.MTO_TRIAL.aktif())) return;
     var el = document.querySelectorAll('#pengajarBox .pj-blok button, #pengajarBox .pj-blok select');
     for (var i = 0; i < el.length; i++) el[i].disabled = true;
     var box = $('permintaanBox');
