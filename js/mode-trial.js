@@ -115,7 +115,7 @@
     var rpc = /^\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(p);
     if (rpc) {
       var fn = rpc[1], efektif = fn === 'owner_lihat_sebagai' ? args.p_fungsi : fn;
-      if (BACA.indexOf(fn) !== -1) {
+      if (BACA.indexOf(fn) !== -1 && BACA.indexOf(efektif) !== -1) {
         return asli(input, init).then(function (r) {
           if (!r.ok || !/^(absen_status_saya|sesi_hari_ini|pengajuan_saya|tugas_saya|ks_saya|ks_owner_daftar)$/.test(efektif)) return r;
           return r.clone().json().then(function (d) {
@@ -151,7 +151,7 @@
     };
   }
   /* Halaman yang dipulihkan tombol Back memuat ulang, supaya status trial sesuai tampilan sekarang. */
-  window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted && emailSesi() === OWNER) location.reload(); });
 
   /* ---------- Spanduk ---------- */
   var bar, teks, tombolHapus, tombolMati, pesanSampai = 0;
@@ -174,12 +174,19 @@
     bar.appendChild(teks); bar.appendChild(tombolHapus); bar.appendChild(tombolMati);
     document.body.appendChild(bar);
   }
-  var jumlahLalu = null;
+  var jumlahLalu = null, tampilanLalu = null;
   function gambar() {
     pasang();
     if (!bar) return;
     var v = tampilan(), owner = emailSesi() === OWNER;
     var a = catatan();
+    /* Pindah tampilan di halaman yang sama: muat ulang supaya hasil uji coba tidak tertinggal di layar. */
+    if (owner && tampilanLalu !== null && tampilanLalu !== v && a.length) {
+      if (!v) simpanCatatan([]);
+      location.reload(); return;
+    }
+    tampilanLalu = v;
+    if (!v || !owner) { if (a.length) simpanCatatan([]); a = []; jumlahLalu = null; }
     /* Ada uji coba yang habis umurnya: buang lalu muat ulang supaya layar kembali ke data asli. */
     if (jumlahLalu !== null && a.length < jumlahLalu) { jumlahLalu = a.length; simpanCatatan(a); location.reload(); return; }
     jumlahLalu = a.length;
