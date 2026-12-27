@@ -12,11 +12,7 @@
 
   /* Misi: selesai bila salah satu fungsi di "aksi" dipanggil saat latihan. "ada" = hanya ditawarkan bila unsur itu ada. */
   var MISI = {
-    guru: [
-      { id: 'jam', judul: 'Isi jam kosong', cara: 'Jadwal → pilih hari → Atur jam kosong → pilih jam → Simpan.', aksi: ['guru_set_jam_kosong'] },
-      { id: 'lapor', judul: 'Lapor satu sesi', cara: 'Murid aktif → Lapor sesi → isi → Simpan jurnal.', aksi: ['guru_sesi_lengkap', 'guru_sesi_simpan', 'guru_absen_massal'], ada: '.gk-kartu', belum: 'Terbuka setelah Anda punya murid aktif.' },
-      { id: 'catatan', judul: 'Isi catatan murid', cara: 'Murid aktif → Catatan → isi target atau catatan → Simpan perubahan.', aksi: ['guru_kelas_ubah'], ada: '.gk-kartu', belum: 'Terbuka setelah Anda punya murid aktif.' }
-    ],
+    guru: [], /* diisi dari js/contoh.js: misi guru memakai contoh soal terpandu */
     admin: [
       { id: 'tugas', judul: 'Kerjakan satu tugas', cara: 'Menu Tugas → absen masuk, atau ubah status satu tugas.', aksi: ['sesi_masuk', 'absen_masuk', 'tugas_set_status', 'tambahan_status', 'tambahan_buat'], ada: menu('tugas') },
       { id: 'peserta', judul: 'Tambah satu data peserta', cara: 'Menu Deal Maker → Tambahkan data peserta → isi nama contoh → Simpan.', aksi: ['buat_draf_peserta', 'dm_simpan_draf_sheet'], ada: menu('dealmaker') },
@@ -30,6 +26,8 @@
     dm_simpan_draf_sheet: 'Data peserta disimpan', admin_buat_isu: 'Masalah dicatat'
   };
   function trial() { return window.MTO_TRIAL; }
+  function contoh() { return window.MTO_CONTOH; }
+  if (contoh()) MISI.guru = contoh().daftar.map(function (m) { return { id: m.id, judul: m.judul, cara: m.ket, aksi: [m.aksi] }; });
   function daftarMisi(h) { return MISI[h.kunci === 'guru' ? 'guru' : 'admin'].filter(function (m) { return h.kunci === 'guru' || cari(m.ada); }); }
   function kunciMisi(h, m) { return 'mto_misi:' + h.kunci + ':' + m.id; }
   function misiSelesai(h, m) { try { return !!localStorage.getItem(kunciMisi(h, m)); } catch (e) { return false; } }
@@ -41,11 +39,12 @@
     function tombol(cls, teks, klik) { var b = el('button', cls, teks); b.type = 'button'; b.addEventListener('click', klik); return b; }
     function tutup() { if (dlg.open) dlg.close(); dlg.remove(); }
     isi.append(el('h2', '', beres === daftar.length && daftar.length ? 'Semua misi selesai 🎉' : 'Misi latihan'),
-      el('p', 'tur-misi-ket', beres + ' dari ' + daftar.length + ' selesai. Latihan tidak disimpan dan tidak mengubah data asli.'));
+      el('p', 'tur-misi-ket', beres + ' dari ' + daftar.length + ' selesai. ' + (h.kunci === 'guru' ? 'Setiap misi punya contoh soal; tombol yang harus ditekan ditunjukkan satu per satu. ' : '') + 'Latihan tidak disimpan dan tidak mengubah data asli.'));
     daftar.forEach(function (m) {
-      var ok = misiSelesai(h, m), bisa = h.kunci !== 'guru' || !m.ada || !!cari(m.ada) || !document.querySelector('.gk-seg [data-tab="aktif"][aria-selected="true"]');
+      var ok = misiSelesai(h, m), guru = h.kunci === 'guru' && contoh();
       var k = el('div', 'tur-misi-baris' + (ok ? ' beres' : ''));
-      k.append(el('b', '', (ok ? '✓ ' : '') + m.judul), el('span', '', bisa ? m.cara : m.belum));
+      k.append(el('b', '', (ok ? '✓ ' : '') + m.judul), el('span', '', m.cara));
+      if (guru) k.appendChild(tombol('tur-contoh', (ok ? 'Latihan lagi' : 'Mulai') + ' · ' + contoh().jumlah(m.id) + ' contoh soal', function () { tutup(); contoh().mulai(m.id); }));
       isi.appendChild(k);
     });
     var hasil = jalan ? t.daftar().filter(function (x) { return NAMA_AKSI[x.f]; }) : []; /* pencatatan otomatis halaman tidak ditampilkan */
@@ -58,7 +57,7 @@
       });
       isi.appendChild(tombol('tur-balik', 'Hapus semua hasil latihan', function () { t.hapus(); }));
     }
-    if (t) isi.appendChild(jalan ? tombol('tur-balik', 'Akhiri latihan', function () { t.akhiri(); }) : tombol('tur-lanjut', 'Mulai latihan', function () { t.mulai(); }));
+    if (t) isi.appendChild(jalan ? tombol('tur-balik', 'Akhiri latihan', function () { t.akhiri(); }) : tombol(h.kunci === 'guru' ? 'tur-balik' : 'tur-lanjut', h.kunci === 'guru' ? 'Latihan bebas dengan murid sendiri' : 'Mulai latihan', function () { t.mulai(); }));
     isi.append(tombol('tur-balik', 'Putar ulang tutorial', function () { tutup(); mulai(h); }), tombol('tur-lewati', 'Tutup', tutup));
     dlg.appendChild(isi); dlg.setAttribute('aria-label', 'Misi latihan');
     dlg.addEventListener('close', tutup);
@@ -68,7 +67,7 @@
 
   function cekMisi() {
     var h = halaman(), t = trial();
-    if (!h || !t || !t.latihan()) return;
+    if (!h || !t || !t.latihan() || (contoh() && contoh().aktif())) return; /* contoh soal menilai sendiri */
     var sudahAksi = t.daftar().map(function (x) { return x.f; });
     daftarMisi(h).forEach(function (m) {
       if (misiSelesai(h, m) || !m.aksi.some(function (f) { return sudahAksi.indexOf(f) >= 0; })) return;

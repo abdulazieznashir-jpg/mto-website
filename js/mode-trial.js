@@ -144,6 +144,9 @@
     var rpc = /^\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(p);
     if (rpc) {
       var fn = rpc[1], efektif = fn === 'owner_lihat_sebagai' ? args.p_fungsi : fn;
+      /* Contoh soal terpandu (js/contoh.js): halaman diberi murid contoh, bukan murid sungguhan. */
+      var cth = latihan() && window.MTO_CONTOH && window.MTO_CONTOH.data(efektif);
+      if (cth) return Promise.resolve(jawab(tempel(efektif, cth)));
       if (BACA.indexOf(fn) !== -1 && BACA.indexOf(efektif) !== -1) {
         return asli(input, init).then(function (r) {
           if (!r.ok || !/^(absen_status_saya|sesi_hari_ini|pengajuan_saya|tugas_saya|ks_saya|ks_owner_daftar|guru_jadwal_mingguan)$/.test(efektif)) return r;
@@ -160,7 +163,7 @@
       return Promise.resolve(jawab(jawabanAksi(fn, x)));
     }
     if (metode === 'GET' || metode === 'HEAD' || metode === 'OPTIONS') return asli(input, init);
-    if (p === '/auth/v1/logout') { tulis('mto_latihan', null); tulis('mto_trial_data', null); return asli(input, init); } /* keluar akun = latihan berakhir */
+    if (p === '/auth/v1/logout') { tulis('mto_latihan', null); tulis('mto_contoh', null); tulis('mto_trial_data', null); return asli(input, init); } /* keluar akun = latihan berakhir */
     if (p === '/auth/v1/token') return asli(input, init);
     /* Data akun (sandi, nama, foto): ditolak terang-terangan; jawaban tiruan akan merusak sesi masuk. */
     if (/^\/auth\/v1\//.test(p)) { beriTahu(); return Promise.resolve(jawab({ code: 400, msg: 'Mode latihan/trial: data akun tidak diubah.', message: 'Mode latihan/trial: data akun tidak diubah.' }, 400)); }
@@ -212,13 +215,13 @@
     document.body.appendChild(bar);
   }
   function mulaiLatihan() { simpanCatatan([]); tulis('mto_latihan', '1'); if (latihan()) location.reload(); }
-  function akhiriLatihan() { simpanCatatan([]); tulis('mto_latihan', null); location.reload(); }
+  function akhiriLatihan() { simpanCatatan([]); tulis('mto_contoh', null); tulis('mto_latihan', null); location.reload(); }
   var jumlahLalu = null, tampilanLalu = null;
   function gambar() {
     pasang();
     if (!bar) return;
     if (latihan()) {
-      bar.hidden = false;
+      bar.hidden = !!(window.MTO_CONTOH && window.MTO_CONTOH.aktif()); /* contoh soal punya petunjuk sendiri */
       document.body.classList.add('mto-trial');
       teks.textContent = Date.now() < pesanSampai ? 'Latihan: tidak dikirim ke database.' : 'MODE LATIHAN: tidak disimpan.';
       tombolHapus.hidden = false; tombolHapus.textContent = 'Misi'; tombolMati.textContent = 'Akhiri';
@@ -249,6 +252,8 @@
   window.MTO_TRIAL = {
     aktif: function () { return aktifUntuk(emailSesi()); },
     latihan: latihan, mulai: mulaiLatihan, akhiri: akhiriLatihan,
+    /* Untuk contoh soal: menyalakan latihan / mengosongkan hasil tanpa memuat ulang halaman. */
+    nyalakan: function () { tulis('mto_latihan', '1'); }, bersih: function () { if (latihan()) simpanCatatan([]); },
     daftar: function () { return latihan() ? catatan().filter(function (x) { return x.v === 'latihan'; }) : []; },
     /* Hapus satu hasil latihan (w = waktunya) atau semua; halaman dimuat ulang supaya layar ikut kembali. */
     hapus: function (w) { if (!latihan()) return; simpanCatatan(w ? catatan().filter(function (x) { return x.w !== w; }) : []); location.reload(); }
