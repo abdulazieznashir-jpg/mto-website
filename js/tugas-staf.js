@@ -87,7 +87,7 @@
     return '<p class="ts-pesan' + (p && p.buruk ? ' ts-pesan-buruk' : '') + '" id="' + id + '" role="status" aria-live="polite"' + (p ? '' : ' hidden') + '>' + esc(p ? p.teks : '') + '</p>';
   }
   function tampilPesan() {
-    ['tsPesan', 'tsPesanStrip'].forEach(function (id) {
+    ['tsPesan', 'tsPesanStrip', 'tsPesanAju'].forEach(function (id) {
       var el = $(id), p = ST.pesan;
       if (!el) return;
       el.textContent = p ? p.teks : '';
@@ -733,6 +733,15 @@
     }
     return '<section class="bd-kartu ts-absen" aria-label="Absen hari ini"><div class="ts-absen-teks">' + isi + '</div>' + tombol + '</section>';
   }
+  /* Pilihan bersegmen: semua opsi terlihat, sekali ketuk. form.jenis.value tetap bekerja. */
+  function segmen(label, opsi, terpilih) {
+    return '<fieldset class="ts-segmen ts-penuh"><legend>' + label + '</legend><div>' + opsi.map(function (o) {
+      return '<label><input type="radio" name="jenis" value="' + o[0] + '"' + (o[0] === terpilih ? ' checked' : '') + '><span>' + o[1] + '</span></label>';
+    }).join('') + '</div></fieldset>';
+  }
+  function tombolAju(jenis, judul, ket) {
+    return '<button type="button" class="ts-pilihan" data-ts-aju="' + jenis + '"><span><b>' + judul + '</b><small>' + ket + '</small></span><i aria-hidden="true">›</i></button>';
+  }
   function blokPengajuan() {
     var f = ST.formAju, isi = '';
     var pre = ST.prefillAju || {};
@@ -742,8 +751,8 @@
     if (f === 'izin') {
       isi = '<form class="ts-form-staf ts-form-aju" id="tsFormIzin" novalidate>' +
         '<p class="ts-catatan-kecil ts-penuh">Sesuai SOP Ketidakhadiran: izin sah setelah disetujui Pembina. Izin terencana diajukan minimal H-1.</p>' +
-        '<label>Jenis<select name="jenis"><option value="izin">Izin</option><option value="sakit">Sakit</option><option value="cuti">Cuti</option></select></label>' +
-        '<label>Pengganti<input type="text" name="pengganti" maxlength="60" placeholder="Nama pengganti (opsional)"></label>' +
+        segmen('Jenis', [['izin', 'Izin'], ['sakit', 'Sakit'], ['cuti', 'Cuti']], 'izin') +
+        '<label class="ts-penuh">Pengganti<input type="text" name="pengganti" maxlength="60" placeholder="Nama pengganti (opsional)"></label>' +
         '<label>Mulai<input type="date" name="mulai" required min="' + esc(minTgl) + '" value="' + esc(hariIni || '') + '"></label>' +
         '<label>Sampai<input type="date" name="selesai" required min="' + esc(minTgl) + '" value="' + esc(hariIni || '') + '"></label>' +
         '<label class="ts-penuh">Alasan<textarea name="alasan" rows="2" required maxlength="300" placeholder="Alasan singkat"></textarea></label>' +
@@ -775,7 +784,7 @@
       }).join('');
       isi = '<form class="ts-form-staf ts-form-aju" id="tsFormSesi" novalidate>' +
         '<p class="ts-catatan-kecil ts-penuh">Jam paten wajib dihadiri. Tidak bisa hadir atau akan terlambat: ajukan izin sebelum sesi dimulai. Terlambat tetap tercatat; izin yang disetujui menandai alasannya sah. Pengajuan setelah sesi dimulai ditandai &ldquo;menyusul&rdquo;.</p>' +
-        '<label>Jenis<select name="jenis"><option value="izin_sesi"' + (pre.jenis === 'izin_sesi' ? ' selected' : '') + '>Tidak bisa hadir di sesi</option><option value="izin_telat"' + (pre.jenis !== 'izin_sesi' ? ' selected' : '') + '>Akan terlambat</option></select></label>' +
+        segmen('Kendalanya', [['izin_telat', 'Akan terlambat'], ['izin_sesi', 'Tidak bisa hadir']], pre.jenis === 'izin_sesi' ? 'izin_sesi' : 'izin_telat') +
         '<label>Sesi<select name="sesi">' + opsi + '</select></label>' +
         '<label>Tanggal<input type="date" name="tanggal" required min="' + esc(hariIni || '') + '" value="' + esc(pre.tanggal || hariIni || '') + '"></label>' +
         '<label class="ts-penuh">Alasan<textarea name="alasan" rows="2" required maxlength="300" placeholder="Alasan singkat"></textarea></label>' +
@@ -789,8 +798,11 @@
         (p.status === 'menunggu' ? '<button type="button" class="ts-tombol ts-tombol-kedua" data-ts-batal-aju="' + p.id + '">Batalkan</button>' : '') + '</li>';
     }).join('') + '</ul>' : '';
     return '<section class="bd-kartu ts-blok" aria-labelledby="tsJudulAju"><div class="ts-blok-kepala"><h2 class="bd-judul" id="tsJudulAju">Izin &amp; koreksi absen</h2></div>' +
-      (f ? '' : '<div class="ts-tombol-grup"><button type="button" class="ts-tombol ts-tombol-kedua" data-ts-aju="sesi">Izin sesi jam paten</button><button type="button" class="ts-tombol ts-tombol-kedua" data-ts-aju="izin">Ajukan izin / sakit / cuti</button><button type="button" class="ts-tombol ts-tombol-kedua" data-ts-aju="koreksi">Koreksi absen</button></div>') +
-      isi + daftarHtml + '</section>';
+      (f ? '' : '<div class="ts-pilihan-daftar">' +
+        (ST.sesi ? tombolAju('sesi', 'Terlambat atau absen satu sesi', 'Khusus sesi jam paten. Ajukan sebelum sesi mulai.') : '') +
+        tombolAju('izin', 'Izin, sakit, atau cuti', 'Satu hari atau lebih.') +
+        tombolAju('koreksi', 'Perbaiki absen', 'Lupa menekan tombol atau jam salah, maksimal 7 hari ke belakang.') + '</div>') +
+      isi + htmlPesan('tsPesanAju') + daftarHtml + '</section>';
   }
   function kirimPengajuan(form) {
     var jenis = form.jenis.value, alasan = (form.alasan.value || '').trim();
@@ -1001,7 +1013,7 @@
           '<br><small>Alasan: ' + esc(p.alasan) + (p.pengganti ? ' · Pengganti: ' + esc(p.pengganti) : '') + (p.tugas_diserahkan ? '<br>Tugas diserahkan: ' + esc(p.tugas_diserahkan) : '') + '</small></div>' +
           '<div class="ts-aju-aksi"><input type="text" maxlength="200" placeholder="Catatan (opsional)" data-ts-catatan="' + p.id + '" aria-label="Catatan untuk ' + esc(p.nama || '') + '">' +
           '<button type="button" class="ts-tombol ts-tombol-utama" data-ts-putus="' + p.id + '" data-ts-setuju="1">Setujui</button>' +
-          '<button type="button" class="ts-tombol ts-tombol-kedua" data-ts-putus="' + p.id + '" data-ts-setuju="0">Tolak</button></div></li>';
+          '<button type="button" class="ts-tombol ts-tombol-tolak" data-ts-putus="' + p.id + '" data-ts-setuju="0">Tolak</button></div></li>';
       }).join('') + '</ul></section>';
   }
   function putuskan(id, setuju, tombol) {
@@ -1420,7 +1432,7 @@
     w.addEventListener('submit', function (e) {
       if (e.target.id === 'tsFormStaf') { e.preventDefault(); return simpanStaf(e.target); }
       if (e.target.id === 'tsFormJadwal') { e.preventDefault(); return simpanJadwal(e.target); }
-      if (e.target.id === 'tsFormIzin' || e.target.id === 'tsFormKoreksi') { e.preventDefault(); return kirimPengajuan(e.target); }
+      if (e.target.id === 'tsFormIzin' || e.target.id === 'tsFormKoreksi' || e.target.id === 'tsFormSesi') { e.preventDefault(); return kirimPengajuan(e.target); }
       if (e.target.id === 'tsFormTambah') {
         e.preventDefault();
         var ft = e.target, nama = (ft.nama.value || '').trim();
