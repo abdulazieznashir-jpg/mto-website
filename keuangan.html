@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#7A5A10">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
-<script src="js/mode-trial.js?v=20261228g"></script>
+<script src="js/mode-trial.js?v=20261229a"></script>
 </head>
 <body>
 <header class="kg-top">
@@ -32,6 +32,7 @@
     <div class="kg-tabs" role="tablist">
       <button type="button" role="tab" data-t="mk" aria-selected="true">Pengajar</button>
       <button type="button" role="tab" data-t="kr" aria-selected="false">Koreksi <span class="kg-lencana" id="kgLencanaKr" hidden>0</span></button>
+      <button type="button" role="tab" data-t="rp" aria-selected="false">Bonus Rapat <span class="kg-lencana" id="kgLencanaRp" hidden>0</span></button>
       <button type="button" role="tab" data-t="gj" aria-selected="false">Gaji Tim</button>
       <button type="button" role="tab" data-t="nt" aria-selected="false">Notifikasi <span class="kg-lencana" id="kgLencana" hidden>0</span></button>
     </div>
@@ -41,7 +42,7 @@
       <div id="kgRekap" class="kg-rekap kg-tiga"></div>
       <p class="kg-saring" id="kgSaringMk" role="status" hidden></p>
       <div class="kg-wrap"><table class="kg-tabel"><thead><tr><th>No</th><th>Nama pengajar</th><th>Kategori</th><th>Skema</th><th class="k-n">Peserta</th><th class="k-n">Total gaji (Rp)</th><th>Bank</th><th>No. rekening</th><th>Status penyaluran</th><th>Tanggal</th></tr></thead><tbody id="kgMkBody"></tbody></table></div>
-      <p class="kg-cat">Angka dihitung dari ketentuan Payroll MTO v2 (tarif per peserta per periode). Bonus rapat dan testimoni belum termasuk. Tekan "Tandai sudah ditransfer" setelah transfer; tanggal terisi otomatis hari ini.</p>
+      <p class="kg-cat">Angka dihitung dari ketentuan Payroll MTO v2 (tarif per peserta per periode). Bonus rapat dibayar di tab "Bonus Rapat"; testimoni belum termasuk. Tekan "Tandai sudah ditransfer" setelah transfer; tanggal terisi otomatis hari ini.</p>
     </div>
     <div id="kgKr" hidden>
       <div class="kg-bar"><button type="button" class="kg-sek" id="kgKrCatat">+ Catat koreksi (dari WhatsApp)</button></div>
@@ -49,6 +50,11 @@
       <div id="kgKrDaftar"><p class="kg-sub">Memuat…</p></div>
       <div id="kgKbBagian" hidden><h2 class="kg-sub">Pengembalian dana dari pengajar</h2><div id="kgKbDaftar"></div></div>
       <p class="kg-cat">Koreksi diajukan pengajar dari menu Mukafaah di akunnya. "Sudah ditransfer" baru bisa dicatat setelah bukti transfer diunggah.</p>
+    </div>
+    <div id="kgRp" hidden>
+      <div id="kgRpRingkas" class="kg-rekap"></div>
+      <div id="kgRpDaftar"><p class="kg-sub">Memuat…</p></div>
+      <p class="kg-cat">Daftar hadir diisi HRD di halaman <a href="rapat.html">Rapat</a> dan baru bisa dibayar setelah disetujui Pembina. Tekan "Tandai sudah ditransfer" setelah transfer ke orang itu.</p>
     </div>
     <div id="kgNt" class="kg-nt" hidden>
       <div id="kgNtKartu"></div>
@@ -96,7 +102,7 @@
 </form></dialog>
 <script src="js/switch-global.js?v=20261220c"></script>
 <script src="js/push.js?v=20261228f"></script>
-<script src="js/keuangan.js?v=20261227e"></script>
+<script src="js/keuangan.js?v=20261229a"></script>
 <script src="js/segarkan.js?v=20261222g" defer></script>
 </body>
 </html>

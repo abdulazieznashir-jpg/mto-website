@@ -414,6 +414,44 @@
     rpc('keu_gaji_atur', { p_email: t.getAttribute('data-gaji'), p_jumlah: n }).then(muatGj).catch(function (er) { pesan(er.message, true); });
   });
 
+  /* ---------- Bonus rapat (per orang) ---------- */
+  var RP = [];
+  function muatRp() {
+    return Promise.all([rpc('keu_rapat_daftar'), rpc('keu_rekening_daftar')]).then(function (x) { RP = x[0] || []; REK = x[1] || {}; gambarRp(); })
+      .catch(function (e) { $('kgRpDaftar').innerHTML = '<p class="kg-kosong">' + esc(e.message) + '</p>'; });
+  }
+  function gambarRp() {
+    var belum = 0, orang = 0, lunas = 0;
+    RP.forEach(function (r) {
+      if (r.status !== 'disetujui') return;
+      r.hadir.forEach(function (h) { if (h.dibayar_tgl) lunas += r.tarif; else { belum += r.tarif; orang++; } });
+    });
+    var l = $('kgLencanaRp'); l.hidden = !orang; l.textContent = String(orang);
+    $('kgRpRingkas').innerHTML = '<div class="belum"><small>Belum ditransfer (' + orang + ')</small><b>Rp' + rp(belum) + '</b></div><div class="ok"><small>Sudah ditransfer</small><b>Rp' + rp(lunas) + '</b></div>';
+    $('kgRpDaftar').innerHTML = RP.map(function (r) {
+      var judul = '<h2 class="kg-sub">Rapat ' + esc(tgl(r.tanggal)) + ' · Gelombang ' + esc(r.gelombang.slice(1)) + ' · ' + (r.kelompok === 'P' ? 'Akhwat' : 'Ikhwan') + '</h2>';
+      if (r.status !== 'disetujui') return judul + '<p class="kg-kosong">' + r.hadir.length + ' orang, Rp' + rp(r.tarif * r.hadir.length) + '. Menunggu persetujuan Pembina di halaman <a href="rapat.html">Rapat</a>.</p>';
+      var urut = r.hadir.slice().sort(function (a, b) { return !!a.dibayar_tgl - !!b.dibayar_tgl || a.nama.localeCompare(b.nama, 'id'); });
+      return judul + '<div class="kg-wrap"><table class="kg-tabel"><thead><tr><th>No</th><th>Nama pengajar</th><th class="k-n">Bonus (Rp)</th><th>Bank</th><th>No. rekening</th><th>Status penyaluran</th></tr></thead><tbody>' +
+        urut.map(function (h, i) {
+          var ok = !!h.dibayar_tgl;
+          return '<tr class="' + (ok ? 'lunas' : '') + '"><td class="k-no" data-label="No">' + (i + 1) + '</td><td class="k-nama" data-label="Nama">' + esc(h.nama) + '</td><td class="k-n k-total" data-label="Bonus">Rp' + rp(r.tarif) + '</td>' +
+            rekCell(h.email, h.nama) + '<td class="k-stat" data-label="Status penyaluran">' + (ok ? lencanaStat('lunas', 'Sudah ditransfer') + '<small class="kg-tgl">' + esc(tgl(h.dibayar_tgl)) + '</small>' : lencanaStat('belum', 'Belum ditransfer')) +
+            '<span class="kg-aksi-baris">' + tombolBayar('data-rapat="' + r.id + '" data-orang', h.email, ok) + '</span></td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }).join('') || '<p class="kg-sub">Belum ada rapat yang diisi.</p>';
+  }
+  $('kgRpDaftar').addEventListener('click', function (e) {
+    var c = e.target.closest('[data-orang]'); if (!c) return;
+    var id = Number(c.getAttribute('data-rapat')), email = c.getAttribute('data-orang'), r = RP.filter(function (x) { return x.id === id; })[0]; if (!r) return;
+    var h = r.hadir.filter(function (x) { return x.email === email; })[0]; if (!h) return;
+    var ok = c.getAttribute('data-ok') === '1';
+    if (!yakin(ok, h.nama, r.tarif, email)) return;
+    c.disabled = true;
+    rpc('keu_rapat_bayar', { p_id: id, p_email: email, p_tgl: ok ? null : hariIni() })
+      .then(function () { pesan(''); return muatRp(); }).catch(function (er) { pesan(er.message, true); return muatRp(); });
+  });
+
   /* ---------- Rekening ---------- */
   var rekEmail = '';
   document.addEventListener('click', function (e) {
@@ -428,7 +466,7 @@
   $('kgRekForm').addEventListener('submit', function (e) {
     e.preventDefault(); var f = e.target;
     rpc('rekening_atur', { p_email: rekEmail, p_bank: f.bank.value, p_no: f.no.value, p_nama: f.nama.value })
-      .then(function () { $('kgRek').close(); (document.querySelector('.kg-tabs [aria-selected="true"]').getAttribute('data-t') === 'mk' ? muatMk : muatGj)(); })
+      .then(function () { $('kgRek').close(); var tt = document.querySelector('.kg-tabs [aria-selected="true"]').getAttribute('data-t'); (tt === 'mk' ? muatMk : tt === 'rp' ? muatRp : muatGj)(); })
       .catch(function (er) { pesan(er.message, true); $('kgRek').close(); });
   });
 
@@ -460,9 +498,10 @@
   document.querySelector('.kg-tabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-t]'); if (!b) return;
     document.querySelectorAll('.kg-tabs button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
-    var tt = b.getAttribute('data-t'); $('kgMk').hidden = tt !== 'mk'; $('kgKr').hidden = tt !== 'kr'; $('kgGj').hidden = tt !== 'gj'; $('kgNt').hidden = tt !== 'nt';
+    var tt = b.getAttribute('data-t'); $('kgMk').hidden = tt !== 'mk'; $('kgKr').hidden = tt !== 'kr'; $('kgGj').hidden = tt !== 'gj'; $('kgRp').hidden = tt !== 'rp'; $('kgNt').hidden = tt !== 'nt';
     if (tt === 'kr') muatKr();
     if (tt === 'gj') muatGj();
+    if (tt === 'rp') muatRp();
     if (tt === 'nt') muatNt();
   });
   $('kgPeriode').addEventListener('change', function () { PER = JSON.parse(this.value); FMK = 'semua'; MK = []; $('kgRekap').innerHTML = ''; $('kgStatus').innerHTML = ''; $('kgKurang').innerHTML = ''; lencanaKr(); $('kgSaringMk').hidden = true; muatMk(); });
@@ -500,7 +539,7 @@
           return periodeAwal(p || []).then(function (x) {
             PER = x;
             if (x) $('kgPeriode').value = JSON.stringify(x);
-            pesan(''); $('kgPanel').hidden = false; muatMk(); muatKr();
+            pesan(''); $('kgPanel').hidden = false; muatMk(); muatKr(); muatRp();
             if (location.hash === '#koreksi') document.querySelector('.kg-tabs [data-t="kr"]').click();
           });
         });

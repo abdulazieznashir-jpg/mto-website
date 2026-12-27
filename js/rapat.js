@@ -63,12 +63,10 @@
       if (D.pembina) a.appendChild(tombol('utama', 'Setujui', function () {
         if (confirm('Setujui ' + r.hadir.length + ' orang, total ' + rp(total) + '? Sesudah disetujui, HRD tidak bisa mengubahnya.')) kirim('rapat_setujui', { p_id: r.id, p_ya: true, p_diubah: r.diubah_at }, 'Disetujui.', this);
       }));
-    } else if (D.pembina) {
-      if (r.dibayar_tgl) a.appendChild(tombol('', 'Batalkan tanda bayar', function () { kirim('rapat_bayar', { p_id: r.id, p_tgl: null }, 'Tanda bayar dibatalkan.', this); }));
-      else {
-        a.appendChild(tombol('', 'Batalkan persetujuan', function () { kirim('rapat_setujui', { p_id: r.id, p_ya: false }, 'Kembali menjadi draf.', this); }));
-        a.appendChild(tombol('utama', 'Sudah ditransfer', function () { if (confirm('Sudah mentransfer ' + rp(total) + '? Tanggal dicatat hari ini.')) kirim('rapat_bayar', { p_id: r.id, p_tgl: hariIni() }, 'Ditandai dibayar.', this); }));
-      }
+    } else {
+      if (D.pembina && !r.terbayar) a.appendChild(tombol('', 'Batalkan persetujuan', function () { kirim('rapat_setujui', { p_id: r.id, p_ya: false }, 'Kembali menjadi draf.', this); }));
+      k.appendChild(el('p', 'ket', r.terbayar + ' dari ' + r.hadir.length + ' sudah ditransfer.'));
+      if (D.pembina) { var t = el('a', '', 'Bayar di Keuangan ›'); t.href = 'keuangan.html'; a.appendChild(t); }
     }
     if (a.childNodes.length) k.appendChild(a);
     return k;
@@ -203,7 +201,7 @@
     if (TAB === 'rapat') {
       w.appendChild(tombol('utama penuh', '+ Isi rapat', function () { formRapat(null); }));
       if (D.pembina) {
-        var belum = D.rapat.filter(function (r) { return r.status === 'disetujui' && !r.dibayar_tgl; }).reduce(function (n, r) { return n + r.tarif * r.hadir.length; }, 0);
+        var belum = D.rapat.filter(function (r) { return r.status === 'disetujui'; }).reduce(function (n, r) { return n + r.tarif * (r.hadir.length - (r.terbayar || 0)); }, 0);
         if (belum) w.appendChild(el('p', 'kartu', 'Disetujui tetapi belum ditransfer: ' + rp(belum)));
       }
       D.rapat.forEach(function (r) { w.appendChild(kartuRapat(r)); });
