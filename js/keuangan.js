@@ -298,8 +298,9 @@
 
   /* ---------- Koreksi gaji ---------- */
   function angkaRp(s) { return parseInt(String(s).trim().replace(/[.,]\d{1,2}$/, '').replace(/\D/g, ''), 10); }
-  function lencanaKr() { var n = KR.filter(function (k) { return k.status === 'diajukan'; }).length + (PER && MK.length ? daftarKurang().length : 0), l = $('kgLencanaKr'); l.hidden = !n; l.textContent = String(n); }
+  function lencanaKr() { var n = KR.concat(KB).filter(function (k) { return k.status === 'diajukan'; }).length + (PER && MK.length ? daftarKurang().length : 0), l = $('kgLencanaKr'); l.hidden = !n; l.textContent = String(n); }
   function muatKr() {
+    muatKb();
     rpc('keu_koreksi_daftar').then(function (r) {
       KR = r || []; lencanaKr(); if (PER && MK.length) gambarMk();
       var paths = []; KR.forEach(function (k) { (k.bukti || []).forEach(function (b) { paths.push(b.path); }); });
@@ -317,6 +318,32 @@
         '</article>';
     }).join('') || '<p class="kg-sub">Belum ada koreksi yang diajukan.</p>';
   }
+  /* ---------- Pengembalian kelebihan dana dari pengajar ---------- */
+  var KB = [];
+  function muatKb() {
+    var wadah = $('kgKbDaftar'); if (!wadah) return;
+    rpc('keu_kembali_daftar').then(function (r) {
+      KB = r || []; lencanaKr();
+      return tautan(KB.map(function (x) { return x.path; })).then(function (u) {
+        wadah.innerHTML = KB.map(function (k) {
+          var buka = k.status === 'diajukan', lb = buka ? 'Cek mutasi' : (k.status === 'diterima' ? 'Diterima' : 'Belum cocok');
+          return '<article class="kg-kr ' + (buka ? 'diajukan' : esc(k.status)) + '"><header><div><b>' + esc(k.nama) + '</b><small>' + esc(k.periode + ' · ' + k.gelombang) + ' · ' + esc(waktuRelatif(k.dibuat_at)) + '</small></div><span class="kg-kr-tag">' + lb + '</span></header>' +
+            '<p class="kg-kr-nom">Dikembalikan Rp' + rp(k.jumlah) + '</p><p>' + esc(k.alasan) + '</p>' + (k.jawaban ? '<p class="kg-kr-jawab">Jawaban: ' + esc(k.jawaban) + '</p>' : '') +
+            '<div class="kg-thumbs"><figure>' + gambarBukti(u[k.path], k.path) + '</figure></div>' +
+            (buka ? '<div class="kg-kr-aksi"><button type="button" class="kg-pri" data-kb="' + k.id + '" data-s="diterima">Uang sudah masuk</button><button type="button" class="kg-sek" data-kb="' + k.id + '" data-s="ditolak">Belum cocok</button></div>' : '') + '</article>';
+        }).join('') || '<p class="kg-sub">Belum ada pengembalian.</p>';
+        $('kgKbBagian').hidden = false;
+      });
+    }).catch(function () { $('kgKbBagian').hidden = true; /* fitur belum dipasang di database */ });
+  }
+  $('kgKbDaftar').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-kb]'); if (!b) return;
+    var status = b.getAttribute('data-s'), alasan = null;
+    if (status === 'diterima' && !window.confirm('Sudah dicek di mutasi rekening bahwa uangnya benar masuk?')) return;
+    if (status === 'ditolak') { alasan = window.prompt('Apa yang belum cocok (akan dibaca pengajar):', ''); if (alasan === null) return; }
+    b.disabled = true;
+    rpc('keu_kembali_selesai', { p_id: Number(b.getAttribute('data-kb')), p_status: status, p_jawaban: alasan }).then(function () { pesan(''); muatKb(); }).catch(function (er) { b.disabled = false; pesan(er.message, true); });
+  });
   $('kgKrDaftar').addEventListener('click', function (e) {
     var h = e.target.closest('[data-hapus]'); if (h) { hapusBukti(h); return; }
     var b = e.target.closest('[data-kr-bayar]'), t = e.target.closest('[data-kr-tolak]'); if (!b && !t) return;

@@ -1,20 +1,24 @@
 /* Mode trial: saat Owner berpindah tampilan (switch account), semua tombol boleh ditekan tetapi
  * TIDAK ADA yang dikirim ke database. Hasil uji coba hanya disimpan di tab ini dan hilang setelah 5 menit.
  * Aturannya tertutup: hanya fungsi baca di daftar BACA yang diteruskan; fungsi lain (termasuk yang baru) disimulasikan.
+ * MODE LATIHAN (misi di js/tur.js) memakai penahan yang sama untuk SEMUA akun: berlaku di tab ini sampai ditekan "Akhiri".
  * Harus dimuat SEBELUM pustaka Supabase. */
 (function () {
   'use strict';
   var OWNER = 'abdulaziez.nashir@gmail.com';
   var UMUR = 5 * 60 * 1000;
   var SB = 'bvltmjurkgnzmwtgdaic.supabase.co';
-  var BACA = ('absen_status_saya absensi_bulan admin_daftar_belum_guru admin_daftar_guru_murid admin_daftar_isu admin_daftar_jadwal admin_daftar_lunas admin_daftar_menunggu_masuk_grup admin_daftar_murid_baru admin_daftar_notifikasi admin_daftar_pengajar admin_daftar_pertemuan admin_daftar_peserta_grup admin_daftar_sampah_after_sales admin_daftar_ulang_terbuka admin_detail_after_sales admin_detail_guru admin_jadwal_gelombang admin_kapasitas_halaqoh admin_log_jadwal admin_mukafaah admin_murid_periode admin_peserta_daftar_ulang admin_ringkasan admin_riwayat_bayar admin_riwayat_pendaftaran admin_statistik_daftar_ulang admin_tahap_peserta akses_saya bimbel_riwayat daftar_deal_maker daftar_ganti_admin daftar_keluar_admin data_diri_saya dm_beranda dm_bukti_path dm_daftar_aktivitas dm_daftar_lead dm_daftar_sampah dm_detail_pendaftaran dm_kelengkapan_sheet dm_omset_rincian dm_transkrip gelombang_admin grup_besar_saya guru_gaji_tambahan guru_jadwal_mingguan guru_kelas_detail guru_klaim_daftar guru_mukafaah guru_nama_daftar guru_waktu_murid hrd_daftar_lamaran jadwal_murid_saya jadwal_saya keu_bukti_daftar keu_gaji_daftar keu_koreksi_daftar keu_notifikasi_saya keu_periode_daftar keu_rekening_daftar keu_saya ks_owner_daftar ks_saya murid_saya notifikasi_guru_lihat notifikasi_saya owner_admin_online owner_beranda owner_budget_iklan owner_daftar_rotasi owner_du_ragu_butir owner_kewajiban owner_omset_rincian_hal owner_periode pendaftaran_admin pendaftaran_saya pendaftaran_saya_lengkap pengajuan_daftar pengajuan_saya permintaan_saya pertemuan_saya profil_pengajar_saya profil_peserta_saya progres_juz_saya push_kunci_publik rekap_sesi_bulan rekap_tim ringkasan_mahkota sinkron_status staf_daftar staf_online_riwayat statistik_lamaran tim_anggota tim_undang_cek ustadz_cocok ustadz_terdekat owner_lihat_sebagai sesi_hari_ini rekap_sesi guru_kelas_saya absen_status_saya absensi_bulan admin_daftar_usulan_transkrip admin_ringkasan_lengkap status_pendaftaran status_pendaftaran_token').split(' ');
+  var BACA = ('keu_kembali_daftar tugas_saya absen_status_saya absensi_bulan admin_daftar_belum_guru admin_daftar_guru_murid admin_daftar_isu admin_daftar_jadwal admin_daftar_lunas admin_daftar_menunggu_masuk_grup admin_daftar_murid_baru admin_daftar_notifikasi admin_daftar_pengajar admin_daftar_pertemuan admin_daftar_peserta_grup admin_daftar_sampah_after_sales admin_daftar_ulang_terbuka admin_detail_after_sales admin_detail_guru admin_jadwal_gelombang admin_kapasitas_halaqoh admin_log_jadwal admin_mukafaah admin_murid_periode admin_peserta_daftar_ulang admin_ringkasan admin_riwayat_bayar admin_riwayat_pendaftaran admin_statistik_daftar_ulang admin_tahap_peserta akses_saya bimbel_riwayat daftar_deal_maker daftar_ganti_admin daftar_keluar_admin data_diri_saya dm_beranda dm_bukti_path dm_daftar_aktivitas dm_daftar_lead dm_daftar_sampah dm_detail_pendaftaran dm_kelengkapan_sheet dm_omset_rincian dm_transkrip gelombang_admin grup_besar_saya guru_gaji_tambahan guru_jadwal_mingguan guru_kelas_detail guru_klaim_daftar guru_mukafaah guru_nama_daftar guru_waktu_murid hrd_daftar_lamaran jadwal_murid_saya jadwal_saya keu_bukti_daftar keu_gaji_daftar keu_koreksi_daftar keu_notifikasi_saya keu_periode_daftar keu_rekening_daftar keu_saya ks_owner_daftar ks_saya murid_saya notifikasi_guru_lihat notifikasi_saya owner_admin_online owner_beranda owner_budget_iklan owner_daftar_rotasi owner_du_ragu_butir owner_kewajiban owner_omset_rincian_hal owner_periode pendaftaran_admin pendaftaran_saya pendaftaran_saya_lengkap pengajuan_daftar pengajuan_saya permintaan_saya pertemuan_saya profil_pengajar_saya profil_peserta_saya progres_juz_saya push_kunci_publik rekap_sesi_bulan rekap_tim ringkasan_mahkota sinkron_status staf_daftar staf_online_riwayat statistik_lamaran tim_anggota tim_undang_cek ustadz_cocok ustadz_terdekat owner_lihat_sebagai sesi_hari_ini rekap_sesi guru_kelas_saya absen_status_saya absensi_bulan admin_daftar_usulan_transkrip admin_ringkasan_lengkap status_pendaftaran status_pendaftaran_token').split(' ');
   var asli = window.fetch.bind(window);
   var cache = {}; /* jawaban baca terakhir per tampilan, dasar simulasi */
 
   function baca(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function tulis(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* abaikan */ } }
   /* Kunci tampilan yang sedang dibuka; '' = tampilan Owner sendiri. */
+  function latihan() { return baca('mto_latihan') === '1'; }
+  function umur() { return latihan() ? 24 * 60 * 60 * 1000 : UMUR; } /* latihan tidak kedaluwarsa diam-diam */
   function tampilan() {
+    if (latihan()) return 'latihan';
     var t = baca('mto_tampilan');
     if (!t || t === 'owner') return '';
     if (document.body && document.body.getAttribute('data-tampilan') === 'owner') return '';
@@ -29,13 +33,13 @@
   function emailSesi() {
     try { var s = JSON.parse(localStorage.getItem('sb-' + SB.split('.')[0] + '-auth-token')); return String((s && s.user && s.user.email) || '').toLowerCase(); } catch (e) { return ''; }
   }
-  function aktifUntuk(email) { var v = tampilan(); return email === OWNER && !!v && baca('mto_trial_mati') !== v; }
+  function aktifUntuk(email) { if (latihan()) return true; var v = tampilan(); return email === OWNER && !!v && baca('mto_trial_mati') !== v; }
 
   /* ---------- Catatan uji coba (kedaluwarsa 5 menit) ---------- */
   function catatan() {
     var a = [];
     try { a = JSON.parse(baca('mto_trial_data')) || []; } catch (e) { a = []; }
-    return a.filter(function (x) { return Date.now() - x.w < UMUR; });
+    return a.filter(function (x) { return Date.now() - x.w < umur(); });
   }
   function simpanCatatan(a) { tulis('mto_trial_data', a.length ? JSON.stringify(a) : null); }
   function tambah(fn, args) {
@@ -149,13 +153,17 @@
           }, function () { return r; });
         });
       }
-      if (/^(staf_denyut|staf_keluar)$/.test(fn)) return Promise.resolve(jawab(null)); /* tanda online: diam saja */
+      if (/^(staf_denyut|staf_keluar)$/.test(fn)) return latihan() ? asli(input, init) : Promise.resolve(jawab(null)); /* tanda online: saat latihan tetap dikirim */
       var x = tambah(fn, args);
       beriTahu();
+      setTimeout(function () { window.dispatchEvent(new CustomEvent('mto:aksi')); }, 0);
       return Promise.resolve(jawab(jawabanAksi(fn, x)));
     }
     if (metode === 'GET' || metode === 'HEAD' || metode === 'OPTIONS') return asli(input, init);
-    if (/^\/auth\/v1\/(token|logout)$/.test(p)) return asli(input, init);
+    if (p === '/auth/v1/logout') { tulis('mto_latihan', null); tulis('mto_trial_data', null); return asli(input, init); } /* keluar akun = latihan berakhir */
+    if (p === '/auth/v1/token') return asli(input, init);
+    /* Data akun (sandi, nama, foto): ditolak terang-terangan; jawaban tiruan akan merusak sesi masuk. */
+    if (/^\/auth\/v1\//.test(p)) { beriTahu(); return Promise.resolve(jawab({ code: 400, msg: 'Mode latihan/trial: data akun tidak diubah.', message: 'Mode latihan/trial: data akun tidak diubah.' }, 400)); }
     if (/^\/storage\/v1\/object\/(sign|list)\//.test(p)) return asli(input, init);
     beriTahu();
     var tunggal = /vnd\.pgrst\.object/.test(kepala.get('accept') || '');
@@ -176,7 +184,7 @@
     };
   }
   /* Halaman yang dipulihkan tombol Back memuat ulang, supaya status trial sesuai tampilan sekarang. */
-  window.addEventListener('pageshow', function (e) { if (e.persisted && emailSesi() === OWNER) location.reload(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted && (latihan() || emailSesi() === OWNER)) location.reload(); });
 
   /* ---------- Spanduk ---------- */
   var bar, teks, tombolHapus, tombolMati, pesanSampai = 0;
@@ -189,8 +197,12 @@
     bar = el('div'); bar.id = 'mtoTrial'; bar.setAttribute('role', 'status'); bar.hidden = true;
     teks = el('span'); tombolHapus = el('button', 'Hapus'); tombolMati = el('button');
     tombolHapus.type = tombolMati.type = 'button';
-    tombolHapus.addEventListener('click', function () { simpanCatatan([]); location.reload(); });
+    tombolHapus.addEventListener('click', function () {
+      if (latihan()) { window.dispatchEvent(new CustomEvent('mto:misi')); return; }
+      simpanCatatan([]); location.reload();
+    });
     tombolMati.addEventListener('click', function () {
+      if (latihan()) { akhiriLatihan(); return; }
       if (baca('mto_trial_mati') === tampilan()) tulis('mto_trial_mati', null);
       else if (window.confirm('Matikan mode trial di tampilan ini? Tombol yang bisa dipakai akan mengubah DATA ASLI.')) { tulis('mto_trial_mati', tampilan()); simpanCatatan([]); }
       else return;
@@ -199,10 +211,19 @@
     bar.appendChild(teks); bar.appendChild(tombolHapus); bar.appendChild(tombolMati);
     document.body.appendChild(bar);
   }
+  function mulaiLatihan() { simpanCatatan([]); tulis('mto_latihan', '1'); if (latihan()) location.reload(); }
+  function akhiriLatihan() { simpanCatatan([]); tulis('mto_latihan', null); location.reload(); }
   var jumlahLalu = null, tampilanLalu = null;
   function gambar() {
     pasang();
     if (!bar) return;
+    if (latihan()) {
+      bar.hidden = false;
+      document.body.classList.add('mto-trial');
+      teks.textContent = Date.now() < pesanSampai ? 'Latihan: tidak dikirim ke database.' : 'MODE LATIHAN: tidak disimpan.';
+      tombolHapus.hidden = false; tombolHapus.textContent = 'Misi'; tombolMati.textContent = 'Akhiri';
+      return;
+    }
     var v = tampilan(), owner = emailSesi() === OWNER;
     var a = catatan();
     /* Pindah tampilan di halaman yang sama: muat ulang supaya hasil uji coba tidak tertinggal di layar. */
@@ -225,6 +246,12 @@
     tombolHapus.hidden = !a.length;
     tombolMati.textContent = on ? 'Data asli' : 'Nyalakan trial';
   }
-  window.MTO_TRIAL = { aktif: function () { return aktifUntuk(emailSesi()); } };
+  window.MTO_TRIAL = {
+    aktif: function () { return aktifUntuk(emailSesi()); },
+    latihan: latihan, mulai: mulaiLatihan, akhiri: akhiriLatihan,
+    daftar: function () { return latihan() ? catatan().filter(function (x) { return x.v === 'latihan'; }) : []; },
+    /* Hapus satu hasil latihan (w = waktunya) atau semua; halaman dimuat ulang supaya layar ikut kembali. */
+    hapus: function (w) { if (!latihan()) return; simpanCatatan(w ? catatan().filter(function (x) { return x.w !== w; }) : []); location.reload(); }
+  };
   setInterval(gambar, 1000);
 })();
