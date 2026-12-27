@@ -61,6 +61,7 @@
           if (x.f === 'jeda_selesai' && d.absen.jeda) d.absen.jeda.aktif = null;
         }
       }
+      if (fn === 'guru_jadwal_mingguan' && d.sesi && d.kosong) tempelJadwal(d, x);
       if (fn === 'sesi_hari_ini' && d.sesi) d.sesi.forEach(function (s) {
         if (x.f === 'sesi_masuk' && s.no === a.p_no) { s.masuk_at = t; s.keluar_at = null; }
         if (x.f === 'sesi_keluar' && s.no === a.p_no) s.keluar_at = t;
@@ -78,6 +79,20 @@
       }
     });
     return d;
+  }
+  /* Jadwal guru: jam kosong dan perubahan jam murid yang diuji coba ikut tampil. */
+  function tempelJadwal(d, x) {
+    var a = x.a;
+    if (x.f === 'guru_set_jam_kosong') {
+      d.kosong = d.kosong.filter(function (k) { return Number(k.hari) !== a.p_hari; })
+        .concat((a.p_rentang || []).map(function (r) { return { hari: a.p_hari, mulai: r.mulai, selesai: r.selesai }; }));
+    }
+    if (x.f === 'guru_koreksi_sesi') d.sesi.forEach(function (s) {
+      if (s.peserta_email === a.p_peserta && (a.p_hari == null || Number(s.hari) === a.p_hari)) s.jam = a.p_jam;
+    });
+    if (x.f === 'guru_ubah_waktu') d.sesi.forEach(function (s) {
+      if (s.peserta_email === a.p_peserta && Number(s.hari) === a.p_hari_lama) { s.hari = a.p_hari_baru; s.jam = a.p_jam; }
+    });
   }
   function hasilTugas(x) {
     var s = x.a.p_status, t = iso(x.w);
@@ -117,7 +132,7 @@
       var fn = rpc[1], efektif = fn === 'owner_lihat_sebagai' ? args.p_fungsi : fn;
       if (BACA.indexOf(fn) !== -1 && BACA.indexOf(efektif) !== -1) {
         return asli(input, init).then(function (r) {
-          if (!r.ok || !/^(absen_status_saya|sesi_hari_ini|pengajuan_saya|tugas_saya|ks_saya|ks_owner_daftar)$/.test(efektif)) return r;
+          if (!r.ok || !/^(absen_status_saya|sesi_hari_ini|pengajuan_saya|tugas_saya|ks_saya|ks_owner_daftar|guru_jadwal_mingguan)$/.test(efektif)) return r;
           return r.clone().json().then(function (d) {
             (cache[tampilan()] = cache[tampilan()] || {})[efektif] = d;
             return jawab(tempel(efektif, d), r.status);
@@ -159,10 +174,10 @@
   function el(tag, isi) { var e = document.createElement(tag); if (isi) e.textContent = isi; return e; }
   function pasang() {
     if (bar || !document.body) return;
-    var css = el('style', '#mtoTrial{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:2147483000;max-width:520px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-radius:16px;background:#1D1D1F;color:#fff;font:600 13px/1.35 -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3)}#mtoTrial[hidden]{display:none}body.mto-trial .ts-lihat-banner,body.mto-trial .hp-lihat,body.mto-trial .lg-banner small{display:none}#mtoTrial span{flex:1 1 200px}#mtoTrial button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #6E6E73;background:transparent;color:#fff;font:inherit;cursor:pointer}');
+    var css = el('style', '#mtoTrial{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:2147483000;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:14px;background:#1D1D1F;color:#fff;font:600 12px/1.3 -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3)}#mtoTrial[hidden]{display:none}body.mto-trial .ts-lihat-banner,body.mto-trial .hp-lihat,body.mto-trial .lg-banner small{display:none}#mtoTrial span{flex:1;min-width:0}#mtoTrial button{min-height:40px;flex:none;padding:0 10px;border-radius:999px;border:1px solid #6E6E73;background:transparent;color:#fff;font:inherit;cursor:pointer}');
     document.head.appendChild(css);
     bar = el('div'); bar.id = 'mtoTrial'; bar.setAttribute('role', 'status'); bar.hidden = true;
-    teks = el('span'); tombolHapus = el('button', 'Hapus uji coba'); tombolMati = el('button');
+    teks = el('span'); tombolHapus = el('button', 'Hapus'); tombolMati = el('button');
     tombolHapus.type = tombolMati.type = 'button';
     tombolHapus.addEventListener('click', function () { simpanCatatan([]); location.reload(); });
     tombolMati.addEventListener('click', function () {
@@ -196,9 +211,9 @@
     var on = aktifUntuk(OWNER), sisa = a.length ? Math.ceil((a[0].w + UMUR - Date.now()) / 1000) : 0;
     teks.textContent = !on ? 'Mode trial MATI. Ini data asli.'
       : (Date.now() < pesanSampai ? 'Uji coba: tidak dikirim ke database.'
-        : 'Mode trial: tidak ada yang disimpan.' + (a.length ? ' ' + a.length + ' uji coba, mulai hilang dalam ' + Math.floor(sisa / 60) + ':' + ('0' + sisa % 60).slice(-2) : ''));
+        : 'Mode trial: tidak disimpan.' + (a.length ? ' Hilang dalam ' + Math.floor(sisa / 60) + ':' + ('0' + sisa % 60).slice(-2) : ''));
     tombolHapus.hidden = !a.length;
-    tombolMati.textContent = on ? 'Pakai data asli' : 'Nyalakan trial';
+    tombolMati.textContent = on ? 'Data asli' : 'Nyalakan trial';
   }
   window.MTO_TRIAL = { aktif: function () { return aktifUntuk(emailSesi()); } };
   setInterval(gambar, 1000);

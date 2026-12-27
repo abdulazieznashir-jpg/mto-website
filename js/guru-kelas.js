@@ -43,7 +43,8 @@
   function toast(msg, buruk) {
     var t = el('div', 'gk-toast' + (buruk ? ' buruk' : ''), esc(msg));
     t.setAttribute('role', 'status');
-    document.body.appendChild(t);
+    /* Ditunda sebentar: pemanggil sering menutup panel tepat setelah toast(). */
+    setTimeout(function () { (document.querySelector('dialog.gk-panel[open]') || document.body).appendChild(t); }, 0);
     setTimeout(function () { t.classList.add('pergi'); }, 2600);
     setTimeout(function () { t.remove(); }, 3100);
   }
@@ -579,6 +580,12 @@
     });
     return hasil;
   }
+  /* Database menulis akhir rentang tengah malam sebagai 00:00; di layar dan saat simpan harus 24:00. */
+  function kosongHari(d, hari) {
+    return d.kosong.filter(function (x) { return Number(x.hari) === hari; }).map(function (x) {
+      return { mulai: x.mulai, selesai: x.selesai === '00:00' ? '24:00' : x.selesai };
+    });
+  }
   function hariIniNomor() { return (new Date().getDay() + 6) % 7 + 1; }
   function muatJadwal(tempat) {
     tempat.innerHTML = '<p class="mr-kosong">Memuat jadwal…</p>';
@@ -594,16 +601,16 @@
     var ring = el('section', 'gk-kap');
     ring.innerHTML = '<div class="gk-kap-atas"><b>Kapasitas mengajar</b><span class="gk-kap-tag ' + status[1] + '">' + status[0] + '</span></div>' +
       '<div class="mr-bar"><span style="width:' + pct + '%"></span></div>' +
-      '<p class="gk-ket">Terisi ' + isi + ' dari ' + kap + ' menit per hari kerja (' + pct + '%). Sisa ' + Math.max(0, kap - isi) + ' menit. ' +
-      Object.keys(murid).length + ' murid terjadwal, ' + d.sesi.length + ' sesi per minggu.</p>' +
-      '<p class="gk-ket">Hijau = jam kosong yang bisa diisi murid baru oleh After Sales. Koreksi di sini langsung tampil di After Sales.</p>';
+      '<p class="gk-ket">' + Object.keys(murid).length + ' murid terjadwal. Terisi ' + isi + ' dari ' + kap + ' menit per hari kerja.</p>';
     tempat.appendChild(ring);
 
     var tab = el('div', 'gk-hari-tab'); tab.setAttribute('role', 'tablist');
     for (var h = 1; h <= 7; h++) {
       (function (hh) {
         var n = d.sesi.filter(function (x) { return Number(x.hari) === hh; }).length;
-        var b = el('button', '', esc(HARI_NAMA[hh].slice(0, 3)) + '<small>' + (n || '–') + '</small>');
+        var ada = kosongHari(d, hh).length > 0;
+        var b = el('button', ada ? 'ada' : '', esc(HARI_NAMA[hh].slice(0, 3)) + '<small>' + (n || '–') + '</small>');
+        b.setAttribute('aria-label', HARI_NAMA[hh] + ', ' + n + ' sesi' + (ada ? ', ada jam kosong' : ''));
         b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(hh === HARI_PILIH));
         if (hh === hariIniNomor()) b.classList.add('ini');
         b.addEventListener('click', function () { HARI_PILIH = hh; gambarJadwal(tempat); });
@@ -617,11 +624,11 @@
       var a = mnt(x.jam), m = Number(x.menit) || 10;
       return { mulai: a, selesai: a + m, menit: m, nama: x.nama, kelas: x.kelas, email: x.peserta_email, jam: x.jam };
     });
-    var kh = d.kosong.filter(function (x) { return Number(x.hari) === hr; });
+    var kh = kosongHari(d, hr);
     var kolom = el('section', 'gk-hari');
     var kepala = el('div', 'gk-hari-kepala', '<b>' + esc(HARI_NAMA[hr]) + (hr === hariIniNomor() ? ' · hari ini' : '') + '</b><span>' + (sh.length ? sh.length + ' sesi' : 'belum ada sesi') + '</span>');
     var atur = el('button', 'gk-tbl gk-tulis', 'Atur jam kosong'); atur.type = 'button';
-    atur.addEventListener('click', function () { editorKosong(kolom, atur, hr, kh, tempat); });
+    atur.addEventListener('click', function () { editorKosong(hr, tempat); });
     kepala.appendChild(atur);
     kolom.appendChild(kepala);
     var baris = sh.map(function (x) { return { jenis: 'sesi', mulai: x.mulai, selesai: x.selesai, o: x }; });
@@ -646,6 +653,7 @@
       }
       kolom.appendChild(r);
     });
+    kolom.appendChild(el('p', 'gk-ket', 'Garis hijau = jam kosong, bisa diisi murid baru oleh tim After Sales.'));
     tempat.appendChild(kolom);
 
     if ((d.menunggu || []).length) {
@@ -666,44 +674,106 @@
     }
   }
 
-  function editorKosong(kolom, tombol, hari, rentangAda, tempat) {
-    var lama = kolom.querySelector('.gk-editor');
-    if (lama) { lama.remove(); tombol.hidden = false; return; }
-    tombol.hidden = true;
-    var f = el('form', 'gk-editor');
-    var daftar = el('div', 'gk-rentang');
+  var CEPAT = [['Subuh', '05:00', '06:00'], ['Pagi', '08:00', '10:00'], ['Siang', '13:00', '15:00'], ['Sore', '16:00', '18:00'], ['Malam', '19:00', '21:00']];
+  function hm(m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+  /* Pilihan jam per 30 menit (04.00–24.00); jam tersimpan yang tidak pas 30 menit tetap ikut tampil. */
+  function opsiJam(nilai, dari, sampai) {
+    var daftar = [];
+    for (var m = dari; m <= sampai; m += 30) daftar.push(m);
+    if (nilai && daftar.indexOf(mnt(nilai)) < 0) { daftar.push(mnt(nilai)); daftar.sort(function (a, b) { return a - b; }); }
+    return daftar.map(function (m) { var v = hm(m); return '<option value="' + v + '"' + (v === nilai ? ' selected' : '') + '>' + jamStr(m) + '</option>'; }).join('');
+  }
+  /* Rentang yang bertumpuk atau menempel digabung, sama seperti cara database membacanya kembali. */
+  function gabungRentang(arr) {
+    var hasil = [];
+    arr.map(function (r) { return [mnt(r.mulai), mnt(r.selesai)]; }).sort(function (a, b) { return a[0] - b[0]; }).forEach(function (r) {
+      var t = hasil[hasil.length - 1];
+      if (t && r[0] <= t[1]) t[1] = Math.max(t[1], r[1]); else hasil.push(r);
+    });
+    return hasil.map(function (r) { return { mulai: hm(r[0]), selesai: hm(r[1]) }; });
+  }
+
+  function editorKosong(hari, tempat) {
+    var dlg = el('dialog', 'gk-panel');
+    dlg.setAttribute('aria-label', 'Atur jam kosong hari ' + HARI_NAMA[hari]);
+    var sesi = JD.sesi.filter(function (x) { return Number(x.hari) === hari; });
+    dlg.innerHTML = '<form class="gk-panel-isi gk-jam" novalidate><div class="gk-panel-kepala"><div class="gk-nama"><b>Jam kosong ' + esc(HARI_NAMA[hari]) + '</b><span>Jam Anda siap menerima murid (WIB)</span></div>' +
+      '<button type="button" class="gk-tutup" aria-label="Tutup">×</button></div>' +
+      (sesi.length ? '<p class="gk-terpakai">Sudah dipakai murid: ' + sesi.map(function (x) { return '<b>' + esc(jamStr(mnt(x.jam)) + '–' + jamStr(mnt(x.jam) + (Number(x.menit) || 10))) + '</b> ' + esc(namaRapi(x.nama)); }).join(', ') + '</p>' : '') +
+      '<p class="gk-judul-kecil">Tambah cepat</p><div class="gk-cepat">' + CEPAT.map(function (c, i) { return '<button type="button" data-cepat="' + i + '"><b>+ ' + c[0] + '</b><small>' + c[1].replace(':', '.') + '–' + c[2].replace(':', '.') + '</small></button>'; }).join('') + '</div>' +
+      '<p class="gk-judul-kecil">Jam kosong di hari ini</p><div class="gk-rentang"></div>' +
+      '<button type="button" class="gk-tbl" data-tambah>+ Tambah jam lain</button>' +
+      '<p class="gk-judul-kecil">Pakai jam ini juga untuk (opsional)</p><div class="gk-salin-hari">' +
+      [1, 2, 3, 4, 5, 6, 7].filter(function (h) { return h !== hari; }).map(function (h) { return '<button type="button" aria-pressed="false" data-hari="' + h + '">' + HARI_NAMA[h].slice(0, 3) + '</button>'; }).join('') +
+      '</div><p class="gk-ket gk-ganti" hidden>Jam kosong di hari yang dipilih akan diganti dengan daftar di atas.</p>' +
+      '<div class="gk-kaki"><p class="gk-salah" role="alert" hidden></p><p class="gk-jam-ringkas" aria-live="polite"></p><button type="submit" class="mr-btn gk-utama">Simpan</button></div></form>';
+    var f = dlg.querySelector('form'), daftar = f.querySelector('.gk-rentang'), salah = f.querySelector('.gk-salah'), ringkas = f.querySelector('.gk-jam-ringkas'), kirim = f.querySelector('[type="submit"]');
+
+    function isiBaris() { return [].map.call(daftar.querySelectorAll('.gk-rentang-baris'), function (r) { var v = r.querySelectorAll('select'); return { mulai: v[0].value, selesai: v[1].value }; }); }
+    function galat(t) { salah.textContent = t || ''; salah.hidden = !t; }
+    function hitung() {
+      var v = isiBaris(), baik = v.filter(function (r) { return mnt(r.selesai) > mnt(r.mulai); });
+      galat(baik.length < v.length ? 'Jam selesai harus lebih besar dari jam mulai.' : '');
+      var g = gabungRentang(baik);
+      ringkas.textContent = !v.length ? 'Tanpa jam kosong: tidak menerima murid baru di hari ini.'
+        : HARI_NAMA[hari] + ': ' + g.map(function (r) { return jamStr(mnt(r.mulai)) + '–' + jamStr(mnt(r.selesai)); }).join(', ');
+    }
     function baris(a, b) {
       var r = el('div', 'gk-rentang-baris');
-      r.innerHTML = '<input type="time" step="60" required aria-label="Jam mulai" value="' + esc(a || '') + '"><span>–</span><input type="time" step="60" required aria-label="Jam selesai" value="' + esc(b || '') + '">' +
-        '<button type="button" class="gk-x" aria-label="Hapus rentang">×</button>';
-      r.querySelector('.gk-x').addEventListener('click', function () { r.remove(); });
+      r.innerHTML = '<label>Mulai<select>' + opsiJam(a, 240, 1410) + '</select></label><label>Selesai<select>' + opsiJam(b, 270, 1410) + '</select></label>' +
+        '<button type="button" class="gk-x" aria-label="Hapus jam ini">×</button>';
+      var v = r.querySelectorAll('select');
+      v[0].addEventListener('change', function () {
+        if (mnt(v[1].value) <= mnt(v[0].value)) v[1].value = hm(Math.min(1410, (Math.floor(mnt(v[0].value) / 30) + 2) * 30));
+        hitung();
+      });
+      v[1].addEventListener('change', hitung);
+      r.querySelector('.gk-x').addEventListener('click', function () { r.remove(); hitung(); });
       daftar.appendChild(r);
     }
-    rentangAda.forEach(function (r) { baris(r.mulai, r.selesai); });
-    f.appendChild(daftar);
-    var tambah = el('button', 'gk-tbl', '+ Tambah jam'); tambah.type = 'button';
-    tambah.addEventListener('click', function () { baris('', ''); });
-    f.appendChild(tambah);
-    var weekday = hari <= 5;
-    var lab = el('label', 'gk-salin', '<input type="checkbox"> ' + (weekday ? 'Samakan untuk Senin–Jumat' : 'Samakan untuk Sabtu dan Minggu'));
-    f.appendChild(lab);
-    f.appendChild(el('p', 'gk-ket', 'Kosongkan semua rentang untuk menandai hari ini tidak bisa mengajar. Jam yang sudah dipakai murid tidak bisa dihapus dari sini; koreksi jam murid dulu.'));
-    var aksi = el('div', 'gk-aksi', '<button type="submit" class="mr-btn">Simpan</button><button type="button" class="gk-tbl" data-batal>Batal</button>');
-    f.appendChild(aksi);
-    aksi.querySelector('[data-batal]').addEventListener('click', function () { f.remove(); tombol.hidden = false; });
+
+    kosongHari(JD, hari).forEach(function (r) { baris(r.mulai, r.selesai); });
+    f.querySelector('[data-tambah]').addEventListener('click', function () {
+      var v = isiBaris(), mulai = v.length ? Math.ceil(Math.max.apply(null, v.map(function (r) { return mnt(r.selesai); })) / 30) * 30 : 1140;
+      if (mulai >= 1410) { galat('Tidak ada jam lagi setelah jam terakhir. Ubah jam yang sudah ada.'); return; }
+      baris(hm(mulai), hm(Math.min(1410, mulai + 60))); hitung();
+    });
+    f.querySelectorAll('[data-cepat]').forEach(function (t) {
+      t.addEventListener('click', function () { var c = CEPAT[+t.dataset.cepat]; baris(c[1], c[2]); hitung(); daftar.lastChild.scrollIntoView({ block: 'nearest' }); });
+    });
+    f.querySelectorAll('[data-hari]').forEach(function (t) {
+      t.addEventListener('click', function () {
+        t.setAttribute('aria-pressed', String(t.getAttribute('aria-pressed') !== 'true'));
+        f.querySelector('.gk-ganti').hidden = !f.querySelector('[data-hari][aria-pressed="true"]');
+      });
+    });
+
+    function tutup() { dlg.close(); dlg.remove(); }
+    f.querySelector('.gk-tutup').addEventListener('click', tutup);
+    dlg.addEventListener('close', function () { if (dlg.parentNode) dlg.remove(); });
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var rentang = [].slice.call(daftar.querySelectorAll('.gk-rentang-baris')).map(function (r) { var v = r.querySelectorAll('input'); return { mulai: v[0].value, selesai: v[1].value }; });
-      for (var i = 0; i < rentang.length; i++) if (mnt(rentang[i].selesai) - mnt(rentang[i].mulai) < 10) { toast('Jam selesai harus setelah jam mulai (minimal 10 menit).', true); return; }
-      var target = lab.querySelector('input').checked ? (weekday ? [1, 2, 3, 4, 5] : [6, 7]) : [hari];
-      var b = aksi.querySelector('[type="submit"]'); b.disabled = true;
-      var rantai = Promise.resolve();
-      target.forEach(function (h) { rantai = rantai.then(function () { return rpc('guru_set_jam_kosong', arg({ p_hari: h, p_rentang: rentang })); }); });
-      rantai.then(function () { toast('Jam kosong tersimpan.'); muatJadwal(tempat); })
-        .catch(function (er) { b.disabled = false; toast(er.message, true); });
+      var v = isiBaris();
+      if (v.some(function (r) { return mnt(r.selesai) <= mnt(r.mulai); })) { galat('Jam selesai harus lebih besar dari jam mulai.'); return; }
+      var rentang = gabungRentang(v);
+      var target = [hari].concat([].map.call(f.querySelectorAll('[data-hari][aria-pressed="true"]'), function (t) { return +t.dataset.hari; }));
+      kirim.disabled = true; kirim.textContent = 'Menyimpan…'; galat('');
+      var sudah = [], proses = 0, rantai = Promise.resolve();
+      target.forEach(function (h) { rantai = rantai.then(function () { proses = h; return rpc('guru_set_jam_kosong', arg({ p_hari: h, p_rentang: rentang })).then(function () { sudah.push(HARI_NAMA[h]); }); }); });
+      rantai.then(function () {
+        var trial = window.MTO_TRIAL && window.MTO_TRIAL.aktif();
+        tutup(); muatJadwal(tempat);
+        toast(trial ? 'Uji coba: tampil sementara, TIDAK tersimpan.' : 'Jam kosong tersimpan.');
+      }).catch(function (er) {
+        kirim.disabled = false; kirim.textContent = 'Simpan';
+        var pesan = 'Gagal menyimpan ' + HARI_NAMA[proses] + ': ' + er.message + (sudah.length ? ' (Sudah tersimpan: ' + sudah.join(', ') + '.)' : '');
+        if (dlg.isConnected) galat(pesan); else toast(pesan, true);
+        if (sudah.length) muatJadwal(tempat);
+      });
     });
-    kolom.insertBefore(f, tombol.parentNode.nextSibling);
-    var pertama = daftar.querySelector('input'); if (pertama) pertama.focus();
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    hitung();
   }
 
   function bukaKoreksi(o, hari, tempat) {

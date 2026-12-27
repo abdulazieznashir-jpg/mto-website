@@ -168,11 +168,11 @@ html { -webkit-text-size-adjust: 100%; -moz-text-size-adjust: 100%; text-size-ad
 .gk-meet label, .gk-form-sesi label, .gk-form-edit label, .gk-tgl-absen { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--gk-ink2); font-weight: 500; }
 .gk-meet input, .gk-form-sesi input[type="text"], .gk-form-sesi input[type="date"], .gk-form-sesi input[type="number"], .gk-form-sesi input[type="time"],
 .gk-form-sesi select, .gk-form-sesi textarea, .gk-form-edit input, .gk-form-edit select, .gk-form-edit textarea, .gk-tgl-absen input, .gk-absen-isi input,
-.gk-impor textarea, .gk-impor select, .gk-rentang-baris input, .gk-waktu-baris select, .gk-waktu-baris input {
+.gk-impor textarea, .gk-impor select, .gk-rentang-baris select, .gk-waktu-baris select, .gk-waktu-baris input {
   min-height: 44px; border: 0; border-radius: 12px; padding: 10px 12px; font-size: 16px; color: var(--gk-ink); background: var(--gk-fill); box-sizing: border-box; width: 100%; }
 .gk-form-edit textarea, .gk-form-sesi textarea { min-height: 76px; resize: vertical; }
 .gk-meet input:focus, .gk-form-sesi input:focus, .gk-form-sesi select:focus, .gk-form-sesi textarea:focus, .gk-form-edit input:focus, .gk-form-edit select:focus, .gk-form-edit textarea:focus,
-.gk-tgl-absen input:focus, .gk-absen-isi input:focus, .gk-impor textarea:focus, .gk-rentang-baris input:focus, .gk-waktu-baris select:focus, .gk-waktu-baris input:focus { outline: 0; box-shadow: 0 0 0 3px rgba(30, 123, 52, .25); background: #fff; }
+.gk-tgl-absen input:focus, .gk-absen-isi input:focus, .gk-impor textarea:focus, .gk-rentang-baris select:focus, .gk-waktu-baris select:focus, .gk-waktu-baris input:focus { outline: 0; box-shadow: 0 0 0 3px rgba(30, 123, 52, .25); background: #fff; }
 .gk-form-sesi, .gk-form-edit { display: flex; flex-direction: column; gap: 12px; }
 .gk-form-sesi { background: var(--gk-fill); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
 .gk-form-sesi input[type="text"], .gk-form-sesi input[type="date"], .gk-form-sesi input[type="number"], .gk-form-sesi input[type="time"], .gk-form-sesi select, .gk-form-sesi textarea { background: #fff; }
@@ -261,11 +261,29 @@ body.gk-baca .gk-cek { pointer-events: none; }
 .gk-slot.bentrok { background: var(--gk-red-bg); }
 .gk-slot .gk-tbl { min-height: 36px; padding: 0 12px; font-size: 13.5px; background: #fff; }
 @media (max-width: 380px) { .gk-slot { grid-template-columns: 78px 1fr; } .gk-slot .gk-tbl { grid-column: 1 / -1; } }
-.gk-editor { background: var(--gk-fill); border-radius: 14px; padding: 14px; margin: 0 0 12px; display: flex; flex-direction: column; gap: 10px; }
 .gk-rentang { display: flex; flex-direction: column; gap: 8px; }
-.gk-rentang-baris { display: flex; align-items: center; gap: 8px; }
-.gk-rentang-baris input { flex: 1; min-width: 0; background: #fff; }
-.gk-x { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--gk-fill2); font-size: 18px; cursor: pointer; }
+.gk-rentang:empty::after { content: 'Belum ada. Ketuk salah satu pilihan di atas.'; font-size: 13.5px; color: var(--gk-ink2); }
+.gk-rentang-baris { display: flex; align-items: flex-end; gap: 8px; }
+.gk-rentang-baris label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--gk-ink2); }
+.gk-x { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: var(--gk-fill2); font-size: 20px; cursor: pointer; }
+.gk-jam { display: flex; flex-direction: column; gap: 10px; color: var(--gk-ink); }
+.gk-jam > * { flex: none; }
+.gk-judul-kecil { margin: 6px 0 0; font-size: 13px; font-weight: 650; }
+.gk-terpakai { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--gk-blue-bg); font-size: 13.5px; line-height: 1.5; }
+.gk-cepat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.gk-cepat button, .gk-salin-hari button { min-height: 48px; border: 0; border-radius: 12px; background: var(--gk-fill); color: var(--gk-ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 14px; }
+.gk-cepat small { font-size: 12px; color: var(--gk-ink2); }
+.gk-cepat button:nth-child(5) { grid-column: span 2; }
+body.mto-trial .gk-toast { bottom: 140px; }
+.gk-salin-hari { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.gk-salin-hari button { min-height: 44px; font-weight: 600; }
+.gk-salin-hari button[aria-pressed="true"] { background: var(--gk-green); color: #fff; }
+.gk-ganti { color: var(--gk-amber); margin: 0; }
+.gk-jam .gk-kaki { bottom: -22px; background: #fff; padding: 10px 0 22px; border-top: 1px solid var(--gk-line); display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.gk-jam .gk-kaki .mr-btn { flex: none; }
+.gk-jam .gk-kaki p { margin: 0; font-size: 13.5px; }
+.gk-salah { color: var(--gk-red); background: var(--gk-red-bg); padding: 8px 12px; border-radius: 10px; }
+.gk-hari-tab button.ada::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #34A853; }
 .gk-menunggu, .gk-log { margin-top: 18px; background: var(--gk-card); border-radius: 18px; padding: 14px 16px; box-shadow: var(--gk-bayang); }
 .gk-menunggu-baris { display: flex; flex-direction: column; gap: 1px; margin: 10px 0 0; font-size: 14px; overflow-wrap: anywhere; }
 .gk-menunggu-baris small { color: var(--gk-ink2); font-size: 12.5px; }
