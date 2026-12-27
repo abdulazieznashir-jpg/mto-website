@@ -5465,22 +5465,62 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     if (n === null) return 'hijau';
     if (n <= 0) return 'merah'; if (n <= 7) return 'merah'; if (n <= 14) return 'jingga'; if (n <= 30) return 'kuning'; return 'hijau';
   }
+  /* Pesan ajakan daftar ulang: sebut periode sekarang dan berikutnya, lalu upselling (3 bulan dan/atau naik paket).
+     Harga memakai TARIF_DU, sama dengan invoice daftar ulang. */
+  var PAKET_MENIT = { silver: 10, gold: 20, platinum: 30 };
+  var PAKET_ATAS = { silver: 'gold', gold: 'platinum' };
+  function hqvTanggal(iso) {
+    var t = new Date(String(iso).slice(0, 10) + 'T00:00:00');
+    return isNaN(t) ? '' : t.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function hqvTeksPeriode(g) { return 'Periode ' + nomorPeriode(g.periode) + ' (' + hqvTanggal(g.mulai) + ' – ' + hqvTanggal(g.berakhir) + ')'; }
+  function hqvInfoPeriode(d) {
+    var akhir = Number(d.akhir_n) ? Number(d.akhir_n) + hqvTambahDu(d) : 0, hari = hqHariIni(), baris = [];
+    var segel = HQ_JADWAL.filter(function (g) { return g.kode === d.gelombang; });
+    var ini = segel.filter(function (g) { return nomorPeriode(g.periode) === akhir; })[0];
+    if (ini) {
+      var selesai = String(ini.berakhir).slice(0, 10);
+      var status = String(ini.mulai).slice(0, 10) > hari ? 'belum dimulai' : (selesai < hari ? 'sudah selesai' : (selesai === hari ? 'berakhir hari ini' : 'sedang berjalan'));
+      baris.push('• Periode saat ini: ' + hqvTeksPeriode(ini) + ', ' + status + '.');
+      var lanjut = segel.filter(function (g) { return nomorPeriode(g.periode) > akhir && String(g.mulai).slice(0, 10) >= hari; })
+        .sort(function (a, b) { return String(a.mulai) < String(b.mulai) ? -1 : 1; })[0];
+      if (lanjut) baris.push('• Periode berikutnya: ' + hqvTeksPeriode(lanjut) + '.');
+    } else {
+      var n = hqvSisa(d), tgl = hqvTanggalBerakhir(d);
+      if (n !== null) baris.push('• Masa belajar ' + (n < 0 ? 'sudah berakhir pada ' + tgl : (n === 0 ? 'berakhir hari ini' : 'berakhir pada ' + tgl)) + '.');
+    }
+    return baris.join('\n');
+  }
+  function hqvTeksUpsell(d) {
+    var kelas = String(d.kelas || '').toLowerCase(), tarif = TARIF_DU[kelas], baris = [];
+    if (!tarif) return '';
+    var rp = function (n) { return 'Rp' + Number(n).toLocaleString('id-ID'); };
+    var tigaBulan = function (t) { return rp(t[3] / 3) + ' per bulan (total ' + rp(t[3]) + ')'; };
+    var sebulan = Number(d.durasi) < 3;
+    if (sebulan) baris.push('✅ Paket ' + KELAS_NAMA[kelas] + ' 3 bulan: ' + tigaBulan(tarif) + '. Sekali daftar untuk 3 periode.');
+    var atas = PAKET_ATAS[kelas];
+    if (atas) baris.push('✅ Naik ke paket ' + KELAS_NAMA[atas] + ' (' + PAKET_MENIT[atas] + ' menit per pertemuan): '
+      + (sebulan ? rp(TARIF_DU[atas][1]) + ' untuk 1 bulan, atau ' : '') + tigaBulan(TARIF_DU[atas]) + ' untuk 3 bulan.');
+    return baris.join('\n');
+  }
+  function hqvPesanAjak(d) {
+    var kelas = KELAS_NAMA[d.kelas] || d.kelas || '-';
+    var info = hqvInfoPeriode(d), ajakan = hqvTeksUpsell(d);
+    return 'Assalamu\'alaikum warahmatullahi wabarakatuh, Bapak/Ibu.\n\n'
+      + 'Kami dari Mahkota Tahfizh Online, ingin mengabarkan masa belajar atas nama ' + rapikanNama(d.nama)
+      + ' (paket ' + kelas + ', ' + d.durasi + ' bulan' + (d.guru ? ', bersama ' + d.guru : '') + ').\n'
+      + (info ? info + '\n' : '') + '\n'
+      + (ajakan ? 'Alhamdulillah, agar belajarnya makin maksimal dan tidak terputus, kami sarankan:\n' + ajakan + '\n\n'
+          + 'Melanjutkan paket yang sama juga boleh. Mau pilih yang mana?'
+        : 'Alhamdulillah, agar belajarnya tidak terputus, mari lanjutkan di periode berikutnya. Berkenan kami daftarkan ulang?')
+      + ' Cukup balas pesan ini, kami bantu prosesnya. Jazakumullahu khairan.';
+  }
   function hqvLinkWa(d) {
     var nomor = String(d.wa || '').replace(/\D/g, '');
     if (nomor.indexOf('0') === 0) nomor = '62' + nomor.slice(1);
     else if (nomor.indexOf('8') === 0) nomor = '62' + nomor;
     if (!nomor) return null;
-    var n = hqvSisa(d), tgl = hqvTanggalBerakhir(d);
-    var kabar;
-    if (n === null) kabar = 'masa belajar paket';
-    else if (n < 0) kabar = 'masa belajar paket sudah berakhir pada ' + tgl;
-    else if (n === 0) kabar = 'masa belajar paket berakhir hari ini';
-    else kabar = 'masa belajar paket akan berakhir pada ' + tgl + ' (' + n + ' hari lagi)';
-    var pesan = 'Assalamu\'alaikum warahmatullahi wabarakatuh, Bapak/Ibu.\n\n'
-      + 'Kami dari Mahkota Tahfizh Online. Kami ingin menginformasikan bahwa atas nama ' + rapikanNama(d.nama)
-      + ' (paket ' + (KELAS_NAMA[d.kelas] || d.kelas || '-') + ', ' + d.durasi + ' bulan' + (d.guru ? ', bersama ' + d.guru : '') + '), '
-      + kabar + '.\n\n'
-      + 'Apakah ingin melanjutkan belajar (daftar ulang) di periode berikutnya? Jika berkenan, kami bantu prosesnya. Jazakumullahu khairan.';
+    var pesan = hqvPesanAjak(d);
     return 'https://wa.me/' + nomor + '?text=' + encodeURIComponent(pesan);
   }
   function hqvBukaDaftarUlang(d, tombol) {
@@ -6220,7 +6260,13 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     if (nomor.indexOf('0') === 0) nomor = '62' + nomor.slice(1);
     if (!nomor) return pkEl('span', 'dg-tag-kuning dg-tag-mati', 'Nomor WA belum ada');
     var kabar = sisa === null || sisa === undefined ? '' : (Number(sisa) <= 0 ? ' sudah habis' : ' akan berakhir dalam ' + sisa + ' hari');
-    var pesan = 'Assalamu\'alaikum ' + (m.nama || '') + ', alhamdulillah, paket belajar Al-Qur\'an di MTO' + kabar + '. Apakah ingin melanjutkan (daftar ulang)? Jazakumullahu khairan.';
+    var pesan = 'Assalamu\'alaikum ' + (m.nama || '') + ', alhamdulillah, paket belajar Al-Qur\'an di MTO' + kabar + '. Apakah ingin melanjutkan (daftar ulang)? Tersedia juga paket 3 bulan dan pilihan naik paket, kami bantu pilihkan. Jazakumullahu khairan.';
+    /* Pakai pesan lengkap hanya bila nama DAN nomor WA cocok dengan tepat satu murid */
+    var angkaWa = function (w) { return String(w || '').replace(/\D/g, '').replace(/^(62|0)/, ''); };
+    var cocok = (HQV_CACHE[HQ_PILIH] || []).filter(function (x) {
+      return String(x.nama || '').toLowerCase() === String(m.nama || '').toLowerCase() && angkaWa(x.wa) === angkaWa(m.wa);
+    });
+    if (cocok.length === 1) pesan = hqvPesanAjak(cocok[0]);
     var a = pkEl('a', 'dg-tag-kuning', 'Ajak daftar ulang');
     a.href = 'https://wa.me/' + nomor + '?text=' + encodeURIComponent(pesan);
     a.target = '_blank';
