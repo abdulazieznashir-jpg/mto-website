@@ -2039,7 +2039,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="css/kesepakatan.css?v=20261219a">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
-<script src="js/mode-trial.js?v=20261227c"></script>
+<script src="js/mode-trial.js?v=20261228a"></script>
 </head>
 <body>
 <a href="#konten" class="skip-link">Lewati ke konten utama</a>
@@ -6283,7 +6283,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     var tunggu = (d.murid || []).filter(function (m) { return m.menunggu; });
     if (tunggu.length) {
       var kt = pkEl('div', 'dg-perlu');
-      kt.appendChild(pkEl('h4', 'dg-judul', 'Menunggu jadwal (' + tunggu.length + ')'));
+      kt.appendChild(pkEl('h4', 'dg-judul', 'Belum diisi jam oleh pengajar (' + tunggu.length + ')'));
       tunggu.forEach(function (m) {
         var b = pkEl('div', 'dg-perlu-baris');
         b.appendChild(pkEl('span', 'dg-murid-nama', rapikanNama(m.nama)));

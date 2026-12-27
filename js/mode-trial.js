@@ -87,6 +87,16 @@
       d.kosong = d.kosong.filter(function (k) { return Number(k.hari) !== a.p_hari; })
         .concat((a.p_rentang || []).map(function (r) { return { hari: a.p_hari, mulai: r.mulai, selesai: r.selesai }; }));
     }
+    if (x.f === 'guru_atur_jadwal') {
+      var sama = function (e) { return String(e || '').toLowerCase() === String(a.p_peserta || '').toLowerCase(); };
+      var lama = d.sesi.filter(function (s) { return sama(s.peserta_email); })[0], tg = (d.menunggu || []).filter(function (m) { return sama(m.email); })[0], org = lama || tg;
+      if (org) {
+        d.menunggu = (d.menunggu || []).filter(function (m) { return !sama(m.email); });
+        d.sesi = d.sesi.filter(function (s) { return !sama(s.peserta_email); }).concat((a.p_sesi || []).map(function (s) {
+          return { hari: s.hari, jam: s.jam, menit: lama ? lama.menit : ({ gold: 20, platinum: 30 }[org.kelas] || 10), peserta_email: a.p_peserta, nama: org.nama, kelas: org.kelas };
+        }));
+      }
+    }
     if (x.f === 'guru_koreksi_sesi') d.sesi.forEach(function (s) {
       if (s.peserta_email === a.p_peserta && (a.p_hari == null || Number(s.hari) === a.p_hari)) s.jam = a.p_jam;
     });

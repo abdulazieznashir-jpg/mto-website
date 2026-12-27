@@ -1278,6 +1278,18 @@
     f.hidden = false;
     f.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
+  /* Jadwal dari pengajar; hari dengan jam yang sama digabung. Kosong bila belum ada jadwal. */
+  function teksSesiMurid(d) {
+    var N = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Ahad'], g = [];
+    ((d && d.sesi) || []).forEach(function (x) {
+      var t = g.filter(function (y) { return y.jam === x.jam; })[0];
+      if (t) t.h.push(Number(x.hari)); else g.push({ jam: x.jam, h: [Number(x.hari)] });
+    });
+    return g.map(function (x) {
+      var n = x.h.length, urut = n > 2 && x.h[n - 1] - x.h[0] === n - 1;
+      return { hari: urut ? N[x.h[0]] + '–' + N[x.h[n - 1]] : x.h.map(function (h) { return N[h]; }).join(', '), jam: String(x.jam).replace(':', '.') + ' WIB' };
+    });
+  }
   function renderJadwalMurid(d) {
     var box = $('jadwalMurid');
     if (!box) return;
@@ -1294,7 +1306,9 @@
       : (d.status_periode === 'selesai' ? 'Program sudah selesai.' : 'Periode berjalan. Sisa perubahan: ' + (d.sisa_ubah || 0) + ' kali.');
     $('jmPill').textContent = d.usulan ? 'Ada usulan dari admin' : (d.ustadz ? 'Ustadz ditetapkan' : 'Menunggu Ustadz');
     var bisaUbah = d.bisa_ubah !== undefined ? !!d.bisa_ubah : (belum || (d.sisa_ubah || 0) > 0);
-    var isi = '<div class="jm-waktu"><small>Waktu yang Anda Ajukan</small><b>' + esc(labelHariJm(d.hari)) + ', ' + esc((d.jam || '-').replace(':', '.')) + ' WIB</b>' +
+    var ts = teksSesiMurid(d);
+    var isi = '<div class="jm-waktu"><small>' + (ts.length ? 'Jadwal Belajar Anda' : 'Waktu yang Anda Ajukan') + '</small><b>' +
+      (ts.length ? ts.map(function (x) { return esc(x.hari + ', ' + x.jam); }).join('<br>') : esc(labelHariJm(d.hari)) + ', ' + esc((d.jam || '-').replace(':', '.')) + ' WIB') + '</b>' +
       (d.ustadz ? '<small>Ustadz: ' + esc(d.ustadz) + '</small>' : '') + '</div>';
     if (d.usulan) {
       var u = d.usulan, selisih = Number(u.selisih || 0);
@@ -1328,8 +1342,9 @@
     var selesai = d.status_periode === 'selesai';
     var belum = d.status_periode === 'sebelum', sisa = Number(d.sisa_ubah || 0);
     var bisa = d.bisa_ubah !== undefined ? !!d.bisa_ubah : (belum || sisa > 0);
-    $('pkJadwalHari').textContent = labelHariJm(d.hari);
-    $('pkJadwalJam').textContent = (d.jam || '-').replace(':', '.') + ' WIB';
+    var ts = teksSesiMurid(d);
+    $('pkJadwalHari').textContent = ts.length ? ts.map(function (x) { return x.hari; }).join(' / ') : labelHariJm(d.hari);
+    $('pkJadwalJam').textContent = ts.length ? ts.map(function (x) { return x.jam; }).join(' / ') : (d.jam || '-').replace(':', '.') + ' WIB';
     var tombol = $('pkEditWaktu');
     tombol.disabled = !bisa;
     tombol.innerHTML = IKON_PENSIL + '<span>Edit Waktu</span><i class="pk-edit-garis" aria-hidden="true"></i>' +
