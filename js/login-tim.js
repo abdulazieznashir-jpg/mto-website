@@ -1,5 +1,5 @@
 /* Daftar / masuk akun TIM (HRD, Deal Maker) dan GURU. Bukan untuk murid.
- * Guru: memilih namanya dari daftar pengajar; akun disambungkan ke data pengajar itu (RPC tim_gabung_guru).
+ * Guru: memilih namanya dari daftar pengajar; akun disambungkan setelah disetujui Owner, atau lewat undangan pribadi.
  * Link berisi kode rahasia dari Owner: login-hrd?kode=XXXX. Akun yang daftar lewat link ini
  * otomatis menjadi staf dengan peran tersebut (RPC tim_gabung). Halaman ini tidak pernah membuat data murid. */
 (function () {
