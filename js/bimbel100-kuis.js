@@ -22,6 +22,9 @@
   var rw = [];                  /* riwayat akun ini, terbaru dulu: {pelajaran,bagian,jenis,benar,total,bintang,dibuat} */
 
   function el(tag, kelas, teks) { var e = document.createElement(tag); if (kelas) e.className = kelas; if (teks != null) e.textContent = teks; return e; }
+  /* Teks yang isinya huruf Arab saja (bacaan shalat) ditampilkan kanan-ke-kiri dan lebih besar. ﷺ sendiri di kalimat Indonesia tidak dihitung. */
+  function arab(t) { return /[\u0621-\u064A]/.test(t) && !/[A-Za-z]/.test(t); }
+  function tandaArab(e, t) { if (arab(t)) { e.classList.add('bb-arab'); e.lang = 'ar'; e.dir = 'rtl'; } return e; }
   function tampil(nama) {
     berhenti(); hapusKlip();   /* suara dan klip tidak boleh lanjut berbunyi di layar lain */
     ['Beranda', 'Materi', 'Baca', 'Game', 'Kuis', 'Hasil', 'Riwayat'].forEach(function (n) { var v = $('v' + n); if (v) v.hidden = (n.toLowerCase() !== nama); });
@@ -82,7 +85,11 @@
     for (var i = 0; i < v.length; i++) if (/^id([-_]|$)/i.test(v[i].lang || '')) return v[i];
     return null;
   }
-  function segarkanDengar() { suaraId = cariSuara(); $('btnDengar').hidden = !suaraId || $('vKuis').hidden; }
+  function segarkanDengar() {
+    suaraId = cariSuara();
+    var s = daftar[idx], adaArab = !!s && /[\u0621-\u064A]/.test(s.q + s.o.join(''));   /* suara Indonesia tidak bisa membaca huruf Arab */
+    $('btnDengar').hidden = !suaraId || $('vKuis').hidden || adaArab;
+  }
   function berhenti() { ucapanKini = null; if (tts) { try { tts.cancel(); } catch (e) { /* abaikan */ } } var t = $('bbDengarTeks'); if (t) t.textContent = 'Dengarkan soal'; }
   function bacakan() {
     if (!suaraId) return;
@@ -125,7 +132,7 @@
     var box = $('bbOpsi'); box.textContent = '';
     urut.forEach(function (asli, n) {
       var b = el('button'); b.type = 'button';
-      b.appendChild(el('span', 'bb-h', HURUF[n])); b.appendChild(el('span', '', s.o[asli]));
+      b.appendChild(el('span', 'bb-h', HURUF[n])); b.appendChild(tandaArab(el('span', '', s.o[asli]), s.o[asli]));
       b.addEventListener('click', function () { jawab(n); });
       box.appendChild(b);
     });
@@ -373,7 +380,7 @@
     var h = $('bbBacaIsi'); kosongkan(h);
     bagiKotak(teksBagian(i)).forEach(function (kotak) {
       var k = el('article', 'bb-kartu bb-pad');
-      kotak.forEach(function (p) { k.appendChild(el('p', '', p)); });
+      kotak.forEach(function (p) { k.appendChild(tandaArab(el('p', '', p), p)); });
       h.appendChild(k);
     });
     var ing = (P.ingat && P.ingat[i]) || [], kIng = $('bbIngat'); kosongkan($('bbIngatIsi'));
