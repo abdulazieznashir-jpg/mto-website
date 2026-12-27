@@ -344,9 +344,10 @@
     badan.appendChild(aksi);
     if (k.status === 'aktif') {
       /* Link Google Meet + keluarkan murid (fitur lama tetap ada) */
-      var meet = el('div', 'gk-meet', '<label>Link Google Meet<input type="url" placeholder="https://meet.google.com/..." value="' + esc(D.link_meet || '') + '"' + (LIHAT ? ' disabled' : '') + '></label>' +
-        '<button type="button" class="gk-tbl"' + (LIHAT ? ' disabled' : '') + '>Simpan link</button>');
+      var meet = el('div', 'gk-meet', '<label>Link Google Meet<input type="url" placeholder="https://meet.google.com/..." value="' + esc(D.link_meet || '') + '"></label>' +
+        '<button type="button" class="gk-tbl">Simpan link</button>');
       meet.querySelector('button').addEventListener('click', function () {
+        if (LIHAT) { toast('Mode lihat: link Meet hanya bisa diubah oleh pengajarnya sendiri.'); return; }
         var link = (meet.querySelector('input').value || '').trim();
         if (link && !LINK_MEET_RE.test(link)) { toast('Link harus tautan Google Meet, contoh https://meet.google.com/abc-defg-hij', true); return; }
         rpc('atur_link_meet', { p_peserta_email: D.email, p_link: link || null }).then(function () { toast(link ? 'Link Meet tersimpan.' : 'Link Meet dihapus.'); })
@@ -357,8 +358,9 @@
       if (D.keluar_status === 'menunggu') kel.appendChild(el('span', 'mr-tunggu', 'Permintaan keluarkan murid menunggu persetujuan admin'));
       else {
         var bk = el('button', 'gk-tbl gk-merah', 'Keluarkan dari murid');
-        bk.type = 'button'; bk.disabled = !!LIHAT;
+        bk.type = 'button';
         bk.addEventListener('click', function () {
+          if (LIHAT) { toast('Mode lihat: hanya pengajarnya sendiri yang bisa mengajukan ini.'); return; }
           if (!window.confirm('Ajukan agar ' + namaRapi(D.nama) + ' dikeluarkan dari daftar murid Anda? Admin harus menyetujui terlebih dahulu.')) return;
           bk.disabled = true;
           rpc('minta_keluar_murid', { p_peserta: D.email }).then(function () { toast('Permintaan dikirim ke admin.'); tutup(); muat(); })

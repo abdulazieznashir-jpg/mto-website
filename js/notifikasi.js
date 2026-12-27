@@ -10,6 +10,11 @@
   var sb = null;
   var btn, badge, panel, list, kosong;
   var terbuka = false;
+  var LIHAT = '';
+  /* Pembina di mode lihat: tampilkan notifikasi milik guru yang sedang dilihat (server memeriksa hak Pembina). */
+  function guruDilihat() {
+    try { return sessionStorage.getItem('mto_tampilan') === 'guru' ? (sessionStorage.getItem('mto_guru') || '') : ''; } catch (e) { return ''; }
+  }
 
   function buatTombol() {
     btn = document.createElement('button');
@@ -273,7 +278,9 @@
     // getSession memperbarui token yang kedaluwarsa; bila sudah keluar, jangan panggil (mencegah 401).
     return sb.auth.getSession().then(function (s) {
       if (!s.data || !s.data.session) return { error: true };
-      return sb.rpc('notifikasi_saya');
+      var pemilik = String((s.data.session.user || {}).email || '').toLowerCase() === 'abdulaziez.nashir@gmail.com';
+      LIHAT = pemilik && /\/profil(\.html)?$/.test(location.pathname) ? guruDilihat() : '';
+      return LIHAT ? sb.rpc('notifikasi_guru_lihat', { p_lihat: LIHAT }) : sb.rpc('notifikasi_saya');
     }).then(function (r) {
       if (r.error || !r.data) return;
       render(r.data);
@@ -281,6 +288,7 @@
   }
 
   function tandaiDibaca() {
+    if (LIHAT) return;
     sb.rpc('tandai_notifikasi_dibaca').then(function (r) {
       if (r.error) return;
       badge.hidden = true;

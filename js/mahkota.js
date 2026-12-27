@@ -87,17 +87,27 @@
         '<small>' + (LIHAT_BACA ? 'Ini tampilan yang dilihat guru tersebut. Anda hanya bisa melihat; data tidak bisa diubah dari sini.' : 'Ini tampilan yang dilihat guru tersebut. Sebagai Pembina Anda bisa melaporkan sesi, absen, dan mengubah data murid atas nama guru ini. Jadwal kosong dan link Meet hanya bisa diubah guru sendiri.') + '</small>' +
         '<button type="button" id="lgKembali">Kembali ke Admin</button>';
       pane.insertBefore(ban, pane.firstChild);
+      if (window.MTO_TAMPILKAN_TAB) window.MTO_TAMPILKAN_TAB('saya');
       $('lgKembali').addEventListener('click', function () {
         try { if (LIHAT_BACA) sessionStorage.removeItem('mto_tampilan'); else sessionStorage.setItem('mto_tampilan', 'owner'); sessionStorage.removeItem('mto_guru'); } catch (e) { /* abaikan */ }
         window.location.href = 'admin';
       });
     }
   }
-  /* Di mode lihat, semua tombol dan isian di kotak guru dimatikan */
+  /* Di mode lihat, tombol tampil seperti milik guru. Terima/tolak murid ditahan saat ditekan; blok lama tetap dimatikan. */
+  var penahanLihat = false;
   function matikanAksiLihat() {
     if (!LIHAT_GURU) return;
-    var el = document.querySelectorAll('#pengajarBox .pj-blok button, #pengajarBox .pj-blok select, #permintaanBox button');
+    var el = document.querySelectorAll('#pengajarBox .pj-blok button, #pengajarBox .pj-blok select');
     for (var i = 0; i < el.length; i++) el[i].disabled = true;
+    var box = $('permintaanBox');
+    if (!box || penahanLihat) return;
+    penahanLihat = true;
+    box.addEventListener('click', function (e) {
+      if (!e.target.closest('button')) return;
+      e.stopPropagation(); e.preventDefault();
+      window.alert('Mode lihat: permintaan murid hanya bisa dijawab oleh pengajarnya sendiri.');
+    }, true);
   }
   // Link Google Meet: hanya tautan meet.google.com (kosong = hapus link)
   var LINK_MEET_RE = /^https:\/\/meet\.google\.com\/[a-z0-9-]+/i;
