@@ -952,7 +952,7 @@
         '<small>' + esc(jenis) + '</small><p>' + esc(c.alasan) + '</p>' + (c.jawaban ? '<p><b>Jawaban:</b> ' + esc(c.jawaban) + '</p>' : '') +
         fotoBukti(TAMBAH.bukti.filter(function (b) { return b.koreksi_id === c.id; }))));
     });
-    if (LIHAT || f === 'depan') return;
+    if (f === 'depan') return;
     var buka = el('button', 'gk-tbl gk-mk-ajukan', 'Ada kekeliruan? Ajukan koreksi');
     buka.type = 'button';
     var form = el('form', 'gk-mk-form', '<label>Kelirunya di mana?<select name="kategori">' + KATEGORI.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</select></label>' +
@@ -960,7 +960,8 @@
       '<label>Karena apa?<textarea name="alasan" rows="3" required minlength="5" maxlength="600" placeholder="contoh: Ananda Fulanah belum tercantum, Platinum, peserta lanjut"></textarea></label>' +
       '<div class="gk-mk-form-aksi"><button type="button" class="gk-tbl" data-batal>Batal</button><button type="submit" class="mr-btn">Kirim ke Finance</button></div>');
     form.hidden = true;
-    buka.addEventListener('click', function () { form.hidden = false; buka.hidden = true; });
+    /* Di mode lihat tombolnya tetap tampil supaya Pembina melihat apa yang dilihat pengajar, tetapi tidak bisa mengirim atas namanya. */
+    buka.addEventListener('click', function () { if (LIHAT) { toast('Mode lihat: koreksi hanya bisa dikirim oleh pengajarnya sendiri.'); return; } form.hidden = false; buka.hidden = true; });
     form.querySelector('[data-batal]').addEventListener('click', function () { form.hidden = true; buka.hidden = false; });
     form.addEventListener('submit', function (e) {
       e.preventDefault();

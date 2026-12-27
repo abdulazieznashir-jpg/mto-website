@@ -80,10 +80,39 @@
         '<td data-label="Skema">' + (g.skema ? '<span class="kg-skema ' + esc(g.skema) + '">' + (g.skema === 'baru' ? 'Baru' : 'Lama') + '</span>' : '—') + '</td>' +
         '<td class="k-n" data-label="Peserta">' + (d.rincian || []).length + '</td><td class="k-n" data-label="Total gaji">Rp' + rp(d.total || 0) + '</td>' +
         rekCell(g.email, g.nama) +
-        '<td class="k-stat" data-label="Status penyaluran"><label class="kg-cek"><input type="checkbox" data-bayar="' + esc(g.email) + '"' + (ok ? ' checked' : '') + ((d.total || 0) === 0 ? ' disabled' : '') + '> ' + (ok ? 'Sudah ditransfer' : 'Belum') + '</label>' + (ok && h.kurang ? '<span class="kg-kosong">Kurang Rp' + rp(h.kurang) + '</span>' : '') + tombolBukti(g) + '</td>' +
+        '<td class="k-stat" data-label="Status penyaluran"><label class="kg-cek"><input type="checkbox" data-bayar="' + esc(g.email) + '"' + (ok ? ' checked' : '') + ((d.total || 0) === 0 ? ' disabled' : '') + '> ' + (ok ? 'Sudah ditransfer' : 'Belum') + '</label>' + (ok && h.kurang ? '<button type="button" class="kg-mini" data-ke-koreksi>Kurang Rp' + rp(h.kurang) + ' · lihat di Koreksi</button>' : '') + tombolBukti(g) + '</td>' +
         '<td data-label="Tanggal">' + (ok && b.dibayar_tgl ? esc(tgl(b.dibayar_tgl)) : '—') + '</td></tr>';
     }).join('') || '<tr><td colspan="10">' + (MK.length ? 'Tidak ada pengajar yang cocok.' : 'Belum ada pengajar di periode ini.') + '</td></tr>';
+    gambarKurang();
   }
+  /* Sudah ditransfer tetapi jumlahnya kurang dari hitungan sekarang: tampil di tab Koreksi sampai dilunasi. */
+  function daftarKurang() {
+    return MK.filter(function (g) {
+      var h = hitungBayar(g);
+      return h.ok && h.kurang && !KR.some(function (k) { return k.status === 'diajukan' && (k.kategori === 'murid_kurang' || k.kategori === 'tarif_salah') && k.email === g.email && k.periode === PER.periode && k.gelombang === PER.gelombang; });
+    });
+  }
+  function gambarKurang() {
+    var d = PER && MK.length ? daftarKurang() : [];
+    $('kgKurang').innerHTML = d.map(function (g) {
+      var h = hitungBayar(g);
+      return '<article class="kg-kr diajukan"><header><div><b>' + esc(g.nama) + '</b><small>' + esc(PER.periode + ' · ' + PER.gelombang) + ' · terhitung otomatis</small></div><span class="kg-kr-tag">Kurang transfer</span></header>' +
+        '<p class="kg-kr-nom">Kurang Rp' + rp(h.kurang) + '</p><p>Sudah ditransfer Rp' + rp(h.dibayar) + ' dari Rp' + rp(h.total) + '.</p>' +
+        '<div class="kg-kr-aksi"><button type="button" class="kg-pri" data-kurang="' + esc(g.email) + '">Sudah ditransfer: unggah bukti</button></div></article>';
+    }).join('');
+    lencanaKr();
+  }
+  $('kgKurang').addEventListener('click', function (e) {
+    var t = e.target.closest('[data-kurang]'); if (!t || SIBUK) return;
+    var g = MK.filter(function (x) { return x.email === t.getAttribute('data-kurang'); })[0]; if (!g) return;
+    var h = hitungBayar(g), per = PER;
+    t.disabled = true;
+    rpc('keu_koreksi_catat', { p_email: g.email, p_periode: per.periode, p_gel: per.gelombang, p_kategori: 'murid_kurang', p_selisih: h.kurang,
+      p_alasan: 'Sudah ditransfer Rp' + rp(h.dibayar) + ', hitungan sekarang Rp' + rp(h.total) + '.' })
+      .then(function (id) { pesan(''); muatKr(); bukaUnggah({ email: g.email, nama: g.nama, periode: per.periode, gelombang: per.gelombang, koreksi: id }); })
+      .catch(function (er) { t.disabled = false; pesan(er.message, true); });
+  });
+  $('kgMkBody').addEventListener('click', function (e) { if (e.target.closest('[data-ke-koreksi]')) document.querySelector('.kg-tabs [data-t="kr"]').click(); });
   $('kgMkBody').addEventListener('change', function (e) {
     var c = e.target.closest('[data-bayar]'); if (!c) return;
     var email = c.getAttribute('data-bayar'), g = MK.filter(function (x) { return x.email === email; })[0]; if (!g) return;
@@ -227,7 +256,7 @@
 
   /* ---------- Koreksi gaji ---------- */
   function angkaRp(s) { return parseInt(String(s).trim().replace(/[.,]\d{1,2}$/, '').replace(/\D/g, ''), 10); }
-  function lencanaKr() { var n = KR.filter(function (k) { return k.status === 'diajukan'; }).length, l = $('kgLencanaKr'); l.hidden = !n; l.textContent = String(n); }
+  function lencanaKr() { var n = KR.filter(function (k) { return k.status === 'diajukan'; }).length + (PER && MK.length ? daftarKurang().length : 0), l = $('kgLencanaKr'); l.hidden = !n; l.textContent = String(n); }
   function muatKr() {
     rpc('keu_koreksi_daftar').then(function (r) {
       KR = r || []; lencanaKr(); if (PER && MK.length) gambarMk();
@@ -244,7 +273,7 @@
         ((k.bukti || []).length ? '<div class="kg-thumbs">' + k.bukti.map(function (b) { return '<figure>' + gambarBukti(u[b.path], b.path) + '<button type="button" class="kg-mini" data-hapus="' + b.id + '">Hapus</button></figure>'; }).join('') + '</div>' : '') +
         (buka ? '<div class="kg-kr-aksi"><button type="button" class="kg-pri" data-kr-bayar="' + k.id + '">Sudah ditransfer: unggah bukti</button><button type="button" class="kg-sek" data-kr-tolak="' + k.id + '">Tidak dibayar</button></div>' : '') +
         '</article>';
-    }).join('') || '<p class="kg-sub">Belum ada koreksi.</p>';
+    }).join('') || '<p class="kg-sub">Belum ada koreksi yang diajukan.</p>';
   }
   $('kgKrDaftar').addEventListener('click', function (e) {
     var h = e.target.closest('[data-hapus]'); if (h) { hapusBukti(h); return; }
@@ -362,7 +391,7 @@
     if (tt === 'gj') muatGj();
     if (tt === 'nt') muatNt();
   });
-  $('kgPeriode').addEventListener('change', function () { PER = JSON.parse(this.value); FMK = 'semua'; MK = []; $('kgRekap').innerHTML = ''; $('kgSaringMk').hidden = true; muatMk(); });
+  $('kgPeriode').addEventListener('change', function () { PER = JSON.parse(this.value); FMK = 'semua'; MK = []; $('kgRekap').innerHTML = ''; $('kgKurang').innerHTML = ''; lencanaKr(); $('kgSaringMk').hidden = true; muatMk(); });
   $('kgCari').addEventListener('input', gambarMk);
   $('kgBulan').addEventListener('change', function () { BULAN = this.value; FGJ = 'semua'; muatGj(); });
   pasangSaring('kgRekap', 'kgSaringMk', function () { return FMK; }, function (f) { FMK = f; gambarMk(); });
