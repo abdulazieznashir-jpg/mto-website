@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/switch-global.css?v=20261217a">
 <link rel="stylesheet" href="css/switch-akun.css?v=20261217b">
-<link rel="stylesheet" href="css/keuangan.css?v=20261226a">
+<link rel="stylesheet" href="css/keuangan.css?v=20261227a">
 <link rel="stylesheet" href="css/push.css?v=20261214a">
 <link rel="manifest" href="/manifest-keuangan.webmanifest">
 <link rel="apple-touch-icon" href="/img/ikon-192.png">
@@ -37,6 +37,7 @@
     <div id="kgMk">
       <div class="kg-bar"><label>Periode <select id="kgPeriode"></select></label><input type="search" id="kgCari" placeholder="Cari nama" aria-label="Cari nama"><button type="button" class="kg-pri" id="kgUpSemua">Unggah semua bukti</button></div>
       <div id="kgRekap" class="kg-rekap"></div>
+      <p class="kg-saring" id="kgSaringMk" role="status" hidden></p>
       <div class="kg-wrap"><table class="kg-tabel"><thead><tr><th>No</th><th>Nama pengajar</th><th>Kategori</th><th>Skema</th><th class="k-n">Peserta</th><th class="k-n">Total gaji (Rp)</th><th>Bank</th><th>No. rekening</th><th>Status penyaluran</th><th>Tanggal</th></tr></thead><tbody id="kgMkBody"></tbody></table></div>
       <p class="kg-cat">Angka dihitung dari ketentuan Payroll MTO v2 (tarif per peserta per periode). Bonus rapat dan testimoni belum termasuk. Centang kolom Status setelah transfer; tanggal terisi otomatis hari ini.</p>
     </div>
@@ -53,6 +54,7 @@
     <div id="kgGj" hidden>
       <div class="kg-bar"><label>Bulan <input type="month" id="kgBulan"></label></div>
       <div id="kgGjRekap" class="kg-rekap"></div>
+      <p class="kg-saring" id="kgSaringGj" role="status" hidden></p>
       <div class="kg-wrap"><table class="kg-tabel"><thead><tr><th>No</th><th>Nama</th><th>Peran</th><th class="k-n">Gaji bulanan (Rp)</th><th>Bank</th><th>No. rekening</th><th>Status penyaluran</th><th>Tanggal</th></tr></thead><tbody id="kgGjBody"></tbody></table></div>
       <p class="kg-cat">Gaji bulanan ditetapkan Pembina. Yang belum diatur tampil "Belum diatur".</p>
     </div>
@@ -90,7 +92,7 @@
 </form></dialog>
 <script src="js/switch-global.js?v=20261220c"></script>
 <script src="js/push.js?v=20261214b"></script>
-<script src="js/keuangan.js?v=20261226a"></script>
+<script src="js/keuangan.js?v=20261227a"></script>
 <script src="js/segarkan.js?v=20261222g" defer></script>
 </body>
 </html>
