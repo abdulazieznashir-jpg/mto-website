@@ -1,0 +1,25 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #F5F5F7; color: #1D1D1F; font: 16px/1.45 -apple-system, system-ui, "Segoe UI", sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 14px 16px 90px; }
+h1 { font-size: 26px; margin: 6px 0 12px; } h2 { font-size: 18px; margin: 0 0 4px; }
+.atas { margin: 0; } a { color: #8A6420; font-weight: 600; text-decoration: none; }
+#pesan { margin: 8px 0; padding: 10px 14px; border-radius: 12px; background: #FDF3DC; } #pesan:empty, #pesan[hidden] { display: none; } #pesan.buruk { background: #FDE8E7; color: #A2271E; }
+.tab { display: flex; gap: 4px; padding: 4px; background: #e9e9ee; border-radius: 14px; margin-bottom: 12px; }
+button { font: inherit; font-weight: 600; min-height: 46px; padding: 0 16px; border: 0; border-radius: 12px; background: #e9e9ee; color: inherit; cursor: pointer; }
+button:disabled { opacity: .5; }
+.tab button { flex: 1; background: transparent; } .tab button[aria-selected=true] { background: #fff; }
+.utama { width: 100%; background: #1E7B34; color: #fff; margin: 6px 0; }
+.kartu { background: #fff; border-radius: 16px; padding: 14px; margin: 10px 0; }
+.kartu p { margin: 4px 0; } .ket { font-size: 13.5px; color: #6e6e73; }
+.teks { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tanda { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #FFF4D6; color: #7A5600; margin-right: 6px; }
+.tanda.ok { background: #E3F5EA; color: #11683A; } .tanda.merah { background: #FDE8E7; color: #A2271E; }
+.aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .aksi button { flex: 1; }
+label.kolom { display: block; font-weight: 600; margin: 12px 0 0; }
+input, select, textarea { display: block; width: 100%; font: inherit; font-weight: 400; min-height: 46px; padding: 10px 12px; margin-top: 4px; border: 1px solid #d2d2d7; border-radius: 12px; background: #fff; color: inherit; }
+textarea { min-height: 110px; resize: vertical; }
+.hadir { margin: 6px 0; border: 1px solid #ececf0; border-radius: 12px; overflow: hidden; }
+.hadir label { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 6px 12px; } .hadir label + label { border-top: 1px solid #ececf0; }
+.hadir input { width: 22px; height: 22px; min-height: 0; margin: 0; flex: none; }
+.hitung { position: sticky; bottom: 0; background: #1D1D1F; color: #fff; border-radius: 12px; padding: 10px 14px; margin: 10px 0; font-weight: 600; }
+details summary { cursor: pointer; font-weight: 600; min-height: 36px; padding-top: 6px; }

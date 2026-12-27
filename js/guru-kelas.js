@@ -1240,7 +1240,23 @@
     }).join('');
     tb.innerHTML = '<summary>Tarif per murid per periode (' + esc(skemaTeks.toLowerCase()) + ')</summary>' + baris;
     tempat.appendChild(tb);
+    var kotakRapat = el('div', 'gk-mk-grup'); tempat.appendChild(kotakRapat); muatRapat(kotakRapat);
     tempat.appendChild(el('p', 'gk-ket', 'Mukafaah dihitung per murid per periode, dibayarkan sehari setelah periode berakhir. Angka ini belum termasuk bonus kehadiran rapat dan bonus testimoni yang dicatat Pembina. Tipe murid baru atau lanjut dan hasil akhir dikonfirmasi Pembina; bila ada yang keliru, ajukan koreksi dari kartu periodenya.'));
+  }
+
+  /* Rapat pengajar yang sudah disetujui Pembina: kehadiran, bonus, dan poin evaluasi. */
+  function muatRapat(tempat) {
+    sb.rpc('guru_rapat', LIHAT ? { p_lihat: LIHAT } : {}).then(function (r) {
+      if (!r || r.error || !r.data || !r.data.length) return;
+      tempat.appendChild(el('h3', '', 'Rapat pengajar'));
+      r.data.forEach(function (x) {
+        var d = el('details', 'gk-mk-tarif');
+        var s = el('summary'); s.textContent = new Date(x.tanggal + 'T00:00:00Z').toLocaleDateString('id-ID', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + x.gelombang + ' · ' +
+          (x.hadir ? 'Hadir, ' + rp(x.tarif) + (x.dibayar_tgl ? ' (sudah dibayar)' : ' (belum dibayar)') : 'Tidak tercatat hadir');
+        var p = el('p'); p.style.whiteSpace = 'pre-wrap'; p.textContent = x.evaluasi || 'Tidak ada catatan evaluasi.';
+        d.appendChild(s); d.appendChild(p); tempat.appendChild(d);
+      });
+    });
   }
 
   function init(client, opsi) {
