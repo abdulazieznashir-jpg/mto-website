@@ -157,7 +157,7 @@
 
   /* ---------- Data murid contoh, bentuknya sama dengan jawaban database ---------- */
   var ID_KELAS = -1, emailMurid = 'murid@contoh.invalid', LAIN = 'lain@contoh.invalid';
-  function data(fn) {
+  function data(fn, args) {
     var s = baca(), x = soal(s);
     if (!x || !T() || !T().latihan()) return null;
     var id = s.m, ubah = id === 'ubah', adaJam = id !== 'waktu';
@@ -173,6 +173,7 @@
       if (x.m && adaJam) js = js.concat(sesi.map(function (v) { return { hari: v.hari, jam: v.jam, menit: MENIT[x.k], peserta_email: emailMurid, nama: murid(x), kelas: x.k }; }));
       return { kapasitas_menit: 420, terisi_menit: 0, sesi: js, kosong: [], log: [], menunggu: id === 'waktu' ? [{ email: emailMurid, nama: murid(x), kelas: x.k }] : [] };
     }
+    if (fn === 'guru_kelas_detail' && args && args.p_peserta === LAIN) return { email: LAIN, nama: 'Salman (contoh)', wa: '', jadwal_pasti: true, sesi: [{ hari: 7, jam: '22:00' }], riwayat: [{ kelas_id: -2, status: 'aktif', periode: 'Contoh', program: 'Tahsin', kelas: 'silver', catatan_sesi: [] }] };
     if (fn === 'guru_kelas_detail') return { email: emailMurid, nama: murid(x), wa: '', jadwal_pasti: true, sesi: sesi, riwayat: [kelas] };
     return null;
   }
@@ -329,7 +330,7 @@
     hentikan(); buatLapis(s, x, true);
     var kt = jalan.kartu, p = el('p', 'ct-teks'), aksi = el('div', 'ct-aksi');
     tebal(p, isian(s.m, x).map(function (v) { return v[0] + ': **' + v[1] + '**'; }).join(' · '));
-    aksi.append(tombol('ct-ketik', 'Bantu saya', function () { mulaiPandu({ m: s.m, n: s.n }, x); tulis({ m: s.m, n: s.n }); }), tombol('ct-kecil', 'Lihat soal', function () { bukaSoal(s, true); }), tombol('ct-kecil', 'Keluar', keluar));
+    aksi.append(tombol('ct-ketik', 'Bantu saya', function () { hentikan(); siapkan({ m: s.m, n: s.n }, x); }), tombol('ct-kecil', 'Lihat soal', function () { bukaSoal(s, true); }), tombol('ct-kecil', 'Keluar', keluar));
     kt.append(el('p', 'ct-atas', 'Coba sendiri: ' + misi(s.m).judul), p, aksi);
     tempel(); jalan.jam = setInterval(function () { if (jalan && !dlgAktif) tempel(); }, 150);
   }
@@ -365,8 +366,8 @@
     menyiapkan = true; tutupDialog();
     document.querySelectorAll('dialog.gk-panel[open]').forEach(function (d) { d.close(); });
     T().bersih(); tulis(s);
+    var tb = q('.gk-seg [data-tab="aktif"]'); if (tb) tb.click(); /* kotak cari hanya ada di tab ini */
     var c = q('#gkApp .gk-cari'); if (c && c.value) { c.value = ''; c.dispatchEvent(new Event('input', { bubbles: true })); }
-    var tb = q('.gk-seg [data-tab="aktif"]'); if (tb) tb.click();
     if (window.MTO_GURU_KELAS) window.MTO_GURU_KELAS.muat();
     var coba = 0, nama = x.m ? murid(x) : 'Salman (contoh)', tunggu = setInterval(function () {
       var siap = !!kartu({ m: nama.replace(' (contoh)', '') }) && (q('#gkApp .gk-daftar') || {}).childElementCount === (x.m ? 2 : 1);
@@ -406,6 +407,11 @@
       tombol('tur-balik', habis ? 'Belum, ulangi dari contoh 1' : 'Belum, beri contoh lain (' + (s.n + 2) + ' dari ' + jml + ')', function () { lanjutKe(s.m, brk); }),
       tombol('tur-lewati', 'Keluar latihan', keluar)], keluar);
   }
+  /* Enter/Go di keyboard HP akan mengirim formulir sebelum semua langkah selesai: saat dipandu cukup menutup keyboard. */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || !jalan || jalan.mandiri || !/^(INPUT|SELECT)$/.test(e.target.tagName)) return;
+    e.preventDefault(); e.stopPropagation(); if (e.target.tagName === 'INPUT') e.target.blur();
+  }, true);
   /* Satu kali Simpan bisa mengirim beberapa hari berurutan: dinilai setelah tenang. */
   var tundaNilai = 0;
   window.addEventListener('mto:aksi', function () { clearTimeout(tundaNilai); tundaNilai = setTimeout(hasil, 800); });
@@ -419,5 +425,5 @@
     bukaSoal(baca());
   }, 500);
 
-  window.MTO_CONTOH = { data: data, mulai: mulai, aktif: function () { return !!baca() && !!T() && T().latihan(); }, daftar: MISI, jumlah: function (id) { return SOAL[id].length; } };
+  window.MTO_CONTOH = { data: data, mulai: mulai, aktif: function () { return !!baca() && !!T() && T().latihan(); }, tampil: function () { return !!jalan || !!dlgAktif || menyiapkan; }, daftar: MISI, jumlah: function (id) { return SOAL[id].length; } };
 })();

@@ -41,7 +41,7 @@
     isi.append(el('h2', '', beres === daftar.length && daftar.length ? 'Semua misi selesai 🎉' : 'Misi latihan'),
       el('p', 'tur-misi-ket', beres + ' dari ' + daftar.length + ' selesai. ' + (h.kunci === 'guru' ? 'Setiap misi punya contoh soal; tombol yang harus ditekan ditunjukkan satu per satu. ' : '') + 'Latihan tidak disimpan dan tidak mengubah data asli.'));
     daftar.forEach(function (m) {
-      var ok = misiSelesai(h, m), guru = h.kunci === 'guru' && contoh();
+      var ok = misiSelesai(h, m), guru = h.kunci === 'guru' && contoh() && !document.body.classList.contains('gk-baca'); /* akun lihat-saja tidak punya tombol isi */
       var k = el('div', 'tur-misi-baris' + (ok ? ' beres' : ''));
       k.append(el('b', '', (ok ? '✓ ' : '') + m.judul), el('span', '', m.cara));
       if (guru) k.appendChild(tombol('tur-contoh', (ok ? 'Latihan lagi' : 'Mulai') + ' · ' + contoh().jumlah(m.id) + ' contoh soal', function () { tutup(); contoh().mulai(m.id); }));
@@ -67,7 +67,7 @@
 
   function cekMisi() {
     var h = halaman(), t = trial();
-    if (!h || !t || !t.latihan() || (contoh() && contoh().aktif())) return; /* contoh soal menilai sendiri */
+    if (!h || !t || !t.latihan() || (contoh() && h.kunci === 'guru')) return; /* misi guru dinilai oleh contoh soal */
     var sudahAksi = t.daftar().map(function (x) { return x.f; });
     daftarMisi(h).forEach(function (m) {
       if (misiSelesai(h, m) || !m.aksi.some(function (f) { return sudahAksi.indexOf(f) >= 0; })) return;

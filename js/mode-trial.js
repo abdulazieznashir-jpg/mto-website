@@ -145,7 +145,7 @@
     if (rpc) {
       var fn = rpc[1], efektif = fn === 'owner_lihat_sebagai' ? args.p_fungsi : fn;
       /* Contoh soal terpandu (js/contoh.js): halaman diberi murid contoh, bukan murid sungguhan. */
-      var cth = latihan() && window.MTO_CONTOH && window.MTO_CONTOH.data(efektif);
+      var cth = latihan() && window.MTO_CONTOH && window.MTO_CONTOH.data(efektif, fn === 'owner_lihat_sebagai' ? args.p_args : args);
       if (cth) return Promise.resolve(jawab(tempel(efektif, cth)));
       if (BACA.indexOf(fn) !== -1 && BACA.indexOf(efektif) !== -1) {
         return asli(input, init).then(function (r) {
@@ -221,7 +221,7 @@
     pasang();
     if (!bar) return;
     if (latihan()) {
-      bar.hidden = !!(window.MTO_CONTOH && window.MTO_CONTOH.aktif()); /* contoh soal punya petunjuk sendiri */
+      bar.hidden = !!(window.MTO_CONTOH && window.MTO_CONTOH.tampil()); /* petunjuk contoh soal sedang tampil; selain itu tanda latihan wajib terlihat */
       document.body.classList.add('mto-trial');
       teks.textContent = Date.now() < pesanSampai ? 'Latihan: tidak dikirim ke database.' : 'MODE LATIHAN: tidak disimpan.';
       tombolHapus.hidden = false; tombolHapus.textContent = 'Misi'; tombolMati.textContent = 'Akhiri';
