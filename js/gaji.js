@@ -21,15 +21,16 @@
     var tunggu = bonus.filter(function (b) { return !b.berjalan && !b.dibayar_tgl; }).reduce(function (a, b) { return a + b.jumlah; }, 0);
     var ini = riwayat.filter(function (g) { return g.bulan === kini; })[0];
     if (d.gaji && !ini) riwayat = [{ bulan: kini, jumlah: d.gaji }].concat(riwayat);
-    tunggu += riwayat.filter(function (g) { return g.bulan === kini && g.status !== 'lunas'; }).reduce(function (a, g) { return a + (g.jumlah || d.gaji || 0); }, 0);
+    tunggu += riwayat.filter(function (g) { return g.status !== 'lunas'; }).reduce(function (a, g) { return a + (g.jumlah || d.gaji || 0); }, 0);
     $('gjNama').textContent = d.nama;
     $('gjHero').innerHTML = '<small>Menunggu ditransfer</small><b>' + rp(tunggu) + '</b><small>' + (tunggu ? 'Angkanya sudah tercatat, belum dicentang Finance.' : 'Tidak ada yang tertunda.') + '</small>';
     $('gjBonus').hidden = !bonus.length;
     $('gjBonusDaftar').innerHTML = bonus.map(function (b) {
-      var stat = b.dibayar_tgl ? lencana('lunas', '✓ Sudah ditransfer ' + tgl(b.dibayar_tgl)) : b.berjalan ? lencana('nanti', 'Siklus berjalan, angka masih bisa berubah') : lencana('belum', 'Belum ditransfer');
+      var capai = b.omset > b.batas, kurang = rp(b.batas - b.omset);
+      var stat = b.dibayar_tgl ? lencana('lunas', '✓ Sudah ditransfer ' + tgl(b.dibayar_tgl)) : b.berjalan ? lencana('nanti', capai ? 'Batas sudah lewat, siklus masih berjalan' : 'Kurang ' + kurang + ' lagi agar bonus cair') : capai ? lencana('belum', 'Belum ditransfer') : lencana('nanti', 'Tidak cair: omset tidak melewati batas');
       var u = b.path && url[b.path];
       var bukti = u ? '<a class="gj-bukti" href="' + esc(u) + '" target="_blank" rel="noopener">' + (/\.pdf$/i.test(b.path) ? '<span>Buka bukti transfer (PDF)</span>' : '<img src="' + esc(u) + '" alt="Bukti transfer bonus">') + '</a>' : '';
-      return kartu(tgl(b.mulai) + ' sampai ' + tgl(b.akhir), 'Total omset ' + rp(b.omset), rp(b.jumlah), stat, bukti);
+      return kartu(tgl(b.mulai) + ' sampai ' + tgl(b.akhir), 'Omset ' + rp(b.omset) + ' · batas ' + rp(b.batas), rp(b.jumlah), stat, bukti);
     }).join('');
     $('gjGajiDaftar').innerHTML = riwayat.map(function (g) {
       var ok = g.status === 'lunas';

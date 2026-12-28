@@ -1,22 +1,30 @@
 -- Halaman Gaji admin + bonus After Sales 1% dari total omset per siklus (tanggal 10 sampai 9).
 -- Angka omset sama dengan Beranda Pembina (owner_periode, bagian "uang"). Kalau definisi di sana berubah, ubah juga _omset_total.
+-- Syarat cair: omset siklus DI ATAS batas. Batas Rp65.000.000 untuk siklus 10 Nov 2026, lalu naik 10% dari batas sebelumnya tiap siklus.
+-- Satu siklus hanya dibayar sekali (kunci = mulai), juga kalau orang After Sales diganti. Tanpa foreign key ke staf supaya ganti admin tidak gagal.
 -- Baris bonus_staf_bayar hanya ada setelah Finance mentransfer dan mengunggah bukti; angkanya dibekukan saat itu.
 -- Bukti di bucket privat bukti-gaji, folder bonus/<email>/ (unggah: kebijakan bukti_gaji_unggah yang sudah ada).
 
 create table if not exists public.bonus_staf_bayar (
-  email text not null references public.staf(email) on update cascade,
+  email text not null,
   mulai date not null,
   akhir date not null,
   omset bigint not null,
+  batas bigint not null,
   jumlah integer not null check (jumlah > 0),
   path text not null unique,
   dibayar_tgl date not null,
   oleh text not null,
   dibuat_at timestamptz not null default now(),
-  primary key (email, mulai)
+  primary key (mulai)
 );
 alter table public.bonus_staf_bayar enable row level security;
 revoke all on public.bonus_staf_bayar from anon, authenticated;
+
+create or replace function public._batas_bonus(p_mulai date)
+returns bigint language sql immutable set search_path to 'public' as $$
+  select round(65000000 * power(1.1, (extract(year from p_mulai) - 2026) * 12 + extract(month from p_mulai) - 11))::bigint;
+$$;
 
 create or replace function public._omset_total(p_mulai date, p_akhir date)
 returns bigint language sql stable security definer set search_path to 'public' as $$
@@ -51,13 +59,15 @@ returns jsonb language sql stable security definer set search_path to 'public' a
   select coalesce(jsonb_agg(jsonb_build_object(
       'mulai', s.mulai, 'akhir', s.akhir,
       'berjalan', s.akhir >= (now() at time zone 'Asia/Jakarta')::date,
-      'omset', coalesce(b.omset, o.n), 'jumlah', coalesce(b.jumlah, round(o.n * 0.01)::int),
+      'omset', coalesce(b.omset, o.n), 'batas', coalesce(b.batas, public._batas_bonus(s.mulai)),
+      'jumlah', coalesce(b.jumlah, case when o.n > public._batas_bonus(s.mulai) then round(o.n * 0.01)::int else 0 end),
       'dibayar_tgl', b.dibayar_tgl, 'path', b.path) order by s.mulai desc), '[]'::jsonb)
   from s
-  left join bonus_staf_bayar b on b.email = p_email and b.mulai = s.mulai
-  cross join lateral (select case when b.email is null then public._omset_total(s.mulai, s.akhir) end as n) o;
+  left join bonus_staf_bayar b on b.mulai = s.mulai
+  cross join lateral (select case when b.mulai is null then public._omset_total(s.mulai, s.akhir) end as n) o
+  where b.mulai is null or b.email = p_email; /* siklus yang sudah dibayar ke orang lain tidak tampil */
 $$;
-revoke execute on function public._omset_total(date, date), public._bonus_baris(text) from public, anon, authenticated;
+revoke execute on function public._batas_bonus(date), public._omset_total(date, date), public._bonus_baris(text) from public, anon, authenticated;
 
 create or replace function public.staf_gaji_saya(p_lihat text default null)
 returns jsonb language plpgsql stable security definer set search_path to 'public' as $$
@@ -99,13 +109,13 @@ begin
      or not exists (select 1 from storage.objects o where o.bucket_id = 'bukti-gaji' and o.name = p_path) then
     raise exception 'Bukti transfer belum terunggah.';
   end if;
-  if exists (select 1 from bonus_staf_bayar where email = s.email and mulai = p_mulai) then raise exception 'Bonus siklus ini sudah dicatat.'; end if;
+  if exists (select 1 from bonus_staf_bayar where mulai = p_mulai) then raise exception 'Bonus siklus ini sudah dicatat.'; end if;
   v_omset := public._omset_total(p_mulai, v_akhir);
   v_jumlah := round(v_omset * 0.01)::int;
-  if v_jumlah <= 0 then raise exception 'Bonus siklus ini Rp0.'; end if;
+  if v_omset <= public._batas_bonus(p_mulai) then raise exception 'Omset siklus ini tidak melewati batas, bonus tidak cair.'; end if;
   if v_jumlah is distinct from p_jumlah then raise exception 'Angka bonus berubah. Muat ulang, lalu cocokkan lagi.'; end if;
-  insert into bonus_staf_bayar (email, mulai, akhir, omset, jumlah, path, dibayar_tgl, oleh)
-  values (s.email, p_mulai, v_akhir, v_omset, v_jumlah, p_path, p_tgl, lower(auth.jwt() ->> 'email'));
+  insert into bonus_staf_bayar (email, mulai, akhir, omset, batas, jumlah, path, dibayar_tgl, oleh)
+  values (s.email, p_mulai, v_akhir, v_omset, public._batas_bonus(p_mulai), v_jumlah, p_path, p_tgl, lower(auth.jwt() ->> 'email'));
   insert into notifikasi_admin (jenis, judul, isi, rujukan, penerima, url)
   values ('bonus_after_sales', 'Bonus sudah ditransfer',
           'Siklus ' || to_char(p_mulai, 'DD/MM') || ' sampai ' || to_char(v_akhir, 'DD/MM') || ' · Rp' || replace(to_char(v_jumlah, 'FM999,999,999'), ',', '.'),
