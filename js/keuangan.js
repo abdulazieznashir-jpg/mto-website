@@ -5,7 +5,7 @@
   var KUNCI = 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g';
   var JS_SB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';
   var $ = function (id) { return document.getElementById(id); };
-  var sb, REK = {}, MK = [], GJ = [], PER = null, BULAN = '', OWNER = false, BK = [], KR = [], UP = null, SIBUK = false, FMK = 'semua', FGJ = 'semua';
+  var sb, REK = {}, MK = [], GJ = [], PER = null, BULAN = '', OWNER = false, BK = [], KR = [], UP = null, SIBUK = false, FMK = 'semua', RP = [];
   var SARING = { semua: '', lunas: 'sudah ditransfer', belum: 'belum ditransfer', rek: 'belum punya rekening' };
   var KATEGORI = { murid_kurang: 'Murid belum masuk hitungan', tarif_salah: 'Tarif / jenis peserta keliru', pertemuan: 'Jumlah pertemuan / prorata', bonus: 'Bonus belum masuk', belum_masuk: 'Transfer belum masuk', lainnya: 'Lainnya' };
 
@@ -22,8 +22,8 @@
       '<td class="k-rek kg-rek" data-label="No. rekening">' + (r ? '<span class="kg-no">' + esc(r.no_rek) + '</span><button type="button" class="kg-salin" data-salin="' + esc(String(r.no_rek).replace(/[^0-9]/g, '')) + '">Salin</button>' : '') + ubah + '</td>';
   }
   function lencanaStat(kelas, teks) { return '<span class="kg-stat ' + kelas + '">' + teks + '</span>'; }
-  function tombolBayar(attr, email, ok, mati) {
-    return '<button type="button" class="' + (ok ? 'kg-batal' : 'kg-bayar') + '" ' + attr + '="' + esc(email) + '" data-ok="' + (ok ? 1 : 0) + '"' + (mati ? ' disabled' : '') + '>' + (ok ? 'Batalkan tanda' : 'Tandai sudah ditransfer') + '</button>';
+  function tombolBayar(attr, email, ok, mati, teks) {
+    return '<button type="button" class="' + (ok ? 'kg-batal' : 'kg-bayar') + '" ' + attr + '="' + esc(email) + '" data-ok="' + (ok ? 1 : 0) + '"' + (mati ? ' disabled' : '') + '>' + (ok ? 'Batalkan tanda' : (teks || 'Tandai sudah ditransfer')) + '</button>';
   }
   /* Menandai transfer selalu lewat konfirmasi supaya tidak tercentang karena salah sentuh. */
   function yakin(ok, nama, jumlah, email) {
@@ -70,9 +70,49 @@
   function muatMk() {
     if (!PER) return;
     $('kgMkBody').innerHTML = '<tr><td colspan="10">Memuat…</td></tr>';
-    Promise.all([rpc('admin_mukafaah', { p_periode: PER.periode, p_gel: PER.gelombang }), rpc('keu_rekening_daftar'), rpc('keu_bukti_daftar', { p_periode: PER.periode, p_gel: PER.gelombang })]).then(function (x) {
-      MK = x[0] || []; REK = x[1] || {}; BK = x[2] || []; gambarMk();
+    Promise.all([rpc('admin_mukafaah', { p_periode: PER.periode, p_gel: PER.gelombang }), rpc('keu_rekening_daftar'), rpc('keu_bukti_daftar', { p_periode: PER.periode, p_gel: PER.gelombang }), rpc('keu_rapat_daftar').catch(function () { return []; })]).then(function (x) {
+      MK = x[0] || []; REK = x[1] || {}; BK = x[2] || []; RP = x[3] || []; gambarMk();
     }).catch(function (e) { $('kgMkBody').innerHTML = '<tr><td colspan="10" class="kg-kosong">' + esc(e.message) + '</td></tr>'; });
+  }
+  /* Bonus rapat menempel pada guru: tidak terikat periode, tampil sampai ditransfer. */
+  function rapatGuru(email) {
+    var h = { tunggu: [], lunas: [], antre: [], jumlah: 0 };
+    RP.forEach(function (r) {
+      r.hadir.forEach(function (x) {
+        if (x.email !== email) return;
+        var v = { id: r.id, tanggal: r.tanggal, tarif: r.tarif, dibayar: x.dibayar_tgl };
+        if (r.status !== 'disetujui') h.antre.push(v);
+        else if (x.dibayar_tgl) h.lunas.push(v);
+        else { h.tunggu.push(v); h.jumlah += r.tarif; }
+      });
+    });
+    return h;
+  }
+  /* Guru yang punya bonus rapat tetapi tidak mengajar di periode ini tetap harus terlihat. */
+  function daftarGuru() {
+    var ada = {}; MK.forEach(function (g) { ada[g.email] = true; });
+    var lain = [];
+    RP.forEach(function (r) {
+      if (r.status !== 'disetujui') return;
+      r.hadir.forEach(function (x) { if (!ada[x.email]) { ada[x.email] = true; lain.push({ email: x.email, nama: x.nama, data: { total: 0 } }); } });
+    });
+    return MK.concat(lain);
+  }
+  function bayarRapat(email, daftar, tanggal) {
+    return daftar.reduce(function (p, x) { return p.then(function () { return rpc('keu_rapat_bayar', { p_id: x.id, p_email: email, p_tgl: tanggal }); }); }, Promise.resolve());
+  }
+  function tambahanGuru(g, rapat, ok) {
+    var isi = '';
+    if (rapat.tunggu.length) isi += item('+ Bonus rapat' + (rapat.tunggu.length > 1 ? ' (' + rapat.tunggu.length + '×)' : ''), esc(rapat.tunggu.map(function (x) { return tgl(x.tanggal); }).join(', ')), rapat.jumlah,
+      '<button type="button" class="kg-mini" data-rapat-bayar="' + esc(g.email) + '">' + (!ok && g.data.total ? 'Transfer rapat saja' : 'Tandai rapat sudah ditransfer') + '</button>');
+    KR.filter(function (k) { return k.email === g.email && k.status === 'diajukan'; }).forEach(function (k) {
+      isi += item('+ Koreksi menunggu', esc(k.periode + ' ' + k.gelombang + ' · ' + (KATEGORI[k.kategori] || k.kategori)), k.selisih || null, '<button type="button" class="kg-mini" data-ke-koreksi>Proses di Koreksi</button>');
+    });
+    if (rapat.antre.length) isi += '<p class="kg-catatan">Bonus rapat ' + esc(rapat.antre.map(function (x) { return tgl(x.tanggal); }).join(', ')) + ' (Rp' + rp(rapat.antre.reduce(function (a, x) { return a + x.tarif; }, 0)) + ') belum bisa cair: menunggu persetujuan Pembina.</p>';
+    if (rapat.lunas.length) isi += '<details class="kg-riwayat"><summary>Rapat sudah ditransfer (' + rapat.lunas.length + ')</summary>' + rapat.lunas.map(function (x) {
+      return item('Rapat ' + esc(tgl(x.tanggal)), 'Ditransfer ' + esc(tgl(x.dibayar)), x.tarif, '<button type="button" class="kg-batal" data-rapat-batal="' + esc(g.email) + '" data-id="' + x.id + '">Batalkan tanda</button>');
+    }).join('') + '</details>';
+    return isi;
   }
   function ringkasan(d, tot, lunas, sisa, peserta, nBayar, nLunas) {
     var pct = tot ? Math.floor(lunas / tot * 100) : 0, jalan = !!d.berjalan;
@@ -84,25 +124,29 @@
   }
   function gambarMk() {
     var q = ($('kgCari').value || '').toLowerCase();
-    var tot = 0, lunas = 0, sisa = 0, peserta = 0, nBayar = 0, nLunas = 0, nRek = 0;
-    MK.forEach(function (g) {
-      var h = hitungBayar(g); tot += h.total; lunas += h.dibayar; sisa += h.kurang; peserta += ((g.data || {}).rincian || []).length;
-      if (h.total) { nBayar++; if (!h.kurang) nLunas++; else if (!REK[g.email]) nRek++; }
+    var tot = 0, lunas = 0, sisa = 0, peserta = 0, nBayar = 0, nLunas = 0, nRek = 0, rapatSisa = 0, nRapat = 0, semua = daftarGuru();
+    semua.forEach(function (g) {
+      var h = hitungBayar(g), r = rapatGuru(g.email); tot += h.total; lunas += h.dibayar; sisa += h.kurang; peserta += ((g.data || {}).rincian || []).length;
+      rapatSisa += r.jumlah; if (r.jumlah) nRapat++;
+      if (h.total) { nBayar++; if (!h.kurang) nLunas++; }
+      if ((h.kurang || r.jumlah) && !REK[g.email]) nRek++;
     });
+    var lm = $('kgLencanaMk'); lm.hidden = !nRapat; lm.textContent = String(nRapat);
     var d0 = MK.length ? MK[0].data || {} : {};
     if (FMK === 'rek' && !nRek) FMK = 'semua';
     $('kgStatus').innerHTML = MK.length ? ringkasan(d0, tot, lunas, sisa, peserta, nBayar, nLunas) : '';
     $('kgRekap').innerHTML = kartu('semua', FMK, 'total', 'Total gaji', tot) + kartu('lunas', FMK, 'ok', 'Sudah disalurkan', lunas) + kartu('belum', FMK, d0.berjalan ? 'nanti' : 'belum', 'Belum disalurkan', sisa) +
-      (nRek ? '<button type="button" class="kg-chip" data-f="rek" aria-pressed="' + (FMK === 'rek') + '">' + nRek + ' pengajar belum punya rekening</button>' : '');
-    var tampil = MK.filter(function (g) {
-      var h = hitungBayar(g);
+      (nRek ? '<button type="button" class="kg-chip" data-f="rek" aria-pressed="' + (FMK === 'rek') + '">' + nRek + ' pengajar belum punya rekening</button>' : '') +
+      (rapatSisa ? '<p class="kg-rapat-total">+ Bonus rapat belum ditransfer: <b>Rp' + rp(rapatSisa) + '</b> (' + nRapat + ' pengajar), tertulis di bawah namanya.</p>' : '');
+    var tampil = semua.filter(function (g) {
+      var h = hitungBayar(g), perlu = h.kurang || rapatGuru(g.email).jumlah;
       if (FMK === 'lunas' && !h.dibayar) return false;
-      if (FMK === 'belum' && !h.kurang) return false;
-      if (FMK === 'rek' && (!h.kurang || REK[g.email])) return false;
+      if (FMK === 'belum' && !perlu) return false;
+      if (FMK === 'rek' && (!perlu || REK[g.email])) return false;
       return !q || (g.nama || '').toLowerCase().indexOf(q) !== -1;
     });
     /* Yang belum dibayar di atas, yang tidak punya gaji periode ini paling bawah. */
-    var urut = function (g) { var h = hitungBayar(g); return !h.total ? 2 : (h.kurang ? 0 : 1); };
+    var urut = function (g) { var h = hitungBayar(g); return h.kurang || rapatGuru(g.email).jumlah ? 0 : (h.total ? 1 : 2); };
     tampil = tampil.slice().sort(function (a, b) { return urut(a) - urut(b) || String(a.nama).localeCompare(String(b.nama), 'id'); });
     ketSaring($('kgSaringMk'), FMK, tampil.length, 'pengajar');
     var no = 0;
@@ -111,17 +155,19 @@
       var jk = /^l/i.test(g.jk || '') ? 'Ikhwan' : (/^p/i.test(g.jk || '') ? 'Akhwat' : '');
       var stat = !h.total ? lencanaStat('nol', 'Tidak ada gaji') : ok ? (h.kurang ? lencanaStat('kurang', 'Kurang Rp' + rp(h.kurang)) : lencanaStat('lunas', 'Sudah ditransfer')) : (d.berjalan ? lencanaStat('nanti', 'Belum waktunya') : lencanaStat('belum', 'Belum ditransfer'));
       var tanggal = ok && b.dibayar_tgl ? tgl(b.dibayar_tgl) : '';
+      var rapat = rapatGuru(g.email), gabung = !ok && h.total && rapat.jumlah, tambahan = tambahanGuru(g, rapat, ok);
       no++;
-      return '<tr class="' + (ok ? 'lunas' : '') + (!h.total ? ' nol' : '') + '"><td class="k-no" data-label="No">' + no + '</td><td class="k-nama" data-label="Nama">' + esc(g.nama) +
+      return '<tr class="' + (ok ? 'lunas' : '') + (!h.total && !rapat.jumlah ? ' nol' : '') + (tambahan ? ' ada-tambahan' : '') + '"><td class="k-no" data-label="No">' + no + '</td><td class="k-nama" data-label="Nama">' + esc(g.nama) +
         '<small class="kg-meta">' + esc([n + ' peserta', jk, g.skema ? 'skema ' + g.skema : ''].filter(Boolean).join(' · ')) + '</small></td>' +
         '<td class="k-kat" data-label="Kategori">' + (jk || '—') + '</td>' +
         '<td class="k-skema" data-label="Skema">' + (g.skema ? '<span class="kg-skema ' + esc(g.skema) + '">' + (g.skema === 'baru' ? 'Baru' : 'Lama') + '</span>' : '—') + '</td>' +
         '<td class="k-n k-peserta" data-label="Peserta">' + n + '</td><td class="k-n k-total" data-label="Total gaji">Rp' + rp(h.total) + '</td>' +
         rekCell(g.email, g.nama) +
         '<td class="k-stat" data-label="Status penyaluran">' + stat + (tanggal ? '<small class="kg-tgl">' + esc(tanggal) + '</small>' : '') +
-        '<span class="kg-aksi-baris">' + (h.total ? tombolBayar('data-bayar', g.email, ok) : '') + tombolBukti(g) +
+        '<span class="kg-aksi-baris">' + (h.total ? tombolBayar('data-bayar', g.email, ok, false, gabung ? 'Tandai sudah ditransfer Rp' + rp(h.total + rapat.jumlah) + ' (gaji + rapat)' : '') : '') + tombolBukti(g) +
         (ok && h.kurang ? '<button type="button" class="kg-mini" data-ke-koreksi>Lihat di Koreksi</button>' : '') + '</span></td>' +
-        '<td class="k-tgl" data-label="Tanggal">' + (tanggal ? esc(tanggal) : '—') + '</td></tr>';
+        '<td class="k-tgl" data-label="Tanggal">' + (tanggal ? esc(tanggal) : '—') + '</td></tr>' +
+        (tambahan ? '<tr class="kg-tambahan"><td class="k-no"></td><td colspan="9">' + tambahan + '</td></tr>' : '');
     }).join('') || '<tr><td colspan="10">' + (MK.length ? 'Tidak ada pengajar yang cocok.' : 'Belum ada pengajar di periode ini.') + '</td></tr>';
     gambarKurang();
   }
@@ -154,13 +200,26 @@
   });
   $('kgMkBody').addEventListener('click', function (e) { if (e.target.closest('[data-ke-koreksi]')) document.querySelector('.kg-tabs [data-t="kr"]').click(); });
   $('kgMkBody').addEventListener('click', function (e) {
-    var c = e.target.closest('[data-bayar]'); if (!c) return;
-    var email = c.getAttribute('data-bayar'), g = MK.filter(function (x) { return x.email === email; })[0]; if (!g) return;
-    var ok = c.getAttribute('data-ok') === '1';
-    if (!yakin(ok, g.nama, g.data.total, email)) return;
+    var c = e.target.closest('[data-bayar], [data-rapat-bayar], [data-rapat-batal]'); if (!c) return;
+    var email = c.getAttribute('data-bayar') || c.getAttribute('data-rapat-bayar') || c.getAttribute('data-rapat-batal');
+    var g = daftarGuru().filter(function (x) { return x.email === email; })[0]; if (!g) return;
+    var rapat = rapatGuru(email), jalan;
+    if (c.hasAttribute('data-bayar')) {
+      var ok = c.getAttribute('data-ok') === '1', gabung = !ok && rapat.jumlah, r = REK[email];
+      if (gabung ? !window.confirm('Tandai ' + g.nama + ' sudah ditransfer Rp' + rp(g.data.total + rapat.jumlah) + ' (gaji Rp' + rp(g.data.total) + ' + rapat Rp' + rp(rapat.jumlah) + ')' + (r ? ' ke ' + r.bank + ' ' + r.no_rek : '') + '?') : !yakin(ok, g.nama, g.data.total, email)) return;
+      jalan = function () {
+        return rpc('admin_mukafaah_bayar', { p_email: email, p_periode: PER.periode, p_gel: PER.gelombang, p_status: ok ? 'dijadwalkan' : 'lunas', p_jumlah: g.data.total, p_tgl: ok ? null : hariIni(), p_catatan: null })
+          .then(function () { return gabung ? bayarRapat(email, rapat.tunggu, hariIni()) : null; });
+      };
+    } else if (c.hasAttribute('data-rapat-bayar')) {
+      if (!yakin(false, g.nama + ' (bonus rapat)', rapat.jumlah, email)) return;
+      jalan = function () { return bayarRapat(email, rapat.tunggu, hariIni()); };
+    } else {
+      if (!window.confirm('Batalkan tanda "sudah ditransfer" bonus rapat ' + g.nama + '?')) return;
+      jalan = function () { return bayarRapat(email, [{ id: Number(c.getAttribute('data-id')) }], null); };
+    }
     c.disabled = true;
-    rpc('admin_mukafaah_bayar', { p_email: email, p_periode: PER.periode, p_gel: PER.gelombang, p_status: ok ? 'dijadwalkan' : 'lunas', p_jumlah: g.data.total, p_tgl: ok ? null : hariIni(), p_catatan: null })
-      .then(function () { pesan(''); muatMk(); }).catch(function (er) { c.disabled = false; pesan(er.message, true); });
+    jalan().then(function () { pesan(''); muatMk(); }).catch(function (er) { pesan(er.message, true); muatMk(); });
   });
 
   /* ---------- Bukti transfer ---------- */
@@ -308,14 +367,20 @@
     }).catch(function (e) { $('kgKrDaftar').innerHTML = '<p class="kg-kosong">' + esc(e.message) + '</p>'; });
   }
   function gambarKr(u) {
-    $('kgKrDaftar').innerHTML = KR.map(function (k) {
-      var buka = k.status === 'diajukan', lb = buka ? 'Menunggu' : (k.status === 'dibayar' ? 'Sudah ditransfer' : 'Dijawab, tidak dibayar');
-      return '<article class="kg-kr ' + esc(k.status) + '"><header><div><b>' + esc(k.nama) + '</b><small>' + esc(k.periode + ' · ' + k.gelombang + ' · ' + (KATEGORI[k.kategori] || k.kategori)) + ' · ' + esc(waktuRelatif(k.dibuat_at)) + (k.sendiri ? '' : ' · dicatat admin') + '</small></div><span class="kg-kr-tag">' + lb + '</span></header>' +
-        (k.selisih ? '<p class="kg-kr-nom">Kurang Rp' + rp(k.selisih) + '</p>' : '') + '<p>' + esc(k.alasan) + '</p>' +
-        (k.jawaban ? '<p class="kg-kr-jawab">Jawaban: ' + esc(k.jawaban) + '</p>' : '') +
-        ((k.bukti || []).length ? '<div class="kg-thumbs">' + k.bukti.map(function (b) { return '<figure>' + gambarBukti(u[b.path], b.path) + '<button type="button" class="kg-mini" data-hapus="' + b.id + '">Hapus</button></figure>'; }).join('') + '</div>' : '') +
-        (buka ? '<div class="kg-kr-aksi"><button type="button" class="kg-pri" data-kr-bayar="' + k.id + '">Sudah ditransfer: unggah bukti</button><button type="button" class="kg-sek" data-kr-tolak="' + k.id + '">Tidak dibayar</button></div>' : '') +
-        '</article>';
+    var urut = [], per = {};
+    KR.forEach(function (k) { if (!per[k.email]) { per[k.email] = []; urut.push(k.email); } per[k.email].push(k); });
+    var menunggu = function (e) { return per[e].some(function (k) { return k.status === 'diajukan'; }) ? 0 : 1; };
+    urut.sort(function (a, b) { return menunggu(a) - menunggu(b); });
+    $('kgKrDaftar').innerHTML = urut.map(function (email) {
+      return '<article class="kg-kr ' + (menunggu(email) ? 'dibayar' : 'diajukan') + '"><header><div><b>' + esc(per[email][0].nama) + '</b></div></header>' + per[email].map(function (k) {
+        var buka = k.status === 'diajukan', lb = buka ? 'Menunggu' : (k.status === 'dibayar' ? 'Sudah ditransfer' : 'Dijawab, tidak dibayar');
+        return '<div class="kg-kr-satu ' + esc(k.status) + '"><header><small>' + esc(k.periode + ' · ' + k.gelombang + ' · ' + (KATEGORI[k.kategori] || k.kategori)) + ' · ' + esc(waktuRelatif(k.dibuat_at)) + (k.sendiri ? '' : ' · dicatat admin') + '</small><span class="kg-kr-tag">' + lb + '</span></header>' +
+          (k.selisih ? '<p class="kg-kr-nom">Kurang Rp' + rp(k.selisih) + '</p>' : '') + '<p>' + esc(k.alasan) + '</p>' +
+          (k.jawaban ? '<p class="kg-kr-jawab">Jawaban: ' + esc(k.jawaban) + '</p>' : '') +
+          ((k.bukti || []).length ? '<div class="kg-thumbs">' + k.bukti.map(function (b) { return '<figure>' + gambarBukti(u[b.path], b.path) + '<button type="button" class="kg-mini" data-hapus="' + b.id + '">Hapus</button></figure>'; }).join('') + '</div>' : '') +
+          (buka ? '<div class="kg-kr-aksi"><button type="button" class="kg-pri" data-kr-bayar="' + k.id + '">Sudah ditransfer: unggah bukti</button><button type="button" class="kg-sek" data-kr-tolak="' + k.id + '">Tidak dibayar</button></div>' : '') +
+          '</div>';
+      }).join('') + '</article>';
     }).join('') || '<p class="kg-sub">Belum ada koreksi yang diajukan.</p>';
   }
   /* ---------- Pengembalian kelebihan dana dari pengajar ---------- */
@@ -370,90 +435,98 @@
       .then(function () { $('kgKrDlg').close(); muatKr(); }).catch(function (er) { $('kgKrInfo').textContent = er.message; });
   });
 
-  /* ---------- Gaji tim ---------- */
+  /* ---------- Tim: satu orang satu kartu (gaji bulan terpilih, bonus, catatan) ---------- */
   var PERAN = { aftersales: 'After Sales', dealmaker: 'Deal Maker', hrd: 'HRD', koordinator: 'Koordinator', medsos: 'Media Sosial', lainnya: 'Lainnya' };
+  var BN = [], BN_URL = {}, BN_PILIH = null, BN_KIRIM = false;
+  function siklusTeks(b) { return tgl(b.mulai) + ' – ' + tgl(b.akhir); }
+  function namaBulan(s) { return new Date(s + '-01T00:00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }); }
   function muatGj() {
     if (!BULAN) return;
-    $('kgGjBody').innerHTML = '<tr><td colspan="8">Memuat…</td></tr>';
-    Promise.all([rpc('keu_gaji_daftar', { p_bulan: BULAN }), rpc('keu_rekening_daftar')]).then(function (x) { GJ = x[0] || []; REK = x[1] || {}; gambarGj(); })
-      .catch(function (e) { $('kgGjBody').innerHTML = '<tr><td colspan="8" class="kg-kosong">' + esc(e.message) + '</td></tr>'; });
+    return Promise.all([rpc('keu_gaji_daftar', { p_bulan: BULAN }), rpc('keu_rekening_daftar'), rpc('keu_bonus_daftar').catch(function () { return []; })]).then(function (x) {
+      GJ = x[0] || []; REK = x[1] || {}; BN = x[2] || [];
+      var paths = [].concat.apply([], BN.map(function (s) { return s.bonus.map(function (b) { return b.path; }).filter(Boolean); }));
+      return tautan(paths).then(function (u) { BN_URL = u; gambarGj(); });
+    }).catch(function (e) { $('kgTimDaftar').innerHTML = '<p class="kg-kosong">' + esc(e.message) + '</p>'; });
+  }
+  function bonusOrang(email) { var s = BN.filter(function (x) { return x.email === email; })[0]; return s ? s.bonus : []; }
+  function bonusTunggu(b) { return !b.berjalan && !b.dibayar_tgl && b.jumlah > 0; }
+  function item(judul, ket, nilai, kanan, kelas) {
+    return '<div class="kg-item ' + (kelas || '') + '"><div class="kg-item-teks"><b>' + judul + '</b>' + (ket ? '<small>' + ket + '</small>' : '') + '</div>' +
+      (nilai == null ? '' : '<span class="kg-item-nom">Rp' + rp(nilai) + '</span>') + (kanan ? '<div class="kg-item-aksi">' + kanan + '</div>' : '') + '</div>';
+  }
+  function barisRek(email, nama) {
+    var r = REK[email], ubah = '<button type="button" class="kg-mini" data-rek="' + esc(email) + '" data-nama="' + esc(nama) + '">' + (r ? 'Ubah' : 'Isi rekening') + '</button>';
+    return '<p class="kg-orang-rek">' + (r ? '<span>' + esc(r.bank) + '</span> <span class="kg-no">' + esc(r.no_rek) + '</span><button type="button" class="kg-salin" data-salin="' + esc(String(r.no_rek).replace(/[^0-9]/g, '')) + '">Salin</button>' : '<span class="kg-kosong">Rekening kosong</span>') + ubah + '</p>';
   }
   function gambarGj() {
-    var tot = 0, lunas = 0;
-    GJ.forEach(function (s) { tot += s.gaji || 0; if (s.bayar && s.bayar.status === 'lunas') lunas += s.gaji || 0; });
-    $('kgGjRekap').innerHTML = '<div><small>Jumlah tim</small><b>' + GJ.length + '</b></div>' + kartu('semua', FGJ, 'total', 'Total gaji bulan ini', tot) + kartu('lunas', FGJ, 'ok', 'Sudah disalurkan', lunas) + kartu('belum', FGJ, 'belum', 'Belum disalurkan', tot - lunas);
-    var tampil = GJ.filter(function (s) {
-      var ok = !!(s.bayar && s.bayar.status === 'lunas');
-      return FGJ === 'lunas' ? ok : (FGJ === 'belum' ? !ok && !!s.gaji : true);
+    var sudah = 0, belum = 0, jmlTunda = 0;
+    var orang = GJ.map(function (s) {
+      var by = s.bayar, ok = !!(by && by.status === 'lunas'), bonus = bonusOrang(s.email), tunggu = (s.gaji && !ok) ? s.gaji : 0;
+      if (ok) sudah += Number(by.jumlah != null ? by.jumlah : s.gaji) || 0;
+      bonus.forEach(function (b) {
+        if (bonusTunggu(b)) { tunggu += b.jumlah; jmlTunda++; }
+        else if (b.dibayar_tgl && b.dibayar_tgl.slice(0, 7) === BULAN) sudah += b.jumlah;
+      });
+      belum += tunggu;
+      return { s: s, ok: ok, bonus: bonus, tunggu: tunggu };
     });
-    ketSaring($('kgSaringGj'), FGJ, tampil.length, 'anggota tim');
-    $('kgGjBody').innerHTML = tampil.map(function (s, i) {
-      var b = s.bayar, ok = b && b.status === 'lunas', tanggal = ok && b.dibayar_tgl ? tgl(b.dibayar_tgl) : '';
-      return '<tr class="' + (ok ? 'lunas' : '') + '"><td class="k-no" data-label="No">' + (i + 1) + '</td><td class="k-nama" data-label="Nama">' + esc(s.nama) + '<small class="kg-meta">' + esc(PERAN[s.peran] || s.peran) + '</small></td><td class="k-kat" data-label="Peran">' + esc(PERAN[s.peran] || s.peran) + '</td>' +
-        '<td class="k-n k-total" data-label="Gaji bulanan">' + (s.gaji == null ? '<span class="kg-kosong">Belum diatur</span>' : 'Rp' + rp(s.gaji)) + (OWNER ? ' <button type="button" class="kg-mini" data-gaji="' + esc(s.email) + '">Atur</button>' : '') + '</td>' +
-        rekCell(s.email, s.nama) +
-        '<td class="k-stat" data-label="Status penyaluran">' + (ok ? lencanaStat('lunas', 'Sudah ditransfer') : lencanaStat(s.gaji ? 'belum' : 'nol', s.gaji ? 'Belum ditransfer' : 'Gaji belum diatur')) + (tanggal ? '<small class="kg-tgl">' + esc(tanggal) + '</small>' : '') +
-        '<span class="kg-aksi-baris">' + (s.gaji ? tombolBayar('data-gj', s.email, ok) : '') + '</span></td>' +
-        '<td class="k-tgl" data-label="Tanggal">' + (tanggal ? esc(tanggal) : '—') + '</td></tr>';
-    }).join('') || '<tr><td colspan="8">' + (GJ.length ? 'Tidak ada anggota tim yang cocok.' : 'Belum ada anggota tim.') + '</td></tr>';
+    orang.sort(function (a, b) { return (b.tunggu > 0) - (a.tunggu > 0) || !!b.s.gaji - !!a.s.gaji; });
+    var l = $('kgLencanaGj'); l.hidden = !jmlTunda; l.textContent = String(jmlTunda);
+    $('kgGjRekap').innerHTML = '<div class="belum"><small>Belum ditransfer</small><b>Rp' + rp(belum) + '</b></div><div class="ok"><small>Sudah ditransfer</small><b>Rp' + rp(sudah) + '</b></div>';
+    $('kgTimDaftar').innerHTML = orang.map(function (o) {
+      var s = o.s, isi = '', lama = '', catatan = '', tg = o.ok && s.bayar.dibayar_tgl ? ' ' + tgl(s.bayar.dibayar_tgl) : '';
+      var atur = OWNER ? ' <button type="button" class="kg-mini" data-gaji="' + esc(s.email) + '">' + (s.gaji == null ? 'Atur gaji' : 'Ubah gaji') + '</button>' : '';
+      if (s.gaji) isi += item('Gaji ' + namaBulan(BULAN), o.ok ? lencanaStat('lunas', 'Ditransfer' + esc(tg)) : '', o.ok && s.bayar.jumlah != null ? s.bayar.jumlah : s.gaji, tombolBayar('data-gj', s.email, o.ok) + atur);
+      else isi += item('Gaji belum diatur', '', null, atur);
+      o.bonus.forEach(function (b) {
+        var kunci = ' data-email="' + esc(s.email) + '" data-mulai="' + esc(b.mulai) + '"';
+        if (bonusTunggu(b)) isi += item('Bonus 1% · ' + esc(siklusTeks(b)), 'Omset Rp' + rp(b.omset), b.jumlah, '<button type="button" class="kg-bayar" data-bn-bayar' + kunci + '>Transfer &amp; unggah bukti</button>');
+        else if (b.berjalan) catatan += '<p class="kg-catatan">' + (b.omset > b.batas
+          ? 'Bonus ' + esc(siklusTeks(b)) + ': sementara Rp' + rp(b.jumlah) + ', ditransfer setelah siklus selesai.'
+          : 'Bonus ' + esc(siklusTeks(b)) + ' belum bisa cair: omset Rp' + rp(b.omset) + ' dari batas Rp' + rp(b.batas) + '.') + '</p>';
+        else lama += b.dibayar_tgl
+          ? item(esc(siklusTeks(b)), 'Ditransfer ' + esc(tgl(b.dibayar_tgl)), b.jumlah, (BN_URL[b.path] ? '<a class="kg-mini" href="' + esc(BN_URL[b.path]) + '" target="_blank" rel="noopener">Lihat bukti</a>' : '') + (OWNER ? '<button type="button" class="kg-batal" data-bn-batal' + kunci + '>Batalkan tanda</button>' : ''))
+          : item(esc(siklusTeks(b)), 'Omset tidak melewati batas Rp' + rp(b.batas), 0, '');
+      });
+      return '<article class="kg-orang' + (o.tunggu ? ' tunggu' : '') + '"><header><div><b>' + esc(s.nama) + '</b><small>' + esc(PERAN[s.peran] || s.peran) + '</small></div>' +
+        (o.tunggu ? '<span class="kg-orang-total"><small>Perlu ditransfer</small>Rp' + rp(o.tunggu) + '</span>' : '') + '</header>' +
+        barisRek(s.email, s.nama) + isi + catatan + (lama ? '<details class="kg-riwayat"><summary>Riwayat bonus</summary>' + lama + '</details>' : '') + '</article>';
+    }).join('') || '<p class="kg-sub">Belum ada anggota tim.</p>';
   }
-  $('kgGjBody').addEventListener('click', function (e) {
-    var c = e.target.closest('[data-gj]'); if (!c) return;
-    var email = c.getAttribute('data-gj'), s = GJ.filter(function (x) { return x.email === email; })[0]; if (!s) return;
-    var ok = c.getAttribute('data-ok') === '1';
-    if (!yakin(ok, s.nama, s.gaji, email)) return;
-    c.disabled = true;
-    rpc('keu_gaji_bayar', { p_email: email, p_bulan: BULAN, p_status: ok ? 'dijadwalkan' : 'lunas', p_tgl: ok ? null : hariIni() })
-      .then(function () { pesan(''); muatGj(); }).catch(function (er) { c.disabled = false; pesan(er.message, true); });
-  });
-  $('kgGjBody').addEventListener('click', function (e) {
-    var t = e.target.closest('[data-gaji]'); if (!t) return;
-    var v = window.prompt('Gaji bulanan (Rp, angka saja). Kosongkan untuk menghapus.', '');
-    if (v === null) return;
-    var n = v.trim() === '' ? null : parseInt(v.replace(/\D/g, ''), 10);
-    rpc('keu_gaji_atur', { p_email: t.getAttribute('data-gaji'), p_jumlah: n }).then(muatGj).catch(function (er) { pesan(er.message, true); });
-  });
-
-  /* ---------- Bonus After Sales (1% omset per siklus 10-9) ---------- */
-  var BN = [], BN_PILIH = null, BN_KIRIM = false;
-  $('kgBnDlg').addEventListener('cancel', function (e) { if (BN_KIRIM) e.preventDefault(); });
-  function siklusTeks(b) { return tgl(b.mulai) + ' sampai ' + tgl(b.akhir); }
-  function muatBn() {
-    return Promise.all([rpc('keu_bonus_daftar'), rpc('keu_rekening_daftar')]).then(function (x) {
-      BN = x[0] || []; REK = x[1] || {};
-      return tautan([].concat.apply([], BN.map(function (s) { return s.bonus.map(function (b) { return b.path; }).filter(Boolean); }))).then(gambarBn);
-    }).catch(function () { $('kgBonusBagian').hidden = true; /* fitur belum dipasang di database */ });
-  }
-  function gambarBn(url) {
-    var tunda = 0; BN.forEach(function (s) { s.bonus.forEach(function (b) { if (!b.berjalan && !b.dibayar_tgl && b.jumlah > 0) tunda++; }); });
-    var l = $('kgLencanaGj'); l.hidden = !tunda; l.textContent = String(tunda);
-    $('kgBonusBagian').hidden = !BN.length;
-    $('kgBonus').innerHTML = BN.map(function (s) {
-      return '<div class="kg-wrap"><table class="kg-tabel"><thead><tr><th>No</th><th>Nama</th><th class="k-n">Bonus 1% (Rp)</th><th>Bank</th><th>No. rekening</th><th>Status penyaluran</th></tr></thead><tbody>' +
-        s.bonus.map(function (b, i) {
-          var ok = !!b.dibayar_tgl, kunci = ' data-email="' + esc(s.email) + '" data-mulai="' + esc(b.mulai) + '"';
-          return '<tr class="' + (ok ? 'lunas' : '') + '"><td class="k-no" data-label="No">' + (i + 1) + '</td><td class="k-nama" data-label="Nama">' + esc(s.nama) + '<small class="kg-meta">' + esc(siklusTeks(b)) + '<br>Omset Rp' + rp(b.omset) + '<br>Batas Rp' + rp(b.batas) + '</small></td>' +
-            '<td class="k-n k-total" data-label="Bonus 1%">Rp' + rp(b.jumlah) + '</td>' + rekCell(s.email, s.nama) +
-            '<td class="k-stat" data-label="Status penyaluran">' + (ok ? lencanaStat('lunas', 'Sudah ditransfer') + '<small class="kg-tgl">' + esc(tgl(b.dibayar_tgl)) + '</small>' : b.berjalan ? lencanaStat('nanti', 'Siklus berjalan') : b.jumlah > 0 ? lencanaStat('belum', 'Belum ditransfer') : lencanaStat('nol', 'Di bawah batas, tidak cair')) +
-            '<span class="kg-aksi-baris">' + (ok ? (url[b.path] ? '<a class="kg-mini" href="' + esc(url[b.path]) + '" target="_blank" rel="noopener">Lihat bukti</a>' : '') + (OWNER ? ' <button type="button" class="kg-mini" data-bn-batal' + kunci + '>Batalkan</button>' : '')
-              : (!b.berjalan && b.jumlah > 0 ? '<button type="button" class="kg-mini" data-bn-bayar' + kunci + '>Transfer &amp; unggah bukti</button>' : '')) + '</span></td></tr>';
-        }).join('') + '</tbody></table></div>';
-    }).join('');
-  }
-  $('kgBonus').addEventListener('click', function (e) {
-    var t = e.target.closest('[data-bn-bayar], [data-bn-batal]'); if (!t) return;
-    var email = t.getAttribute('data-email'), mulai = t.getAttribute('data-mulai');
-    var s = BN.filter(function (x) { return x.email === email; })[0], b = s && s.bonus.filter(function (x) { return x.mulai === mulai; })[0]; if (!b) return;
-    if (t.hasAttribute('data-bn-batal')) {
-      if (!window.confirm('Batalkan tanda "sudah ditransfer" untuk ' + s.nama + ', siklus ' + siklusTeks(b) + '?')) return;
-      rpc('keu_bonus_batal', { p_email: email, p_mulai: mulai }).then(muatBn).catch(function (er) { pesan(er.message, true); });
+  $('kgTimDaftar').addEventListener('click', function (e) {
+    var c = e.target.closest('[data-gj]');
+    if (c) {
+      var email = c.getAttribute('data-gj'), s = GJ.filter(function (x) { return x.email === email; })[0]; if (!s) return;
+      var ok = c.getAttribute('data-ok') === '1';
+      if (!yakin(ok, s.nama, s.gaji, email)) return;
+      c.disabled = true;
+      rpc('keu_gaji_bayar', { p_email: email, p_bulan: BULAN, p_status: ok ? 'dijadwalkan' : 'lunas', p_tgl: ok ? null : hariIni() })
+        .then(function () { pesan(''); muatGj(); }).catch(function (er) { c.disabled = false; pesan(er.message, true); });
       return;
     }
-    BN_PILIH = { email: email, b: b };
+    var g = e.target.closest('[data-gaji]');
+    if (g) {
+      var v = window.prompt('Gaji bulanan (Rp, angka saja). Kosongkan untuk menghapus.', '');
+      if (v === null) return;
+      var n = v.trim() === '' ? null : parseInt(v.replace(/\D/g, ''), 10);
+      rpc('keu_gaji_atur', { p_email: g.getAttribute('data-gaji'), p_jumlah: n }).then(muatGj).catch(function (er) { pesan(er.message, true); });
+      return;
+    }
+    var t = e.target.closest('[data-bn-bayar], [data-bn-batal]'); if (!t) return;
+    var em = t.getAttribute('data-email'), mulai = t.getAttribute('data-mulai');
+    var o = BN.filter(function (x) { return x.email === em; })[0], b = o && o.bonus.filter(function (x) { return x.mulai === mulai; })[0]; if (!b) return;
+    if (t.hasAttribute('data-bn-batal')) {
+      if (!window.confirm('Batalkan tanda "sudah ditransfer" untuk ' + o.nama + ', siklus ' + siklusTeks(b) + '?')) return;
+      rpc('keu_bonus_batal', { p_email: em, p_mulai: mulai }).then(muatGj).catch(function (er) { pesan(er.message, true); });
+      return;
+    }
+    BN_PILIH = { email: em, b: b };
     var f = $('kgBnForm'); f.reset(); f.tgl.value = hariIni(); f.tgl.max = hariIni(); $('kgBnInfo').textContent = ''; $('kgBnKirim').disabled = false;
-    $('kgBnRingkas').textContent = s.nama + ' · ' + siklusTeks(b) + ' · Rp' + rp(b.jumlah);
+    var r = REK[em];
+    $('kgBnRingkas').textContent = o.nama + ' · ' + siklusTeks(b) + ' · Rp' + rp(b.jumlah) + (r ? ' · ' + r.bank + ' ' + r.no_rek : '');
     $('kgBnDlg').showModal();
   });
+  $('kgBnDlg').addEventListener('cancel', function (e) { if (BN_KIRIM) e.preventDefault(); });
   $('kgBnBatal').addEventListener('click', function () { $('kgBnDlg').close(); });
   $('kgBnForm').addEventListener('submit', function (e) {
     e.preventDefault(); var f = e.target, berkas = f.berkas.files[0], p = BN_PILIH; if (!berkas || !p) return;
@@ -468,47 +541,9 @@
         /* Berkas dihapus hanya bila server jelas menolak; kalau jawaban hilang di jalan, pembayaran mungkin sudah tercatat. */
         if (x.error) { if (x.error.code) naik = false, sb.storage.from('bukti-gaji').remove([path]); throw new Error(x.error.message); }
       });
-    }).then(function () { kunci(false); $('kgBnDlg').close(); pesan(''); return muatBn(); }).catch(function (er) {
-      kunci(false); $('kgBnInfo').textContent = er.message + (naik ? ' Muat ulang halaman dan cek statusnya sebelum mengulang.' : ''); muatBn();
+    }).then(function () { kunci(false); $('kgBnDlg').close(); pesan(''); return muatGj(); }).catch(function (er) {
+      kunci(false); $('kgBnInfo').textContent = er.message + (naik ? ' Muat ulang halaman dan cek statusnya sebelum mengulang.' : ''); muatGj();
     });
-  });
-
-  /* ---------- Bonus rapat (per orang) ---------- */
-  var RP = [];
-  function muatRp() {
-    return Promise.all([rpc('keu_rapat_daftar'), rpc('keu_rekening_daftar')]).then(function (x) { RP = x[0] || []; REK = x[1] || {}; gambarRp(); })
-      .catch(function (e) { $('kgRpDaftar').innerHTML = '<p class="kg-kosong">' + esc(e.message) + '</p>'; });
-  }
-  function gambarRp() {
-    var belum = 0, orang = 0, lunas = 0;
-    RP.forEach(function (r) {
-      if (r.status !== 'disetujui') return;
-      r.hadir.forEach(function (h) { if (h.dibayar_tgl) lunas += r.tarif; else { belum += r.tarif; orang++; } });
-    });
-    var l = $('kgLencanaRp'); l.hidden = !orang; l.textContent = String(orang);
-    $('kgRpRingkas').innerHTML = '<div class="belum"><small>Belum ditransfer (' + orang + ')</small><b>Rp' + rp(belum) + '</b></div><div class="ok"><small>Sudah ditransfer</small><b>Rp' + rp(lunas) + '</b></div>';
-    $('kgRpDaftar').innerHTML = RP.map(function (r) {
-      var judul = '<h2 class="kg-sub">Rapat ' + esc(tgl(r.tanggal)) + ' · Gelombang ' + esc(r.gelombang.slice(1)) + ' · ' + (r.kelompok === 'P' ? 'Akhwat' : 'Ikhwan') + '</h2>';
-      if (r.status !== 'disetujui') return judul + '<p class="kg-kosong">' + r.hadir.length + ' orang, Rp' + rp(r.tarif * r.hadir.length) + '. Menunggu persetujuan Pembina di halaman ' + (OWNER ? '<a href="rapat.html">Rapat</a>' : 'Rapat') + '.</p>';
-      var urut = r.hadir.slice().sort(function (a, b) { return !!a.dibayar_tgl - !!b.dibayar_tgl || a.nama.localeCompare(b.nama, 'id'); });
-      return judul + '<div class="kg-wrap"><table class="kg-tabel"><thead><tr><th>No</th><th>Nama pengajar</th><th class="k-n">Bonus (Rp)</th><th>Bank</th><th>No. rekening</th><th>Status penyaluran</th></tr></thead><tbody>' +
-        urut.map(function (h, i) {
-          var ok = !!h.dibayar_tgl;
-          return '<tr class="' + (ok ? 'lunas' : '') + '"><td class="k-no" data-label="No">' + (i + 1) + '</td><td class="k-nama" data-label="Nama">' + esc(h.nama) + '</td><td class="k-n k-total" data-label="Bonus">Rp' + rp(r.tarif) + '</td>' +
-            rekCell(h.email, h.nama) + '<td class="k-stat" data-label="Status penyaluran">' + (ok ? lencanaStat('lunas', 'Sudah ditransfer') + '<small class="kg-tgl">' + esc(tgl(h.dibayar_tgl)) + '</small>' : lencanaStat('belum', 'Belum ditransfer')) +
-            '<span class="kg-aksi-baris">' + tombolBayar('data-rapat="' + r.id + '" data-orang', h.email, ok) + '</span></td></tr>';
-        }).join('') + '</tbody></table></div>';
-    }).join('') || '<p class="kg-sub">Belum ada rapat yang diisi.</p>';
-  }
-  $('kgRpDaftar').addEventListener('click', function (e) {
-    var c = e.target.closest('[data-orang]'); if (!c) return;
-    var id = Number(c.getAttribute('data-rapat')), email = c.getAttribute('data-orang'), r = RP.filter(function (x) { return x.id === id; })[0]; if (!r) return;
-    var h = r.hadir.filter(function (x) { return x.email === email; })[0]; if (!h) return;
-    var ok = c.getAttribute('data-ok') === '1';
-    if (!yakin(ok, h.nama, r.tarif, email)) return;
-    c.disabled = true;
-    rpc('keu_rapat_bayar', { p_id: id, p_email: email, p_tgl: ok ? null : hariIni() })
-      .then(function () { pesan(''); return muatRp(); }).catch(function (er) { pesan(er.message, true); return muatRp(); });
   });
 
   /* ---------- Rekening ---------- */
@@ -525,7 +560,7 @@
   $('kgRekForm').addEventListener('submit', function (e) {
     e.preventDefault(); var f = e.target;
     rpc('rekening_atur', { p_email: rekEmail, p_bank: f.bank.value, p_no: f.no.value, p_nama: f.nama.value })
-      .then(function () { $('kgRek').close(); var tt = document.querySelector('.kg-tabs [aria-selected="true"]').getAttribute('data-t'); (tt === 'mk' ? muatMk : tt === 'rp' ? muatRp : muatGj)(); if (tt === 'gj') muatBn(); })
+      .then(function () { $('kgRek').close(); var tt = document.querySelector('.kg-tabs [aria-selected="true"]').getAttribute('data-t'); (tt === 'mk' ? muatMk : muatGj)(); })
       .catch(function (er) { pesan(er.message, true); $('kgRek').close(); });
   });
 
@@ -557,17 +592,15 @@
   document.querySelector('.kg-tabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-t]'); if (!b) return;
     document.querySelectorAll('.kg-tabs button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
-    var tt = b.getAttribute('data-t'); $('kgMk').hidden = tt !== 'mk'; $('kgKr').hidden = tt !== 'kr'; $('kgGj').hidden = tt !== 'gj'; $('kgRp').hidden = tt !== 'rp'; $('kgNt').hidden = tt !== 'nt';
+    var tt = b.getAttribute('data-t'); $('kgMk').hidden = tt !== 'mk'; $('kgKr').hidden = tt !== 'kr'; $('kgGj').hidden = tt !== 'gj'; $('kgNt').hidden = tt !== 'nt';
     if (tt === 'kr') muatKr();
-    if (tt === 'gj') { muatGj(); muatBn(); }
-    if (tt === 'rp') muatRp();
+    if (tt === 'gj') muatGj();
     if (tt === 'nt') muatNt();
   });
   $('kgPeriode').addEventListener('change', function () { PER = JSON.parse(this.value); FMK = 'semua'; MK = []; $('kgRekap').innerHTML = ''; $('kgStatus').innerHTML = ''; $('kgKurang').innerHTML = ''; lencanaKr(); $('kgSaringMk').hidden = true; muatMk(); });
   $('kgCari').addEventListener('input', gambarMk);
-  $('kgBulan').addEventListener('change', function () { BULAN = this.value; FGJ = 'semua'; muatGj(); });
+  $('kgBulan').addEventListener('change', function () { BULAN = this.value; muatGj(); });
   pasangSaring('kgRekap', 'kgSaringMk', function () { return FMK; }, function (f) { FMK = f; gambarMk(); });
-  pasangSaring('kgGjRekap', 'kgSaringGj', function () { return FGJ; }, function (f) { FGJ = f; gambarGj(); });
 
   /* Periode yang dibuka pertama kali: yang terbaru dan sudah selesai, karena itu yang perlu dibayar. */
   function periodeAwal(p) {
@@ -598,7 +631,7 @@
           return periodeAwal(p || []).then(function (x) {
             PER = x;
             if (x) $('kgPeriode').value = JSON.stringify(x);
-            pesan(''); $('kgPanel').hidden = false; muatMk(); muatKr(); muatRp(); muatBn();
+            pesan(''); $('kgPanel').hidden = false; muatMk(); muatKr(); muatGj();
             if (location.hash === '#koreksi') document.querySelector('.kg-tabs [data-t="kr"]').click();
             if (location.hash === '#bonus') document.querySelector('.kg-tabs [data-t="gj"]').click();
           });
