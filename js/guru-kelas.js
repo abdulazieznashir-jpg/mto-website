@@ -150,11 +150,11 @@
     }
     [['jalan', 'Sedang belajar', ''],
      ['du', 'Sudah daftar ulang', 'Pembayaran periode baru sudah tercatat. Kelasnya menunggu dibuka admin, jadi tidak perlu diajak lagi.'],
-     ['tunggu', 'Menunggu daftar ulang', 'Masa belajarnya sudah selesai dan daftar ulangnya belum tercatat. Ajak dengan lembut, ya.']].forEach(function (g) {
+     ['tunggu', 'Belum daftar ulang', 'Periode lalunya sudah selesai dan daftar ulangnya belum tercatat. Ajak dengan lembut, ya.']].forEach(function (g) {
       var isi = list.filter(function (m) { return keadaan(m) === g[0]; });
       if (!isi.length) return;
       daftar.appendChild(el('div', 'gk-kel', '<h3>' + g[1] + ' <small>' + isi.length + '</small></h3>' + (g[2] ? '<p>' + g[2] + '</p>' : '')));
-      isi.forEach(function (m) { daftar.appendChild(kartuAktif(m)); });
+      isi.forEach(function (m) { daftar.appendChild(g[0] === 'tunggu' ? kartuLama(m) : kartuAktif(m)); });   /* periode lama cukup jadi riwayat ringkas */
     });
     /* Murid lama: di bawah daftar murid aktif, tertutup sampai ditekan */
     var listLama = lama.filter(cocok);
@@ -260,8 +260,7 @@
       (k.utang_pengganti > 0 ? '<p class="gk-utang">Utang pertemuan pengganti: <b>' + k.utang_pengganti + '</b></p>' : '') +
       (keadaan(m) === 'du' ? '<p class="gk-du">✓ Sudah daftar ulang · menunggu kelas baru dibuka</p>' : '') +
       '<div class="gk-aksi-utama">' +
-        (keadaan(m) === 'tunggu' && m.wa ? '<a class="gk-tbl gk-utama" data-aksi="ajak" href="' + esc(waLink(m.wa, pesanAjak(m))) + '" target="_blank" rel="noopener">Ajak daftar ulang</a>' : '') +
-        '<button type="button" class="gk-tbl' + (keadaan(m) === 'tunggu' && m.wa ? '' : ' gk-utama') + '" data-aksi="lapor">Lapor sesi</button>' +
+        '<button type="button" class="gk-tbl gk-utama" data-aksi="lapor">Lapor sesi</button>' +
         (m.wa ? '<a class="gk-tbl gk-wa gk-ikon" href="' + esc(waLink(m.wa)) + '" target="_blank" rel="noopener" aria-label="Kirim WhatsApp ke ' + esc(namaRapi(m.nama)) + '">' + IKON_WA + '</a>' : '') +
       '</div>' +
       '<div class="gk-aksi-sek">' +
@@ -273,7 +272,6 @@
       var b = e.target.closest && e.target.closest('[data-aksi]');
       if (!b || b.disabled) return;
       var a = b.getAttribute('data-aksi');
-      if (a === 'ajak') { rpc('guru_tandai_dihubungi', { p_kelas_id: k.kelas_id }).catch(function () { /* tetap buka WA */ }); return; }
       if (a === 'fee') laporFee(k, m);
       else if (a === 'lapor') bukaLapor(m);
       else if (a === 'waktu') bukaAturWaktu(m.email, muat);
@@ -324,6 +322,7 @@
       if (a === 'detail') { bukaDetail(m, 'ringkas'); return; }
       if (a === 'ajak') {
         /* Buka WA lalu catat bahwa murid sudah dihubungi */
+        if (LIHAT && !(window.MTO_TRIAL && window.MTO_TRIAL.aktif())) return;   /* mode lihat tidak mencatat atas nama pengajar */
         rpc('guru_tandai_dihubungi', { p_kelas_id: k.kelas_id }).then(function () { muat(); }).catch(function () { /* tetap buka WA */ });
         return;
       }
@@ -1057,7 +1056,7 @@
 
   /* ---------- Absen sesi untuk semua murid aktif ---------- */
   function bukaAbsen() {
-    var aktif = gabungLanjut(DATA.aktif || []);
+    var aktif = gabungLanjut(DATA.aktif || []).filter(function (m) { return keadaan(m) !== 'tunggu'; });
     var dlg = el('dialog', 'gk-panel');
     dlg.setAttribute('aria-label', 'Absen sesi');
     dlg.innerHTML = '<form class="gk-panel-isi"><div class="gk-panel-kepala"><div class="gk-nama"><b>Absen sesi</b><span>Pilih kehadiran tiap murid, isi capaian dan nilai.</span></div>' +
