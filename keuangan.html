@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/switch-global.css?v=20261217a">
 <link rel="stylesheet" href="css/switch-akun.css?v=20261229b">
-<link rel="stylesheet" href="css/keuangan.css?v=20261229f">
+<link rel="stylesheet" href="css/keuangan.css?v=20261229g">
 <link rel="stylesheet" href="css/push.css?v=20261214a">
 <link rel="manifest" href="/manifest-keuangan.webmanifest">
 <link rel="apple-touch-icon" href="/img/ikon-192.png">
@@ -96,16 +96,16 @@
 <dialog id="kgBnDlg" class="kg-dlg"><form method="dialog" id="kgBnForm">
   <h2>Transfer bonus</h2>
   <div id="kgBnRingkas"></div>
-  <label>Tanggal transfer<input type="date" name="tgl" required></label>
+  <label>Tanggal transfer<input type="date" name="tgl"></label>
   <label class="kg-unggah">Bukti transfer
     <span class="kg-unggah-kotak"><img id="kgBnPratinjau" alt="Pratinjau bukti" hidden><b id="kgBnNama">Ketuk untuk pilih foto atau PDF</b><small>maksimal 6 MB</small>
-    <input type="file" name="berkas" accept="image/jpeg,image/png,image/webp,application/pdf" required></span></label>
+    <input type="file" name="berkas" accept="image/jpeg,image/png,image/webp,application/pdf" aria-describedby="kgBnInfo"></span></label>
   <p class="kg-cat" id="kgBnInfo" role="status"></p>
   <div class="kg-dlg-aksi"><button type="button" id="kgBnBatal" class="kg-sek">Batal</button><button type="submit" class="kg-pri" id="kgBnKirim">Sudah saya transfer</button></div>
 </form></dialog>
 <script src="js/switch-global.js?v=20261220c"></script>
 <script src="js/push.js?v=20261228f"></script>
-<script src="js/keuangan.js?v=20261229f"></script>
+<script src="js/keuangan.js?v=20261229g"></script>
 <script src="js/segarkan.js?v=20261222g" defer></script>
 </body>
 </html>

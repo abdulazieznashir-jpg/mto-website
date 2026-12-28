@@ -544,7 +544,7 @@
       return;
     }
     BN_PILIH = { email: em, b: b };
-    var f = $('kgBnForm'); f.reset(); f.tgl.value = hariIni(); f.tgl.max = hariIni(); $('kgBnInfo').textContent = ''; $('kgBnKirim').disabled = true; pratinjauBn(null);
+    var f = $('kgBnForm'); f.reset(); f.tgl.value = hariIni(); f.tgl.max = hariIni(); $('kgBnInfo').textContent = ''; $('kgBnKirim').disabled = false; pratinjauBn(null);
     var r = REK[em];
     var salin = function (v, apa) { return '<button type="button" class="kg-salin" data-salin="' + v + '" aria-label="Salin ' + apa + '">Salin</button>'; };
     $('kgBnRingkas').innerHTML = '<div class="kg-bn-ringkas"><p><b>' + esc(o.nama) + '</b><small>Bonus ' + esc(siklusTeks(b)) + '</small></p>' +
@@ -562,9 +562,11 @@
     img.hidden = !BN_URL; if (BN_URL) img.src = BN_URL; else img.removeAttribute('src');
     $('kgBnNama').textContent = berkas ? berkas.name + ' (ketuk untuk ganti)' : 'Ketuk untuk pilih foto atau PDF';
   }
-  $('kgBnForm').berkas.addEventListener('change', function () { var f = this.files[0] || null; pratinjauBn(f); $('kgBnKirim').disabled = !f; $('kgBnInfo').textContent = ''; });
+  $('kgBnForm').berkas.addEventListener('change', function () { var f = this.files[0] || null; pratinjauBn(f); $('kgBnInfo').textContent = ''; });
   $('kgBnForm').addEventListener('submit', function (e) {
-    e.preventDefault(); var f = e.target, berkas = f.berkas.files[0], p = BN_PILIH; if (!berkas || !p) return;
+    e.preventDefault(); var f = e.target, berkas = f.berkas.files[0], p = BN_PILIH; if (!p || BN_KIRIM) return;
+    if (!f.tgl.value) { $('kgBnInfo').textContent = 'Isi tanggal transfer dulu.'; f.tgl.focus(); return; }
+    if (!berkas) { $('kgBnInfo').textContent = 'Pilih bukti transfer dulu (foto atau PDF).'; f.berkas.focus(); return; }
     var ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' }[berkas.type];
     if (!ext || berkas.size > 6 * 1024 * 1024) { $('kgBnInfo').textContent = 'Berkas harus JPG, PNG, WEBP, atau PDF, maksimal 6 MB.'; return; }
     var kunci = function (on) { $('kgBnKirim').disabled = on; $('kgBnBatal').disabled = on; BN_KIRIM = on; };
