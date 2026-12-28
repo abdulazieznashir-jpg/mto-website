@@ -8605,7 +8605,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       var t = pilih.getAttribute('data-tampilan');
       if (t === 'guru') {
         try { sessionStorage.setItem('mto_tampilan', 'guru'); sessionStorage.setItem('mto_guru', pilih.getAttribute('data-guru')); sessionStorage.removeItem('mto_pic'); } catch (e) { /* abaikan */ }
-        window.location.href = 'profil';
+        window.location.href = 'profil?segar=' + Date.now();
         return;
       }
       if (window.MTO_ADMIN.peran !== 'owner') {
@@ -8621,14 +8621,14 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       if (t === 'guru') {
         /* Lihat halaman guru (hanya baca) memakai data akun guru itu */
         try { sessionStorage.setItem('mto_tampilan', 'guru'); sessionStorage.setItem('mto_guru', pilih.getAttribute('data-guru')); sessionStorage.removeItem('mto_pic'); } catch (e) { /* abaikan */ }
-        window.location.href = 'profil';
+        window.location.href = 'profil?segar=' + Date.now();
         return;
       }
       if (t === 'peserta') {
         try { sessionStorage.removeItem('mto_guru'); } catch (e) { /* abaikan */ }
         /* Pindah ke tampilan peserta di halaman profil (untuk testing). Kembali ke admin lewat "Buka Admin". */
         try { sessionStorage.setItem('mto_tampilan', 'peserta'); sessionStorage.removeItem('mto_pic'); } catch (e) { /* abaikan */ }
-        window.location.href = 'profil';
+        window.location.href = 'profil?segar=' + Date.now();
         return;
       }
       if (pic) { DM_PIC_AKTIF = pic; }

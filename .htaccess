@@ -33,6 +33,11 @@ RewriteRule ^ /%1 [R=301,L]
   <FilesMatch "\.(html|css|js)$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
+  # Halaman tim dan akun: jangan disimpan browser sama sekali. Di iPhone (mode aplikasi) salinan kosong yang tersimpan
+  # bisa tampil sebagai "profil, Dokumen - Nol KB" saat server menjawab 304 tanpa isi. Tanpa salinan, server selalu mengirim halaman utuh.
+  <FilesMatch "^(profil|admin|gaji|keuangan|hrd|tim|rapat|chatadmin|deals|bimbel100|login(-[a-z]+)?)\.html$">
+    Header set Cache-Control "no-store"
+  </FilesMatch>
   # Pelindung standar: cegah halaman dibingkai situs lain (clickjacking), cegah browser menebak jenis file,
   # dan jangan kirim alamat lengkap halaman (bisa berisi token) ke situs lain.
   Header always set X-Frame-Options "SAMEORIGIN"
