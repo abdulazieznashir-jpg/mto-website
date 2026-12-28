@@ -1,6 +1,6 @@
 /* Uji klik menu Switch Account di admin.html (Owner), HP dan PC. Pakai: NODE_PATH=$(npm root -g) node tests/switch-admin-klik.cjs */
 /* Uji tampilan Beranda Owner (gaya Apple). Pakai: NODE_PATH=$(npm root -g) node tests/owner-beranda.cjs <folder> */
-const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
+const { chromium } = require('./tanpa-tur.cjs'); const path = require('path'); const fs = require('fs');
 const KELUAR = process.argv[2] || '/tmp/hq'; fs.mkdirSync(KELUAR, { recursive: true });
 const ROOT = path.resolve(__dirname, '..');
 const OWNER = (fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8').match(/var OWNER = '([^']+)'/) || [])[1];

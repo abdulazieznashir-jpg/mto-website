@@ -1345,6 +1345,7 @@
     var ts = teksSesiMurid(d);
     $('pkJadwalHari').textContent = ts.length ? ts.map(function (x) { return x.hari; }).join(' / ') : labelHariJm(d.hari);
     $('pkJadwalJam').textContent = ts.length ? ts.map(function (x) { return x.jam; }).join(' / ') : (d.jam || '-').replace(':', '.') + ' WIB';
+    ['pkJadwalHari', 'pkJadwalJam'].forEach(function (id) { $(id).classList.toggle('panjang', $(id).textContent.length > 14); });
     var tombol = $('pkEditWaktu');
     tombol.disabled = !bisa;
     tombol.innerHTML = IKON_PENSIL + '<span>Edit Waktu</span><i class="pk-edit-garis" aria-hidden="true"></i>' +
