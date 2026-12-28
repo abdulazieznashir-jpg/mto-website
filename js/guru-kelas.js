@@ -89,10 +89,15 @@
     });
     return urut.map(function (e) {
       var g = per[e].slice().sort(function (a, b) { return String(((a.kelas || {}).masa || {}).mulai || '').localeCompare(String(((b.kelas || {}).masa || {}).mulai || '')); });
-      var utama = g[0]; utama.lanjut = g.slice(1).map(function (x) { return x.kelas || {}; });
+      var i = 0; while (i < g.length - 1 && sudahHabis(g[i])) i++;   /* periode lama yang sudah habis tidak jadi kartu utama */
+      var utama = g[i]; utama.lanjut = g.slice(i + 1).map(function (x) { return x.kelas || {}; });
       return utama;
     });
   }
+  function sudahHabis(m) { var ms = (m.kelas || {}).masa; return !!ms && Number(ms.sisa) < 0; }
+  function noPeriode(k) { return Number(String(k.periode || '').replace(/\D/g, '')) || 0; }
+  /* jalan = masih dalam masa belajar; du = masa habis tetapi periode berikutnya sudah dibayar; tunggu = belum tercatat daftar ulang */
+  function keadaan(m) { if (!sudahHabis(m)) return 'jalan'; var k = m.kelas || {}; return Number(k.du_sampai) > noPeriode(k) ? 'du' : 'tunggu'; }
   function lanjutHtml(m) {
     return (m.lanjut || []).map(function (k) {
       var ms = k.masa || {};
@@ -103,18 +108,19 @@
 
   function render() {
     var aktif = gabungLanjut(DATA.aktif || []), lama = DATA.lama || [];
+    var habis = aktif.filter(function (m) { return keadaan(m) === 'tunggu'; });
     var pctList = aktif.map(function (m) { return persenHadir(m.kelas || {}); }).filter(function (x) { return x !== null; });
     var rataHadir = pctList.length ? Math.round(pctList.reduce(function (a, b) { return a + b; }, 0) / pctList.length) + '%' : '—';
     var petunjukPush = (!LIHAT) /* iPhone di Safari biasa tidak punya Notification: tetap diajak */
       ? '<button type="button" class="gk-push" data-notif><b>Nyalakan notifikasi</b><span>Dapat pengingat sesi dan kabar penting langsung di HP. Ketuk di sini.</span></button>' : '';
     wadah.innerHTML = petunjukPush +
       '<div class="gk-stat">' +
-        '<div><b>' + aktif.length + '</b><span>Murid aktif</span></div>' +
+        '<div><b>' + (aktif.length - habis.length) + '</b><span>Murid aktif</span></div>' +
+        '<div><b>' + habis.length + '</b><span>Belum daftar ulang</span></div>' +
         '<div><b>' + rataHadir + '</b><span>Rata-rata hadir</span></div>' +
-        '<div><b>' + lama.length + '</b><span>Murid lama</span></div>' +
       '</div>' +
       '<div class="gk-seg" role="tablist" aria-label="Jenis murid">' +
-        '<button type="button" role="tab" data-tab="aktif" aria-selected="' + (TAB === 'aktif') + '">Murid aktif <small>' + aktif.length + '</small></button>' +
+        '<button type="button" role="tab" data-tab="aktif" aria-selected="' + (TAB === 'aktif') + '">Murid saya <small>' + aktif.length + '</small></button>' +
         '<button type="button" role="tab" data-tab="jadwal" aria-selected="' + (TAB === 'jadwal') + '">Jadwal</button>' +
         (document.body.classList.contains('gk-baca') ? '' : '<button type="button" role="tab" data-tab="mukafaah" aria-selected="' + (TAB === 'mukafaah') + '">Mukafaah</button>') +
       '</div>' +
@@ -142,7 +148,14 @@
     if (!list.length) {
       daftar.innerHTML = '<p class="mr-kosong">' + (CARI ? 'Tidak ada murid aktif dengan nama itu.' : 'Belum ada murid aktif di periode ini.') + '</p>';
     }
-    list.forEach(function (m) { daftar.appendChild(kartuAktif(m)); });
+    [['jalan', 'Sedang belajar', ''],
+     ['du', 'Sudah daftar ulang', 'Pembayaran periode baru sudah tercatat. Kelasnya menunggu dibuka admin, jadi tidak perlu diajak lagi.'],
+     ['tunggu', 'Menunggu daftar ulang', 'Masa belajarnya sudah selesai dan daftar ulangnya belum tercatat. Ajak dengan lembut, ya.']].forEach(function (g) {
+      var isi = list.filter(function (m) { return keadaan(m) === g[0]; });
+      if (!isi.length) return;
+      daftar.appendChild(el('div', 'gk-kel', '<h3>' + g[1] + ' <small>' + isi.length + '</small></h3>' + (g[2] ? '<p>' + g[2] + '</p>' : '')));
+      isi.forEach(function (m) { daftar.appendChild(kartuAktif(m)); });
+    });
     /* Murid lama: di bawah daftar murid aktif, tertutup sampai ditekan */
     var listLama = lama.filter(cocok);
     if (lama.length) {
@@ -175,17 +188,54 @@
     var f = k.fee; if (!f) return '';
     return '<div><dt>Fee periode ini</dt><dd>' + rp(f.tarif) +
       '<small>' + esc(kelasLabel(k.kelas) + ' · ' + (f.jadwal === 'weekend' ? 'Weekend' : 'Weekday') + ' · ' + (f.tipe === 'PB' ? 'Peserta baru' : 'Peserta lanjut')) + '</small>' +
-      '<button type="button" class="gk-fee-salah" data-aksi="fee">Fee keliru?</button></dd></div>';
+      '<button type="button" class="gk-fee-salah" data-aksi="fee">Ada yang keliru?</button></dd></div>';
   }
   var IKON_WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-1.5-.7-2.4-1.3-3.4-3-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.7.7-1 1.600-1 2.600.1 1.200.6 2.300 1.300 3.200 1.500 1.900 3.400 3.300 5.800 3.900.9.200 1.700.200 2.300.1.700-.1 1.700-.7 1.900-1.400.2-.6.2-1.200.2-1.400-.1-.2-.2-.2-.5-.4z"/></svg>';
   function kelasKey(k) { k = String(k || '').toLowerCase(); return KELAS.indexOf(k) >= 0 ? k : 'silver'; }
-  function laporFee(k, tombol) {
-    var cat = window.prompt('Apa yang keliru pada fee murid ini? (contoh: seharusnya peserta baru / kelas Gold / jadwal weekend)');
-    if (cat == null) return;
-    cat = cat.trim(); if (!cat) { toast('Tulis dulu apa yang keliru.', true); return; }
-    tombol.disabled = true;
-    rpc('guru_lapor_fee', { p_kelas_id: k.kelas_id, p_catatan: cat }).then(function () { toast('Laporan terkirim ke Pembina.'); tombol.disabled = false; })
-      .catch(function (er) { tombol.disabled = false; toast(er.message || 'Gagal mengirim.', true); });
+  function bolehKirim() {
+    if (LIHAT && !(window.MTO_TRIAL && window.MTO_TRIAL.aktif())) { toast('Mode lihat: hanya pengajarnya sendiri yang bisa mengirim.'); return false; }
+    return true;
+  }
+  /* Lembar isian ala iOS: naik dari bawah di HP, di tengah layar di komputer. kirim(form) mengembalikan Promise. */
+  function lembar(judul, sub, isi, labelKirim, kirim) {
+    var dlg = el('dialog', 'gk-panel gk-lembar');
+    dlg.setAttribute('aria-label', judul);
+    dlg.innerHTML = '<form class="gk-panel-isi"><div class="gk-panel-kepala"><div class="gk-nama"><b>' + esc(judul) + '</b><span>' + esc(sub) + '</span></div>' +
+      '<button type="button" class="gk-tutup" aria-label="Tutup">×</button></div><div class="gk-form-edit">' + isi +
+      '<p class="gk-salah" role="alert" hidden></p><button type="submit" class="mr-btn">' + esc(labelKirim) + '</button></div></form>';
+    var f = dlg.querySelector('form'), salah = f.querySelector('.gk-salah'), tbl = f.querySelector('[type="submit"]');
+    function galat(t) { salah.textContent = t; salah.hidden = !t; }
+    function tutup() { dlg.close(); dlg.remove(); }
+    dlg.querySelector('.gk-tutup').addEventListener('click', tutup);
+    dlg.addEventListener('close', function () { if (dlg.parentNode) dlg.remove(); });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); galat('');
+      var j;
+      try { j = kirim(f); } catch (er) { galat(er.message); return; }
+      tbl.disabled = true; tbl.textContent = 'Mengirim…';
+      j.then(tutup).catch(function (er) { tbl.disabled = false; tbl.textContent = labelKirim; if (dlg.isConnected) galat(er.message || 'Gagal mengirim.'); else toast(er.message, true); });
+    });
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    return dlg;
+  }
+  function pilihanHtml(nama, daftar) {
+    return '<div class="gk-pilih">' + daftar.map(function (x, i) { return '<label><input type="radio" name="' + nama + '" value="' + esc(x[0]) + '"' + (i ? '' : ' checked') + '><span>' + esc(x[1]) + '</span></label>'; }).join('') + '</div>';
+  }
+  function laporFee(k, m) {
+    if (!bolehKirim()) return;
+    var f = k.fee || {};
+    var baris = [['Kelas', kelasLabel(k.kelas)], ['Jadwal', f.jadwal === 'weekend' ? 'Weekend' : 'Weekday'], ['Jenis peserta', f.tipe === 'PB' ? 'Peserta baru' : 'Peserta lanjut'], ['Mukafaah periode ini', rp(f.tarif)]];
+    lembar('Ajukan perbaikan data', namaRapi(m.nama) + ' · ' + (k.periode || ''),
+      '<p class="gk-judul-kecil">Yang tercatat sekarang</p><div class="gk-catat">' + baris.map(function (x) { return '<div><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>' +
+      '<p class="gk-judul-kecil">Bagian mana yang belum sesuai?</p>' + pilihanHtml('bagian', [['Kelas', 'Kelas'], ['Jadwal', 'Jadwal'], ['Jenis peserta', 'Jenis peserta'], ['Nominal', 'Nominal']]) +
+      '<label>Seharusnya bagaimana?<textarea name="cat" rows="3" maxlength="400" placeholder="contoh: Ananda peserta baru, bukan peserta lanjut"></textarea></label>' +
+      '<p class="gk-ket">Pembina akan memeriksa dan memperbarui datanya. Terima kasih sudah teliti.</p>',
+      'Kirim ke Pembina', function (form) {
+        var cat = form.cat.value.trim();
+        if (cat.length < 3) throw new Error('Tuliskan dulu yang seharusnya.');
+        return rpc('guru_lapor_fee', { p_kelas_id: k.kelas_id, p_catatan: form.bagian.value + ': ' + cat }).then(function () { toast('Terkirim ke Pembina. Jazakumullahu khairan.'); });
+      });
   }
 
   function kartuAktif(m) {
@@ -208,8 +258,10 @@
         '<div><dt>Terakhir</dt><dd>' + (t ? esc(tgl(t.tanggal)) + '<small>' + (t.kehadiran === 'H' ? esc(t.capaian || 'Hadir') : esc(KH[t.kehadiran])) + '</small>' : 'Belum ada catatan sesi') + '</dd></div>' +
       '</dl>' +
       (k.utang_pengganti > 0 ? '<p class="gk-utang">Utang pertemuan pengganti: <b>' + k.utang_pengganti + '</b></p>' : '') +
+      (keadaan(m) === 'du' ? '<p class="gk-du">✓ Sudah daftar ulang · menunggu kelas baru dibuka</p>' : '') +
       '<div class="gk-aksi-utama">' +
-        '<button type="button" class="gk-tbl gk-utama" data-aksi="lapor">Lapor sesi</button>' +
+        (keadaan(m) === 'tunggu' && m.wa ? '<a class="gk-tbl gk-utama" data-aksi="ajak" href="' + esc(waLink(m.wa, pesanAjak(m))) + '" target="_blank" rel="noopener">Ajak daftar ulang</a>' : '') +
+        '<button type="button" class="gk-tbl' + (keadaan(m) === 'tunggu' && m.wa ? '' : ' gk-utama') + '" data-aksi="lapor">Lapor sesi</button>' +
         (m.wa ? '<a class="gk-tbl gk-wa gk-ikon" href="' + esc(waLink(m.wa)) + '" target="_blank" rel="noopener" aria-label="Kirim WhatsApp ke ' + esc(namaRapi(m.nama)) + '">' + IKON_WA + '</a>' : '') +
       '</div>' +
       '<div class="gk-aksi-sek">' +
@@ -221,7 +273,8 @@
       var b = e.target.closest && e.target.closest('[data-aksi]');
       if (!b || b.disabled) return;
       var a = b.getAttribute('data-aksi');
-      if (a === 'fee') laporFee(k, b);
+      if (a === 'ajak') { rpc('guru_tandai_dihubungi', { p_kelas_id: k.kelas_id }).catch(function () { /* tetap buka WA */ }); return; }
+      if (a === 'fee') laporFee(k, m);
       else if (a === 'lapor') bukaLapor(m);
       else if (a === 'waktu') bukaAturWaktu(m.email, muat);
       else bukaDetail(m, a === 'edit' ? 'edit' : (a === 'sesi' ? 'sesi' : 'ringkas'));
@@ -1100,58 +1153,59 @@
         fotoBukti(TAMBAH.bukti.filter(function (b) { return b.koreksi_id === c.id; }))));
     });
     if (f === 'depan') return;
-    var buka = el('button', 'gk-tbl gk-mk-ajukan', 'Ada kekeliruan? Ajukan koreksi');
+    var aksi = el('div', 'gk-mk-aksi', '<p>Ada yang belum sesuai?</p>');
+    var buka = el('button', 'gk-mk-item', '<span><b>Ajukan koreksi</b><small>Nominal kurang atau data belum tepat</small></span><i aria-hidden="true">›</i>');
     buka.type = 'button';
-    var form = el('form', 'gk-mk-form', '<label>Kelirunya di mana?<select name="kategori">' + KATEGORI.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</select></label>' +
-      '<label>Kurang berapa? (Rp, boleh dikosongkan)<input name="selisih" inputmode="numeric" maxlength="12" placeholder="contoh: 200000"></label>' +
-      '<label>Karena apa?<textarea name="alasan" rows="3" required minlength="5" maxlength="600" placeholder="contoh: Ananda Fulanah belum tercantum, Platinum, peserta lanjut"></textarea></label>' +
-      '<div class="gk-mk-form-aksi"><button type="button" class="gk-tbl" data-batal>Batal</button><button type="submit" class="mr-btn">Kirim ke Finance</button></div>');
-    form.hidden = true;
-    /* Di mode lihat tombolnya tetap tampil supaya Pembina melihat apa yang dilihat pengajar, tetapi tidak bisa mengirim atas namanya. */
-    buka.addEventListener('click', function () { if (LIHAT && !(window.MTO_TRIAL && window.MTO_TRIAL.aktif())) { toast('Mode lihat: koreksi hanya bisa dikirim oleh pengajarnya sendiri.'); return; } form.hidden = false; buka.hidden = true; });
-    form.querySelector('[data-batal]').addEventListener('click', function () { form.hidden = true; buka.hidden = false; });
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var kirim = form.querySelector('[type="submit"]'); kirim.disabled = true;
-      /* "200.000,00" harus terbaca 200000, bukan 20000000 */
-      var n = parseInt(form.selisih.value.trim().replace(/[.,]\d{1,2}$/, '').replace(/\D/g, ''), 10);
-      rpc('guru_koreksi_ajukan', { p_periode: p.periode, p_gel: p.gelombang, p_kategori: form.kategori.value, p_selisih: n > 0 ? n : null, p_alasan: form.alasan.value })
-        .then(function () { toast('Koreksi terkirim ke Finance'); return muatGajiTambahan().then(function () { var t = k.closest('.gk-mk-wadah'); if (t) gambarMukafaah(t); }); })
-        .catch(function (er) { kirim.disabled = false; toast(er.message, true); });
-    });
-    k.appendChild(buka); k.appendChild(form);
-    kembaliDana(k, p);
+    buka.addEventListener('click', function () { if (bolehKirim()) bukaKoreksi(p, k); });
+    aksi.appendChild(buka); k.appendChild(aksi);
+    kembaliDana(aksi, p);
+  }
+  function bukaKoreksi(p, kartu) {
+    lembar('Ajukan koreksi mukafaah', p.periode + ' · ' + p.gelombang,
+      '<label>Bagian yang belum sesuai<select name="kategori">' + KATEGORI.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</select></label>' +
+      '<label>Perkiraan kekurangan (Rp, boleh dikosongkan)<input name="selisih" inputmode="numeric" maxlength="12" placeholder="contoh: 200000"></label>' +
+      '<label>Penjelasan<textarea name="alasan" rows="4" maxlength="600" placeholder="contoh: Ananda Fulanah belum tercantum. Kelas Platinum, peserta lanjut."></textarea></label>' +
+      '<p class="gk-ket">Tim Finance akan mencocokkan dengan catatan pertemuan, lalu membalas di kartu periode ini.</p>',
+      'Kirim ke Finance', function (form) {
+        if (form.alasan.value.trim().length < 5) throw new Error('Tuliskan penjelasannya dulu, ya.');
+        /* "200.000,00" harus terbaca 200000, bukan 20000000 */
+        var n = parseInt(form.selisih.value.trim().replace(/[.,]\d{1,2}$/, '').replace(/\D/g, ''), 10);
+        return rpc('guru_koreksi_ajukan', { p_periode: p.periode, p_gel: p.gelombang, p_kategori: form.kategori.value, p_selisih: n > 0 ? n : null, p_alasan: form.alasan.value })
+          .then(function () { toast('Koreksi terkirim ke Finance. Jazakumullahu khairan.'); muatGajiTambahan().then(function () { var t = kartu.closest('.gk-mk-wadah'); if (t) gambarMukafaah(t); }); });
+      });
   }
 
   /* ---------- Pengembalian kelebihan transfer ---------- */
   /* Rekening resmi: sama dengan rekening bank di halaman pembayaran.html. Ubah di dua tempat bila berganti. */
   var REK_KEMBALI = [['BSI', '7103439840'], ['BCA Syariah', '0552004772'], ['Mandiri', '1370022421529'], ['CIMB Niaga', '763163454100'], ['BRI', '307001011600508']];
   var REK_NAMA = 'Abdul Aziez';
-  function kembaliDana(k, p) {
+  function kembaliDana(aksi, p) {
+    var k = aksi.parentNode;
     if (!TAMBAH.kembali) return; /* fitur belum dipasang di database */
     var sama = function (x) { return x.periode === p.periode && String(x.gelombang).toUpperCase() === String(p.gelombang).toUpperCase(); };
     TAMBAH.kembali.filter(sama).forEach(function (r) {
       var st = r.status === 'diterima' ? ['Sudah diterima', 'lunas'] : (r.status === 'ditolak' ? ['Belum cocok', 'depan'] : ['Sedang dicek Finance', 'jadwal']);
-      k.appendChild(el('div', 'gk-mk-koreksi', '<div class="gk-mk-koreksi-atas"><b>Pengembalian ' + rp(r.jumlah) + '</b><span class="gk-mk-tag ' + st[1] + '">' + st[0] + '</span></div>' +
-        '<p>' + esc(r.alasan) + '</p>' + (r.jawaban ? '<p><b>Jawaban:</b> ' + esc(r.jawaban) + '</p>' : '') + fotoBukti([r])));
+      k.insertBefore(el('div', 'gk-mk-koreksi', '<div class="gk-mk-koreksi-atas"><b>Pengembalian ' + rp(r.jumlah) + '</b><span class="gk-mk-tag ' + st[1] + '">' + st[0] + '</span></div>' +
+        '<p>' + esc(r.alasan) + '</p>' + (r.jawaban ? '<p><b>Jawaban:</b> ' + esc(r.jawaban) + '</p>' : '') + fotoBukti([r])), aksi);
     });
-    var t = el('button', 'gk-tbl gk-mk-ajukan', 'Kelebihan transfer? Kembalikan dana'); t.type = 'button';
+    var t = el('button', 'gk-mk-item', '<span><b>Kembalikan kelebihan dana</b><small>Jika yang diterima lebih dari seharusnya</small></span><i aria-hidden="true">›</i>'); t.type = 'button';
     t.addEventListener('click', function () {
       if (LIHAT && !(window.MTO_TRIAL && window.MTO_TRIAL.aktif())) { toast('Mode lihat: pengembalian hanya bisa dikirim oleh pengajarnya sendiri.'); return; }
       bukaKembali(p, k);
     });
-    k.appendChild(t);
+    aksi.appendChild(t);
   }
   function bukaKembali(p, kartu) {
     var dlg = el('dialog', 'gk-panel');
     dlg.setAttribute('aria-label', 'Kembalikan kelebihan dana');
     dlg.innerHTML = '<form class="gk-panel-isi"><div class="gk-panel-kepala"><div class="gk-nama"><b>Kembalikan kelebihan dana</b><span>' + esc(p.periode + ' · ' + p.gelombang) + '</span></div>' +
       '<button type="button" class="gk-tutup" aria-label="Tutup">×</button></div><div class="gk-form-edit">' +
+      '<p class="gk-ket">Jazakumullahu khairan atas amanahnya. Jika mukafaah yang diterima melebihi yang seharusnya, silakan kembalikan selisihnya lewat dua langkah berikut.</p>' +
       '<p class="gk-judul-kecil">1. Transfer ke salah satu rekening resmi a.n. ' + esc(REK_NAMA) + '</p><div class="gk-rek">' +
       REK_KEMBALI.map(function (r) { return '<div><span><small>' + esc(r[0]) + '</small><b>' + esc(r[1]) + '</b></span><button type="button" class="gk-tbl" data-salin="' + esc(r[1]) + '">Salin</button></div>'; }).join('') + '</div>' +
-      '<p class="gk-judul-kecil">2. Laporkan</p>' +
+      '<p class="gk-judul-kecil">2. Konfirmasi ke Finance</p>' +
       '<label>Jumlah yang dikembalikan (Rp)<input name="jumlah" inputmode="numeric" required maxlength="12" placeholder="contoh: 120000"></label>' +
-      '<label>Karena apa?<textarea name="alasan" rows="3" required minlength="5" maxlength="600" placeholder="contoh: murid Fulanah sudah pindah guru, tetapi masih terhitung"></textarea></label>' +
+      '<label>Keterangan<textarea name="alasan" rows="3" required minlength="5" maxlength="600" placeholder="contoh: Ananda Fulanah sudah pindah pengajar, tetapi masih terhitung"></textarea></label>' +
       '<label>Foto atau PDF bukti transfer (maksimal 6 MB)<input type="file" name="bukti" required accept="image/jpeg,image/png,image/webp,application/pdf"></label>' +
       '<p class="gk-salah" role="alert" hidden></p><button type="submit" class="mr-btn">Kirim ke Finance</button></div></form>';
     var f = dlg.querySelector('form'), salah = f.querySelector('.gk-salah'), kirim = f.querySelector('[type="submit"]');
@@ -1222,6 +1276,8 @@
         '<b>' + rp(sorot.total) + '</b>' +
         '<small>' + (sorot.rincian || []).length + ' murid · cair ' + esc(tgl(sorot.cair, true)) + '</small></div>' +
         (tunggu.length ? '<div class="gk-mk-sisa"><small>Menunggu pembayaran</small><b>' + rp(sisa) + '</b><small>' + tunggu.length + ' periode sudah selesai</small></div>' : '');
+    } else if (tunggu.length) {
+      hero.innerHTML = '<div><span class="gk-mk-skema">' + esc(skemaTeks) + '</span><small>Menunggu pembayaran</small><b>' + rp(sisa) + '</b><small>' + tunggu.length + ' periode sudah selesai</small></div>';
     } else {
       hero.innerHTML = '<div><span class="gk-mk-skema">' + esc(skemaTeks) + '</span><small>Belum ada murid yang tercatat, jadi belum ada mukafaah yang dihitung.</small></div>';
     }
