@@ -8756,7 +8756,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
           if (!NAMA_DM_LENGKAP[p.email]) NAMA_DM_LENGKAP[p.email] = p.nama;
         });
         if (DM_PIC_LIST.some(function (p) { return p.email === DM_PIC_AKTIF; })) pilih.value = DM_PIC_AKTIF;
-        else if (DM_PIC_LIST.length) DM_PIC_AKTIF = DM_PIC_LIST[0].email;
+        else if (DM_PIC_LIST.length) { DM_PIC_AKTIF = DM_PIC_LIST[0].email; kabarLihatSebagai(); }
         pilih.value = DM_PIC_AKTIF;
         if (!pilih.dataset.ikat) {
           pilih.dataset.ikat = '1';
@@ -9058,6 +9058,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       if (token !== DM_OMSET_TOKEN) return;
       if (r.error || !r.data || !r.data.baru || !r.data.ulang) return gagal();
       DM_OMSET = r.data; gambarOmsetDm('');
+      if (paksa && window.MTO_GAJI_MUAT) window.MTO_GAJI_MUAT(true);
     }, gagal);
   }
   function gambarOmsetDm(pesan) {
@@ -9077,7 +9078,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     if (bar) { bar.style.width = (d ? persen : 0) + '%'; bar.parentNode.setAttribute('aria-valuenow', String(d ? persen : 0)); }
     var bonus = document.getElementById('dmBonus');
     if (bonus) {
-      bonus.hidden = !d || !penuh || !!window.MTO_GAJI_TRIAL; /* masa trial: belum menerima bonus */
+      bonus.hidden = !d || !penuh || window.MTO_GAJI_TRIAL !== false; /* masa trial (atau belum diketahui): bonus tidak ditampilkan */
       var bonusTarget = omset >= 17000000 ? 1500000 : 0, bonusPersen = Math.round((omset + ulang) * 0.01);
       dmIsi('dmBonusTarget', bonusTarget ? dmRp(bonusTarget) : 'Belum tercapai');
       dmIsi('dmBonusPersen', dmRp(bonusPersen));

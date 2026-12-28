@@ -18,7 +18,7 @@
     r.lunas = !!(ini && ini.status === 'lunas');
     var b = d.bonus_dm, jalan = (d.bonus || []).filter(function (x) { return x.berjalan; })[0];
     var tunda = (d.bonus || []).filter(function (x) { return !x.berjalan && !x.dibayar_tgl; }).reduce(function (a, x) { return a + x.jumlah; }, 0);
-    if (t) { r.bonus = null; r.ketBonus = 'Belum berlaku selama masa trial (sampai ' + tgl(t.selesai) + ')'; }
+    if (t) { r.bonus = null; r.ketBonus = 'Belum berlaku selama masa trial' + (t.selesai ? ' (sampai ' + tgl(t.selesai) + ')' : ''); }
     else if (b) { r.bonus = b.jumlah; r.ketBonus = tgl(b.mulai) + '–' + tgl(b.akhir) + (b.target ? ' · target tercapai' : ' · 1% omset; target kurang ' + rp(b.batas - b.baru)); }
     else if (jalan) {
       r.bonus = jalan.jumlah + tunda;
@@ -45,16 +45,21 @@
       a.appendChild(bagi); a.hidden = false;
     });
   }
-  function muat() {
+  /* paksa = ambil ulang angka tanpa menyembunyikan kartu (dipakai setelah omset disegarkan) */
+  function muat(paksa) {
+    paksa = paksa === true;
     var A = window.MTO_ADMIN; if (!A || !A.sb) return;
     var lihat = A.peran === 'owner' ? (window.MTO_LIHAT_SEBAGAI && window.MTO_LIHAT_SEBAGAI()) || '' : '';
     var tombol = document.getElementById('admGaji');
     if (tombol && A.peran === 'owner') { tombol.hidden = !lihat; tombol.href = 'gaji' + (lihat ? '?lihat=' + encodeURIComponent(lihat) : ''); }
-    var k = A.peran + '|' + lihat; if (k === kunci) return;
+    var k = A.peran + '|' + lihat; if (k === kunci && !paksa) return;
+    var sama = k === kunci;
     kunci = k; var saya = ++token;
-    document.querySelectorAll('[data-gaji-saya]').forEach(function (a) { a.hidden = true; });
-    window.MTO_GAJI_TRIAL = false;
-    if (A.peran === 'owner' && !lihat) return;
+    if (!sama) {
+      document.querySelectorAll('[data-gaji-saya]').forEach(function (a) { a.hidden = true; });
+      window.MTO_GAJI_TRIAL = null; /* belum diketahui: kotak bonus di omset ditahan dulu */
+    }
+    if (A.peran === 'owner' && !lihat) { window.MTO_GAJI_TRIAL = false; return; }
     A.sb.rpc('staf_gaji_saya', { p_lihat: lihat || null }).then(function (r) {
       if (saya !== token) return;
       if (r.error || !r.data) { kunci = null; return; } /* kartu tidak tampil; dicoba lagi saat tampilan berganti */

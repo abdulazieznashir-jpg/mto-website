@@ -196,16 +196,21 @@
   }
   function betulkan() {
     var n = menuBawah(); if (!n) return;
+    if (geser) {   /* sudah digeser: hanya bandingkan dengan posisi sehat, jangan berkedip */
+      if (mengetik()) return;
+      var kurang = sehat - Math.round(n.getBoundingClientRect().bottom - geser);
+      if (kurang <= 60) { gagal = 0; setGeser(n, 0); } else setGeser(n, kurang);
+      return;
+    }
     var s = simpang(n);
     if (s === null) return;
-    if (!s) { gagal = 0; setGeser(n, 0); return; }
-    if (geser) { if (sehat - s > 0 && s > 60 && s !== geser) setGeser(n, s); return; }   /* sudah digeser: tunggu pulih, jangan berkedip */
+    if (!s) { gagal = 0; return; }
     if (gagal < 2) {
       hitungUlang(n);
       setTimeout(function () {
         var m = menuBawah(), x = m && simpang(m);
         if (!x) return;
-        if (++gagal >= 2 && sehat && x > 60 && Math.round(m.getBoundingClientRect().bottom) + x === sehat) setGeser(m, x);
+        if (++gagal >= 2 && x > 60 && !geser && Math.round(m.getBoundingClientRect().bottom) + x === sehat) setGeser(m, x);
         else if (gagal < 2) betulkan();
       }, 350);
     }

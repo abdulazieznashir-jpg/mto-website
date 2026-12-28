@@ -25,8 +25,8 @@
     $('gjNama').textContent = d.nama;
     /* Deal Maker: perkiraan bonus periode berjalan, atau keterangan masa trial */
     var bd = d.bonus_dm, tr = d.trial;
-    $('gjDm').hidden = !bd && !tr;
-    if (tr) $('gjDmIsi').innerHTML = kartu('Masa trial', 'Sampai ' + tgl(tr.selesai), 'Belum berlaku', lencana('nanti', 'Bonus mulai berlaku setelah lulus trial'));
+    $('gjDm').hidden = d.peran !== 'dealmaker' || (!bd && !tr);
+    if (tr) $('gjDmIsi').innerHTML = kartu('Masa trial', tr.selesai ? 'Sampai ' + tgl(tr.selesai) : 'Tanggal selesai belum diisi', 'Belum berlaku', lencana('nanti', 'Bonus mulai berlaku setelah lulus trial'));
     else if (bd) $('gjDmIsi').innerHTML = kartu(tgl(bd.mulai) + ' sampai ' + tgl(bd.akhir), 'Omset peserta baru ' + rp(bd.baru) + ' · daftar ulang ' + rp(bd.ulang), rp(bd.jumlah),
       '<p class="gj-ket gj-hitung">1% omset baru dan daftar ulang: ' + rp(bd.persen) + '<br>Bonus target: ' + (bd.target ? rp(bd.target) : 'belum, kurang ' + rp(bd.batas - bd.baru)) + '</p>' + lencana('nanti', 'Perkiraan, periode masih berjalan'));
     $('gjHero').innerHTML = '<small>Menunggu ditransfer</small><b>' + rp(tunggu) + '</b><small>' + (tunggu ? 'Angkanya sudah tercatat, belum dicentang Finance.' : 'Tidak ada yang tertunda.') + '</small>';
