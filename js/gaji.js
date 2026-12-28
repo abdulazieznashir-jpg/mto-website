@@ -23,6 +23,12 @@
     if (d.gaji && !ini) riwayat = [{ bulan: kini, jumlah: d.gaji }].concat(riwayat);
     tunggu += riwayat.filter(function (g) { return g.status !== 'lunas'; }).reduce(function (a, g) { return a + (g.jumlah || d.gaji || 0); }, 0);
     $('gjNama').textContent = d.nama;
+    /* Deal Maker: perkiraan bonus periode berjalan, atau keterangan masa trial */
+    var bd = d.bonus_dm, tr = d.trial;
+    $('gjDm').hidden = !bd && !tr;
+    if (tr) $('gjDmIsi').innerHTML = kartu('Masa trial', 'Sampai ' + tgl(tr.selesai), 'Belum berlaku', lencana('nanti', 'Bonus mulai berlaku setelah lulus trial'));
+    else if (bd) $('gjDmIsi').innerHTML = kartu(tgl(bd.mulai) + ' sampai ' + tgl(bd.akhir), 'Omset peserta baru ' + rp(bd.baru) + ' · daftar ulang ' + rp(bd.ulang), rp(bd.jumlah),
+      '<p class="gj-ket gj-hitung">1% omset baru dan daftar ulang: ' + rp(bd.persen) + '<br>Bonus target: ' + (bd.target ? rp(bd.target) : 'belum, kurang ' + rp(bd.batas - bd.baru)) + '</p>' + lencana('nanti', 'Perkiraan, periode masih berjalan'));
     $('gjHero').innerHTML = '<small>Menunggu ditransfer</small><b>' + rp(tunggu) + '</b><small>' + (tunggu ? 'Angkanya sudah tercatat, belum dicentang Finance.' : 'Tidak ada yang tertunda.') + '</small>';
     $('gjBonus').hidden = !bonus.length;
     $('gjBonusDaftar').innerHTML = bonus.map(function (b) {
@@ -35,7 +41,7 @@
     $('gjGajiDaftar').innerHTML = riwayat.map(function (g) {
       var ok = g.status === 'lunas';
       return kartu(bulan(g.bulan), 'Gaji bulanan', rp(g.jumlah != null ? g.jumlah : d.gaji), ok ? lencana('lunas', '✓ Sudah ditransfer' + (g.dibayar_tgl ? ' ' + tgl(g.dibayar_tgl) : '')) : lencana('belum', 'Belum ditransfer'));
-    }).join('') || '<p class="gj-ket">Gaji bulanan belum diatur.</p>';
+    }).join('') || (tr ? kartu('Masa trial', tr.disahkan ? 'Sesuai kesepakatan' : 'Menunggu pengesahan Pembina', rp(tr.gaji), lencana('nanti', 'Per bulan')) : '<p class="gj-ket">Gaji bulanan belum diatur.</p>');
     pesan(''); $('gjIsi').hidden = false;
   }
   function mulai() {

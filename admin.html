@@ -51,7 +51,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 .skip-link { position: absolute; left: -9999px; top: 8px; z-index: 1100; background: #8C6526; color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 600; }
 .skip-link:focus { left: 8px; }
 
-.tr-ringkas{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #ECE6DC;border-radius:16px;padding:16px 20px;margin:16px 0}
+.tr-ringkas[hidden]{display:none!important}.tr-ringkas{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #ECE6DC;border-radius:16px;padding:16px 20px;margin:16px 0}
 .tr-ringkas-kiri{display:flex;gap:12px;align-items:center}
 .tr-ringkas-ikon{width:44px;height:44px;border-radius:12px;background:#F5EEDF;display:grid;place-items:center;color:#8C6526;font-size:20px;flex:none}
 .tr-ringkas-kiri b{display:block}
@@ -131,7 +131,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     .adm-topbar-brand { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; }
     .adm-topbar-brand .adm-side-crown { grid-row: 1 / span 2; }
     .adm-topbar-brand .adm-side-peran { grid-column: 2; grid-row: 1; justify-self: start; display: block; margin: 0; padding: 0; background: none; color: var(--adm-ink, #1D1D1F); font-size: 17px; font-weight: 700; }
-    .adm-topbar-nama { display: block; grid-column: 2; grid-row: 2; font-size: 13px; font-weight: 500; line-height: 1.25; color: var(--adm-muted, #6E6E73); white-space: normal; }
+    .adm-topbar-nama { display: block; grid-column: 2; grid-row: 1 / span 2; line-height: 1.25; }
   }
   .adm-topbar-aksi { display: flex; align-items: center; gap: 8px; }
   .adm-keluar { min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid #E6C9A0; background: #FBF3E4; color: #8A6A1F; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
@@ -194,7 +194,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .dm-niat { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
   .dm-niat-daftar { background: #E6F4EA; color: #137333; border-color: #B7DFC1; }
   .dm-niat-konsultasi { background: #FFF4D6; color: #8A5A00; border-color: #F2D98A; }
-  .dm-tahap-ok { background: #8B5A2B; color: #FFFFFF; }
+  .dm-tahap-ok, .dm-daftar .dm-tahap-ok { background: #8B5A2B; color: #FFFFFF; }
   .dm-tahap-closing { background: #E4F3E8; color: #1E7A3C; border-color: #BFE3C9; }
   /* Deal Maker v2: sesuai mockup (HP dan PC) */
   .dmv { padding-top: 8px; padding-bottom: 32px; }
@@ -483,6 +483,21 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .hq-periode-segera { opacity: .5; }
   .hq-periode-segera small { font-size: 11px; }
   .adm-bottomnav a { position: relative; }
+  @media (max-width: 400px) { .adm-topbar-aksi { gap: 6px; } .adm-topbar-aksi .adm-keluar { padding: 0 9px; } }
+  /* Kartu Gaji saya */
+  .gs-kartu { display: block; margin: 0 0 16px; padding: 14px 16px; background: #fff; border: 1px solid #E6D3A8; border-radius: 16px; color: #1D1D1F; text-decoration: none; }
+  .gs-kartu[hidden] { display: none; }
+  .gs-kartu small { display: block; font-size: 13px; line-height: 1.35; color: #6E6E73; }
+  .gs-kartu .gs-lunas { color: #1E7A3C; }
+  .gs-atas { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .gs-total { display: block; font-size: 24px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .gs-buka { flex: none; color: #8A6A1F; font-weight: 700; font-size: 14px; }
+  .gs-bagi { display: flex; gap: 16px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #ECE7DE; }
+  .gs-kolom { flex: 1 1 0; min-width: 0; }
+  .gs-kolom b { font-size: 16px; font-variant-numeric: tabular-nums; }
+  /* Target sentuh di HP: 44 px (Apple HIG; WCAG 2.5.5) */
+  @media (max-width: 899px) { .isu-tab button, .isu-saring button, .isu-aksi button, .pk-chip, .pk-kelas-pil, .hqv-sisa-chip { min-height: 44px; } [data-view="followup"] .bd-wrap { padding-top: 20px; } }
+
   .adm-lencana-nav { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #B42318; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; box-sizing: border-box; }
   .adm-lencana-nav[hidden] { display: none; }
   .nt-wrap { padding-left: 16px; padding-right: 16px; }
@@ -2039,9 +2054,10 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="css/kesepakatan.css?v=20261228a">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
-<link rel="stylesheet" href="css/tur.css?v=6">
-<script src="js/mode-trial.js?v=20261229b"></script>
-<script src="js/tur.js?v=7" defer></script>
+<link rel="stylesheet" href="css/tur.css?v=8">
+<script src="js/mode-trial.js?v=20261230a"></script>
+<script src="js/gaji-saya.js?v=1"></script>
+<script src="js/tur.js?v=9" defer></script>
 </head>
 <body>
 <a href="#konten" class="skip-link">Lewati ke konten utama</a>
@@ -2280,6 +2296,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
           <div class="bd-stat-sel"><span class="bd-stat-label">Sudah Masuk Grup</span><b class="bd-hijau" id="bdSudahGrup">—</b></div>
           <div class="bd-stat-sel"><span class="bd-stat-label">Menunggu Masuk Grup</span><b class="bd-oranye" id="bdMenunggu">—</b></div>
         </div>
+        <a class="gs-kartu" data-gaji-saya href="gaji" hidden></a>
         <section class="bd-kartu" aria-labelledby="bdJudulTunggu">
           <h2 class="bd-judul" id="bdJudulTunggu">Peserta Menunggu Masuk Grup <span id="bdJudulJumlah"></span></h2>
           <p class="bd-catatan">Sudah membayar dan belum dikonfirmasi masuk grup. Urut dari yang paling lama menunggu.</p>
@@ -2332,6 +2349,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
             <button type="button" class="dmv-tambah" id="dmTambahBuka">Tambahkan data peserta</button>
           </div>
         </div>
+        <a class="gs-kartu" data-gaji-saya href="gaji" hidden></a>
         <div class="dmv-grid">
           <section class="dmv-kartu dmv-antrean" aria-labelledby="dmJudulAntrean">
             <div class="dmv-antrean-kepala">
@@ -2994,7 +3012,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   var DM_PIC_SIAP = false;
   var PROFIL = 'profil.html';
   /* Nama singkat di header mengikuti tampilan yang dipilih: Founder (Owner), Idris (AS), atau nama Deal Maker yang dipilih */
-  var NAMA_SINGKAT = { 'abdulaziez.nashir@gmail.com': 'Founder', 'muhidris632@gmail.com': 'Muhammad Idris', 'mahkota.to15@gmail.com': 'Rahadi', 'nurushofwilcans@gmail.com': 'Nuru', 'nafaaliffauziah@gmail.com': 'Nafa', 'dzikrymaoelana@gmail.com': 'Zikri' };
+  var NAMA_SINGKAT = { 'abdulaziez.nashir@gmail.com': 'Founder', 'muhidris632@gmail.com': 'Idris', 'mahkota.to15@gmail.com': 'Rahadi', 'nurushofwilcans@gmail.com': 'Nuru', 'nafaaliffauziah@gmail.com': 'Nafa', 'dzikrymaoelana@gmail.com': 'Zikri' };
   function segarkanNamaHeader() {
     if (!window.MTO_ADMIN) return;
     var email = String((window.MTO_ADMIN.user && window.MTO_ADMIN.user.email) || '').toLowerCase();
@@ -3110,7 +3128,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     var tombolKeu = document.getElementById('admKeu');
     if (tombolKeu) tombolKeu.hidden = email !== OWNER;
     var tombolGaji = document.getElementById('admGaji');
-    if (tombolGaji) tombolGaji.hidden = email === OWNER; /* gaji pribadi; Pembina memakai halaman Keuangan */
+    if (tombolGaji) tombolGaji.hidden = email === OWNER; /* gaji pribadi; untuk Pembina tombol ini muncul saat melihat sebagai staf (js/gaji-saya.js) */
     segarkanNamaHeader();
     if (window.MTO_ADMIN.peran === 'dealmaker') DM_PIC_AKTIF = email;
     /* Tombol Keluar: hapus sesi lalu kembali ke halaman masuk */
@@ -3121,6 +3139,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       sb.auth.signOut().then(function () { window.location.replace('login'); }, function () { window.location.replace('login'); });
     });
     pasangSwitch();
+    if (window.MTO_GAJI_MUAT) window.MTO_GAJI_MUAT();
     pasangFollowUp();
     terapkanPeranUI();
     if (window.MTO_ADMIN.peran === 'dealmaker') {
@@ -3139,7 +3158,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     var PRIORITAS = {
       dashboard: ['dashboard', 'pesertaBaru', 'menunggu', 'isu'],
       masalah: ['isu'],
-      murid: ['murid', 'pembayaran'],
+      murid: ['pesertaBaru', 'murid', 'pembayaran'],
       pengajar: ['pengajar', 'murid', 'guru'],
       jadwal: ['jadwal'], pertemuan: ['pertemuan'], periode: ['periode'], permintaan: ['permintaan'],
       pengaturan: ['pengaturan'], transkrip: ['transkrip'], notifikasi: ['notif']
@@ -3185,7 +3204,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   /* Masalah (isu): data yang tidak sesuai format dikumpulkan di sini, diperbaiki dengan membuka datanya. */
   var ISU = { status: 'terbuka', saring: '', daftar: [], hitung: {} };
   function isuLencana(n) {
-    document.querySelectorAll('[data-lencana="isu"]').forEach(function (el) { el.textContent = String(n); el.hidden = !(n > 0); });
+    document.querySelectorAll('[data-lencana="isu"]').forEach(function (el) { el.textContent = n > 99 && el.closest('.adm-bottomnav') ? '99+' : String(n); el.hidden = !(n > 0); });
   }
   function isuPesan(teks) {
     var w = document.getElementById('isuDaftar'); if (!w) return;
@@ -8277,10 +8296,9 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     var peran = window.MTO_ADMIN.peran;
     var tampilan = document.body.getAttribute('data-tampilan') || '';
     wadah.innerHTML = '';
-    if (peran === 'aftersales' || tampilan === 'aftersales') {
-      if (ringkas) ringkas.textContent = 'Tidak tersedia untuk tampilan ini';
-      return;
-    }
+    var kotakRingkas = document.querySelector('.tr-ringkas'), as = peran === 'aftersales' || tampilan === 'aftersales';
+    if (kotakRingkas) kotakRingkas.hidden = as; /* kelengkapan transkrip hanya milik Deal Maker */
+    if (as) return;
     if (ringkas) ringkas.textContent = 'Memuat…';
     if (peran === 'owner' && tampilan !== 'dealmaker') {
       Promise.all(TR_DM_EMAIL.map(function (e) {
@@ -8397,6 +8415,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     if (h === 'dealmaker') muatDealMaker();
     if (h === 'followup') muatFollowUp();
     if (aktif === 'dealmaker' && h === 'transkrip') muatUsulanTranskrip();
+    /* Akun tanpa Pindah tampilan (After Sales, Deal Maker biasa): kartu transkrip dimuat di sini, kalau tidak macet di "Memuat…" */
+    if (h === 'transkrip' && window.MTO_ADMIN && !window.MTO_ADMIN.bisaSwitch) tampilTranskrip();
     if (aktif === 'dealmaker' && h === 'notifikasi') muatNotifikasiAdmin();
   }
   /* Switch Account: khusus Owner. Hanya mengubah tampilan di browser; pembatasan data tetap di database. */
@@ -8493,7 +8513,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     if (tomb) { if (lain) tomb.setAttribute('data-lain', '1'); else tomb.removeAttribute('data-lain'); }
     if (ban && teks) {
       ban.hidden = !lain;
-      teks.textContent = lain ? 'Sedang melihat sebagai ' + nama + (window.MTO_TRIAL && window.MTO_TRIAL.aktif() ? '. Mode trial: tombol bisa dicoba.' : '. Tombol aksi dimatikan; yang tampil adalah data asli.') : '';
+      teks.textContent = lain ? 'Sedang melihat sebagai ' + nama + (window.MTO_TRIAL && window.MTO_TRIAL.aktif() ? '.' : '. Tombol aksi dimatikan; yang tampil adalah data asli.') : '';
     }
   }
   function pasangSwitch() {
@@ -9057,7 +9077,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     if (bar) { bar.style.width = (d ? persen : 0) + '%'; bar.parentNode.setAttribute('aria-valuenow', String(d ? persen : 0)); }
     var bonus = document.getElementById('dmBonus');
     if (bonus) {
-      bonus.hidden = !d || !penuh;
+      bonus.hidden = !d || !penuh || !!window.MTO_GAJI_TRIAL; /* masa trial: belum menerima bonus */
       var bonusTarget = omset >= 17000000 ? 1500000 : 0, bonusPersen = Math.round((omset + ulang) * 0.01);
       dmIsi('dmBonusTarget', bonusTarget ? dmRp(bonusTarget) : 'Belum tercapai');
       dmIsi('dmBonusPersen', dmRp(bonusPersen));
@@ -9071,6 +9091,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     }
     ['baru', 'ulang'].forEach(function (j) { var pn = document.getElementById(DM_RINCI[j][2]); if (pn && !pn.hidden) gambarRincianDm(j, 30); });
   }
+  document.addEventListener('mto-gaji-siap', function () { if (DM_OMSET) gambarOmsetDm(DM_OMSET_PESAN); });
   function gambarRincianDm(jenis, batas) {
     var panel = document.getElementById(DM_RINCI[jenis][2]);
     if (!panel) return;
@@ -10126,11 +10147,11 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 })();
 </script>
 <script src="js/riwayat-online.js?v=20261220a"></script>
-<script src="js/tugas-staf.js?v=20261227d"></script>
+<script src="js/tugas-staf.js?v=20261230a"></script>
 <script src="js/push.js?v=20261228f"></script>
 <script src="js/ttd-olah.js?v=20261219a"></script>
 <script src="js/kesepakatan.js?v=20261228a"></script>
-<script src="js/segarkan.js?v=20261222g" defer></script>
+<script src="js/segarkan.js?v=20261230a" defer></script>
 <script src="js/denyut.js?v=20261219a" defer></script>
 </body>
 </html>

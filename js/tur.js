@@ -258,7 +258,7 @@
     if (!tombol) {
       var wadah = document.querySelector(h.tempat);
       if (!wadah) return;
-      tombol = el('button', 'tur-panduan', '? Panduan'); tombol.type = 'button'; tombol.id = 'mtoPanduan';
+      tombol = el('button', 'tur-panduan', '?'); tombol.appendChild(el('span', '', ' Panduan')); tombol.setAttribute('aria-label', 'Panduan'); tombol.type = 'button'; tombol.id = 'mtoPanduan';
       tombol.addEventListener('click', function () { var x = halaman(); if (x && x.siap) bukaMisi(x); });
       wadah.appendChild(tombol);
     }

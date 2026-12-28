@@ -189,19 +189,60 @@
   /* Halaman yang dipulihkan tombol Back memuat ulang, supaya status trial sesuai tampilan sekarang. */
   window.addEventListener('pageshow', function (e) { if (e.persisted && (latihan() || emailSesi() === OWNER)) location.reload(); });
 
-  /* ---------- Spanduk ---------- */
-  var bar, teks, tombolHapus, tombolMati, pesanSampai = 0;
-  function beriTahu() { pesanSampai = Date.now() + 3500; gambar(); }
-  function el(tag, isi) { var e = document.createElement(tag); if (isi) e.textContent = isi; return e; }
+  /* ---------- Tanda mode: pil kecil di pojok, ditekan = membesar ----------
+   * Aturan yang dipakai:
+   * - selalu terlihat, tidak bisa ditutup habis; hanya dikecilkan supaya tidak menutupi isi;
+   * - warna + ikon + tulisan (tidak mengandalkan warna saja): kuning = percobaan, merah = data asli;
+   * - mengecil sendiri saat halaman digulir atau bagian lain disentuh; ruang bawah halaman ditambah agar isi terakhir tetap terjangkau. */
+  var kotak, pil, pilTeks, panel, judul, teks, kabar, tombolHapus, tombolMati, buka = false, gulir = 0, pesanSampai = 0;
+  function beriTahu() { pesanSampai = Date.now() + 3500; gambar(); setTimeout(gambar, 3600); }
+  function el(tag, isi, kelas) { var e = document.createElement(tag); if (isi) e.textContent = isi; if (kelas) e.className = kelas; return e; }
+  function isi(e, s) { if (e.textContent !== s) e.textContent = s; }
+  function aturBuka(v, fokus) {
+    if (!kotak || buka === v) return;
+    buka = v; gulir = window.pageYOffset; kotak.classList.toggle('mt-buka', v); panel.hidden = !v; pil.hidden = v;
+    if (fokus) (v ? panel.querySelector('.mt-kecil') : pil).focus({ preventScroll: true });
+  }
   function pasang() {
-    if (bar || !document.body) return;
-    var css = el('style', '#mtoTrial{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:2147483000;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:14px;background:#1D1D1F;color:#fff;font:600 12px/1.3 -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3)}#mtoTrial[hidden]{display:none}body.mto-trial .ts-lihat-banner,body.mto-trial .hp-lihat,body.mto-trial .lg-banner small{display:none}#mtoTrial span{flex:1;min-width:0}#mtoTrial button{min-height:40px;flex:none;padding:0 10px;border-radius:999px;border:1px solid #6E6E73;background:transparent;color:#fff;font:inherit;cursor:pointer}');
-    document.head.appendChild(css);
-    bar = el('div'); bar.id = 'mtoTrial'; bar.setAttribute('role', 'status'); bar.hidden = true;
-    teks = el('span'); tombolHapus = el('button', 'Hapus'); tombolMati = el('button');
-    tombolHapus.type = tombolMati.type = 'button';
+    if (kotak || !document.body) return;
+    document.head.appendChild(el('style',
+      '#mtoTrial{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;justify-content:flex-end;pointer-events:none;transform:translateY(var(--mto-geser,0px));font:600 13px/1.35 Inter,-apple-system,system-ui,sans-serif;--mt-latar:#FFE9A8;--mt-tepi:#8A6100;--mt-teks:#3D2B00}' +
+      '#mtoTrial.mt-asli{--mt-latar:#B3261E;--mt-tepi:#7A130D;--mt-teks:#fff}' +
+      '#mtoTrial[hidden],#mtoTrial [hidden]{display:none!important}' +
+      '#mtoTrial .mt-pil,#mtoTrial .mt-panel{pointer-events:auto;background:var(--mt-latar);color:var(--mt-teks);border:1px solid var(--mt-tepi);box-shadow:0 4px 14px rgba(0,0,0,.2)}' +
+      '#mtoTrial button{font:inherit;cursor:pointer;min-height:44px}' +
+      '#mtoTrial .mt-pil{display:inline-flex;align-items:center;gap:7px;padding:0 14px;border-radius:999px;font-variant-numeric:tabular-nums}' +
+      '#mtoTrial .mt-panel{box-sizing:border-box;width:100%;max-width:340px;border-radius:16px;padding:6px 6px 10px 14px}' +
+      '#mtoTrial .mt-atas{display:flex;align-items:center;justify-content:space-between;gap:8px}' +
+      '#mtoTrial .mt-atas b{font-size:15px}' +
+      '#mtoTrial .mt-kecil{border:0;background:none;color:inherit;padding:0 10px;text-decoration:underline;text-underline-offset:3px}' +
+      '#mtoTrial p{margin:0 8px 10px 0;font-weight:500}' +
+      '#mtoTrial .mt-aksi{display:flex;gap:8px;padding-right:8px}' +
+      '#mtoTrial .mt-aksi button{flex:1;padding:0 10px;border-radius:12px;border:1px solid var(--mt-tepi);background:#fff;color:#1D1D1F}' +
+      '#mtoTrial button:focus-visible{outline:3px solid #1D1D1F;outline-offset:2px}' +
+      '#mtoTrial .mt-kabar{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}' +
+      'body.mto-ada-pil::after{content:"";display:block;height:60px}' +
+      '@media (min-width:900px){#mtoTrial{left:auto;right:20px;bottom:20px;width:340px}}' +
+      '@media print{#mtoTrial{display:none}}' +
+      'body.mto-trial .ts-lihat-banner,body.mto-trial .hp-lihat,body.mto-trial .lg-banner small{display:none}'));
+    kotak = el('div'); kotak.id = 'mtoTrial'; kotak.hidden = true; kotak.setAttribute('role', 'region'); kotak.setAttribute('aria-label', 'Mode tampilan');
+    pil = el('button', '', 'mt-pil'); pil.type = 'button'; pil.setAttribute('aria-expanded', 'false'); pil.setAttribute('aria-controls', 'mtoTrialPanel');
+    pilTeks = el('span'); pil.appendChild(pilTeks);
+    panel = el('div', '', 'mt-panel'); panel.id = 'mtoTrialPanel'; panel.hidden = true;
+    var atas = el('div', '', 'mt-atas'), kecil = el('button', 'Kecilkan', 'mt-kecil'), aksi = el('div', '', 'mt-aksi');
+    judul = el('b'); teks = el('p'); kabar = el('span', '', 'mt-kabar'); kabar.setAttribute('role', 'status');
+    tombolHapus = el('button', 'Hapus hasil coba'); tombolMati = el('button');
+    kecil.type = tombolHapus.type = tombolMati.type = 'button';
+    atas.appendChild(judul); atas.appendChild(kecil); aksi.appendChild(tombolHapus); aksi.appendChild(tombolMati);
+    panel.appendChild(atas); panel.appendChild(teks); panel.appendChild(aksi);
+    kotak.appendChild(pil); kotak.appendChild(panel); kotak.appendChild(kabar);
+    pil.addEventListener('click', function () { aturBuka(true, true); });
+    kecil.addEventListener('click', function () { aturBuka(false, true); });
+    document.addEventListener('pointerdown', function (e) { if (buka && !kotak.contains(e.target)) aturBuka(false); }, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && buka) aturBuka(false, kotak.contains(document.activeElement)); });
+    window.addEventListener('scroll', function () { if (buka && Math.abs(window.pageYOffset - gulir) > 40) aturBuka(false); }, { passive: true });
     tombolHapus.addEventListener('click', function () {
-      if (latihan()) { window.dispatchEvent(new CustomEvent('mto:misi')); return; }
+      if (latihan()) { aturBuka(false); window.dispatchEvent(new CustomEvent('mto:misi')); return; }
       simpanCatatan([]); location.reload();
     });
     tombolMati.addEventListener('click', function () {
@@ -211,20 +252,36 @@
       else return;
       location.reload();
     });
-    bar.appendChild(teks); bar.appendChild(tombolHapus); bar.appendChild(tombolMati);
-    document.body.appendChild(bar);
+    document.body.appendChild(kotak);
+  }
+  /* Isi pil dan panel. Pertama kali di tab ini dibuka lebar supaya artinya diketahui, sesudah itu selalu kecil. */
+  function tampilkan(o) {
+    kotak.hidden = !!o.sembunyi;
+    document.body.classList.toggle('mto-ada-pil', !o.sembunyi);
+    if (o.sembunyi) { aturBuka(false); return; }
+    var baru = Date.now() < pesanSampai;
+    kotak.classList.toggle('mt-asli', !!o.asli);
+    isi(pilTeks, baru ? '✓ Tidak disimpan' : o.pil);
+    pil.setAttribute('aria-label', o.judul + '. Buka keterangan');
+    isi(judul, o.judul); isi(teks, o.teks);
+    isi(kabar, baru ? 'Percobaan: tidak dikirim ke database.' : '');
+    tombolHapus.hidden = !o.kiri; if (o.kiri) isi(tombolHapus, o.kiri);
+    isi(tombolMati, o.kanan);
+    var kenal = 'mto_trial_kenal_' + (o.asli ? 'asli' : 'coba');
+    if (!baca(kenal) && !document.querySelector('dialog[open]')) { tulis(kenal, '1'); aturBuka(true); }
   }
   function mulaiLatihan() { simpanCatatan([]); tulis('mto_latihan', '1'); if (latihan()) location.reload(); }
   function akhiriLatihan() { simpanCatatan([]); tulis('mto_contoh', null); tulis('mto_latihan', null); location.reload(); }
   var jumlahLalu = null, tampilanLalu = null;
   function gambar() {
     pasang();
-    if (!bar) return;
+    if (!kotak) return;
     if (latihan()) {
-      bar.hidden = !!(window.MTO_CONTOH && window.MTO_CONTOH.tampil()); /* petunjuk contoh soal sedang tampil; selain itu tanda latihan wajib terlihat */
       document.body.classList.add('mto-trial');
-      teks.textContent = Date.now() < pesanSampai ? 'Latihan: tidak dikirim ke database.' : 'MODE LATIHAN: tidak disimpan.';
-      tombolHapus.hidden = false; tombolHapus.textContent = 'Misi'; tombolMati.textContent = 'Akhiri';
+      tampilkan({
+        sembunyi: !!(window.MTO_CONTOH && window.MTO_CONTOH.tampil()), /* petunjuk contoh soal sedang tampil; selain itu tanda latihan wajib terlihat */
+        pil: '✎ Latihan', judul: '✎ Mode latihan', teks: 'Semua tombol boleh dicoba. Tidak ada yang disimpan.', kiri: 'Misi', kanan: 'Akhiri latihan'
+      });
       return;
     }
     var v = tampilan(), owner = emailSesi() === OWNER;
@@ -239,15 +296,13 @@
     /* Ada uji coba yang habis umurnya: buang lalu muat ulang supaya layar kembali ke data asli. */
     if (jumlahLalu !== null && a.length < jumlahLalu) { jumlahLalu = a.length; simpanCatatan(a); location.reload(); return; }
     jumlahLalu = a.length;
-    bar.hidden = !(owner && v);
     document.body.classList.toggle('mto-trial', aktifUntuk(emailSesi()));
-    if (bar.hidden) return;
+    if (!(owner && v)) { tampilkan({ sembunyi: true }); return; }
     var on = aktifUntuk(OWNER), sisa = a.length ? Math.ceil((a[0].w + UMUR - Date.now()) / 1000) : 0;
-    teks.textContent = !on ? 'Mode trial MATI. Ini data asli.'
-      : (Date.now() < pesanSampai ? 'Uji coba: tidak dikirim ke database.'
-        : 'Mode trial: tidak disimpan.' + (a.length ? ' Hilang dalam ' + Math.floor(sisa / 60) + ':' + ('0' + sisa % 60).slice(-2) : ''));
-    tombolHapus.hidden = !a.length;
-    tombolMati.textContent = on ? 'Data asli' : 'Nyalakan trial';
+    var jam = Math.floor(sisa / 60) + ':' + ('0' + sisa % 60).slice(-2);
+    tampilkan(on
+      ? { pil: a.length ? '⚗ Trial ' + jam : '⚗ Trial', judul: '⚗ Mode trial', teks: 'Tombol boleh dicoba, tidak ada yang disimpan.' + (a.length ? ' Hasil coba hilang dalam ' + jam + '.' : ''), kiri: a.length ? 'Hapus hasil coba' : '', kanan: 'Pakai data asli' }
+      : { asli: true, pil: '⚠ Data asli', judul: '⚠ Data asli', teks: 'Mode trial mati. Tombol yang ditekan mengubah data sungguhan.', kanan: 'Nyalakan trial' });
   }
   window.MTO_TRIAL = {
     aktif: function () { return aktifUntuk(emailSesi()); },

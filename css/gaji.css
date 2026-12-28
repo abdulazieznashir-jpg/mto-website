@@ -19,3 +19,4 @@ body{margin:0;font-family:Inter,system-ui,sans-serif;background:#FAF7F1;color:#1
 .gj-bukti{display:block;margin-top:10px}
 .gj-bukti img{max-width:140px;max-height:180px;border-radius:10px;border:1px solid #EEE6D8}
 .gj-bukti span{display:inline-flex;min-height:44px;align-items:center;color:#7A5A10;font-weight:700}
+.gj-hitung{margin:10px 0 0}

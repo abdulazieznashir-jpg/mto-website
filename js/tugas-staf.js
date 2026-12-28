@@ -594,12 +594,12 @@
         else { ket = 'Tidak diabsen'; kanan = d.punya_paten ? '<span class="ts-chip ts-chip-hambat">Terlewat</span>' : '<span class="ts-chip ts-chip-kosong">Terlewat</span>'; }
         /* Lupa menekan Mulai sesi: ajukan jam mulai yang benar (berlaku setelah disetujui Pembina). */
         if (!x.masuk_at && x.status !== 'izin' && !(x.wajib === false && !x.status))
-          ket += ' · <button type="button" class="ts-tautan ts-tautan-tombol" data-ts-koreksi="koreksi_sesi" data-ts-tgl="' + esc(tgl) + '" data-ts-sesi="' + x.no + '">Lupa menekan Mulai? Ajukan koreksi</button>';
+          ket += '<br><button type="button" class="ts-tautan ts-tautan-tombol" data-ts-koreksi="koreksi_sesi" data-ts-tgl="' + esc(tgl) + '" data-ts-sesi="' + x.no + '">Lupa menekan Mulai? Ajukan koreksi</button>';
       }
       else { ket = 'Bisa dimulai 10 menit sebelumnya'; kanan = '<span class="ts-chip ts-chip-kosong">Mulai ' + esc(jamTitik(x.mulai)) + '</span>'; }
       if ((k === 'nanti' || k === 'buka') && x.wajib !== false && !x.izin_sesi && !x.izin_hari) {
         var telatMulai = tsJadwal(tgl, x.mulai) < kini();
-        ket += (ket ? ' · ' : '') + '<button type="button" class="ts-tautan ts-tautan-tombol" data-ts-izin-sesi="' + x.no + '" data-ts-tgl="' + esc(tgl) + '">' + (k === 'buka' ? 'Terlambat / tidak bisa hadir? Ajukan izin' : 'Tidak bisa hadir / akan terlambat? Ajukan izin') + '</button>';
+        ket += (ket ? '<br>' : '') + '<button type="button" class="ts-tautan ts-tautan-tombol" data-ts-izin-sesi="' + x.no + '" data-ts-tgl="' + esc(tgl) + '">' + (k === 'buka' ? 'Terlambat / tidak bisa hadir? Ajukan izin' : 'Tidak bisa hadir / akan terlambat? Ajukan izin') + '</button>';
       }
       if (x.izin_sesi || x.izin_telat) ket += (ket ? ' · ' : '') + esc((x.izin_sesi ? 'Izin tidak hadir ' : 'Izin terlambat ') + ((x.izin_sesi || x.izin_telat) === 'disetujui' ? 'disetujui' : 'menunggu persetujuan'));
       var label = d.punya_paten ? (x.paten ? ' <span class="ts-chip ts-chip-jalan">Jam paten</span>' : ' <span class="ts-chip ts-chip-kosong">Tambahan, bukan lembur</span>') : '';
