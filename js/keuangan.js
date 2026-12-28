@@ -414,6 +414,61 @@
     rpc('keu_gaji_atur', { p_email: t.getAttribute('data-gaji'), p_jumlah: n }).then(muatGj).catch(function (er) { pesan(er.message, true); });
   });
 
+  /* ---------- Bonus After Sales (1% omset per siklus 10-9) ---------- */
+  var BN = [], BN_PILIH = null;
+  function siklusTeks(b) { return tgl(b.mulai) + ' sampai ' + tgl(b.akhir); }
+  function muatBn() {
+    return Promise.all([rpc('keu_bonus_daftar'), rpc('keu_rekening_daftar')]).then(function (x) {
+      BN = x[0] || []; REK = x[1] || {};
+      return tautan([].concat.apply([], BN.map(function (s) { return s.bonus.map(function (b) { return b.path; }).filter(Boolean); }))).then(gambarBn);
+    }).catch(function () { $('kgBonusBagian').hidden = true; /* fitur belum dipasang di database */ });
+  }
+  function gambarBn(url) {
+    var tunda = 0; BN.forEach(function (s) { s.bonus.forEach(function (b) { if (!b.berjalan && !b.dibayar_tgl && b.jumlah > 0) tunda++; }); });
+    var l = $('kgLencanaGj'); l.hidden = !tunda; l.textContent = String(tunda);
+    $('kgBonusBagian').hidden = !BN.length;
+    $('kgBonus').innerHTML = BN.map(function (s) {
+      return '<div class="kg-wrap"><table class="kg-tabel"><thead><tr><th>No</th><th>Nama</th><th class="k-n">Bonus 1% (Rp)</th><th>Bank</th><th>No. rekening</th><th>Status penyaluran</th></tr></thead><tbody>' +
+        s.bonus.map(function (b, i) {
+          var ok = !!b.dibayar_tgl, kunci = ' data-email="' + esc(s.email) + '" data-mulai="' + esc(b.mulai) + '"';
+          return '<tr class="' + (ok ? 'lunas' : '') + '"><td class="k-no" data-label="No">' + (i + 1) + '</td><td class="k-nama" data-label="Nama">' + esc(s.nama) + '<small class="kg-meta">' + esc(siklusTeks(b)) + '<br>Total omset Rp' + rp(b.omset) + '</small></td>' +
+            '<td class="k-n k-total" data-label="Bonus 1%">Rp' + rp(b.jumlah) + '</td>' + rekCell(s.email, s.nama) +
+            '<td class="k-stat" data-label="Status penyaluran">' + (ok ? lencanaStat('lunas', 'Sudah ditransfer') + '<small class="kg-tgl">' + esc(tgl(b.dibayar_tgl)) + '</small>' : b.berjalan ? lencanaStat('nanti', 'Siklus berjalan') : lencanaStat('belum', 'Belum ditransfer')) +
+            '<span class="kg-aksi-baris">' + (ok ? (url[b.path] ? '<a class="kg-mini" href="' + esc(url[b.path]) + '" target="_blank" rel="noopener">Lihat bukti</a>' : '') + (OWNER ? ' <button type="button" class="kg-mini" data-bn-batal' + kunci + '>Batalkan</button>' : '')
+              : (!b.berjalan && b.jumlah > 0 ? '<button type="button" class="kg-mini" data-bn-bayar' + kunci + '>Transfer &amp; unggah bukti</button>' : '')) + '</span></td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }).join('');
+  }
+  $('kgBonus').addEventListener('click', function (e) {
+    var t = e.target.closest('[data-bn-bayar], [data-bn-batal]'); if (!t) return;
+    var email = t.getAttribute('data-email'), mulai = t.getAttribute('data-mulai');
+    var s = BN.filter(function (x) { return x.email === email; })[0], b = s && s.bonus.filter(function (x) { return x.mulai === mulai; })[0]; if (!b) return;
+    if (t.hasAttribute('data-bn-batal')) {
+      if (!window.confirm('Batalkan tanda "sudah ditransfer" untuk ' + s.nama + ', siklus ' + siklusTeks(b) + '?')) return;
+      rpc('keu_bonus_batal', { p_email: email, p_mulai: mulai }).then(muatBn).catch(function (er) { pesan(er.message, true); });
+      return;
+    }
+    BN_PILIH = { email: email, b: b };
+    var f = $('kgBnForm'); f.reset(); f.tgl.value = hariIni(); f.tgl.max = hariIni(); $('kgBnInfo').textContent = ''; $('kgBnKirim').disabled = false;
+    $('kgBnRingkas').textContent = s.nama + ' · ' + siklusTeks(b) + ' · Rp' + rp(b.jumlah);
+    $('kgBnDlg').showModal();
+  });
+  $('kgBnBatal').addEventListener('click', function () { $('kgBnDlg').close(); });
+  $('kgBnForm').addEventListener('submit', function (e) {
+    e.preventDefault(); var f = e.target, berkas = f.berkas.files[0], p = BN_PILIH; if (!berkas || !p) return;
+    var ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' }[berkas.type];
+    if (!ext || berkas.size > 6 * 1024 * 1024) { $('kgBnInfo').textContent = 'Berkas harus JPG, PNG, WEBP, atau PDF, maksimal 6 MB.'; return; }
+    var path = 'bonus/' + p.email + '/' + p.b.mulai + '-' + Date.now() + '.' + ext, naik = false;
+    $('kgBnKirim').disabled = true; $('kgBnInfo').textContent = 'Mengunggah…';
+    sb.storage.from('bukti-gaji').upload(path, berkas, { contentType: berkas.type }).then(function (r) {
+      if (r.error) throw new Error(r.error.message); naik = true;
+      return rpc('keu_bonus_bayar', { p_email: p.email, p_mulai: p.b.mulai, p_jumlah: p.b.jumlah, p_path: path, p_tgl: f.tgl.value });
+    }).then(function () { $('kgBnDlg').close(); pesan(''); return muatBn(); }).catch(function (er) {
+      if (naik) sb.storage.from('bukti-gaji').remove([path]);
+      $('kgBnKirim').disabled = false; $('kgBnInfo').textContent = er.message;
+    });
+  });
+
   /* ---------- Bonus rapat (per orang) ---------- */
   var RP = [];
   function muatRp() {
@@ -500,7 +555,7 @@
     document.querySelectorAll('.kg-tabs button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
     var tt = b.getAttribute('data-t'); $('kgMk').hidden = tt !== 'mk'; $('kgKr').hidden = tt !== 'kr'; $('kgGj').hidden = tt !== 'gj'; $('kgRp').hidden = tt !== 'rp'; $('kgNt').hidden = tt !== 'nt';
     if (tt === 'kr') muatKr();
-    if (tt === 'gj') muatGj();
+    if (tt === 'gj') { muatGj(); muatBn(); }
     if (tt === 'rp') muatRp();
     if (tt === 'nt') muatNt();
   });
@@ -539,8 +594,9 @@
           return periodeAwal(p || []).then(function (x) {
             PER = x;
             if (x) $('kgPeriode').value = JSON.stringify(x);
-            pesan(''); $('kgPanel').hidden = false; muatMk(); muatKr(); muatRp();
+            pesan(''); $('kgPanel').hidden = false; muatMk(); muatKr(); muatRp(); muatBn();
             if (location.hash === '#koreksi') document.querySelector('.kg-tabs [data-t="kr"]').click();
+            if (location.hash === '#bonus') document.querySelector('.kg-tabs [data-t="gj"]').click();
           });
         });
       });
