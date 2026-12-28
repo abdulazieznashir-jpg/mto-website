@@ -183,3 +183,21 @@ body { margin: 0; background: var(--kg-bg); color: var(--kg-teks); font-family: 
   .kg-item-teks { flex-basis: 100%; } .kg-item-nom { flex: 1; } .kg-item-aksi { min-width: 0; }
   .kg-orang .kg-item-aksi, .kg-tambahan .kg-item-aksi { flex: 1 1 100%; justify-content: flex-start; }
 }
+
+/* iPhone: kolom tanggal/bulan punya lebar bawaan sendiri sehingga keluar dari kotak */
+.kg input[type="date"], .kg input[type="month"], .kg-dlg input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; min-height: 44px; background: #fff; color: inherit; }
+input[type="date"]::-webkit-date-and-time-value, input[type="month"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+.kg-bn-ringkas { background: #f5f5f7; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+.kg-bn-ringkas p { margin: 0; }
+.kg-bn-ringkas small { display: block; font-size: 12px; color: var(--kg-redup); }
+.kg-bn-baris { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid #e3e3e8; margin-top: 8px !important; padding-top: 8px; }
+.kg-bn-baris strong { display: block; font-size: 19px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kg-bn-baris .kg-salin { min-height: 44px; min-width: 70px; flex: 0 0 auto; }
+.kg-unggah-kotak { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 4px; padding: 16px 12px; border: 2px dashed var(--kg-emas-garis); border-radius: 14px; text-align: center; color: var(--kg-emas); overflow-wrap: anywhere; }
+.kg-unggah-kotak small { color: var(--kg-redup); }
+.kg-unggah-kotak img { max-height: 140px; max-width: 100%; border-radius: 8px; }
+.kg-unggah-kotak:focus-within { outline: 3px solid var(--kg-emas-garis); outline-offset: 2px; }
+.kg-dlg .kg-unggah-kotak input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+#kgBnKirim:disabled { opacity: .45; cursor: default; }
+/* ruang agar tombol paling bawah tidak tertutup bilah mode trial */
+.kg { padding-bottom: 150px; }
