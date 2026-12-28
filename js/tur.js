@@ -8,7 +8,7 @@
   var VERSI = '1';
 
   function menu(h) { return '.adm-nav a[href="#' + h + '"], .adm-bottomnav a[href="#' + h + '"]'; }
-  var TUTUP = { judul: 'Sekarang praktek', teks: 'Berikutnya misi latihan. Tombol Panduan ini membuka misi dan tutorial kapan saja.', sel: '#mtoPanduan' };
+  var TUTUP = { judul: 'Panduan lengkap', teks: 'Tombol ini membuka panduan dan latihan kapan saja.', sel: '#mtoPanduan' };
 
   /* Misi: selesai bila salah satu fungsi di "aksi" dipanggil saat latihan. "ada" = hanya ditawarkan bila unsur itu ada. */
   var MISI = {
@@ -32,15 +32,29 @@
   function kunciMisi(h, m) { return 'mto_misi:' + h.kunci + ':' + m.id; }
   function misiSelesai(h, m) { try { return !!localStorage.getItem(kunciMisi(h, m)); } catch (e) { return false; } }
 
-  function bukaMisi(h) {
+  /* Guru memakai pusat panduan berfolder (js/panduan-guru.js); "bebas" = latihan bebas dan hasilnya. */
+  function bukaMisi(h, bebas) {
     if (document.querySelector('dialog.tur')) return;
+    if (h.kunci === 'guru' && !bebas && window.MTO_PANDUAN) {
+      window.MTO_PANDUAN.buka({
+        bebas: function () { bukaMisi(h, true); },
+        tur: function () { mulai(h); },
+        sorot: function (langkah, kembali) {
+          var saya = document.querySelector('.pf-tab[data-tab="saya"]'); if (saya) saya.click();
+          mulai({ kunci: h.kunci, langkah: [langkah], tunggal: kembali });
+        }
+      });
+      return;
+    }
     var dlg = el('dialog', 'tur-misi'), isi = el('div', 'tur-misi-isi'), t = trial(), jalan = !!(t && t.latihan());
-    var daftar = daftarMisi(h), beres = daftar.filter(function (m) { return misiSelesai(h, m); }).length;
+    var daftar = h.kunci === 'guru' && window.MTO_PANDUAN ? [] : daftarMisi(h), beres = daftar.filter(function (m) { return misiSelesai(h, m); }).length;
     function tombol(cls, teks, klik) { var b = el('button', cls, teks); b.type = 'button'; b.addEventListener('click', klik); return b; }
     function tutup() { if (dlg.open) dlg.close(); dlg.remove(); }
-    isi.append(el('h2', '', beres === daftar.length && daftar.length ? 'Semua misi selesai 🎉' : 'Misi latihan'),
+    if (bebas) isi.append(el('h2', '', 'Latihan bebas'), el('p', 'tur-misi-ket', 'Semua tombol boleh dicoba dengan murid Anda sendiri. Selama latihan tidak ada yang disimpan.'),
+      tombol('tur-balik', '‹ Kembali ke Panduan', function () { tutup(); bukaMisi(h); }));
+    else isi.append(el('h2', '', beres === daftar.length && daftar.length ? 'Semua misi selesai 🎉' : 'Misi latihan'),
       el('p', 'tur-misi-ket', beres + ' dari ' + daftar.length + ' selesai. ' + (h.kunci === 'guru' ? 'Setiap misi punya contoh soal; tombol yang harus ditekan ditunjukkan satu per satu. ' : '') + 'Latihan tidak disimpan dan tidak mengubah data asli.'));
-    if (h.kunci === 'guru' && window.MTO_NOTIF) isi.appendChild(tombol('tur-lanjut', '1. Nyalakan notifikasi di HP', function () { tutup(); window.MTO_NOTIF.buka(); }));
+    if (h.kunci === 'guru' && !bebas && window.MTO_NOTIF) isi.appendChild(tombol('tur-lanjut', '1. Nyalakan notifikasi di HP', function () { tutup(); window.MTO_NOTIF.buka(); }));
     daftar.forEach(function (m) {
       var ok = misiSelesai(h, m), guru = h.kunci === 'guru' && contoh() && !document.body.classList.contains('gk-baca'); /* akun lihat-saja tidak punya tombol isi */
       var k = el('div', 'tur-misi-baris' + (ok ? ' beres' : ''));
@@ -58,8 +72,9 @@
       });
       isi.appendChild(tombol('tur-balik', 'Hapus semua hasil latihan', function () { t.hapus(); }));
     }
-    if (t) isi.appendChild(jalan ? tombol('tur-balik', 'Akhiri latihan', function () { t.akhiri(); }) : tombol(h.kunci === 'guru' ? 'tur-balik' : 'tur-lanjut', h.kunci === 'guru' ? 'Latihan bebas dengan murid sendiri' : 'Mulai latihan', function () { t.mulai(); }));
-    isi.append(tombol('tur-balik', 'Putar ulang tutorial', function () { tutup(); mulai(h); }), tombol('tur-lewati', 'Tutup', tutup));
+    if (t) isi.appendChild(jalan ? tombol('tur-balik', 'Akhiri latihan', function () { t.akhiri(); }) : tombol(h.kunci === 'guru' ? 'tur-balik' : 'tur-lanjut', h.kunci === 'guru' ? 'Mulai latihan bebas' : 'Mulai latihan', function () { t.mulai(); }));
+    if (!bebas) isi.append(tombol('tur-balik', 'Putar ulang tutorial', function () { tutup(); mulai(h); }));
+    isi.append(tombol('tur-lewati', 'Tutup', tutup));
     dlg.appendChild(isi); dlg.setAttribute('aria-label', 'Misi latihan');
     dlg.addEventListener('close', tutup);
     document.body.appendChild(dlg);
@@ -166,9 +181,10 @@
     var daftar = h.langkah.filter(function (s) {
       if (s.buka && !cari(s.buka)) return false;
       if (s.buka) tabLain = s.buka.indexOf('jadwal') >= 0;
-      return !s.sel || s === TUTUP || tabLain || !!cari(s.sel);
+      return h.tunggal || !s.sel || s === TUTUP || tabLain || !!cari(s.sel);
     });
-    var i = 0, target = null, tunggu = 0;
+    var i = 0, target = null, tunggu = 0, ketemu = false;
+    if (!daftar.length) { dlg.remove(); if (h.tunggal) h.tunggal(false); return; } /* tabnya belum ada */
 
     function letakkan() {
       var tinggi = window.innerHeight, lebar = window.innerWidth;
@@ -199,26 +215,29 @@
       (function temukan() {
         target = s.sel ? cari(s.sel) : null;
         if (s.sel && !target && coba++ < 20) { tunggu = setTimeout(temukan, 150); return; }
+        if (s.sel && !target && h.tunggal) { tutup(); return; }
         if (s.sel && !target) { daftar.splice(i, 1); if (arah < 0 || i >= daftar.length) i--; tampil(arah); return; }
         if (target) target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
         urutan.textContent = (i + 1) + ' dari ' + daftar.length;
         judul.textContent = s.judul; teks.textContent = s.teks;
         balik.hidden = i === 0; lewati.hidden = i === daftar.length - 1;
-        lanjut.textContent = i === daftar.length - 1 ? 'Lihat misi' : (i === 0 ? 'Mulai' : 'Paham, lanjut');
+        if (h.tunggal) { ketemu = true; urutan.textContent = ''; lewati.hidden = true; }
+        lanjut.textContent = h.tunggal ? 'Mengerti' : i === daftar.length - 1 ? (h.kunci === 'guru' ? 'Buka panduan' : 'Lihat misi') : (i === 0 ? 'Mulai' : 'Paham, lanjut');
         letakkan(); lanjut.focus({ preventScroll: true });
       })();
     }
 
     function tutup(keMisi) {
       if (!aktif) return;
-      aktif = null; clearTimeout(tunggu); tandai(h);
+      aktif = null; clearTimeout(tunggu); if (!h.tunggal) tandai(h);
       window.removeEventListener('resize', letakkan);
       window.removeEventListener('scroll', letakkan, true);
       if (dlg.open) dlg.close();
       dlg.remove();
       if (tabAwal) { var t = cari('.gk-seg [data-tab="' + tabAwal + '"]'); if (t) t.click(); }
       window.scrollTo(0, 0);
-      if (keMisi === true) bukaMisi(h);
+      if (h.tunggal) { var k = h.tunggal; setTimeout(function () { k(ketemu); }, 0); }
+      else if (keMisi === true) bukaMisi(h);
     }
     lanjut.addEventListener('click', function () { if (i >= daftar.length - 1) tutup(true); else { i++; tampil(1); } });
     balik.addEventListener('click', function () { if (i > 0) { i--; tampil(-1); } });
