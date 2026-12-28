@@ -9,7 +9,7 @@
  */
 (function () {
   'use strict';
-  var AKHIR = Date.parse('2027-01-01T00:00:00+07:00');
+  var AKHIR = Date.parse('2027-01-17T00:00:00+07:00');
   function terapkan() {
     document.querySelectorAll('[data-normal]').forEach(function (e) { e.textContent = e.getAttribute('data-normal'); });
     document.querySelectorAll('[data-promo]').forEach(function (e) { e.hidden = e.getAttribute('data-promo') !== 'habis'; });
