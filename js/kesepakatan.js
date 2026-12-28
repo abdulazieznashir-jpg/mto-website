@@ -244,9 +244,9 @@
     if (perlu.length) {
       var revisi = perlu.filter(function (x) { return x.catatan_owner; })[0];
       kelas = 'ks-hero-perlu'; ikon = IKON_DOK; id = perlu[0].id;
-      judul = 'Harap isi formulir kontrak kerja sama';
+      judul = 'Isi kontrak kerja sama';
       sub = perlu.length === 1 ? JENIS[perlu[0].jenis] + ': baca isinya, lengkapi, lalu setujui. Siapkan nomor KTP dan foto tanda tangan di kertas putih.'
-        : perlu.length + ' dokumen menunggu Anda: ' + perlu.map(function (x) { return JENIS[x.jenis]; }).join(', ') + '. Siapkan nomor KTP dan foto tanda tangan.';
+        : perlu.length + ' dokumen belum diisi. Siapkan nomor KTP dan foto tanda tangan.';
       if (revisi) sub = 'Catatan Pembina: ' + revisi.catatan_owner;
       tombol = perlu[0].jenis === 'kerja' ? 'Isi formulir sekarang' : (perlu[0].jenis === 'pilihan' && ((perlu[0].syarat || {}).opsi || []).length > 1 ? 'Pilih dan setujui' : 'Baca dan setujui');
     } else if (tunggu.length) {
@@ -291,11 +291,15 @@
     if (!el) {
       var main = $('konten'); if (!main || !n) return;
       el = document.createElement('div'); el.id = 'ksStrip'; el.className = 'ks-strip';
-      main.insertBefore(el, main.firstChild);
+      /* Di bawah kepala halaman (dan banner "Sedang melihat sebagai"), sebelum strip absen */
+      var setelah = $('admKerangka');
+      main.insertBefore(el, setelah && setelah.parentNode === main ? setelah : main.firstChild);
     }
     if (!n || (location.hash || '') === '#tugas') { el.hidden = true; return; }
     el.hidden = false;
-    el.innerHTML = '<span class="ks-strip-ikon" aria-hidden="true">' + IKON_DOK + '</span><span class="ks-strip-teks"><b>Harap isi formulir kontrak kerja sama</b><small>' + n + ' dokumen menunggu Anda di halaman Tugas.</small></span><a class="ks-hero-tombol" href="#tugas">Isi sekarang</a>';
+    el.innerHTML = '<a class="ks-strip-baris" href="#tugas"><span class="ks-strip-ikon" aria-hidden="true">' + IKON_DOK + '</span>' +
+      '<span class="ks-strip-teks"><b>Isi kontrak kerja sama</b><small>' + n + ' dokumen belum diisi</small></span>' +
+      '<span class="ks-strip-aksi">Isi</span></a>';
   }
   function bukaStaf(id, ubah) {
     var d = (ST.data.dokumen || []).filter(function (x) { return x.id === id; })[0];
