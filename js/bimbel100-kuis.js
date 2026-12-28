@@ -373,14 +373,25 @@
       kembali: function () { bukaBaca(i); }
     });
   }
+  function gambarMateri(f) {
+    var w = el('figure', 'bb-foto'), g = el('img');
+    g.src = '/img/fikih/' + f.f + '.png'; g.alt = f.ket;
+    w.appendChild(g); w.appendChild(el('figcaption', '', f.ket));
+    return w;
+  }
   function bukaBaca(i) {
     bi = i; hentikanVideo();
     $('bbBacaNo').textContent = 'Materi ' + (i + 1) + ' dari ' + P.bagian.length;
     $('bbBacaJudul').textContent = P.bagian[i];
     var h = $('bbBacaIsi'); kosongkan(h);
+    var no = 0, foto = (P.foto && P.foto[i]) || [];
     bagiKotak(teksBagian(i)).forEach(function (kotak) {
       var k = el('article', 'bb-kartu bb-pad');
-      kotak.forEach(function (p) { k.appendChild(tandaArab(el('p', '', p), p)); });
+      kotak.forEach(function (p) {
+        k.appendChild(tandaArab(el('p', '', p), p));
+        foto.forEach(function (f) { if (f.setelah === no) k.appendChild(gambarMateri(f)); });
+        no++;
+      });
       h.appendChild(k);
     });
     var ing = (P.ingat && P.ingat[i]) || [], kIng = $('bbIngat'); kosongkan($('bbIngatIsi'));

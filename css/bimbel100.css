@@ -227,3 +227,8 @@ body.sw-terbuka .bb-top { -webkit-backdrop-filter: none; backdrop-filter: none; 
 .bb-arab { font-family: "Amiri", "Scheherazade New", "Noto Naskh Arabic", "Geeza Pro", serif; font-size: 1.6rem; line-height: 2.1; text-align: right; }
 #bbOpsi .bb-arab { flex: 1; }
 #bbSoal, #bbSalah b, #bbSalah .v, #bbSalah .x, #bbSalah .pj, #bbPenjelasan p { white-space: pre-line; unicode-bidi: plaintext; }
+
+/* Gambar gerakan shalat di dalam materi. Latar putih: potongan gambar buku berwarna di atas putih. */
+.bb-foto { margin: 14px 0 18px; padding: 16px 12px 12px; background: #fff; border: 1px solid var(--bb-sep); border-radius: 18px; text-align: center; }
+.bb-foto img { display: block; margin: 0 auto; max-width: 100%; max-height: 260px; width: auto; height: auto; }
+.bb-foto figcaption { margin-top: 12px; padding: 8px 12px; border-radius: 12px; background: #F4EFE6; font-size: .95rem; font-weight: 600; line-height: 1.45; }

@@ -532,6 +532,20 @@
                  { ikon: '🧎', teks: 'Duduk di antara dua sujud' }
                ] }
         },
+        /* Gambar potongan dari buku, per bagian. 'setelah' = nomor paragraf materi (mulai 0) yang diikuti gambar. */
+        foto: {
+          0: [{ setelah: 2, f: 'tasyahhud-awal', ket: 'Duduk tasyahhud awal. Perhatikan telapak kaki kiri.' }],
+          1: [{ setelah: 1, f: 'sedekap', ket: 'Berdiri di rakaat ketiga dan keempat, membaca al-Fatihah.' },
+              { setelah: 2, f: 'duduk-akhir', ket: 'Duduk tasyahhud akhir. Lihat jari tangan kanan.' },
+              { setelah: 3, f: 'salam', ket: 'Salam ke kanan, lalu ke kiri.' }],
+          2: [{ setelah: 6, f: 'rukuk', ket: 'Rukuk: punggung lurus, mata melihat tempat sujud.' }],
+          3: [{ setelah: 2, f: 'tasyahhud', ket: 'Duduk tasyahhud: dilihat dari belakang dan dari depan.' }],
+          4: [{ setelah: 0, f: 'sebelum-salam', ket: 'Doa ini dibaca ketika masih duduk, sebelum salam.' }],
+          5: [{ setelah: 0, f: 'takbir', ket: 'Takbiratul ihram: angkat kedua tangan.' },
+              { setelah: 1, f: 'sedekap', ket: 'Tangan kanan di atas tangan kiri.' },
+              { setelah: 2, f: 'rukuk', ket: 'Rukuk dengan punggung lurus.' },
+              { setelah: 6, f: 'salam', ket: 'Salam ke kanan dan ke kiri.' }]
+        },
         materi: [
           ['Setelah aku bangkit dari sujud yang kedua, aku berdiri untuk mengerjakan rakaat kedua seraya mengucapkan, “Allahu Akbar.”',
            'Aku melakukan pada rakaat kedua seperti yang aku lakukan pada rakaat pertama, kecuali takbiratul ihram.',
