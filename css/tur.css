@@ -83,3 +83,21 @@ body.notif-aktif .gk-push { display: none !important; }
 .nf-ikon div { display: flex; flex-direction: column; align-items: center; gap: 3px; } .nf-ikon img { width: 46px; height: 46px; border-radius: 11px; }
 .nf-tanya { background: #fff; border-radius: 16px; text-align: center; } .nf-tanya p { margin: 0; padding: 14px; font-weight: 700; } .nf-tanya > div { display: flex; border-top: 1px solid #eee; } .nf-tanya span { flex: 1; padding: 11px; color: #007AFF; font-weight: 600; }
 .nf-notif { display: flex; gap: 10px; align-items: center; padding: 12px; background: #fff; } .nf-notif img { width: 38px; height: 38px; border-radius: 9px; } .nf-notif div { display: flex; flex-direction: column; }
+
+/* ---------- Pusat panduan guru ---------- */
+.pg .tur-misi-isi button.pg-balik { align-self: flex-start; width: auto; min-height: 44px; padding: 0; margin: 0; border: 0; background: none; color: #8A6A1F; font: 600 15px Inter, system-ui, sans-serif; cursor: pointer; }
+.pg-bilah { height: 6px; border-radius: 999px; background: #EFEFF2; overflow: hidden; flex: none; }
+.pg-bilah span { display: block; height: 100%; background: #34C759; border-radius: 999px; }
+.pg-grup { border: 1px solid #E8E8ED; border-radius: 16px; overflow: hidden; flex: none; margin-top: 8px; }
+.pg .tur-misi-isi button.pg-baris { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; margin: 0; padding: 10px 14px; border: 0; border-radius: 0; background: #fff; color: #1D1D1F; text-align: left; font-family: Inter, system-ui, sans-serif; cursor: pointer; }
+.pg .tur-misi-isi button.pg-baris + button.pg-baris { border-top: 1px solid #EFEFF2; }
+.pg .tur-misi-isi button.pg-baris:active { background: #F5F5F7; }
+.pg-ikon { flex: none; width: 34px; height: 34px; border-radius: 10px; background: #F5F5F7; display: grid; place-items: center; font-size: 17px; }
+.pg-baris.beres .pg-ikon { background: #E7F6EA; color: #1E7B34; }
+.pg-teks { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pg-teks b { font-size: 15px; font-weight: 600; }
+.pg-teks small { font-size: 12.5px; color: #6E6E73; }
+.pg-baris i { flex: none; font-style: normal; font-size: 20px; color: #C7C7CC; }
+.pg-langkah { margin: 4px 0 10px; padding-left: 22px; font: 400 15px/1.55 Inter, system-ui, sans-serif; color: #1D1D1F; text-align: left; }
+.pg-langkah li { margin-bottom: 8px; }
+.pg-catat { margin: 0; padding: 10px 12px; border-radius: 12px; background: #FBF0D6; color: #6B5117; font: 500 13px/1.45 Inter, system-ui, sans-serif; }
