@@ -16,27 +16,38 @@
   function kartu(judul, sub, nilai, stat, bukti) {
     return '<article class="gj-kartu"><div class="gj-baris"><div>' + esc(judul) + '<small>' + esc(sub) + '</small></div><b>' + nilai + '</b></div>' + stat + (bukti || '') + '</article>';
   }
+  function buktiTf(b, url) {
+    var u = b.path && url[b.path];
+    return u ? '<a class="gj-bukti" href="' + esc(u) + '" target="_blank" rel="noopener">' + (/\.pdf$/i.test(b.path) ? '<span>Buka bukti transfer (PDF)</span>' : '<img src="' + esc(u) + '" alt="Bukti transfer bonus">') + '</a>' : '';
+  }
+  function hitungDm(b, tanpaTarget) {
+    return '<p class="gj-ket gj-hitung">1% omset baru dan daftar ulang: ' + rp(b.persen) + '<br>Bonus target: ' + (b.target ? rp(b.target) : tanpaTarget) + '</p>';
+  }
   function gambar(d, url) {
     var bonus = d.bonus || [], riwayat = d.riwayat_gaji || [], kini = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7);
-    var tunggu = bonus.filter(function (b) { return !b.berjalan && !b.dibayar_tgl; }).reduce(function (a, b) { return a + b.jumlah; }, 0);
+    var lalu = d.bonus_dm_lalu || [];
+    var tunggu = bonus.concat(lalu).filter(function (b) { return !b.berjalan && !b.dibayar_tgl; }).reduce(function (a, b) { return a + b.jumlah; }, 0);
     var ini = riwayat.filter(function (g) { return g.bulan === kini; })[0];
     if (d.gaji && !ini) riwayat = [{ bulan: kini, jumlah: d.gaji }].concat(riwayat);
     tunggu += riwayat.filter(function (g) { return g.status !== 'lunas'; }).reduce(function (a, g) { return a + (g.jumlah || d.gaji || 0); }, 0);
     $('gjNama').textContent = d.nama;
     /* Deal Maker: perkiraan bonus periode berjalan, atau keterangan masa trial */
     var bd = d.bonus_dm, tr = d.trial;
-    $('gjDm').hidden = d.peran !== 'dealmaker' || (!bd && !tr);
-    if (tr) $('gjDmIsi').innerHTML = kartu('Masa trial', tr.selesai ? 'Sampai ' + tgl(tr.selesai) : 'Tanggal selesai belum diisi', 'Belum berlaku', lencana('nanti', 'Bonus mulai berlaku setelah lulus trial'));
-    else if (bd) $('gjDmIsi').innerHTML = kartu(tgl(bd.mulai) + ' sampai ' + tgl(bd.akhir), 'Omset peserta baru ' + rp(bd.baru) + ' · daftar ulang ' + rp(bd.ulang), rp(bd.jumlah),
-      '<p class="gj-ket gj-hitung">1% omset baru dan daftar ulang: ' + rp(bd.persen) + '<br>Bonus target: ' + (bd.target ? rp(bd.target) : 'belum, kurang ' + rp(bd.batas - bd.baru)) + '</p>' + lencana('nanti', 'Perkiraan, periode masih berjalan'));
+    $('gjDm').hidden = d.peran !== 'dealmaker' || (!bd && !tr && !lalu.length);
+    var dm = '';
+    if (tr) dm = kartu('Masa trial', tr.selesai ? 'Sampai ' + tgl(tr.selesai) : 'Tanggal selesai belum diisi', 'Belum berlaku', lencana('nanti', 'Bonus mulai berlaku setelah lulus trial'));
+    else if (bd) dm = kartu(tgl(bd.awal || bd.mulai) + ' sampai ' + tgl(bd.akhir), 'Omset peserta baru ' + rp(bd.baru) + ' · daftar ulang ' + rp(bd.ulang), rp(bd.jumlah),
+      hitungDm(bd, 'belum, kurang ' + rp(bd.batas - bd.baru)) + lencana('nanti', 'Perkiraan, periode masih berjalan'));
+    $('gjDmIsi').innerHTML = dm + lalu.map(function (b) {
+      return kartu(tgl(b.awal || b.mulai) + ' sampai ' + tgl(b.akhir), 'Omset peserta baru ' + rp(b.baru) + ' · daftar ulang ' + rp(b.ulang), rp(b.jumlah),
+        hitungDm(b, 'tidak tercapai') + (b.dibayar_tgl ? lencana('lunas', '✓ Sudah ditransfer ' + tgl(b.dibayar_tgl)) : b.jumlah > 0 ? lencana('belum', 'Belum ditransfer') : lencana('nanti', 'Tidak ada omset')), buktiTf(b, url));
+    }).join('');
     $('gjHero').innerHTML = '<small>Menunggu ditransfer</small><b>' + rp(tunggu) + '</b><small>' + (tunggu ? 'Angkanya sudah tercatat, belum dicentang Finance.' : 'Tidak ada yang tertunda.') + '</small>';
     $('gjBonus').hidden = !bonus.length;
     $('gjBonusDaftar').innerHTML = bonus.map(function (b) {
       var capai = b.omset > b.batas, kurang = rp(b.batas - b.omset);
       var stat = b.dibayar_tgl ? lencana('lunas', '✓ Sudah ditransfer ' + tgl(b.dibayar_tgl)) : b.berjalan ? lencana('nanti', capai ? 'Batas sudah lewat, siklus masih berjalan' : 'Kurang ' + kurang + ' lagi agar bonus cair') : capai ? lencana('belum', 'Belum ditransfer') : lencana('nanti', 'Tidak cair: omset tidak melewati batas');
-      var u = b.path && url[b.path];
-      var bukti = u ? '<a class="gj-bukti" href="' + esc(u) + '" target="_blank" rel="noopener">' + (/\.pdf$/i.test(b.path) ? '<span>Buka bukti transfer (PDF)</span>' : '<img src="' + esc(u) + '" alt="Bukti transfer bonus">') + '</a>' : '';
-      return kartu(tgl(b.mulai) + ' sampai ' + tgl(b.akhir), 'Omset ' + rp(b.omset) + ' · batas ' + rp(b.batas), rp(b.jumlah), stat, bukti);
+      return kartu(tgl(b.mulai) + ' sampai ' + tgl(b.akhir), 'Omset ' + rp(b.omset) + ' · batas ' + rp(b.batas), rp(b.jumlah), stat, buktiTf(b, url));
     }).join('');
     $('gjGajiDaftar').innerHTML = riwayat.map(function (g) {
       var ok = g.status === 'lunas';
@@ -49,7 +60,7 @@
       if (!(r.data && r.data.session)) { location.replace('login'); return; }
       return sb.rpc('staf_gaji_saya', { p_lihat: new URLSearchParams(location.search).get('lihat') }).then(function (x) {
         if (x.error) throw new Error(x.error.message);
-        var d = x.data, paths = (d.bonus || []).map(function (b) { return b.path; }).filter(Boolean);
+        var d = x.data, paths = (d.bonus || []).concat(d.bonus_dm_lalu || []).map(function (b) { return b.path; }).filter(Boolean);
         var tautan = paths.length ? sb.storage.from('bukti-gaji').createSignedUrls(paths, 3600) : Promise.resolve({});
         return tautan.then(function (t) { var m = {}; (t.data || []).forEach(function (y) { if (y.signedUrl) m[y.path] = y.signedUrl; }); gambar(d, m); });
       });
