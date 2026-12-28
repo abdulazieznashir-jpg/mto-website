@@ -1,5 +1,6 @@
 -- Bonus Deal Maker: dicatat Finance per orang per periode gaji (tanggal 10 sampai 9), dengan bukti transfer, seperti bonus After Sales.
--- Hitungan: 1% dari omset peserta baru + daftar ulang, ditambah Rp1.500.000 bila omset peserta baru mencapai Rp17.000.000 dalam satu periode.
+-- Hitungan standar: 1% dari omset peserta baru + daftar ulang, ditambah Rp1.500.000 bila omset peserta baru mencapai Rp17.000.000 dalam satu periode.
+-- Mengganti email Deal Maker: ubah juga bonus_dm_bayar.email, kalau tidak periode yang sudah dibayar muncul lagi sebagai belum dibayar.
 -- Pencatatan mulai periode 10 Desember 2026. Omset selama masa trial tidak dihitung.
 -- Baris bonus_dm_bayar hanya ada setelah Finance mentransfer dan mengunggah bukti; angkanya dibekukan saat itu.
 
@@ -10,6 +11,8 @@ create table if not exists public.bonus_dm_bayar (
   akhir date not null,
   omset_baru bigint not null,
   omset_ulang bigint not null,
+  batas bigint not null,
+  rate numeric not null,
   target integer not null,
   jumlah integer not null check (jumlah > 0),
   path text not null unique,
@@ -116,18 +119,20 @@ begin
   return public._dm_omset(p_mulai, p_akhir, me);
 end $function$;
 
--- Rentang masa trial menurut kesepakatan mukafaah. Trial berakhir lebih cepat bila kesepakatan tetap sudah disahkan.
--- Trial yang belum disahkan lalu diganti kesepakatan tetap (statusnya jadi "dibatalkan") tetap diingat.
+-- Rentang masa trial menurut kesepakatan mukafaah yang sudah ditandatangani staf. Trial berakhir lebih cepat bila ada kesepakatan
+-- mukafaah sesudahnya yang pernah disahkan (atau trial baru yang sudah ditandatangani), juga bila kesepakatan itu kini sudah diganti lagi.
+-- Trial yang berstatus "dibatalkan" karena diganti kesepakatan lain tetap diingat.
 create or replace function public._dm_trial(p_email text)
 returns table (mulai date, selesai date, gaji int, disahkan boolean) language sql stable security definer set search_path to 'public' as $function$
   select coalesce(nullif(k.syarat ->> 'mulai', '')::date, (k.dibuat_at at time zone 'Asia/Jakarta')::date),
-         least(coalesce(nullif(k.syarat ->> 'selesai', '')::date, 'infinity'::date), t.sah - 1),
+         least(coalesce(nullif(k.syarat ->> 'selesai', '')::date, 'infinity'::date), t.ganti - 1),
          nullif(k.syarat ->> 'gaji', '')::int, k.status = 'berlaku'
   from kesepakatan k
   cross join lateral (
-    select min(coalesce(nullif(n.syarat ->> 'mulai', '')::date, (n.dibuat_at at time zone 'Asia/Jakarta')::date)) filter (where n.status = 'berlaku') sah, count(*) ada
-    from kesepakatan n
-    where n.email = k.email and n.jenis = 'mukafaah' and n.id > k.id and n.syarat ->> 'status' = 'tetap' and n.status in ('ditawarkan', 'diisi', 'berlaku')
+    select min(coalesce(nullif(n.syarat ->> 'mulai', '')::date, (n.dibuat_at at time zone 'Asia/Jakarta')::date))
+             filter (where n.owner_setuju_at is not null or (n.syarat ->> 'status' = 'trial' and n.staf_setuju_at is not null)) ganti,
+           count(*) ada
+    from kesepakatan n where n.email = k.email and n.jenis = 'mukafaah' and n.id > k.id
   ) t
   where lower(k.email) = lower(p_email) and k.jenis = 'mukafaah' and k.syarat ->> 'status' = 'trial'
     and (k.status in ('diisi', 'berlaku') or (k.status = 'dibatalkan' and k.staf_setuju_at is not null and t.ada > 0));
@@ -138,14 +143,20 @@ returns jsonb language plpgsql stable security definer set search_path to 'publi
 declare
   hari date := (now() at time zone 'Asia/Jakarta')::date;
   em text := lower(p_email); hasil jsonb := '[]'::jsonb; o jsonb; b public.bonus_dm_bayar;
-  m date; a date; v_awal date; v_baru bigint; v_ulang bigint; v_target int;
+  m date; a date; v_awal date; v_baru bigint; v_ulang bigint; v_target int; v_persen int;
+  k_target bigint; k_bonus int; k_rate numeric;
 begin
+  -- Angka dari kesepakatan bonus masing-masing; bila belum ada, angka standar.
+  select nullif(k.syarat ->> 'target_omzet', '')::bigint, nullif(k.syarat ->> 'bonus', '')::int, nullif(k.syarat ->> 'bonus_persen', '')::numeric
+    into k_target, k_bonus, k_rate
+    from kesepakatan k where lower(k.email) = em and k.jenis = 'bonus' and k.status in ('berlaku', 'diisi') order by k.status = 'berlaku' desc, k.id desc limit 1;
+  k_target := coalesce(nullif(k_target, 0), 17000000); k_bonus := coalesce(k_bonus, 1500000); k_rate := coalesce(k_rate, 1);
   for m in select g::date from generate_series(timestamp '2026-12-10', hari::timestamp, interval '1 month') g order by 1 desc loop
     a := (m + interval '1 month' - interval '1 day')::date;
     select * into b from bonus_dm_bayar x where x.email = em and x.mulai = m;
     if found then
       hasil := hasil || jsonb_build_object('jenis', 'dm', 'mulai', m, 'awal', b.awal, 'akhir', a, 'berjalan', false, 'baru', b.omset_baru, 'ulang', b.omset_ulang,
-        'omset', b.omset_baru + b.omset_ulang, 'batas', 17000000, 'target', b.target, 'persen', b.jumlah - b.target, 'jumlah', b.jumlah,
+        'omset', b.omset_baru + b.omset_ulang, 'batas', b.batas, 'rate', b.rate, 'target', b.target, 'persen', b.jumlah - b.target, 'jumlah', b.jumlah,
         'dibayar_tgl', b.dibayar_tgl, 'path', b.path);
       continue;
     end if;
@@ -153,15 +164,26 @@ begin
     if exists (select 1 from _dm_trial(em) t where t.mulai <= a and t.selesai >= a) then continue; end if; /* sampai akhir periode masih trial */
     o := public._dm_omset(v_awal, a, em)::jsonb;
     v_baru := (o #>> '{baru,nominal}')::bigint; v_ulang := (o #>> '{ulang,nominal}')::bigint;
-    v_target := case when v_baru >= 17000000 then 1500000 else 0 end;
+    v_target := case when v_baru >= k_target then k_bonus else 0 end;
+    v_persen := round((v_baru + v_ulang) * k_rate / 100)::int;
     hasil := hasil || jsonb_build_object('jenis', 'dm', 'mulai', m, 'awal', v_awal, 'akhir', a, 'berjalan', a >= hari, 'baru', v_baru, 'ulang', v_ulang,
-      'omset', v_baru + v_ulang, 'batas', 17000000, 'target', v_target, 'persen', round((v_baru + v_ulang) * 0.01)::int,
-      'jumlah', v_target + round((v_baru + v_ulang) * 0.01)::int, 'tanpa_asal', o -> 'tanpa_asal', 'dibayar_tgl', null, 'path', null);
+      'omset', v_baru + v_ulang, 'batas', k_target, 'rate', k_rate, 'target', v_target, 'persen', v_persen,
+      'jumlah', v_target + v_persen, 'tanpa_asal', o -> 'tanpa_asal', 'dibayar_tgl', null, 'path', null);
   end loop;
   return hasil;
 end $function$;
 
-revoke execute on function public._dm_omset(date, date, text), public._dm_trial(text), public._bonus_dm_baris(text) from public, anon, authenticated;
+-- Satu data rusak tidak boleh mematikan seluruh halaman gaji; kegagalan ditandai, bukan disembunyikan.
+create or replace function public._bonus_dm_aman(p_email text)
+returns jsonb language plpgsql stable security definer set search_path to 'public' as $function$
+begin
+  return jsonb_build_object('baris', public._bonus_dm_baris(p_email), 'gagal', false);
+exception when others then
+  raise warning 'Bonus Deal Maker % gagal dihitung: %', p_email, sqlerrm;
+  return jsonb_build_object('baris', '[]'::jsonb, 'gagal', true);
+end $function$;
+
+revoke execute on function public._dm_omset(date, date, text), public._dm_trial(text), public._bonus_dm_baris(text), public._bonus_dm_aman(text) from public, anon, authenticated;
 
 create or replace function public.staf_gaji_saya(p_lihat text default null)
 returns jsonb language plpgsql stable security definer set search_path to 'public' as $function$
@@ -169,7 +191,7 @@ declare
   em text := lower(coalesce(auth.jwt() ->> 'email', ''));
   t text := lower(btrim(coalesce(p_lihat, '')));
   hari date := (now() at time zone 'Asia/Jakarta')::date;
-  s public.staf; trial jsonb; dm jsonb := '[]'::jsonb;
+  s public.staf; trial jsonb; dm jsonb := '[]'::jsonb; aman jsonb;
 begin
   if t <> '' and t <> em then
     if not public.staf_owner(em) then raise exception 'Data ini hanya untuk yang bersangkutan dan Pembina.'; end if;
@@ -180,10 +202,11 @@ begin
   if s.peran = 'dealmaker' then
     select jsonb_build_object('gaji', x.gaji, 'selesai', case when x.selesai < 'infinity' then x.selesai end, 'disahkan', x.disahkan) into trial
       from _dm_trial(s.email) x where hari between x.mulai and x.selesai order by x.disahkan desc, x.selesai desc limit 1;
-    dm := public._bonus_dm_baris(s.email);
+    aman := public._bonus_dm_aman(s.email); dm := aman -> 'baris';
   end if;
   return jsonb_build_object('nama', s.nama, 'peran', s.peran, 'gaji', s.gaji_bulanan, 'trial', trial,
     'bonus_dm', case when trial is null then (select x from jsonb_array_elements(dm) x where (x ->> 'berjalan')::boolean limit 1) end,
+    'bonus_gagal', coalesce((aman ->> 'gagal')::boolean, false),
     'bonus_dm_lalu', coalesce((select jsonb_agg(x order by x ->> 'mulai' desc) from jsonb_array_elements(dm) x where not (x ->> 'berjalan')::boolean), '[]'::jsonb),
     'riwayat_gaji', coalesce((select jsonb_agg(jsonb_build_object('bulan', g.bulan, 'jumlah', g.jumlah, 'status', g.status, 'dibayar_tgl', g.dibayar_tgl) order by g.bulan desc)
                               from gaji_staf_bayar g where g.email = s.email), '[]'::jsonb),
@@ -194,9 +217,9 @@ create or replace function public.keu_bonus_daftar()
 returns jsonb language plpgsql stable security definer set search_path to 'public' as $function$
 begin
   if not public._boleh_keuangan() then raise exception 'Khusus Finance'; end if;
-  return coalesce((select jsonb_agg(jsonb_build_object('email', s.email, 'nama', s.nama,
-                     'bonus', case when s.peran = 'dealmaker' then public._bonus_dm_baris(s.email) else public._bonus_baris(s.email) end) order by s.nama)
-                   from staf s where s.aktif and s.peran in ('aftersales', 'dealmaker')), '[]'::jsonb);
+  return coalesce((select jsonb_agg(jsonb_build_object('email', s.email, 'nama', s.nama, 'gagal', coalesce((d.x ->> 'gagal')::boolean, false),
+                     'bonus', coalesce(d.x -> 'baris', public._bonus_baris(s.email))) order by s.nama)
+                   from staf s cross join lateral (select case when s.peran = 'dealmaker' then public._bonus_dm_aman(s.email) end x) d where s.aktif and s.peran in ('aftersales', 'dealmaker')), '[]'::jsonb);
 end $function$;
 
 -- p_jumlah = angka yang dilihat Finance saat mentransfer; kalau omset sudah berubah, ditolak supaya dicek ulang.
@@ -223,8 +246,8 @@ begin
     v_jumlah := (b ->> 'jumlah')::int;
     if v_jumlah <= 0 then raise exception 'Tidak ada omset di periode ini, bonus tidak cair.'; end if;
     if v_jumlah is distinct from p_jumlah then raise exception 'Angka bonus berubah. Muat ulang, lalu cocokkan lagi.'; end if;
-    insert into bonus_dm_bayar (email, mulai, awal, akhir, omset_baru, omset_ulang, target, jumlah, path, dibayar_tgl, oleh)
-    values (s.email, p_mulai, (b ->> 'awal')::date, v_akhir, (b ->> 'baru')::bigint, (b ->> 'ulang')::bigint, (b ->> 'target')::int, v_jumlah, p_path, p_tgl, lower(auth.jwt() ->> 'email'));
+    insert into bonus_dm_bayar (email, mulai, awal, akhir, omset_baru, omset_ulang, batas, rate, target, jumlah, path, dibayar_tgl, oleh)
+    values (s.email, p_mulai, (b ->> 'awal')::date, v_akhir, (b ->> 'baru')::bigint, (b ->> 'ulang')::bigint, (b ->> 'batas')::bigint, (b ->> 'rate')::numeric, (b ->> 'target')::int, v_jumlah, p_path, p_tgl, lower(auth.jwt() ->> 'email'));
   else
     if exists (select 1 from bonus_staf_bayar where mulai = p_mulai) then raise exception 'Bonus siklus ini sudah dicatat.'; end if;
     v_omset := public._omset_total(p_mulai, v_akhir);

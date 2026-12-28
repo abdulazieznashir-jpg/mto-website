@@ -21,7 +21,7 @@
     return u ? '<a class="gj-bukti" href="' + esc(u) + '" target="_blank" rel="noopener">' + (/\.pdf$/i.test(b.path) ? '<span>Buka bukti transfer (PDF)</span>' : '<img src="' + esc(u) + '" alt="Bukti transfer bonus">') + '</a>' : '';
   }
   function hitungDm(b, tanpaTarget) {
-    return '<p class="gj-ket gj-hitung">1% omset baru dan daftar ulang: ' + rp(b.persen) + '<br>Bonus target: ' + (b.target ? rp(b.target) : tanpaTarget) + '</p>';
+    return '<p class="gj-ket gj-hitung">' + (b.rate || 1) + '% omset baru dan daftar ulang: ' + rp(b.persen) + '<br>Bonus target: ' + (b.target ? rp(b.target) : tanpaTarget) + '</p>';
   }
   function gambar(d, url) {
     var bonus = d.bonus || [], riwayat = d.riwayat_gaji || [], kini = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7);
@@ -33,10 +33,11 @@
     $('gjNama').textContent = d.nama;
     /* Deal Maker: perkiraan bonus periode berjalan, atau keterangan masa trial */
     var bd = d.bonus_dm, tr = d.trial;
-    $('gjDm').hidden = d.peran !== 'dealmaker' || (!bd && !tr && !lalu.length);
+    $('gjDm').hidden = d.peran !== 'dealmaker' || (!bd && !tr && !lalu.length && !d.bonus_gagal);
     var dm = '';
-    if (tr) dm = kartu('Masa trial', tr.selesai ? 'Sampai ' + tgl(tr.selesai) : 'Tanggal selesai belum diisi', 'Belum berlaku', lencana('nanti', 'Bonus mulai berlaku setelah lulus trial'));
-    else if (bd) dm = kartu(tgl(bd.awal || bd.mulai) + ' sampai ' + tgl(bd.akhir), 'Omset peserta baru ' + rp(bd.baru) + ' · daftar ulang ' + rp(bd.ulang), rp(bd.jumlah),
+    if (d.bonus_gagal) dm = '<p class="gj-ket" role="alert">Bonus belum bisa dihitung. Hubungi Pembina.</p>';
+    if (tr) dm += kartu('Masa trial', tr.selesai ? 'Sampai ' + tgl(tr.selesai) : 'Tanggal selesai belum diisi', 'Belum berlaku', lencana('nanti', 'Bonus mulai berlaku setelah lulus trial'));
+    else if (bd) dm += kartu(tgl(bd.awal || bd.mulai) + ' sampai ' + tgl(bd.akhir), 'Omset peserta baru ' + rp(bd.baru) + ' · daftar ulang ' + rp(bd.ulang), rp(bd.jumlah),
       hitungDm(bd, 'belum, kurang ' + rp(bd.batas - bd.baru)) + lencana('nanti', 'Perkiraan, periode masih berjalan'));
     $('gjDmIsi').innerHTML = dm + lalu.map(function (b) {
       return kartu(tgl(b.awal || b.mulai) + ' sampai ' + tgl(b.akhir), 'Omset peserta baru ' + rp(b.baru) + ' · daftar ulang ' + rp(b.ulang), rp(b.jumlah),
