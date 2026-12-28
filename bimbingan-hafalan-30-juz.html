@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261207f">
+<link rel="stylesheet" href="css/style.css?v=20261229a">
 
 <!-- Schema Markup: EducationalOrganization -->
 <script type="application/ld+json">
@@ -147,8 +147,8 @@
   /* Harga coret sejajar dengan harga promo, satu baris di HP */
   .hero-price-main { white-space: nowrap; }
   @media (max-width: 420px) { .hero-price-main { font-size: 15px; } .hero-price-main strong { font-size: 30px; } .hero-price-main span { font-size: 13px; } }
-  @media (max-width: 400px) { .hero-price-main { font-size: 14px; letter-spacing: -.01em; } .hero-price-main strong { font-size: 27px; } .hero-price-main span { font-size: 12px; } .hero-price { padding-left: 14px; padding-right: 14px; } }
-  @media (max-width: 370px) { .hero-price-main { font-size: 13px; } .hero-price-main strong { font-size: 24px; } .hero-price-main span { font-size: 11px; } }
+  /* HP sempit: harga coret di baris sendiri supaya harga utama tetap besar dan tidak menembus kotak */
+  @media (max-width: 400px) { .hero-price { padding-left: 14px; padding-right: 14px; } .hero-price-main s { display: block; font-size: 15px; } .hero-price-main span { font-size: 14px; } }
   .hero-price-note { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
   .promo-batas { margin: 6px 0 0; font-size: 14px; color: #B3261E; font-weight: 600; }
   .promo-batas strong { font-weight: 800; }
@@ -426,12 +426,12 @@
   .harga-now .rb { font-size: 0.5em; font-weight: 700; margin-left: 2px; }
   .harga-now .per { font-size: 15px; font-weight: 500; color: var(--text-secondary); letter-spacing: 0; }
   .harga-pct, .harga-hemat { display: inline-block; background: #E53935; color: #fff; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
-  .harga-coret { color: #86868b; text-decoration: line-through; font-size: 15px; margin-top: 6px; }
+  .harga-coret { color: #6A6A6F; text-decoration: line-through; font-size: 15px; margin-top: 6px; }
   .harga-hemat { margin-top: 8px; }
   .rb { font-size: 0.55em; font-weight: 600; }
   .cek-check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.5; min-height: 44px; margin-top: 8px; color: var(--text-primary); }
   .cek-check input { width: 20px; height: 20px; flex-shrink: 0; margin-top: 1px; accent-color: #BE966A; }
-  .harga-pct { background: #FDECEC; color: #D32F2F; }
+  .harga-pct { background: #FDECEC; color: #C62828; }
   .harga-note { font-size: 13px; color: var(--text-secondary); margin: 8px 0 0; line-height: 1.4; }
   .harga-hemat { margin: 0 0 10px; }
   .promo-sec { background: #f6f2ec; border-radius: 22px; overflow: hidden; margin: 16px 0; }
@@ -461,7 +461,7 @@
   .promo-card::before, .promo-card::after { content: ""; position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; background: #f6f2ec; transform: translateY(-50%); }
   .promo-card::before { left: -10px; }
   .promo-card::after { right: -10px; }
-  .pricing-was { font-size: 15px; color: #86868b; text-decoration: line-through; margin-bottom: 4px; }
+  .pricing-was { font-size: 15px; color: #6A6A6F; text-decoration: line-through; margin-bottom: 4px; }
   .pricing-price .rb { font-size: 22px; font-weight: 700; color: var(--text-primary); align-self: baseline; }
   .pricing-price .harga-pct { align-self: center; margin-left: 6px; }
   /* Panel bantuan tampil sebagai modal, tidak menambah ruang setelah footer. */
@@ -548,7 +548,9 @@
   .rc-disc { color: #C62828; font-weight: 600; }
   .rc-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 8px; padding-top: 14px; border-top: 1px solid #e6dccf; font-size: 16px; font-weight: 700; color: #5a3b1c; }
   .rc-total strong { font-size: 18px; color: #2b1c0e; }
-  .rc-old { color: #8a8a8a; font-weight: 400; font-size: 14px; margin-right: 6px; }
+  .rc-total > span:first-child { white-space: nowrap; }
+  .rc-total > span:last-child { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .rc-old { color: #6A6A6F; font-weight: 400; font-size: 14px; }
 
   /* Pendaftaran full-page: susunan konten dan kontrol untuk layar tersendiri. */
   html.embed, html.embed body { min-height: 100%; background: #f7f5f0; }
@@ -899,8 +901,8 @@
   .target-catatan strong { color: var(--text-primary); }
   @media (max-width: 640px) { .target-grid { grid-template-columns: 1fr; gap: 10px; } .target-item { padding: 16px; } .target-angka { font-size: 26px; } }
 </style>
-  <link rel="stylesheet" href="css/premium-ui.css?v=20261207f">
-<link rel="stylesheet" href="css/testimoni.css?v=20261205e">
+  <link rel="stylesheet" href="css/premium-ui.css?v=20261229a">
+<link rel="stylesheet" href="css/testimoni.css?v=20261229a">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <script src="js/mode-trial.js?v=20261230a"></script>
 </head>
@@ -1441,9 +1443,6 @@
         <p style="margin-top:-8px;">Jl. Panggeran XII No. 06/43, Triharjo, Kec. Sleman, Kab. Sleman, Daerah Istimewa Yogyakarta 55514</p>
         <div class="footer-social">
           <a href="https://www.instagram.com/mahkota.to" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37zM17.5 6.5h.01"/></svg></a>
-          <a href="/bimbingan-hafalan-30-juz/#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></a>
-          <a href="/bimbingan-hafalan-30-juz/#" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22.54 6.42a2.78 2.78 0 00-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 00-1.94 2A29 29 0 001 11.75a29 29 0 00.46 5.33A2.78 2.78 0 003.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 001.94-2 29 29 0 00.46-5.25 29 29 0 00-.46-5.33z"/><path d="M9.75 15.02l5.75-3.27-5.75-3.27v6.54z"/></svg></a>
-          <a href="/bimbingan-hafalan-30-juz/#" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005.8 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1.84-.1z"/></svg></a>
         </div>
       </div>
       <div class="footer-col">
@@ -1663,8 +1662,8 @@
 
   /* ---------- utilitas ---------- */
   function rupiah(n) { return 'Rp' + Number(n).toLocaleString('id-ID'); }
-  // Harga ditulis dalam ribuan (rb), sedangkan total pembayaran tetap lengkap.
-  function rbFmt(n) { return 'Rp' + Number(n / 1000).toLocaleString('id-ID') + '<span class="rb">rb</span>'; }
+  // Ditulis lengkap (Rp819.000), sama dengan ringkasan pembayaran di bawahnya; "rb" kecil sulit terbaca di HP.
+  function rbFmt(n) { return rupiah(n); }
   // Urutan: HEMAT di atas, lalu harga, persen diskon, dan harga asli yang dicoret.
   function priceBlock(k, m) {
     var c = KELAS[k], monthly = perBulan(k, m);
@@ -1687,7 +1686,8 @@
   var PROMO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>';
   function promoSection() {
     // Setelah promo berakhir hanya kolom kode promo yang ditampilkan.
-    if (PROMO_HABIS) return '<div class="promo-sec"><div class="promo-list">' + kodeCard() + '</div></div>';
+    var kolomKode = kodeCard();
+    if (PROMO_HABIS) return kolomKode ? '<div class="promo-sec"><div class="promo-list">' + kolomKode + '</div></div>' : '';
     var c = KELAS[S.kelas], m = S.durasi, n = S.peserta;
     var kode = kodeAktif(), on1 = awalOn(), on2 = S.paketPromo !== false;
     var qual = m >= 3, eff2 = (on1 || kode) && qual && on2;
@@ -1718,7 +1718,7 @@
       : 'Pakai promo di bawah untuk mendapatkan harga terbaik.';
     return '<div class="promo-sec"><div class="promo-head"><h4>Penawaran Khusus untuk Anda</h4>' +
       '<p>' + sub + '</p></div>' +
-      '<div class="promo-list">' + kodeCard() + card1 + card2 + '</div></div>';
+      '<div class="promo-list">' + kolomKode + card1 + card2 + '</div></div>';
   }
   // Kolom kode promo bergaya Apple: label di atas, satu field dengan tombol di ujung kanan.
   var CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -1726,9 +1726,10 @@
     var c = KELAS[S.kelas], m = S.durasi, n = S.peserta;
     var msg = S.kodeMsg ? '<p class="kode-msg">' + esc(S.kodeMsg) + '</p>' : '';
     if (!S.kode) {
+      if (Date.now() >= KODE.akhir.getTime()) return ''; // tidak ada kode yang masih berlaku: jangan suruh orang mencari kode
       var v = String(S.kodeIn || '');
       return '<div class="kode-box"><label class="kode-label" for="kodeInput">Punya kode promo?</label>' +
-        '<div class="kode-field"><input id="kodeInput" type="text" name="kode" placeholder="Contoh: ABD" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(v) + '">' +
+        '<div class="kode-field"><input id="kodeInput" type="text" name="kode" placeholder="Ketik kode promo" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(v) + '">' +
         '<button type="button" class="kode-clear" data-kode-x aria-label="Hapus isian"' + (v ? '' : ' style="display:none"') + '>&times;</button>' +
         '<button type="button" class="kode-apply" data-kode-apply' + (v.trim() ? '' : ' disabled') + '>Terapkan</button></div>' + msg + '</div>';
     }
@@ -2621,7 +2622,7 @@
   ubah.forEach(function (x) { x[0].nodeValue = x[1]; });
 })();
 </script>
-<script src="js/main.js?v=20261119"></script>
+<script src="js/main.js?v=20261229a"></script>
 <script src="js/notifikasi.js?v=20261227a"></script>
 <script>
 /* Tombol Tanya Admin paling bawah di setiap langkah pilihan pendaftaran.
@@ -2849,7 +2850,7 @@
   document.head.appendChild(s);
 })();
 </script>
-<script src="js/testimoni.js?v=20261204b" defer></script>
+<script src="js/testimoni.js?v=20261229a" defer></script>
 <script>
 /* Timer hitung mundur promo sampai 31 Desember 2026 23.59.59 WIB (memakai jam perangkat pengunjung). */
 (function () {

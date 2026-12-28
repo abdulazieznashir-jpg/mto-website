@@ -8,7 +8,7 @@
 }
 .dinding-grid .testi-quote { font-size: 18px; line-height: 1.45; letter-spacing: -0.01em; margin: 0 0 24px; overflow-wrap: anywhere; }
 .dinding-grid .testi-name { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
-.dinding-grid .testi-city { font-size: 14px; color: var(--text-tertiary, #86868B); }
+.dinding-grid .testi-city { font-size: 14px; color: var(--text-tertiary, #6A6A6F); }
 .dinding-grid .testimonial-stars { color: #E0A526; letter-spacing: 2px; margin-top: 12px; font-size: 14px; }
 .testi-doa { font-size: 16px; line-height: 1.5; color: var(--text-secondary, #515154); margin: -10px 0 22px; overflow-wrap: anywhere; }
 .testi-doa-judul { font-weight: 600; color: #8A6427; }
@@ -52,7 +52,15 @@
 .dinding-chip button:focus-visible { outline: 3px solid rgba(255, 200, 61, .6); outline-offset: 2px; }
 .dinding-info { text-align: center; color: rgba(255, 255, 255, .72); font-size: 14.5px; margin: 0 0 18px; min-height: 1.4em; }
 .dinding-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; align-items: start; }   /* urutan baris: terbaik di baris paling atas */
-.dinding-lebih { display: flex; justify-content: center; margin-top: 10px; }
+.dinding-lebih { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 28px; }
+.dinding-lebih[hidden] { display: none; }
+.dinding-lebih-info { margin: 0; font-size: 14.5px; color: rgba(255, 255, 255, .72); }
+.dinding-lebih button {
+  font: inherit; font-size: 16px; font-weight: 650; cursor: pointer; min-height: 52px; min-width: 240px; padding: 0 30px; border-radius: 999px;
+  color: #FFC83D; background: transparent; border: 1.5px solid rgba(255, 200, 61, .7); transition: background .15s, color .15s;
+}
+.dinding-lebih button:hover { background: rgba(255, 200, 61, .12); color: #FFD766; }
+.dinding-lebih button:focus-visible { outline: 3px solid rgba(255, 200, 61, .6); outline-offset: 3px; }
 .dinding-kosong { text-align: center; color: rgba(255, 255, 255, .8); padding: 30px 0; }
 @media (max-width: 640px) {
   .dinding-grid { grid-template-columns: 1fr; }

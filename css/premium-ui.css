@@ -8,7 +8,7 @@
   --primary-lighter: #FBF7EF;
   --text-primary: #24231F;
   --text-secondary: #6D6A63;
-  --text-tertiary: #8B877F;
+  --text-tertiary: #6F6B64;
   --bg-white: #FFFEFB;
   --bg-off-white: #F8F5EE;
   --bg-gray: #F2EFE8;
@@ -1168,6 +1168,27 @@ html.registration-active .duration-total {
   html.registration-active .duration-reference s { font-size: 14px; }
   html.registration-active .duration-total { font-size: 14px; }
   html.registration-active .duration-total strong { font-size: 17px; }
+}
+/* HP sempit: harga tidak boleh menembus bingkai. "/bulan" turun ke baris kedua bila tidak muat, "15 pertemuan" tetap sebaris. */
+html.registration-active .duration-meetings { white-space: nowrap; }
+@media (max-width: 420px) {
+  html.registration-active .journey-duration { grid-template-columns: max-content minmax(0, 1fr); }
+  html.registration-active .duration-meetings { font-size: 14px; }
+  html.registration-active .duration-monthly { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 3px; font-size: 24px; }
+  html.registration-active .duration-monthly small { margin-left: 0; font-size: 14px; }
+}
+
+@media (max-width: 345px) {
+  html.registration-active .journey-duration { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  html.registration-active .duration-meta { grid-template-columns: auto 1fr; align-items: center; justify-items: start; }
+  html.registration-active .duration-pricing { padding: 12px 0 0; border-left: 0; border-top: 1px solid #E5DFD6; }
+}
+
+/* Tombol berlabel panjang di HP: teks boleh turun baris, tidak menempel atau menembus tepi tombol */
+@media (max-width: 480px) {
+  .btn.btn-lg { height: auto; min-height: 56px; padding: 10px 22px; white-space: normal; text-align: center; line-height: 1.3; }
+  .btn.btn-lg svg { flex: none; }
+  .cta-section .btn.btn-lg, .hero-cta .btn.btn-lg { width: 100%; max-width: 360px; }
 }
 
 /* Form data remains balanced after removing the duplicate section heading. */
