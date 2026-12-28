@@ -101,7 +101,7 @@
     var ada = {}; MK.forEach(function (g) { ada[kecil(g.email)] = true; });
     var lain = [];
     RP.forEach(function (r) {
-      r.hadir.forEach(function (x) { var h = rapatGuru(x.email); if (!ada[kecil(x.email)] && (h.jumlah || h.antre.length)) { ada[kecil(x.email)] = true; lain.push({ email: x.email, nama: x.nama, data: { total: 0 } }); } });
+      r.hadir.forEach(function (x) { var h = rapatGuru(x.email); if (!ada[kecil(x.email)] && (h.jumlah || h.antre.length || h.lunas.some(function (v) { return Date.now() - new Date(v.dibayar) < 14 * 864e5; }))) { ada[kecil(x.email)] = true; lain.push({ email: x.email, nama: x.nama, data: { total: 0 } }); } });
     });
     return MK.concat(lain);
   }
