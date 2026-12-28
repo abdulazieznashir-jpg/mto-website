@@ -1172,7 +1172,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .ob-stepper button:active { background: var(--ob-fill); }
   .ob-stepper button:disabled { color: #C7C7CC; cursor: default; }
   .ob-diperbarui { margin: -6px 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; color: var(--ob-ink2); }
-  .ob-diperbarui button { border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--ob-accent-ink); min-height: 36px; padding: 0 8px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .ob-diperbarui button { border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--ob-accent-ink); min-height: 40px; padding: 0 8px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .ob-diperbarui button:disabled { color: #C7C7CC; cursor: default; text-decoration: none; }
   .ob-kembali { align-self: center; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: var(--ob-accent-ink); padding: 8px 12px; min-height: 40px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .ob-kembali[hidden] { display: none; }
@@ -2058,11 +2058,11 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .ob-beranda .ob-tabel td[colspan] { white-space: normal; }
   @media (max-width: 480px) {
     .ob-beranda .ob-tabel { font-size: 14px; }
-    .ob-beranda .ob-tabel th { font-size: 12.5px; padding-right: 7px; }
+    .ob-beranda .ob-tabel th { font-size: 13px; padding-right: 6px; }
     .ob-beranda .ob-tabel td { padding-right: 7px; }
     .ob-beranda .ob-tabel td:first-child { white-space: normal; }
     .ob-beranda .ob-stat3 > div { padding: 10px 8px; min-width: 0; }
-    .ob-beranda .ob-stat3 small { font-size: 12.5px; }
+    .ob-beranda .ob-stat3 small { font-size: 13px; }
     .ob-beranda .ob-stat3 .ob-label { font-size: 13.5px; }
     .ob-beranda .ob-dm-bar { width: 52px; }
   }
@@ -2088,6 +2088,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .pk-kelas-pil { flex: 1 0 auto; padding: 8px 9px; white-space: nowrap; }
   .pk-kelas-pil.pk-aktif { background: #8A6A1F; }
   .pk-urut select, .pk-cari input, .hqv-cari input, .hqv-urut select { font-size: 16px; }
+  @media (max-width: 899px) { dialog input, dialog select, dialog textarea, .sw-cari { font-size: 16px !important; } }
   @media (max-width: 420px) { .pk-baris { flex-direction: column; } }
   /* Nama di header: tebal dan terbaca, tidak terlalu kecil */
   #admNamaSingkat, #admNamaSidebar { font-size: 19px; font-weight: 700; line-height: 1.2; color: #1D1D1F; }
@@ -9794,7 +9795,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       field('Catatan (opsional)', 'catatan', 'textarea', '', false);
     }
     form.appendChild(fields);
-    var status = sel('p', ''); status.className = 'dmv-form-status'; status.setAttribute('role','status'); form.appendChild(status);
+    var status = document.createElement('p'); status.className = 'dmv-form-status'; status.setAttribute('role','status'); form.appendChild(status);
     var footer = document.createElement('div'); footer.className = 'dmv-form-footer';
     var cancel = pkEl('button', 'dmv-secondary', 'Batal'); cancel.type = 'button'; cancel.addEventListener('click', function () { dlg.close(); dlg.remove(); });
     var save = pkEl('button', 'dmv-primary', mode === 'closing' ? 'Simpan Closing & After Sales' : 'Simpan follow-up'); save.type = 'submit'; footer.appendChild(cancel); footer.appendChild(save); form.appendChild(footer);
