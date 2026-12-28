@@ -1,6 +1,6 @@
-/* Batas promo pendaftaran untuk halaman pendukung (deals, paket-belajar, testimoni).
+/* Batas promo pendaftaran untuk halaman pendukung (deals, paket-belajar).
  * Tanggal ini HARUS sama dengan PROMO_HABIS di index.html, bimbingan-hafalan-30-juz.html, dan chatadmin.html,
- * serta dengan aturan harga di database (daftar_pendaftaran). Kalau promo diperpanjang, ubah semuanya bersamaan.
+ * testimoni.html, serta dengan aturan harga di database (daftar_pendaftaran). Kalau promo diperpanjang, ubah semuanya bersamaan.
  *
  * Pemakaian di HTML:
  *   data-normal="Rp350.000"  -> teks diganti dengan nilai ini setelah promo berakhir

@@ -7,7 +7,7 @@
   'use strict';
   var VERSI = '1';
 
-  function menu(h) { return '.adm-nav a[href="#' + h + '"], .adm-bottomnav a[href="#' + h + '"]'; }
+  function menu(h) { return '.adm-nav a[href="#' + h + '"], .adm-bottomnav a[href="#' + h + '"], .adm-bottomnav a.nb-lebih[href="#' + h + '"] ~ #btnLainnya'; }
   var TUTUP = { judul: 'Panduan lengkap', teks: 'Tombol ini membuka panduan dan latihan kapan saja.', sel: '#mtoPanduan' };
 
   /* Misi: selesai bila salah satu fungsi di "aksi" dipanggil saat latihan. "ada" = hanya ditawarkan bila unsur itu ada. */

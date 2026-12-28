@@ -507,7 +507,7 @@
   function tglLahir(iso) {
     return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
   }
-  function rupiahAdm(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+  function rupiahAdm(n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); }
   function teksWa(p) {
     var b = ['Nama: ' + p.nama];
     if (p.jenis_kelamin) b.push('Jenis kelamin: ' + p.jenis_kelamin);
