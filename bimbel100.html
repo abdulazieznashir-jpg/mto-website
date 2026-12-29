@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/switch-global.css?v=20261217a">
 <link rel="stylesheet" href="css/switch-akun.css?v=20261229b">
-<link rel="stylesheet" href="css/bimbel100.css?v=20261228b">
+<link rel="stylesheet" href="css/bimbel100.css?v=20261229a">
 <link rel="icon" href="/img/ikon-192.png">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <script src="js/mode-trial.js?v=20261230a"></script>
@@ -95,6 +95,15 @@
     <p class="bb-simpan" id="bbGameSimpan" role="status" aria-live="polite" hidden></p>
   </section>
 
+  <!-- 2e. MATEMATIKA: coba dengan gambar, lalu latihan papan angka (js/bimbel100-mtk.js) -->
+  <section class="bb-view" id="vMtk" hidden>
+    <button type="button" class="bb-balik" id="btnMtkKembali">‹ Pilih bagian</button>
+    <p class="bb-kecil" id="bbMtkInfo"></p>
+    <h1 class="bb-judul bb-judul-s" id="bbMtkJudul"></h1>
+    <div id="bbMtkIsi"></div>
+    <p class="bb-simpan" id="bbMtkSimpan" role="status" aria-live="polite" hidden></p>
+  </section>
+
   <!-- 3. KUIS (satu bagian) -->
   <section class="bb-view" id="vKuis" hidden>
     <div class="bb-kuis-atas">
@@ -139,8 +148,9 @@
 
 <script src="js/switch-global.js?v=20261220c"></script>
 <script src="js/bimbel100-data.js?v=20261228b"></script>
+<script src="js/bimbel100-mtk.js?v=20261229a"></script>
 <script src="js/bimbel100-game.js?v=20261226l"></script>
-<script src="js/bimbel100-kuis.js?v=20261228b"></script>
+<script src="js/bimbel100-kuis.js?v=20261229a"></script>
 <script src="js/bimbel100.js?v=20261226f"></script>
 </body>
 </html>

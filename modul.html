@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Modul Pengajar — Mahkota Tahfizh Online</title>
+<title>Modul — Mahkota Tahfizh Online</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap">
 <style>
   * { box-sizing: border-box; }
@@ -13,7 +13,7 @@
   .atas { position: sticky; top: 0; z-index: 2; background: rgba(245,245,247,.82); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0,0,0,.08); }
   .atas div { max-width: 760px; margin: 0 auto; padding: 0 20px; height: 48px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 600; }
   .atas a { color: #0066CC; text-decoration: none; padding: 12px 0; }
-  .isi { max-width: 760px; margin: 0 auto; padding: 8px 20px 80px; }
+  .isi { max-width: 760px; margin: 0 auto; padding: 8px 20px 96px; }
   .pesan { text-align: center; color: #6E6E73; padding: 60px 0; }
   .pesan a { color: #0066CC; }
   .isi h1 { font-size: clamp(34px, 8vw, 56px); line-height: 1.07; letter-spacing: -.022em; margin: 40px 0 10px; }
@@ -50,11 +50,31 @@
   .isi details { background: #fff; border-radius: 16px; margin-bottom: 8px; padding: 0 18px; }
   .isi summary { cursor: pointer; font-weight: 600; padding: 15px 0; }
   .isi details p { margin: 0; padding: 0 0 16px; color: #3A3A3C; }
+.pilih-bab{max-width:680px;margin:16px auto 0;padding:0 20px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.pilih-bab a{flex:none;padding:8px 14px;border-radius:999px;background:#fff;color:#1d1d1f;text-decoration:none;font-size:14px}.pilih-bab a[aria-current]{background:#1d1d1f;color:#fff}
+.pilih-bab[hidden]{display:none}
+.isi .naskah{font-size:26px;line-height:2}.isi .bagian{font-size:15px;font-weight:700;color:#9A6B1F;margin:56px 0 -36px}
+.isi ol.langkah+p{margin-top:14px}.isi ul.titik{margin:0 0 10px;padding-left:20px}.isi ul.titik li{margin-bottom:8px}.isi .kartu a{color:#0066CC;overflow-wrap:anywhere}
+.isi .gulir{overflow-x:auto}.isi .gulir table{width:100%;border-collapse:collapse;font-size:15px}.isi .gulir th{text-align:left;font-size:13px;color:#6E6E73;padding:8px 10px 8px 0}.isi .gulir td{border-top:1px solid #ECECF0;padding:10px 10px 10px 0;vertical-align:top;min-width:84px}
+.isi .daftar a{display:block;padding:11px 0;color:#1D1D1F;text-decoration:none;border-top:1px solid #ECECF0}.isi .daftar a:first-child,.isi .daftar small+a{border-top:0}.isi .daftar small{display:block;font-weight:700;color:#9A6B1F;padding-top:14px}
+.isi .pilihan{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.isi .pilihan a{display:flex;align-items:center;gap:14px;background:#fff;border-radius:22px;padding:22px;color:#1D1D1F;text-decoration:none}.isi .pilihan span{flex:1}.isi .pilihan b{display:block;font-size:20px}.isi .pilihan small{display:block;color:#6E6E73;font-size:15px;line-height:1.4;margin-top:2px}.isi .pilihan i{font-style:normal;color:#8E8E93;font-size:24px}
+.isi section h2{scroll-margin-top:60px}
+.tombol-daftar{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:3;border:0;border-radius:999px;padding:12px 18px;background:#1d1d1f;color:#fff;font-family:inherit;font-size:14px;font-weight:600;line-height:1;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer}
+.lembar-daftar{border:0;border-radius:22px;padding:18px 20px;width:min(92vw,480px);max-height:75vh;overflow:auto}.lembar-daftar::backdrop{background:rgba(0,0,0,.4)}
+.lembar-daftar>b{display:block;font-size:20px;margin-bottom:8px}.lembar-daftar button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #ECECF0;padding:12px 2px;font:inherit;font-size:16px;color:#1d1d1f;cursor:pointer}
+.lembar-daftar button[aria-current]{color:#0066CC;font-weight:600}.lembar-daftar button.tutup{text-align:center;color:#0066CC}
+.lanjut{display:block;margin-top:24px;padding:16px;border-radius:16px;background:#1d1d1f;color:#fff;text-align:center;text-decoration:none;font-weight:600}
 </style>
 </head>
 <body>
-<header class="atas"><div><a id="kembali" href="profil.html">‹ Kembali</a><span>Modul Pengajar</span></div></header>
-<main class="isi" id="isi"><p class="pesan">Memuat modul…</p></main>
-<script src="js/modul.js?v=1"></script>
+<header class="atas"><div><a id="kembali" href="profil.html">‹ Kembali</a><span id="judulAtas">Modul</span></div></header>
+<p class="pilih-bab" hidden><a data-bab="1" href="modul.html?bab=1">Bab 1 · Al-Jauf</a><a data-bab="1b" href="modul.html?bab=1b">Bab 1 · Makhraj</a><a data-bab="2" href="modul.html?bab=2">Bab 2 · Sifatul Huruf</a><a data-bab="3" href="modul.html?bab=3">Bab 3 · Tebal dan Tipis</a><a data-bab="4" href="modul.html?bab=4">Bab 4 · Idgham</a><a data-bab="5" href="modul.html?bab=5">Bab 5 · Nun dan Mim</a><a data-bab="6" href="modul.html?bab=6">Bab 6 · Mad</a><a data-bab="7" href="modul.html?bab=7">Bab 7 · Waqaf</a></p>
+<main class="isi" id="isi"><h1>Modul</h1><p class="lead">Pilih yang ingin dibaca.</p>
+<div class="pilihan">
+<a href="modul.html?bab=1"><span><b>Modul Tahsin</b><small>Tajwid: makhraj, sifat huruf, mad, sampai waqaf</small></span><i aria-hidden="true">›</i></a>
+<a href="modul.html?m=ziyadah"><span><b>Modul Ziyadah</b><small>Menambah hafalan baru</small></span><i aria-hidden="true">›</i></a>
+<a href="modul.html?m=murojaah"><span><b>Modul Murojaah</b><small>Menjaga hafalan supaya tidak lepas</small></span><i aria-hidden="true">›</i></a>
+<a href="modul.html?m=pengajar"><span><b>Modul Pengajar</b><small>SOP mengajar, termasuk mengajar online</small></span><i aria-hidden="true">›</i></a>
+</div></main>
+<script src="js/modul.js?v=6"></script>
 </body>
 </html>

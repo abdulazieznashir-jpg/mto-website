@@ -27,7 +27,7 @@
   function tandaArab(e, t) { if (arab(t)) { e.classList.add('bb-arab'); e.lang = 'ar'; e.dir = 'rtl'; } return e; }
   function tampil(nama) {
     berhenti(); hapusKlip();   /* suara dan klip tidak boleh lanjut berbunyi di layar lain */
-    ['Beranda', 'Materi', 'Baca', 'Game', 'Kuis', 'Hasil', 'Riwayat'].forEach(function (n) { var v = $('v' + n); if (v) v.hidden = (n.toLowerCase() !== nama); });
+    ['Beranda', 'Materi', 'Baca', 'Game', 'Mtk', 'Kuis', 'Hasil', 'Riwayat'].forEach(function (n) { var v = $('v' + n); if (v) v.hidden = (n.toLowerCase() !== nama); });
     window.scrollTo(0, 0);
   }
 
@@ -190,7 +190,7 @@
     return { kali: kali, terbaik: terbaik, terakhir: terakhir };
   }
   var noSimpan = 0, noMuat = 0, noBuka = 0, emailSaya = '', lihatLain = false;
-  function pesanSimpan(teks) { ['bbSimpanInfo', 'bbGameSimpan'].forEach(function (id) { $(id).textContent = teks; $(id).hidden = false; }); }
+  function pesanSimpan(teks) { ['bbSimpanInfo', 'bbGameSimpan', 'bbMtkSimpan'].forEach(function (id) { $(id).textContent = teks; $(id).hidden = false; }); }
   /* Kirim satu percobaan ke server. Yang gagal tetap di memori (_blm) dan dicoba lagi nanti. */
   function kirim(r, tampilkan) {
     if (!sb || r._kirim) return;
@@ -209,7 +209,7 @@
   function catatRiwayat(jenis, b, total, n) {
     var r = { pelajaran: P.id, bagian: bi, jenis: jenis, benar: b, total: total, bintang: n, dibuat: new Date().toISOString(), _blm: !!sb };
     rw.unshift(r);
-    $('bbSimpanInfo').hidden = true; $('bbGameSimpan').hidden = true;
+    $('bbSimpanInfo').hidden = true; $('bbGameSimpan').hidden = true; $('bbMtkSimpan').hidden = true;
     if (!sb) return;
     pesanSimpan('Menyimpan riwayat…');
     kirim(r, true); kirimUlang();
@@ -319,13 +319,13 @@
     var ul = $('bbBagian'); kosongkan(ul);
     var mulai = P.mulaiBagian || [];
     P.bagian.forEach(function (nama, i) {
-      var jml = soalBagian(P, i).length, li = el('li', 'bb-bg');
+      var jml = P.mtk ? 1 : soalBagian(P, i).length, li = el('li', 'bb-bg');
       var punyaTeks = adaBaca(P) && teksBagian(i).length > 0;
       var b = el('button', 'bb-bg-main'); b.type = 'button'; b.disabled = !jml && !punyaTeks;
       b.appendChild(el('span', 'bb-bg-no', String(i + 1)));
       var t = el('span', 'bb-bg-t'); t.appendChild(el('b', '', nama));
       var st = statBagian(P.id, i);
-      var kecil = el('small', '', jml ? jml + ' soal' : punyaTeks ? 'Baca materi' : 'Segera hadir');
+      var kecil = el('small', '', P.mtk ? 'Coba, lalu latihan' : jml ? jml + ' soal' : punyaTeks ? 'Baca materi' : 'Segera hadir');
       if (st.kali) {
         kecil.appendChild(document.createTextNode(' · terbaik '));
         kecil.appendChild(bintangEl(st.terbaik));
@@ -333,7 +333,7 @@
       }
       if (gameBagian(i)) kecil.appendChild(document.createTextNode(' · latihan ' + (gameSelesai(P.id, i) ? '✓' : 'belum')));
       t.appendChild(kecil); b.appendChild(t); b.appendChild(el('span', 'bb-panah', '›'));
-      b.addEventListener('click', function () { if (punyaTeks) bukaBaca(i); else mulaiBagian(i); });
+      b.addEventListener('click', function () { if (P.mtk) bukaMtk(i); else if (punyaTeks) bukaBaca(i); else mulaiBagian(i); });
       li.appendChild(b);
       var a = P.video ? detik(mulai[i]) : null;   /* tombol tonton hanya untuk pelajaran berVideo */
       if (a != null) {
@@ -359,6 +359,17 @@
     var sudah = 0, titik = 1;
     for (var i = 0; i < unit.length - 1; i++) { sudah += unit[i].length; titik = i + 1; if (sudah >= jumlah / 2) break; }
     return [unit.slice(0, titik), unit.slice(titik)];
+  }
+  /* ---------- Matematika ---------- */
+  function bukaMtk(i) {
+    if (!window.MTO_MTK) return;
+    bi = i; hentikanVideo(); tampil('mtk');
+    $('bbMtkJudul').textContent = P.bagian[i];
+    window.MTO_MTK.buka(P.mtk[i], {
+      selesai: function (b, total, n) { catatRiwayat('kuis', b, total, n); },
+      kembali: bukaDaftar,
+      berikut: i + 1 < P.bagian.length ? function () { bukaMtk(i + 1); } : null
+    });
   }
   /* ---------- Game latihan ---------- */
   function gameBagian(i) { return (P.game && P.game[i]) || null; }
@@ -414,7 +425,10 @@
     $('bbVideo').hidden = !adaVideo;
     if (adaVideo) pasangVideo();
     $('bbSeksiBagian').textContent = baca ? 'Pilih materi' : 'Kuis per bagian';
-    $('bbCatatan').textContent = adaVideo
+    if (P.mtk) $('bbSeksiBagian').textContent = 'Pilih bagian';
+    $('bbCatatan').textContent = P.mtk
+      ? 'Pilih satu bagian. Coba dulu dengan gambar, lalu latihan dengan mengetik jawabannya. Soalnya berganti setiap diulang.'
+      : adaVideo
       ? 'Tonton videonya dulu. Lalu pilih satu bagian di bawah untuk mengerjakan kuisnya. Videonya boleh ditonton lagi kapan saja.'
       : baca
         ? 'Pilih satu materi. Baca dulu, lalu kerjakan kuisnya. Materinya boleh dibaca lagi kapan saja.'
@@ -428,13 +442,13 @@
     var nomor = 0;
     D.pelajaran.forEach(function (pel) {
       var jml = soalAktif(pel).length;
-      if (!jml) return; /* pelajaran tanpa soal siap belum ditampilkan */
+      if (!jml && !pel.mtk) return; /* pelajaran tanpa soal siap belum ditampilkan */
       var n = nomor++;
       var li = el('li'), b = el('button'); b.type = 'button';
       var isi = el('div', 'bb-isi'), teks = el('div', 'bb-teks');
       teks.appendChild(el('p', 'bb-label', 'Pelajaran ' + (n + 1) + ' · ' + pel.seri));
       teks.appendChild(el('h3', '', pel.judul));
-      teks.appendChild(el('p', 'bb-meta', (pel.video ? 'Video ' + pel.durasi : 'Materi bacaan') + ' · ' + pel.bagian.length + ' bagian · ' + jml + ' soal'));
+      teks.appendChild(el('p', 'bb-meta', pel.mtk ? 'Praktik angka · ' + pel.bagian.length + ' bagian · soal selalu baru' : (pel.video ? 'Video ' + pel.durasi : 'Materi bacaan') + ' · ' + pel.bagian.length + ' bagian · ' + jml + ' soal'));
       isi.appendChild(teks); isi.appendChild(el('span', 'bb-panah', '›'));
       if (pel.gambar) {
         var img = document.createElement('img'); img.className = 'bb-thumb'; img.src = pel.gambar; img.alt = pel.seri + ': ' + pel.judul; img.width = 828; img.height = 443; img.decoding = 'async'; if (n > 0) img.loading = 'lazy';
@@ -471,6 +485,7 @@
     $('btnBacaGame').addEventListener('click', function () { bukaGame(bi); });
     $('btnGameKembali').addEventListener('click', function () { bukaBaca(bi); });
     $('btnBacaKembali').addEventListener('click', bukaDaftar);
+    $('btnMtkKembali').addEventListener('click', bukaDaftar);
     $('btnDaftar').addEventListener('click', bukaDaftar);
     if (tts) { segarkanDengar(); if (tts.addEventListener) tts.addEventListener('voiceschanged', segarkanDengar); }
     tampil('beranda');
