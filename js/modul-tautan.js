@@ -3,7 +3,9 @@
   function cek() {
     var sb = window.MTO_SB || window.MTO_SB_PROFIL, k = document.getElementById('modulKartu');
     if (!sb || !k) return;
-    sb.storage.from('modul').list('', { limit: 1 }).then(function (r) { k.hidden = !(r.data && r.data.length); });
+    try { /* kartu hanya pelengkap: kegagalan di sini tidak boleh mengganggu halaman */
+      sb.storage.from('modul').list('', { limit: 1 }).then(function (r) { k.hidden = !(r.data && r.data.length); }, function () {});
+    } catch (e) { /* abaikan */ }
   }
   document.addEventListener('mto-sb', cek);
   document.addEventListener('mto-sb-profil', cek);
