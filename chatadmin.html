@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261207f">
+<link rel="stylesheet" href="css/style.css?v=20261229a">
 
 <!-- Schema Markup: EducationalOrganization -->
 <!-- Schema Markup: WebSite -->
@@ -114,8 +114,8 @@
   /* Harga coret sejajar dengan harga promo, satu baris di HP */
   .hero-price-main { white-space: nowrap; }
   @media (max-width: 420px) { .hero-price-main { font-size: 15px; } .hero-price-main strong { font-size: 30px; } .hero-price-main span { font-size: 13px; } }
-  @media (max-width: 400px) { .hero-price-main { font-size: 14px; letter-spacing: -.01em; } .hero-price-main strong { font-size: 27px; } .hero-price-main span { font-size: 12px; } .hero-price { padding-left: 14px; padding-right: 14px; } }
-  @media (max-width: 370px) { .hero-price-main { font-size: 13px; } .hero-price-main strong { font-size: 24px; } .hero-price-main span { font-size: 11px; } }
+  /* HP sempit: harga coret di baris sendiri supaya harga utama tetap besar dan tidak menembus kotak */
+  @media (max-width: 400px) { .hero-price { padding-left: 14px; padding-right: 14px; } .hero-price-main s { display: block; font-size: 15px; } .hero-price-main span { font-size: 14px; } }
   .hero-price-note { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
   .promo-batas { margin: 6px 0 0; font-size: 14px; color: #B3261E; font-weight: 600; }
   .promo-batas strong { font-weight: 800; }
@@ -387,12 +387,12 @@
   .harga-now .rb { font-size: 0.5em; font-weight: 700; margin-left: 2px; }
   .harga-now .per { font-size: 15px; font-weight: 500; color: var(--text-secondary); letter-spacing: 0; }
   .harga-pct, .harga-hemat { display: inline-block; background: #E53935; color: #fff; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
-  .harga-coret { color: #86868b; text-decoration: line-through; font-size: 15px; margin-top: 6px; }
+  .harga-coret { color: #6A6A6F; text-decoration: line-through; font-size: 15px; margin-top: 6px; }
   .harga-hemat { margin-top: 8px; }
   .rb { font-size: 0.55em; font-weight: 600; }
   .cek-check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.5; min-height: 44px; margin-top: 8px; color: var(--text-primary); }
   .cek-check input { width: 20px; height: 20px; flex-shrink: 0; margin-top: 1px; accent-color: #BE966A; }
-  .harga-pct { background: #FDECEC; color: #D32F2F; }
+  .harga-pct { background: #FDECEC; color: #C62828; }
   .harga-note { font-size: 13px; color: var(--text-secondary); margin: 8px 0 0; line-height: 1.4; }
   .harga-hemat { margin: 0 0 10px; }
   .promo-sec { background: #f6f2ec; border-radius: 22px; overflow: hidden; margin: 16px 0; }
@@ -422,7 +422,7 @@
   .promo-card::before, .promo-card::after { content: ""; position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; background: #f6f2ec; transform: translateY(-50%); }
   .promo-card::before { left: -10px; }
   .promo-card::after { right: -10px; }
-  .pricing-was { font-size: 15px; color: #86868b; text-decoration: line-through; margin-bottom: 4px; }
+  .pricing-was { font-size: 15px; color: #6A6A6F; text-decoration: line-through; margin-bottom: 4px; }
   .pricing-price .rb { font-size: 22px; font-weight: 700; color: var(--text-primary); align-self: baseline; }
   .pricing-price .harga-pct { align-self: center; margin-left: 6px; }
   /* Panel bantuan tampil sebagai modal, tidak menambah ruang setelah footer. */
@@ -448,7 +448,7 @@
   .ask-opt-col .ask-right, .ask-opt .ask-right { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 600; }
   .ask-name { display: block; }
   .ask-price { font-size: 15px; color: #1d1d1f; }
-  .ask-price s { color: #86868b; font-weight: 400; margin-right: 4px; }
+  .ask-price s { color: #66666B; font-weight: 400; margin-right: 4px; }
   .ask-price small, .ask-m { display: inline; font-weight: 400; font-size: 13px; color: #6e6e73; }
   .ask-pct { display: inline-block; background: #FDECEC; color: #D32F2F; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-left: 4px; }
   .ask-m { display: block; margin-top: 2px; }
@@ -509,7 +509,7 @@
   .rc-disc { color: #C62828; font-weight: 600; }
   .rc-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 8px; padding-top: 14px; border-top: 1px solid #e6dccf; font-size: 16px; font-weight: 700; color: #5a3b1c; }
   .rc-total strong { font-size: 18px; color: #2b1c0e; }
-  .rc-old { color: #8a8a8a; font-weight: 400; font-size: 14px; margin-right: 6px; }
+  .rc-old { color: #6A6A6F; font-weight: 400; font-size: 14px; margin-right: 6px; }
 
   /* Pendaftaran full-page: susunan konten dan kontrol untuk layar tersendiri. */
   html.embed, html.embed body { min-height: 100%; background: #f7f5f0; }
@@ -838,8 +838,8 @@
   .journey-package .flow-option-body { grid-column:1; }.journey-package .flow-option-price { grid-column:2; grid-row:2; align-self:center; text-align:right; }
   @media(max-width:540px) { html.registration-active .flow { padding: max(14px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom)); } html.registration-active [data-step="program"] .flow-options, html.registration-active [data-step^="jenis"] .flow-options { grid-template-columns:1fr; } .journey-progress { padding-left:4px; padding-right:4px; } .journey-progress small { font-size:9px; } .journey-banner { min-height:100px; } }
 </style>
-  <link rel="stylesheet" href="css/premium-ui.css?v=20261207f">
-<link rel="stylesheet" href="css/testimoni.css?v=20261205e">
+  <link rel="stylesheet" href="css/premium-ui.css?v=20261229a">
+<link rel="stylesheet" href="css/testimoni.css?v=20261229a">
 <style>
   /* Halaman /chatadmin: ringkas, satu tujuan (chat admin). */
   .ca-nav-cta { display: flex; align-items: center; }
@@ -1153,9 +1153,9 @@
 <script>
 /* Promo /chatadmin. PROMO_SAMPAI = batas akhir harga promo (WIB). Setelah lewat, halaman otomatis menampilkan
    harga normal (Silver 350rb, Gold 580rb, Platinum 875rb) tanpa harga coret dan tanpa label promo.
-   PENTING: harus sama dengan batas promo di database (daftar_pendaftaran, jadikan_pendaftaran_dari_draf) dan halaman pendaftaran (batas 2027-01-01 00:00 WIB). */
+   PENTING: harus sama dengan batas promo di database (daftar_pendaftaran, jadikan_pendaftaran_dari_draf) dan halaman pendaftaran (batas 2027-01-17 00:00 WIB). */
 (function () {
-  var PROMO_SAMPAI = '2026-12-31T23:59:59+07:00'; // diputuskan pemilik: 31 Des 2026
+  var PROMO_SAMPAI = '2027-01-16T23:59:59+07:00'; // diputuskan pemilik: 16 Jan 2027
   var AKHIR = Date.parse(PROMO_SAMPAI);
   var NORMAL = { '199': '350', '349': '580', '499': '875' };
   function normal() {

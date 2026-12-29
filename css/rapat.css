@@ -30,7 +30,7 @@ input.cari { width: 100%; min-height: 40px; padding: 8px 14px; margin: 0 0 8px; 
 .absen label { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .absen label:active { background: #F2F2F7; }
 .absen label.ya { background: #F1F9F3; }
-.no { flex: none; width: 22px; font-size: 13px; color: #8E8E93; text-align: right; font-variant-numeric: tabular-nums; }
+.no { flex: none; width: 22px; font-size: 13px; color: #66666B; text-align: right; font-variant-numeric: tabular-nums; }
 .nama { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .absen input { appearance: none; -webkit-appearance: none; flex: none; width: 28px; height: 28px; margin: 0; border: 2px solid #C7C7CC; border-radius: 50%; display: grid; place-content: center; }
 .absen input:checked { background: #1E7B34; border-color: #1E7B34; } .absen input:checked::after { content: "✓"; color: #fff; font: 700 16px/1 system-ui; }
@@ -46,7 +46,9 @@ body:has(#mtoTrial:not([hidden])) .bilah { bottom: 0; } body:has(.bilah) #mtoTri
 .teks { white-space: pre-wrap; overflow-wrap: anywhere; }
 .tanda { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: #FFF4D6; color: #7A5600; margin: 4px 6px 0 0; }
 .tanda.ok { background: #E3F5EA; color: #11683A; } .tanda.merah { background: #FDE8E7; color: #A2271E; }
-.aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .aksi button { flex: 1; }
+.aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .aksi button { flex: 1 0 auto; padding: 8px 14px; line-height: 1.25; white-space: nowrap; }
+.aksi a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 6px; flex: 1 0 auto; white-space: nowrap; }
+.teks-tombol { white-space: nowrap; }
 details summary { cursor: pointer; font-weight: 600; min-height: 34px; padding-top: 6px; color: #3A3A3C; }
 /* Rekap seperti buku absen */
 .gulir { overflow-x: auto; background: #fff; border-radius: 14px; }

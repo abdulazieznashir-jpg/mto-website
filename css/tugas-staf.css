@@ -154,7 +154,7 @@
 .ts-hari li:first-child { border-top: 0; }
 .ts-hari-tgl { color: var(--adm-muted, #6E6E73); white-space: nowrap; }
 .ts-hari-isi .ts-chip { vertical-align: 1px; }
-.ts-bulan .ts-blok-kepala input[type="month"] { min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--adm-line-strong, #D8D0C2); font: inherit; font-size: 15px; background: var(--adm-surface, #fff); }
+.ts-bulan .ts-blok-kepala input[type="month"] { min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--adm-line-strong, #D8D0C2); font: inherit; font-size: 16px; background: var(--adm-surface, #fff); }
 .ts-bulan-orang { padding: 12px 0; border-top: 1px solid var(--adm-line, #ECE7DE); }
 .ts-bulan-orang:first-of-type { border-top: 0; }
 .ts-bulan-orang .ts-orang-kepala { margin-bottom: 6px; }
@@ -253,7 +253,15 @@ body.mto-mode-lihat #tsHalaman select { cursor: not-allowed; opacity: .6; }
 
 /* Jam paten: rekap bulanan dan tautan izin sesi */
 .ts-paten-rekap { margin: 12px 0 16px; }
-.ts-tabel-gulir { overflow-x: auto; }
+/* Bayangan di tepi menandakan tabel masih bisa digeser; hilang saat sudah di ujung */
+.ts-tabel-gulir {
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  background: linear-gradient(90deg, #fff 40%, rgba(255,255,255,0)) 0 0 / 28px 100% no-repeat local,
+    linear-gradient(270deg, #fff 40%, rgba(255,255,255,0)) 100% 0 / 28px 100% no-repeat local,
+    linear-gradient(90deg, rgba(65,48,20,.20), rgba(65,48,20,0)) 0 0 / 12px 100% no-repeat scroll,
+    linear-gradient(270deg, rgba(65,48,20,.20), rgba(65,48,20,0)) 100% 0 / 12px 100% no-repeat scroll;
+}
+@media (max-width: 640px) { .ts-tabel-gulir::before { content: "Geser tabel ke samping untuk kolom lain"; position: sticky; left: 0; display: block; width: max-content; max-width: 100%; padding: 2px 0 6px; font-size: 12.5px; color: var(--adm-muted, #6E6E73); } .ts-tabel td:first-child, .ts-tabel th:first-child { padding-left: 0; white-space: normal; min-width: 96px; } }
 .ts-tabel { width: 100%; border-collapse: collapse; font-size: 13px; }
 .ts-tabel th, .ts-tabel td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--adm-garis, #E5E5EA); white-space: nowrap; }
 .ts-tabel th { font-weight: 600; color: var(--adm-muted, #6E6E73); }
@@ -322,3 +330,8 @@ body.mto-mode-lihat #tsHalaman select { cursor: not-allowed; opacity: .6; }
 .ts-segmen input:checked + span { color: var(--adm-ink, #1D1D1F); }
 .ts-tombol-wa { background: #1B7F3A; color: #fff; text-decoration: none; }
 .ts-wa-langkah { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding: 14px; border-radius: 14px; background: var(--adm-ok-bg, #E6F4EA); font-size: 14px; line-height: 1.4; }
+
+/* Tombol sesudah paragraf keterangan jangan menempel */
+.ts-catatan-kecil + .ts-tombol, .ts-catatan-kecil + .ts-tombol-grup, .ts-sinkron .ts-tombol { margin-top: 10px; }
+.ts-perhatian li .ts-chip { margin-left: 0; margin-right: 6px; }
+#tsTanggal, #tsBulanPilih { font-size: 16px; min-height: 44px; }

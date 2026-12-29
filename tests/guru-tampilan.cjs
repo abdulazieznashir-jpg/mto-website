@@ -1,7 +1,7 @@
 // Memotret tampilan halaman Pengajar (profil.html, mode guru) di HP, tablet, dan PC dengan data contoh.
 // Pemakaian: NODE_PATH=$(npm root -g) node tests/guru-tampilan.cjs <folder-keluaran>
 // Memakai file:// (tanpa server lokal). Supabase diganti stub yang mengembalikan data contoh di bawah.
-const { chromium } = require('playwright');
+const { chromium } = require('./tanpa-tur.cjs');
 const path = require('path');
 const fs = require('fs');
 

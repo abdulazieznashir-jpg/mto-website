@@ -8,21 +8,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261207f">
+<link rel="stylesheet" href="css/style.css?v=20261229a">
 <style>
   body { background: #F5F5F7; color: #1D1D1F; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, "Segoe UI", Roboto, sans-serif; margin: 0; }
   .pm { max-width: 560px; margin: 0 auto; padding: 24px 16px 80px; }
   .pm-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
   .pm-top a { color: #1D1D1F; font-size: 14px; text-decoration: none; font-weight: 500; }
   .pm h1 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 6px; }
-  .pm-sub { font-size: 14px; color: #86868B; margin: 0 0 14px; }
+  .pm-sub { font-size: 14px; color: #6E6E73; margin: 0 0 14px; }
   .pm-chip { display: inline-block; font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; margin: 0 0 16px; background: #E5E5EA; color: #1D1D1F; }
   .pm-chip.belum { background: #E9F0FB; color: #0A4BA0; }
   .pm-chip.menunggu { background: #FFF4DB; color: #8A5A00; }
   .pm-chip.lunas { background: #E6F4EA; color: #1F7A3A; }
   .pm-chip.habis { background: #FBE9EA; color: #B3261E; }
   .pm-kartu { background: #fff; border: 1px solid #E5E5EA; border-radius: 18px; padding: 18px; margin-bottom: 14px; }
-  .pm-kartu h2 { font-size: 13px; font-weight: 600; color: #86868B; text-transform: uppercase; letter-spacing: .04em; margin: 0 0 10px; }
+  .pm-kartu h2 { font-size: 13px; font-weight: 600; color: #6E6E73; text-transform: uppercase; letter-spacing: .04em; margin: 0 0 10px; }
   .pm-status h2 { font-size: 17px; font-weight: 600; color: #1D1D1F; text-transform: none; letter-spacing: 0; margin: 0 0 6px; }
   .pm-status-isi { font-size: 15px; line-height: 1.5; margin: 0 0 12px; }
   .pm-menunggu { background: #FFFBF2; border-color: #F3DFA8; }
@@ -38,50 +38,65 @@
   .pm-langkah { list-style: none; margin: 0; padding: 0; }
   .pm-langkah li { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #F0F0F2; }
   .pm-langkah li:first-child { border-top: 0; padding-top: 0; }
-  .pm-titik { width: 22px; height: 22px; border-radius: 50%; flex: none; background: #E5E5EA; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
-  .pm-titik.selesai { background: #1F7A3A; }
+  .pm-titik { width: 22px; height: 22px; border-radius: 50%; flex: none; background: #E5E5EA; color: #55555A; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .pm-titik.selesai { background: #1F7A3A; color: #fff; }
   .pm-titik.kini { background: #fff; box-shadow: inset 0 0 0 2px #1D1D1F; color: #1D1D1F; }
   .pm-langkah b { display: block; font-size: 15px; font-weight: 600; }
-  .pm-langkah small { display: block; font-size: 13px; color: #86868B; margin-top: 2px; }
+  .pm-langkah small { display: block; font-size: 13px; color: #6E6E73; margin-top: 2px; }
   .pm-rek { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #F0F0F2; }
   .pm-rek:first-of-type { border-top: 0; }
-  .pm-rek small { display: block; color: #86868B; font-size: 13px; }
+  .pm-rek small { display: block; color: #6E6E73; font-size: 13px; }
   .pm-rek b { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .pm-dl { margin: 0; }
   .pm-dl > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; padding: 9px 0; border-top: 1px solid #F0F0F2; }
   .pm-dl > div:first-child { border-top: 0; padding-top: 0; }
-  .pm-dl dt { font-size: 14px; color: #86868B; }
+  .pm-dl dt { font-size: 14px; color: #6E6E73; }
   .pm-dl dd { margin: 0; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
-  .pm-hint { font-size: 14px; color: #86868B; margin: 0 0 4px; }
+  .pm-hint { font-size: 14px; color: #6E6E73; margin: 0 0 4px; }
   .pm-rek-item { border-top: 1px solid #F0F0F2; }
   .pm-rek-item:first-child { border-top: 0; }
   .pm-rek-head { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 14px 0; background: none; border: 0; font: 600 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif; color: #1D1D1F; text-align: left; cursor: pointer; }
-  .pm-chev { color: #86868B; font-size: 18px; line-height: 1; transition: transform .15s ease; }
+  .pm-chev { color: #6E6E73; font-size: 18px; line-height: 1; transition: transform .15s ease; }
   .pm-rek-item.terbuka .pm-chev { transform: rotate(90deg); }
   .pm-rek-body { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 0 14px; }
   .pm-rek-body[hidden] { display: none; }
   .pm-nomor { display: block; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .pm-rek-body small { display: block; font-size: 13px; color: #86868B; }
+  .pm-rek-body small { display: block; font-size: 13px; color: #6E6E73; }
   .pm-copy { border: 0; border-radius: 999px; padding: 7px 14px; background: #F5F5F7; color: #1D1D1F; font: 500 13px -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif; cursor: pointer; }
   .pm-btn { display: block; width: 100%; box-sizing: border-box; padding: 14px; border: 0; border-radius: 14px; background: #1D1D1F; color: #fff; font: 600 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
   .pm-btn.ghost { background: #F5F5F7; color: #1D1D1F; }
-  .pm-btn.nonaktif { background: #D1D1D6; color: #86868B; pointer-events: none; cursor: not-allowed; }
+  .pm-btn.nonaktif { background: #D1D1D6; color: #55555A; pointer-events: none; cursor: not-allowed; }
   .pm-btn + .pm-btn { margin-top: 8px; }
-  .pm-btn:disabled { background: #D1D1D6; color: #86868B; cursor: not-allowed; }
-  .pm-file { display: block; width: 100%; box-sizing: border-box; margin: 0 0 12px; font-size: 14px; }
+  .pm-btn:disabled { background: #D1D1D6; color: #55555A; cursor: not-allowed; }
+  /* Pilih berkas: input asli tetap ada (bisa dipakai keyboard dan pembaca layar), hanya tampilannya yang diganti */
+  .pm-file { position: relative; display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 56px; margin: 0 0 12px; padding: 10px 14px; border: 1.5px dashed #B9A88F; border-radius: 14px; background: #FFFDF9; cursor: pointer; }
+  .pm-file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .pm-file:focus-within { outline: 3px solid rgba(139, 110, 78, .45); outline-offset: 2px; }
+  .pm-file-ikon { flex: none; width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #F3EADC; color: #6F5434; }
+  .pm-file-teks { flex: 1 1 auto; min-width: 0; }
+  .pm-file-teks b { display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pm-file-teks small { display: block; font-size: 13px; color: #6E6E73; }
+  .pm-file.ada { border-style: solid; border-color: #1F7A3A; background: #F1F8F3; }
+  .pm-file.ada .pm-file-ikon { background: #1F7A3A; color: #fff; }
+  #buktiFile { overflow-wrap: anywhere; }
+  .pm-muat { display: flex; align-items: center; gap: 12px; margin: 18px 0; font-size: 15px; color: #6E6E73; }
+  .pm-muat[hidden] { display: none; }
+  .pm-putar { flex: none; width: 22px; height: 22px; border: 2.5px solid #E5E5EA; border-top-color: #8B6E4E; border-radius: 50%; animation: pmPutar .8s linear infinite; }
+  @keyframes pmPutar { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .pm-putar { animation-duration: 3s; } }
   .pm-pesan { font-size: 14px; line-height: 1.5; margin: 0 0 12px; min-height: 1em; }
   .pm-pesan:empty { display: none; }
   .pm-akun-link { text-align: center; margin: 4px 0 0; }
-  .pm-akun-link a { font-size: 14px; color: #86868B; text-decoration: underline; text-underline-offset: 3px; }
-  .pm-kecil { font-size: 13px; color: #86868B; line-height: 1.5; margin: 10px 0 12px; }
+  .pm-akun-link a { font-size: 14px; color: #6E6E73; text-decoration: underline; text-underline-offset: 3px; }
+  .pm-kecil { font-size: 13px; color: #6E6E73; line-height: 1.5; margin: 10px 0 12px; }
   .pm-cadangan { display: flex; flex-direction: column; gap: 12px; background: #FBF6EE; border-radius: 14px; padding: 12px; }
   .pm-cadangan > div { flex: 1; min-width: 0; }
   .pm-cadangan b { display: block; font-size: 14px; font-weight: 600; }
   .pm-cadangan small { display: block; font-size: 13px; color: #6E6E73; line-height: 1.45; margin-top: 2px; }
-  .pm-wa { display: block; border: 1.5px solid #25D366; color: #128C3E; border-radius: 999px; padding: 10px 12px; font: 600 14px -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif; text-decoration: none; text-align: center; }
-  .pm-wa-batas { display: inline-block; margin-top: 10px; border: 1.5px solid #25D366; color: #128C3E; border-radius: 999px; padding: 9px 14px; font: 600 14px -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif; text-decoration: none; }
+  .pm-wa { display: block; border: 1.5px solid #25D366; color: #0E7A35; border-radius: 999px; padding: 10px 12px; font: 600 14px -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif; text-decoration: none; text-align: center; }
+  .pm-wa-batas { display: inline-block; margin-top: 10px; border: 1.5px solid #25D366; color: #0E7A35; border-radius: 999px; padding: 9px 14px; font: 600 14px -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif; text-decoration: none; }
   .pm-sticky { position: sticky; bottom: 0; margin: 0 -16px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: #F5F5F7; box-shadow: 0 -8px 16px rgba(0, 0, 0, .06); }
-  .pm-sticky .pm-btn { background: #8B6E4E; }
+  .pm-sticky .pm-btn:not(:disabled) { background: #8B6E4E; }
   .pm-btn.emas { background: #8B6E4E; }
   .pm-btn.emas.nonaktif { background: #D9C9B0; color: #4A3A28; }
   .pm-langkah li.sorot { background: #E9F6EC; border-radius: 12px; padding: 12px; margin: 0 -12px; border-top: 0; }
@@ -91,18 +106,19 @@
   .pm-oto { border-color: #8B6E4E; }
   .pm-oto-judul { font-size: 17px; font-weight: 600; color: #1D1D1F; margin: 0 0 4px; }
   .pm-oto-uji { display: inline-block; font-size: 12px; font-weight: 600; color: #8A5A00; background: #FFF4D6; border-radius: 6px; padding: 2px 8px; margin-bottom: 8px; }
-  .pm-atau { text-align: center; font-size: 13px; color: #86868B; margin: 4px 0 14px; }
-  .pm-hint-tombol { font-size: 13px; color: #86868B; text-align: center; margin: 0 0 8px; }
+  .pm-atau { text-align: center; font-size: 13px; color: #6E6E73; margin: 4px 0 14px; }
+  .pm-hint-tombol { font-size: 13px; color: #6E6E73; text-align: center; margin: 0 0 8px; }
   .pm-pesan.galat { color: #C62828; background: #FFF5F5; border: 1px solid #F0C4C4; border-radius: 12px; padding: 10px 12px; }
   .pm-nominal[hidden] { display: none; }
   .pm-nominal { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
   .pm-nominal .pm-jumlah { font-size: 34px; font-weight: 700; color: #8B6E4E; letter-spacing: -.01em; font-variant-numeric: tabular-nums; margin: 2px 0 6px; }
-  .pm-nominal small { display: block; font-size: 13px; color: #86868B; line-height: 1.5; }
+  .pm-nominal small { display: block; font-size: 13px; color: #6E6E73; line-height: 1.5; }
   .pm-coret { text-decoration: line-through; }
-  .pm-promo { color: #8B6E4E; font-weight: 600; }
-  .pm-copy-emas { border: 0; border-radius: 999px; padding: 8px 14px; background: #BE966A; color: #fff; font: 600 13px -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif; cursor: pointer; flex: none; }
+  .pm-promo { color: #8B6E4E; font-weight: 600; white-space: nowrap; }
+  .pm-copy-emas { border: 0; border-radius: 999px; padding: 8px 14px; background: #8B6E4E; color: #fff; font: 600 13px -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif; cursor: pointer; flex: none; }
+  #galatAwal h1, #muatAwal h1 { margin-bottom: 14px; }
 </style>
-  <link rel="stylesheet" href="css/premium-ui.css?v=20261207f">
+  <link rel="stylesheet" href="css/premium-ui.css?v=20261229a">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <script src="js/mode-trial.js?v=20261230a"></script>
 </head>
@@ -118,6 +134,22 @@
     <h1>Progres pendaftaran</h1>
     <p class="pm-sub">Belum ada pendaftaran yang sedang berjalan di perangkat ini.</p>
     <a class="pm-btn" href="index.html#daftar">Daftar sekarang</a>
+  </div>
+
+  <div id="muatAwal" hidden>
+    <h1>Progres pendaftaran</h1>
+    <p class="pm-muat" role="status"><span class="pm-putar" aria-hidden="true"></span>Memuat status pembayaran…</p>
+  </div>
+
+  <!-- Status gagal dimuat: halaman tidak boleh kosong; selalu ada jalan untuk mencoba lagi atau bertanya -->
+  <div id="galatAwal" hidden>
+    <h1>Progres pendaftaran</h1>
+    <section class="pm-kartu pm-status" role="alert">
+      <h2 id="galatJudul">Status belum bisa dimuat</h2>
+      <p class="pm-status-isi" id="galatIsi"></p>
+      <button type="button" class="pm-btn" id="btnCobaLagi">Coba lagi</button>
+      <a class="pm-btn ghost" id="waGalat" target="_blank" rel="noopener" data-teks="Assalamu%27alaikum%2C%20halaman%20pembayaran%20saya%20tidak%20bisa%20dibuka.">Hubungi admin lewat WhatsApp</a>
+    </section>
   </div>
 
   <div id="isi" hidden>
@@ -187,8 +219,11 @@
 
     <section class="pm-kartu" id="buktiBox" hidden>
       <h2>Bukti transfer</h2>
-      <label class="pm-file"><input type="file" id="fileBukti" aria-label="Pilih file bukti transfer" accept="image/jpeg,image/png,image/webp,application/pdf"></label>
-      <p class="pm-kecil">Ukuran file maksimal 5 MB. Coba ambil ulang tangkapan layar, atau kirim lewat WhatsApp.</p>
+      <label class="pm-file" id="fileKotak">
+        <span class="pm-file-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg></span>
+        <span class="pm-file-teks"><b id="fileNama">Pilih foto bukti transfer</b><small id="fileKet">JPG, PNG, WEBP, atau PDF. Maksimal 5 MB.</small></span>
+        <input type="file" id="fileBukti" aria-label="Pilih file bukti transfer" aria-describedby="fileNama fileKet" accept="image/jpeg,image/png,image/webp,application/pdf">
+      </label>
       <div class="pm-cadangan">
         <div><b>Kendala mengunggah bukti?</b><small>Kirim foto atau tangkapan layar bukti transfer lewat WhatsApp admin. Sertakan nama dan email yang Anda daftarkan.</small></div>
         <a class="pm-wa" id="waBukti" target="_blank" rel="noopener" data-teks="Assalamu%27alaikum%2C%20saya%20mengirim%20bukti%20transfer%20pendaftaran%20MTO.">Kirim lewat WhatsApp</a>
@@ -255,15 +290,15 @@
   var ATAS_NAMA = 'Abdul Aziez';
   var CHIP = { belum: 'Belum unggah', menunggu: 'Menunggu verifikasi', lunas: 'Lunas', habis: 'Waktu habis' };
   var $ = function (id) { return document.getElementById(id); };
-  var simpan = null, sb = null, data = null, timer = null;
+  var simpan = null, sb = null, data = null, timer = null, habisDicek = false;
   var tokenPembayaran = new URLSearchParams(location.search).get('token') || '';
   var daftarUlang = !!tokenPembayaran;
 
   try { simpan = JSON.parse(localStorage.getItem('mtoDaftar') || 'null'); } catch (e) { simpan = null; }
 
-  function judul(t) { return String(t || '').replace(/(^|\s)(\S)/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  function judul(t) { return String(t || '').replace(/(^|[\s-])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); }); }
   function kalimat(t) { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }
-  function rupiah(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+  function rupiah(n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); }
   function tgl(iso, tanpaJam) {
     var o = { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric' };
     if (!tanpaJam) { o.hour = '2-digit'; o.minute = '2-digit'; }
@@ -299,7 +334,11 @@
     var pad = function (n) { return (n < 10 ? '0' : '') + n; };
     function tik() {
       var sisa = akhir - Date.now();
-      if (sisa <= 0) { $('jam').textContent = '00:00:00'; clearInterval(timer); return; }
+      if (sisa <= 0) {
+        $('jam').textContent = '00:00:00'; clearInterval(timer);
+        if (!habisDicek && sb) { habisDicek = true; muat(); } /* sekali saja: ambil status terbaru dari server */
+        return;
+      }
       var j = Math.floor(sisa / 3600000), m = Math.floor((sisa % 3600000) / 60000), d = Math.floor((sisa % 60000) / 1000);
       $('jam').textContent = pad(j) + ':' + pad(m) + ':' + pad(d);
     }
@@ -362,6 +401,8 @@
   function tampil(d) {
     data = d;
     var k = keadaan(d);
+    $('muatAwal').hidden = true;
+    $('galatAwal').hidden = true;
     $('isi').hidden = false;
     $('namaSub').textContent = judul(d.nama) + (d.kelas ? ' · Kelas ' + judul(d.kelas) : '');
     var chip = $('chip');
@@ -426,15 +467,44 @@
     }
   }
 
+  /* Pemuatan pertama gagal (belum ada data untuk ditampilkan): tampilkan kartu galat, bukan halaman kosong. */
+  function gagalAwal(judulGalat, isi) {
+    $('muatAwal').hidden = true;
+    $('isi').hidden = true;
+    $('galatJudul').textContent = judulGalat;
+    $('galatIsi').textContent = isi;
+    setWa('waGalat', NOMOR_CADANGAN);
+    $('galatAwal').hidden = false;
+  }
+  var JUDUL_KONEKSI = 'Status belum bisa dimuat', ISI_KONEKSI = 'Pendaftaran Anda tetap tersimpan. Periksa koneksi internet, lalu coba lagi.';
+  var penjaga = null;
+  function mulaiMemuat() {
+    $('galatAwal').hidden = true;
+    $('muatAwal').hidden = false;
+    clearTimeout(penjaga);
+    penjaga = setTimeout(function () { if (!data) gagalAwal(JUDUL_KONEKSI, ISI_KONEKSI); }, 15000);
+  }
+
   function muat(cb) {
     var req=daftarUlang ? sb.rpc('status_pendaftaran_token',{p_token:tokenPembayaran}) : sb.rpc('status_pendaftaran', { p_id: simpan.id, p_email: simpan.email });
     req.then(function (r) {
-      if (r.error || !r.data) { if(daftarUlang)$('isi').hidden=false; pesan(daftarUlang?'Tautan pembayaran tidak valid atau tidak lagi aktif. Hubungi admin.':'Data pendaftaran belum bisa dimuat. Coba muat ulang halaman.', true); return cb && cb(null); }
+      if (r.error || !r.data) {
+        if (data) pesan('Status terbaru belum bisa dimuat. Coba lagi sebentar lagi.', true);
+        else {
+          /* Server menjawab "tidak ditemukan" (atau token rusak) berbeda dari koneksi putus: supabase-js mengembalikan keduanya lewat r.error. */
+          var teks = r.error ? String(r.error.message || '') : 'tidak ditemukan';
+          var tidakAda = /tidak ditemukan|invalid input syntax/i.test(teks);
+          if (!tidakAda) gagalAwal(JUDUL_KONEKSI, ISI_KONEKSI);
+          else if (daftarUlang) gagalAwal('Tautan pembayaran tidak bisa dibuka', 'Tautan ini tidak valid atau tidak lagi aktif. Minta tautan baru ke admin.');
+          else gagalAwal('Pendaftaran tidak ditemukan', 'Data pendaftaran di perangkat ini tidak cocok dengan data kami. Hubungi admin agar dibantu mengeceknya.');
+        }
+        return cb && cb(null);
+      }
       tampil(r.data);
       if (cb) cb(r.data);
 }).catch(function () {
-      if(daftarUlang)$('isi').hidden=false;
-      pesan('Koneksi terputus saat memuat pembayaran. Periksa internet lalu tekan Muat ulang.',true);
+      if (data) pesan('Koneksi terputus. Periksa internet, lalu coba lagi.', true);
+      else gagalAwal(JUDUL_KONEKSI, ISI_KONEKSI);
       if(cb)cb(null);
     });
   }
@@ -497,6 +567,13 @@
 
   function namaBersih(n) { return String(n).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80); }
 
+  function tampilBerkas() {
+    var x = $('fileBukti').files[0];
+    $('fileKotak').classList.toggle('ada', !!x);
+    $('fileNama').textContent = x ? x.name : 'Pilih foto bukti transfer';
+    $('fileKet').textContent = x ? 'Ketuk untuk mengganti file.' : 'JPG, PNG, WEBP, atau PDF. Maksimal 5 MB.';
+  }
+
   var sedangKirimBukti = false;
   function kirimBukti() {
     var file = $('fileBukti').files[0];
@@ -513,6 +590,7 @@
       return kirim.then(function (r) {
         if (!r.error) {
           $('fileBukti').value = '';
+          tampilBerkas();
           pesan('');
           return muat();
         }
@@ -576,6 +654,7 @@
       var ada = this.files.length > 0;
       $('btnBukti').disabled = !ada;
       $('hintBukti').hidden = ada;
+      tampilBerkas();
       pesan('');
     });
     $('btnPerbarui').addEventListener('click', function () {
@@ -592,6 +671,11 @@
         setTimeout(function () { b.textContent = 'Salin'; }, 1500);
       }, function () { pesan('Salin gagal. Tulis nominal ' + rupiah(data && data.total) + '.'); });
     });
+    $('btnCobaLagi').addEventListener('click', function () { mulaiMemuat(); if (sb) muat(); else muatLayanan(); });
+    mulaiMemuat();
+    muatLayanan();
+  }
+  function muatLayanan() {
     var s = document.createElement('script');
     s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';
     s.onload = function () {
@@ -601,7 +685,7 @@
       });
       if (qs.get('order_id') || qs.get('transaction_status')) pantauSetelahBayar(); else muat();
     };
-    s.onerror = function () { pesan('Layanan pembayaran gagal dimuat. Periksa koneksi lalu muat ulang halaman.',true); $('btnBukti').disabled=true; };
+    s.onerror = function () { s.remove(); gagalAwal(JUDUL_KONEKSI, ISI_KONEKSI); };
     document.head.appendChild(s);
   }
   init();
