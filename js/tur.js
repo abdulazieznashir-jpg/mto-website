@@ -5,9 +5,10 @@
  * Menambah atau mengubah penjelasan cukup di daftar GURU / ADMIN di bawah; naikkan VERSI agar tampil lagi ke semua orang. */
 (function () {
   'use strict';
-  var VERSI = '1';
+  var VERSI = '2';
 
   function menu(h) { return '.adm-nav a[href="#' + h + '"], .adm-bottomnav a[href="#' + h + '"], .adm-bottomnav a.nb-lebih[href="#' + h + '"] ~ #btnLainnya'; }
+  var LAPOR = { sel: '#mtoLapor', judul: 'Ada yang salah? Lapor di sini', teks: 'Tekan di halaman yang bermasalah: gambar layar diambil otomatis, lingkari bagiannya, tulis catatan, lalu kirim. Tidak perlu lewat WhatsApp. Tombolnya bisa digeser naik-turun.' };
   var TUTUP = { judul: 'Panduan lengkap', teks: 'Tombol ini membuka panduan dan latihan kapan saja.', sel: '#mtoPanduan' };
 
   /* Misi: selesai bila salah satu fungsi di "aksi" dipanggil saat latihan. "ada" = hanya ditawarkan bila unsur itu ada. */
@@ -112,6 +113,7 @@
     { sel: '.gk-hari-kepala .gk-tbl', judul: 'Atur jam kosong', teks: 'Isi jam Anda siap menerima murid baru, lalu ketuk Simpan. Tim After Sales menempatkan murid di jam itu.' },
     { sel: '.gk-seg [data-tab="mukafaah"]', judul: 'Mukafaah', teks: 'Rincian mukafaah Anda.' },
     { sel: '.pf-tab[data-tab="notifikasi"]', judul: 'Notifikasi', teks: 'Kabar dan pengingat penting. Angka merah berarti ada yang belum dibaca.' },
+    LAPOR,
     TUTUP
   ];
 
@@ -128,6 +130,7 @@
     { sel: menu('notifikasi'), judul: 'Notifikasi', teks: 'Kabar terbaru yang perlu ditindaklanjuti.' },
     { sel: '#topCari', judul: 'Cari murid', teks: 'Cari data seorang murid dengan cepat.' },
     { sel: '#admSwitchBtn', judul: 'Pindah tampilan', teks: 'Melihat halaman seperti yang dilihat anggota tim.' },
+    LAPOR,
     TUTUP
   ];
 
