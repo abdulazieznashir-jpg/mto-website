@@ -50,13 +50,14 @@
   .isi details { background: #fff; border-radius: 16px; margin-bottom: 8px; padding: 0 18px; }
   .isi summary { cursor: pointer; font-weight: 600; padding: 15px 0; }
   .isi details p { margin: 0; padding: 0 0 16px; color: #3A3A3C; }
-.pilih-bab{max-width:680px;margin:16px auto 0;padding:0 20px;display:flex;gap:8px;flex-wrap:wrap}.pilih-bab a{padding:8px 14px;border-radius:999px;background:#fff;color:#1d1d1f;text-decoration:none;font-size:14px}.pilih-bab a[aria-current]{background:#1d1d1f;color:#fff}
+.pilih-bab{max-width:680px;margin:16px auto 0;padding:0 20px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.pilih-bab a{flex:none;padding:8px 14px;border-radius:999px;background:#fff;color:#1d1d1f;text-decoration:none;font-size:14px}.pilih-bab a[aria-current]{background:#1d1d1f;color:#fff}
+.lanjut{display:block;margin-top:24px;padding:16px;border-radius:16px;background:#1d1d1f;color:#fff;text-align:center;text-decoration:none;font-weight:600}
 </style>
 </head>
 <body>
 <header class="atas"><div><a id="kembali" href="profil.html">‹ Kembali</a><span>Modul Pengajar</span></div></header>
-<p class="pilih-bab"><a data-bab="1" href="modul.html">Bab 1 · Al-Jauf</a><a data-bab="2" href="modul.html?bab=2">Bab 2 · Sifatul Huruf</a></p>
+<p class="pilih-bab"><a data-bab="1" href="modul.html">Bab 1 · Al-Jauf</a><a data-bab="1b" href="modul.html?bab=1b">Bab 1 · Makhraj</a><a data-bab="2" href="modul.html?bab=2">Bab 2 · Sifatul Huruf</a><a data-bab="3" href="modul.html?bab=3">Bab 3 · Tebal dan Tipis</a><a data-bab="4" href="modul.html?bab=4">Bab 4 · Idgham</a><a data-bab="5" href="modul.html?bab=5">Bab 5 · Nun dan Mim</a><a data-bab="6" href="modul.html?bab=6">Bab 6 · Mad</a><a data-bab="7" href="modul.html?bab=7">Bab 7 · Waqaf</a></p>
 <main class="isi" id="isi"><p class="pesan">Memuat modul…</p></main>
-<script src="js/modul.js?v=3"></script>
+<script src="js/modul.js?v=4"></script>
 </body>
 </html>

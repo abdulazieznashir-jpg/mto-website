@@ -4,10 +4,18 @@
   var SUPABASE_URL = 'https://bvltmjurkgnzmwtgdaic.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g';
   var isi = document.getElementById('isi');
-  /* modul.html?bab=2 membuka bab 2; nilai lain kembali ke bab 1 */
-  var BAB = /[?&]bab=2(&|$)/.test(location.search) ? '2' : '1';
+  /* modul.html?bab=3 membuka bab3.html; nama yang tidak ada di pemilih bab kembali ke bab 1 */
+  var cocok = /[?&]bab=([0-9a-z]+)(&|$)/.exec(location.search);
+  var BAB = cocok && document.querySelector('[data-bab="' + cocok[1] + '"]') ? cocok[1] : '1';
   var tautanBab = document.querySelector('[data-bab="' + BAB + '"]');
-  if (tautanBab) tautanBab.setAttribute('aria-current', 'page');
+  tautanBab.setAttribute('aria-current', 'page');
+  tautanBab.parentNode.scrollLeft = tautanBab.offsetLeft - tautanBab.parentNode.offsetLeft - 20;
+  function tambahLanjut() {
+    var n = tautanBab.nextElementSibling; if (!n) return;
+    var a = document.createElement('a');
+    a.href = n.getAttribute('href'); a.className = 'lanjut'; a.textContent = 'Lanjut ke ' + n.textContent + ' ›';
+    isi.appendChild(a);
+  }
   /* Ingat asal dari panel HRD, karena pindah bab mengubah referrer */
   var dariHrd = /\/hrd(\.html)?($|\?)/.test(document.referrer);
   try {
@@ -30,7 +38,7 @@
       if (!r.data || !r.data.session) { pesan('Anda belum masuk.', true); return; }
       return sb.storage.from('modul').download('bab' + BAB + '.html').then(function (x) {
         if (x.error) { pesan('Modul tidak tersedia untuk akun ini.'); return; }
-        return x.data.text().then(function (html) { isi.innerHTML = html; });
+        return x.data.text().then(function (html) { isi.innerHTML = html; tambahLanjut(); });
       });
     }).catch(function () { pesan('Gagal memuat modul. Coba muat ulang halaman.'); });
   };
