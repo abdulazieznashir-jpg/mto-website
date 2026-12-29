@@ -78,6 +78,41 @@
     };
     isi.appendChild(tombol); isi.appendChild(lembar);
   }
+  /* Alat baca: lama baca, ukuran huruf, garis kemajuan, gambar bisa diperbesar */
+  function pasangAlatBaca() {
+    var judul = isi.querySelector('h1');
+    if (judul) {
+      var info = document.createElement('div'); info.className = 'alat';
+      var lama = document.createElement('span');
+      lama.textContent = '\u00B1 ' + Math.max(1, Math.round(isi.textContent.trim().split(/\s+/).length / 180)) + ' menit baca';
+      info.appendChild(lama);
+      var UKURAN = [1, 1.15, 1.3], ke = 0;
+      try { ke = +localStorage.getItem('mto_modul_huruf') || 0; } catch (e) { /* abaikan */ }
+      var huruf = document.createElement('button'); huruf.type = 'button';
+      var pakai = function () {
+        if (!UKURAN[ke]) ke = 0;
+        isi.querySelectorAll('.kartu, details, figure, .lead, .draf').forEach(function (x) { x.style.zoom = UKURAN[ke]; });
+        huruf.textContent = 'Ukuran huruf: ' + ['biasa', 'besar', 'sangat besar'][ke];
+      };
+      huruf.onclick = function () { ke = (ke + 1) % UKURAN.length; try { localStorage.setItem('mto_modul_huruf', ke); } catch (e) { /* abaikan */ } pakai(); };
+      info.appendChild(huruf); judul.insertAdjacentElement('afterend', info); pakai();
+    }
+    var garis = document.createElement('div'); garis.className = 'kemajuan'; document.body.appendChild(garis);
+    var geser = function () {
+      var sisa = document.documentElement.scrollHeight - innerHeight;
+      garis.style.transform = 'scaleX(' + (sisa > 0 ? Math.min(1, scrollY / sisa) : 0) + ')';
+      var tombol = isi.querySelector('.tombol-daftar'); if (tombol) tombol.hidden = scrollY < innerHeight / 2;
+    };
+    addEventListener('scroll', geser, { passive: true }); geser();
+    var besar = document.createElement('dialog'), gambar = document.createElement('img');
+    besar.className = 'lembar-gambar'; besar.appendChild(gambar); besar.onclick = function () { besar.close(); };
+    isi.appendChild(besar);
+    isi.querySelectorAll('figure img').forEach(function (img) {
+      img.tabIndex = 0; img.setAttribute('role', 'button'); img.title = 'Ketuk untuk memperbesar';
+      img.onclick = function () { gambar.src = img.src; gambar.alt = img.alt; besar.showModal(); };
+      img.onkeydown = function (e) { if (e.key === 'Enter') img.onclick(); };
+    });
+  }
   function pesan(teks, masuk) {
     var p = document.createElement('p');
     p.className = 'pesan'; p.textContent = teks + ' ';
@@ -94,7 +129,7 @@
       if (!r.data || !r.data.session) { pesan('Anda belum masuk.', true); return; }
       return sb.storage.from('modul').download(BERKAS).then(function (x) {
         if (x.error) { pesan('Modul tidak tersedia untuk akun ini.'); return; }
-        return x.data.text().then(function (html) { isi.innerHTML = html; kumpulkanRujukan(); pasangDaftarIsi(); tambahLanjut(); });
+        return x.data.text().then(function (html) { isi.innerHTML = html; kumpulkanRujukan(); pasangDaftarIsi(); tambahLanjut(); pasangAlatBaca(); });
       });
     }).catch(function () { pesan('Gagal memuat modul. Coba muat ulang halaman.'); });
   };
