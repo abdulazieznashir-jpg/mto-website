@@ -9356,7 +9356,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     var bonus = document.getElementById('dmBonus');
     if (bonus) {
       bonus.hidden = !d || !penuh || window.MTO_GAJI_TRIAL !== false; /* masa trial (atau belum diketahui): bonus tidak ditampilkan */
-      var bonusTarget = omset >= 17000000 ? 1500000 : 0, bonusPersen = Math.round((omset + ulang) * 0.01);
+      var bonusTarget = omset >= 25000000 ? 4000000 : omset >= 17000000 ? 1500000 : 0, bonusPersen = Math.round((omset + ulang) * 0.01);
       dmIsi('dmBonusTarget', bonusTarget ? dmRp(bonusTarget) : 'Belum tercapai');
       dmIsi('dmBonusPersen', dmRp(bonusPersen));
       dmIsi('dmBonusTotal', dmRp(bonusTarget + bonusPersen));
