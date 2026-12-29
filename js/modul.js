@@ -91,7 +91,8 @@
       var huruf = document.createElement('button'); huruf.type = 'button';
       var pakai = function () {
         if (!UKURAN[ke]) ke = 0;
-        isi.querySelectorAll('.kartu, details, figure, .lead, .draf').forEach(function (x) { x.style.zoom = UKURAN[ke]; });
+        var SASARAN = '.kartu, details, figure, .lead, .draf';
+        isi.querySelectorAll(SASARAN).forEach(function (x) { if (!x.parentElement.closest(SASARAN)) x.style.zoom = UKURAN[ke]; });
         huruf.textContent = 'Ukuran huruf: ' + ['biasa', 'besar', 'sangat besar'][ke];
       };
       huruf.onclick = function () { ke = (ke + 1) % UKURAN.length; try { localStorage.setItem('mto_modul_huruf', ke); } catch (e) { /* abaikan */ } pakai(); };
@@ -110,7 +111,7 @@
     isi.querySelectorAll('figure img').forEach(function (img) {
       img.tabIndex = 0; img.setAttribute('role', 'button'); img.title = 'Ketuk untuk memperbesar';
       img.onclick = function () { gambar.src = img.src; gambar.alt = img.alt; besar.showModal(); };
-      img.onkeydown = function (e) { if (e.key === 'Enter') img.onclick(); };
+      img.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); img.onclick(); } };
     });
   }
   function pesan(teks, masuk) {
