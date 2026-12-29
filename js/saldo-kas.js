@@ -1,0 +1,126 @@
+/* Beranda Owner: saldo kas per rekening, "Diambil Pembina", dan panduan fitur baru.
+ * Setiap fitur baru untuk Pembina wajib ditambahkan ke daftar BARU di bawah (lihat CLAUDE.md). */
+(function () {
+  'use strict';
+  /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
+  var BARU = [
+    { id: 'saldo-kas', tanggal: '29 Des 2026', judul: 'Saldo kas per rekening', letak: 'Beranda → kartu Kas', sasaran: '#obSaldo', langkah: [
+      'Buka aplikasi bank atau e-wallet, lihat saldonya.',
+      'Di kartu Kas, tekan "Isi saldo" pada rekening itu, ketik angkanya, lalu Simpan. Untuk mengubah, tekan "Ubah".',
+      'Rekening yang tidak dipakai: buka "Ubah" lalu "Sembunyikan". Rekening baru: "Tambah rekening".',
+      'Setelah semua saldo terisi, "Uang bebas" muncul otomatis.',
+      'Perbarui saldo setiap tanggal 10, sebelum dan sesudah gajian.'] },
+    { id: 'diambil-pembina', tanggal: '29 Des 2026', judul: 'Catat uang yang Bapak ambil', letak: 'Beranda → kartu Kas → Diambil Pembina', sasaran: '#obAmbil', langkah: [
+      'Setiap memakai uang Mahkota untuk keperluan pribadi, tekan "Catat ambilan".',
+      'Isi tanggal, jumlah, rekening, dan keperluan, lalu Simpan.',
+      'Salah isi: tekan "Hapus" pada baris itu, lalu catat ulang.'] },
+    { id: 'aturan-dm', tanggal: '29 Des 2026', judul: 'Ketentuan dan bonus Deal Maker', letak: 'Halaman Tim (HRD) → Surat Kesepakatan', halaman: 'hrd.html', langkah: [
+      'Buka halaman Tim, pilih orangnya, bagian Surat Kesepakatan.',
+      'Setelah orang itu tanda tangan, periksa lalu tekan setujui.',
+      'Mengubah isi: tawarkan dokumen baru dari templat "Ketentuan & bonus Deal Maker" (magang, trial, atau tetap). Versi lama tersimpan sebagai arsip.'] }
+  ];
+  var sb, D = null, buka = null, KUNCI = 'mto_baru_dilihat';
+  function el(t, k, x) { var e = document.createElement(t); if (k) e.className = k; if (x != null) e.textContent = x; return e; }
+  function rp(n) { return (n < 0 ? '−' : '') + 'Rp' + Math.abs(Number(n) || 0).toLocaleString('id-ID'); }
+  function tgl(s) { return new Date(s + 'T12:00:00+07:00').toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short' }); }
+  function angka(s) { var t = String(s).trim().replace(/[.,]\d{1,2}$/, '').replace(/[^0-9]/g, ''); /* sen dibuang */ return t ? Number(t) : null; }
+  function tombol(teks, fn, utama) { var b = el('button', utama ? 'ob-tombol' : 'sk-kecil', teks); b.type = 'button'; b.onclick = fn; return b; }
+  function baris(judul, ket, nilai, aksi) {
+    var d = el('div', 'sk-baris'), k = el('span', 'sk-k', judul); if (ket) k.appendChild(el('small', null, ket)); d.appendChild(k);
+    if (nilai != null) d.appendChild(el('b', null, nilai)); if (aksi) d.appendChild(aksi); return d;
+  }
+  function kirim(nama, arg, pesan) {
+    pesan.textContent = 'Menyimpan…';
+    sb.rpc(nama, arg).then(function (x) { if (x.error) { pesan.textContent = 'Belum tersimpan: ' + x.error.message; return; } buka = null; muat(); },
+      function () { pesan.textContent = 'Belum tersimpan. Periksa koneksi.'; });
+  }
+  function isian(label, tipe, nilai) {
+    var l = el('label', null, label), i = el(tipe === 'select' ? 'select' : 'input'); if (tipe !== 'select') { i.type = tipe === 'angka' ? 'text' : tipe; if (tipe === 'angka') i.inputMode = 'numeric'; if (nilai != null) i.value = nilai; }
+    l.appendChild(i); return { l: l, i: i };
+  }
+  function formulir(bidang, simpan, lain) {
+    var f = el('form', 'sk-form'), p = el('p', 'sk-pesan'); p.setAttribute('role', 'status'); bidang.forEach(function (b) { f.appendChild(b.l); });
+    var a = el('div', 'sk-aksi'), s = el('button', 'ob-tombol', 'Simpan'); s.type = 'submit'; a.appendChild(s); a.appendChild(tombol('Batal', function () { buka = null; gambar(); })); if (lain) a.appendChild(lain(p));
+    f.appendChild(a); f.appendChild(p); f.onsubmit = function (e) { e.preventDefault(); simpan(p); }; return f;
+  }
+  function gambar() {
+    var k = document.getElementById('obSaldo'); if (!k || !D) return; k.textContent = '';
+    var total = 0, kosong = 0, rek = D.rekening || [];
+    k.appendChild(el('h3', 'ob-sub', 'Saldo per rekening'));
+    rek.forEach(function (r) {
+      var ada = r.saldo != null; if (ada) total += Number(r.saldo); else kosong++;
+      var id = 'r' + r.id;
+      k.appendChild(baris(r.nama, ada ? 'per ' + tgl(r.tanggal) : 'belum diisi', ada ? rp(r.saldo) : '—', tombol(ada ? 'Ubah' : 'Isi saldo', function () { buka = id; gambar(); })));
+      if (buka === id) {
+        var n = isian('Saldo ' + r.nama + ' hari ini (Rp)', 'angka', ada ? r.saldo : null);
+        k.appendChild(formulir([n], function (p) { var v = angka(n.i.value); if (v == null) { p.textContent = 'Isi angkanya dulu.'; return; } kirim('kas_saldo_simpan', { p_rekening: r.id, p_saldo: v }, p); },
+          function (p) { return tombol('Sembunyikan rekening', function () { kirim('kas_rekening_atur', { p_nama: r.nama, p_aktif: false }, p); }); }));
+        n.i.focus();
+      }
+    });
+    k.appendChild(baris('Total saldo', kosong ? kosong + ' rekening belum diisi' : '', kosong === rek.length ? '—' : rp(total)));
+    if (buka === 'baru') {
+      var nm = isian('Nama rekening atau e-wallet', 'text');
+      k.appendChild(formulir([nm], function (p) { kirim('kas_rekening_atur', { p_nama: nm.i.value, p_aktif: true }, p); })); nm.i.focus();
+    } else k.appendChild(tombol('Tambah rekening', function () { buka = 'baru'; gambar(); }));
+
+    var w = D.kewajiban || {}, tahan = (+w.honor || 0) + (+w.tim || 0) + (+w.titipan || 0);
+    k.appendChild(el('h3', 'ob-sub', 'Uang bebas (perkiraan)'));
+    if (kosong || !rek.length) k.appendChild(el('p', 'sk-ket', 'Muncul setelah semua saldo terisi. Yang harus disisihkan saat ini: ' + rp(tahan) + '.'));
+    else {
+      k.appendChild(baris('Honor pengajar belum dibayar', '', rp(w.honor))); k.appendChild(baris('Gaji dan bonus tim siklus ini', '', rp(w.tim)));
+      k.appendChild(baris('Uang peserta untuk masa belajar yang belum berjalan', '', rp(w.titipan)));
+      var h = baris('Uang bebas', 'Total saldo dikurangi tiga pos di atas', rp(total - tahan)); h.classList.add('sk-hasil'); if (total < tahan) h.classList.add('sk-kurang'); k.appendChild(h);
+    }
+
+    var am = D.ambil || {}, a = el('div'); a.id = 'obAmbil'; k.appendChild(a);
+    a.appendChild(el('h3', 'ob-sub', 'Diambil Pembina'));
+    a.appendChild(baris('Siklus ini', tgl(D.mulai) + ' – ' + tgl(D.akhir), rp(am.siklus)));
+    a.appendChild(baris('Siklus sebelumnya', '', rp(am.lalu)));
+    if (buka === 'ambil') {
+      var t = isian('Tanggal', 'date', D.hari_ini), j = isian('Jumlah (Rp)', 'angka'), s = isian('Dari rekening', 'select'), c = isian('Untuk apa', 'text');
+      t.i.max = D.hari_ini; s.i.appendChild(new Option('Tidak disebutkan', '')); rek.forEach(function (r) { s.i.appendChild(new Option(r.nama, r.id)); });
+      a.appendChild(formulir([t, j, s, c], function (p) {
+        var v = angka(j.i.value); if (!v) { p.textContent = 'Isi jumlahnya dulu.'; return; }
+        kirim('kas_ambil_simpan', { p_tanggal: t.i.value, p_jumlah: v, p_rekening: s.i.value ? Number(s.i.value) : null, p_catatan: c.i.value }, p);
+      })); j.i.focus();
+    } else a.appendChild(tombol('Catat ambilan', function () { buka = 'ambil'; gambar(); }, true));
+    (am.rinci || []).slice(0, 20).forEach(function (x) {
+      var p = el('p', 'sk-pesan');
+      a.appendChild(baris(x.catatan || 'Tanpa keterangan', tgl(x.tanggal) + (x.rekening ? ' · ' + x.rekening : ''), rp(x.jumlah), tombol('Hapus', function () {
+        if (window.confirm('Hapus catatan ' + rp(x.jumlah) + ' tanggal ' + tgl(x.tanggal) + '?')) kirim('kas_ambil_hapus', { p_id: x.id }, p);
+      }))); a.appendChild(p);
+    });
+  }
+  function muat() {
+    var k = document.getElementById('obSaldo'); if (!k || !sb) return;
+    sb.rpc('kas_ringkas').then(function (x) {
+      if (x.error || !x.data || !x.data.rekening) { if (!D) k.textContent = 'Saldo kas belum dapat dimuat.'; return; }
+      D = x.data; if (!buka) gambar(); /* jangan hapus isian yang sedang diketik */
+    }, function () { if (!D) k.textContent = 'Saldo kas belum dapat dimuat.'; });
+  }
+
+  /* ---------- Panduan fitur baru ---------- */
+  function dilihat() { try { return JSON.parse(localStorage.getItem(KUNCI)) || []; } catch (e) { return []; } }
+  function tandai() { try { localStorage.setItem(KUNCI, JSON.stringify(BARU.map(function (x) { return x.id; }))); } catch (e) { /* abaikan */ } }
+  function panduan() {
+    var w = document.getElementById('obBaru'); if (!w || w.firstChild) return;
+    var lama = dilihat(), belum = BARU.filter(function (x) { return lama.indexOf(x.id) < 0; }).length;
+    w.textContent = '';
+    var d = el('details', 'sk-baru'), s = el('summary', null, belum ? 'Fitur baru (' + belum + '): lihat panduannya' : 'Panduan fitur baru'); d.appendChild(s);
+    if (belum) d.classList.add('sk-ada');
+    d.ontoggle = function () { if (d.open) tandai(); };
+    BARU.forEach(function (x) {
+      var i = el('div', 'sk-item'); i.appendChild(el('b', null, x.judul)); i.appendChild(el('small', null, x.tanggal + ' · Letak: ' + x.letak));
+      var o = el('ol'); x.langkah.forEach(function (l) { o.appendChild(el('li', null, l)); }); i.appendChild(o);
+      i.appendChild(tombol('Tunjukkan', function () {
+        if (x.halaman) { window.location.href = x.halaman; return; }
+        var t = document.querySelector(x.sasaran); if (!t) return;
+        d.open = false; t.scrollIntoView({ block: 'start', behavior: 'smooth' }); t.classList.add('sk-sorot'); setTimeout(function () { t.classList.remove('sk-sorot'); }, 3000);
+      }));
+      d.appendChild(i);
+    });
+    w.appendChild(d);
+  }
+  window.MTO_SALDO = function (klien) { sb = klien; panduan(); muat(); };
+})();

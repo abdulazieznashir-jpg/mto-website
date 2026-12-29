@@ -2224,9 +2224,11 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <link rel="stylesheet" href="css/kesepakatan.css?v=20261230a">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <link rel="stylesheet" href="css/tur.css?v=9">
-<script src="js/mode-trial.js?v=20261230a"></script>
+<script src="js/mode-trial.js?v=20261230b"></script>
 <script src="js/gaji-saya.js?v=3"></script>
 <script src="js/tur.js?v=11" defer></script>
+<link rel="stylesheet" href="css/saldo-kas.css?v=1">
+<script src="js/saldo-kas.js?v=1"></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
 <body>
@@ -2344,6 +2346,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
         </div>
         </div>
         <p class="ob-gagal" id="obGagal" hidden>Data belum dapat dimuat. Silakan muat ulang halaman.</p>
+        <div id="obBaru"></div>
         <div class="ob-papan" id="obPapan">
         <section class="ob-hero ob-k-omzet" aria-labelledby="obJudulHero">
           <div class="ob-puncak">
@@ -2418,6 +2421,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
         </section>
         <section class="bd-kartu ob-kartu ob-k-kas" aria-labelledby="obJudulKas">
           <h2 class="bd-judul" id="obJudulKas">Kas</h2>
+          <div id="obSaldo">Memuat saldo…</div>
           <div class="ob-rinci-kv" id="obKasDaftar"></div>
           <div class="ob-rinci-kv" id="obTitipDaftar"></div>
         </section>
@@ -7585,6 +7589,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     kp.appendChild(obKv('Cuti belajar', ps.jeda || 0));
     kp.appendChild(obKv('Berhenti pada siklus berjalan', ps.keluar_siklus || 0));
     muatTitip(sk);
+    if (window.MTO_SALDO) window.MTO_SALDO(sb);
 
     /* 5. Pengajar */
     var tim = document.getElementById('obTim'); tim.textContent = '';

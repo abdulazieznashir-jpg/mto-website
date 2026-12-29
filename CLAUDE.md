@@ -37,6 +37,9 @@ Pemilik proyek berbahasa Indonesia dan masih belajar memakai AI. Jawab dalam bah
 - Periksa sintaks JS dengan `node --check`.
 - Beberapa tampilan belum pernah diuji di browser; sebut itu terus terang di laporan.
 
+## Fitur baru wajib punya panduan
+- Setiap fitur baru untuk Pembina: tambahkan satu entri di daftar `BARU` (`js/saldo-kas.js`) berisi judul, letak, dan langkah pakai serta cara mengubahnya. Untuk guru/admin: perbarui `js/tur.js`.
+
 ## Sebelum melapor selesai
 - Jalankan `/code-review` dan, untuk kode yang menyentuh data pendaftar atau pembayaran, `/security-review`.
 - Laporkan apa yang sudah diverifikasi dan apa yang belum.
