@@ -10,6 +10,7 @@
 (function () {
   'use strict';
   var JML_SOAL = 8;
+  var S = window.MTO_SEMANGAT;   /* js/bimbel100-motivasi.js, dimuat lebih dulu */
 
   function el(tag, kelas, teks) { var e = document.createElement(tag); if (kelas) e.className = kelas; if (teks != null) e.textContent = teks; return e; }
   function tombol(kelas, teks, aksi) { var b = el('button', kelas, teks); b.type = 'button'; if (aksi) b.addEventListener('click', aksi); return b; }
@@ -623,7 +624,7 @@
   };
 
   /* Kertas berpetak: titik [x, y] dalam satuan petak */
-  var PETAK_X = 7, PETAK_Y = 6;
+  var PETAK_X = 6, PETAK_Y = 5;
   function cekGambar(syarat, t) {
     if (t.length !== syarat.titik) return false;
     var xs = t.map(function (p) { return p[0]; }), ys = t.map(function (p) { return p[1]; });
@@ -648,7 +649,7 @@
       bentukG.setAttribute('points', t.length === n ? urut.map(function (p) { return (P + p[0] * S) + ',' + (P + p[1] * S); }).join(' ') : '');
     }
     for (i = 0; i <= PETAK_X; i++) for (j = 0; j <= PETAK_Y; j++) (function (x, y) {
-      var c = svgEl('circle', { cx: P + x * S, cy: P + y * S, r: 17, 'class': 'mtk-titikpetak', role: 'button', tabindex: 0, 'aria-label': 'Titik kolom ' + (x + 1) + ' baris ' + (y + 1), 'aria-pressed': 'false' });
+      var c = svgEl('circle', { cx: P + x * S, cy: P + y * S, r: 19, 'class': 'mtk-titikpetak', role: 'button', tabindex: 0, 'aria-label': 'Titik kolom ' + (x + 1) + ' baris ' + (y + 1), 'aria-pressed': 'false' });
       function pilih() {
         if (mati) return;
         var k = -1; t.forEach(function (p, idx) { if (p[0] === x && p[1] === y) k = idx; });
@@ -661,7 +662,7 @@
     return { el: w, titik: function () { return t; }, kunci: function () { mati = true; }, hapus: function () { t = []; titikG.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); }); gambar(); } };
   }
   function contohGambar(sy) {
-    var t = sy.jenis === 'segitiga' ? [[1, 1], [1, 4], [5, 4]] : sy.jenis === 'siku' ? [[1, 0], [1, sy.tegak], [1 + sy.datar, sy.tegak]] : [[1, 1], [1 + sy.datar, 1], [1 + sy.datar, 1 + sy.tegak], [1, 1 + sy.tegak]];
+    var t = sy.jenis === 'segitiga' ? [[1, 1], [1, 4], [5, 4]] : sy.jenis === 'siku' ? [[1, 0], [1, sy.tegak], [1 + sy.datar, sy.tegak]] : [[0, 0], [sy.datar, 0], [sy.datar, sy.tegak], [0, sy.tegak]];
     var w = svgEl('svg', { viewBox: '-1 -1 ' + (PETAK_X + 2) + ' ' + (PETAK_Y + 2), 'class': 'mtk-bentuk mtk-contoh', role: 'img', 'aria-label': 'Contoh jawaban' });
     w.appendChild(svgEl('polygon', { points: t.join(' ') }));
     return w;
@@ -707,52 +708,88 @@
     return daftar;
   }
 
+  /* Soal pengganti untuk putaran perbaikan: sejenis, tetapi isi atau jawabannya tidak sama dengan soal lama.
+   * Sebagian topik (bangun datar) hanya punya 8 variasi, jadi nomor lain dicoba kalau nomor yang sama menghasilkan soal yang sama. */
+  function cap(s) { return s.langkah.map(function (L) { return L.tanya + '|' + (Array.isArray(L.jawab) ? L.jawab.slice().sort().join() : L.jawab) + '|' + (L.petak ? JSON.stringify(L.petak) : ''); }).join(';'); }
+  function soalBaru(topik, lama) {
+    var nomor = [lama.no].concat(acak(ulang(JML_SOAL, 0).map(function (_, i) { return i; })));
+    var s;
+    for (var i = 0; i < nomor.length; i++) {
+      for (var k = 0; k < 6; k++) { s = TOPIK[topik].soal(nomor[i]); if (cap(s) !== cap(lama)) { s.no = lama.no; return s; } }
+    }
+    s.no = lama.no; return s;
+  }
+
   /* ---------- Layar ---------- */
-  var sesiKe = 0, ketikAktif = null;
+  function dua(induk) {
+    var w = induk.appendChild(el('div', 'mtk-dua'));
+    return { kiri: w.appendChild(el('div', 'mtk-kiri')), kanan: w.appendChild(el('div', 'mtk-kanan')) };
+  }
+  /* Saat latihan judul besar disembunyikan supaya soal dan tombol jawab muat di satu layar HP */
+  function mode(latihan) { var v = document.getElementById('vMtk'); if (v) v.classList.toggle('mtk-mode-latihan', latihan); }
+
+  var sesiKe = 0, ketikAktif = null, berjalan = false;   /* berjalan = ada putaran latihan yang belum selesai */
   function buka(topik, hook) {
     var T = TOPIK[topik], isi = document.getElementById('bbMtkIsi'), info = document.getElementById('bbMtkInfo');
-    var sesi = ++sesiKe; ketikAktif = null;
+    var sesi = ++sesiKe; ketikAktif = null; berjalan = false;
     function bintangUntuk(b, t) { var p = Math.round(b / t * 100); return p >= 90 ? 3 : p >= 60 ? 2 : 1; }   /* sama dengan server (bimbel_simpan) */
 
     function cobaDulu() {
       sesiKe === sesi && (ketikAktif = null);
       document.getElementById('bbMtkSimpan').hidden = true;
       kosongkan(isi); info.textContent = 'Langkah 1 · Coba dulu';
-      isi.appendChild(el('p', 'mtk-kenal', T.kenal));
-      var k = el('div', 'bb-kartu bb-pad mtk-lab'); T.coba(k); isi.appendChild(k);
-      isi.appendChild(tombol('bb-tombol', 'Aku siap latihan · ' + JML_SOAL + ' soal', latihan));
+      mode(false);
+      var d = dua(isi), lalu = hook.terbaik;   /* nilai terbaik sebelumnya, null = belum pernah */
+      if (lalu != null) d.kiri.appendChild(el('p', 'mtk-semangat', lalu >= 100 ? 'Nilaimu di sini sudah 100 ✓ Latihan lagi supaya makin lancar.' : 'Nilai terbaikmu ' + lalu + '. ' + S.pilih('kembali')));
+      d.kiri.appendChild(el('p', 'mtk-kenal', T.kenal));
+      var k = el('div', 'bb-kartu bb-pad mtk-lab'); T.coba(k); d.kanan.appendChild(k);
+      /* di HP tombol ini tampil di bawah alat coba (lihat urutan di CSS) */
+      d.kiri.appendChild(tombol('bb-tombol mtk-mulai', 'Aku siap latihan · ' + JML_SOAL + ' soal', function () { latihan(); }));
       window.scrollTo(0, 0);
     }
 
-    function latihan() {
-      var daftar = buatSoal(topik), no = 0, benar = 0, salah = [];
+    /* ulangi = soal-soal yang belum benar (putaran perbaikan). Nilai = soal yang sudah beres dari JML_SOAL. */
+    function latihan(ulangi) {
+      var daftar = buatSoal(topik), no = 0, benar = 0, salah = [], meleset = [], beruntun = 0;
+      var perbaikan = Array.isArray(ulangi);
+      if (perbaikan) daftar = ulangi.map(function (s) { return soalBaru(topik, s); }); else daftar.forEach(function (s, i) { s.no = i; });
+      berjalan = true;
       function soal() {
         var s = daftar[no], ke = 0, bersih = true;
+        var sapaan = perbaikan && no === 0 ? S.pilih('perbaikan') : S.diSoal(no, daftar.length);
         function langkah() {
           var L = s.langkah[ke], percobaan = 1, terkunci = false, ketik = '';
           kosongkan(isi); info.textContent = 'Langkah 2 · Soal ' + (no + 1) + ' dari ' + daftar.length;
           var bar = el('div', 'bb-bar'), i = el('i'); i.style.width = Math.round(no / daftar.length * 100) + '%'; bar.appendChild(i); isi.appendChild(bar);
-          var h = el('h2', 'bb-soal mtk-soal', L.tanya); h.tabIndex = -1; isi.appendChild(h);
-          if (L.gambar) isi.appendChild(L.gambar());
+          if (perbaikan) info.textContent = 'Perbaikan menuju 100 · Soal ' + (no + 1) + ' dari ' + daftar.length;
+          if (sapaan && ke === 0) isi.appendChild(el('p', 'mtk-semangat', sapaan));
+          mode(true);
+          var d = dua(isi), bagian = L.tanya.split('\n\n'), tanyaAkhir = bagian.pop();
+          bagian.forEach(function (t) { d.kiri.appendChild(el('p', t.length > 30 ? 'mtk-cerita' : 'mtk-ekspresi', t)); });
+          var h = el('h2', 'bb-soal mtk-soal', tanyaAkhir); h.tabIndex = -1; d.kiri.appendChild(h);
+          if (L.gambar) d.kiri.appendChild(L.gambar());
           var bantu = el('div', 'mtk-bantu'), umpan = el('p', 'bb-umpan'); umpan.setAttribute('role', 'status'); umpan.setAttribute('aria-live', 'polite');
           var area = el('div'), lanjut = el('div', 'mtk-lanjut');
 
           function nilai(cocok, tandai) {
             if (terkunci) return;
             if (cocok) {
-              terkunci = true; umpan.className = 'bb-umpan benar'; umpan.textContent = percobaan === 1 ? pilihSatu(['Benar! Hebat!', 'Pintar sekali!', 'Tepat sekali!']) : 'Betul! Sekarang sudah bisa.';
+              terkunci = true; umpan.className = 'bb-umpan benar'; beruntun = percobaan === 1 ? beruntun + 1 : 0;
+              umpan.textContent = S.pilih(percobaan === 2 ? 'bangkit' : beruntun >= 3 ? 'beruntun' : 'benar');
               tandai(true); tutup(); return;
             }
-            if (bersih) { bersih = false; salah.push({ s: L.tanya, pj: L.pj }); }
+            beruntun = 0;
+            if (bersih) { bersih = false; meleset.push(s.no); salah.push({ s: L.tanya, pj: L.pj }); }
             tandai(false); umpan.className = 'bb-umpan salah';
             if (percobaan === 1) {
-              percobaan = 2; umpan.textContent = L.bantu ? 'Belum tepat. Lihat bantuannya, lalu coba lagi.' : 'Belum tepat. Coba sekali lagi.';
+              percobaan = 2; umpan.textContent = S.pilih('salahPertama') + (L.bantu ? ' Lihat bantuannya.' : '');
               if (L.bantu) bantu.appendChild(L.bantu());
               return;
             }
-            terkunci = true; umpan.textContent = 'Belum tepat. ' + L.pj; tutup(true);
+            terkunci = true; umpan.textContent = S.pilih('salahKedua') + ' ' + L.pj; tutup(true);
           }
           function tutup(tunjuk) {
+            [].forEach.call(area.querySelectorAll('.mtk-pad, .mtk-papan, .mtk-aksi'), function (x) { x.hidden = true; });
             [].forEach.call(area.querySelectorAll('button'), function (b) {
               b.disabled = true;
               if (tunjuk && b.dataset.v !== undefined && [].concat(L.jawab).indexOf(b.dataset.v) >= 0) b.classList.add('benar');
@@ -760,7 +797,7 @@
             var terakhirLangkah = ke + 1 >= s.langkah.length, terakhir = terakhirLangkah && no + 1 >= daftar.length;
             if (terakhirLangkah && bersih) benar++;
             var nb = tombol('bb-tombol', terakhir ? 'Lihat hasil' : 'Lanjut', function () {
-              if (!terakhirLangkah) { ke++; langkah(); } else if (!terakhir) { no++; soal(); } else hasil(benar, daftar.length, salah);
+              if (!terakhirLangkah) { ke++; langkah(); } else if (!terakhir) { no++; soal(); } else hasil(meleset, salah, perbaikan, daftar);
             });
             lanjut.appendChild(nb); ketikAktif = null; nb.focus({ preventScroll: false });
           }
@@ -768,7 +805,7 @@
           if (L.petak) {
             var kr = kertas(L.petak.titik);
             area.appendChild(kr.el);
-            var baris = el('div', 'mtk-pilih mtk-pilih-2');
+            var baris = el('div', 'mtk-pilih mtk-pilih-2 mtk-aksi');
             baris.appendChild(tombol('', 'Hapus', function () { if (!terkunci) kr.hapus(); }));
             baris.appendChild(tombol('', 'Periksa', function () {
               if (kr.titik().length < L.petak.titik) { umpan.textContent = 'Ketuk ' + L.petak.titik + ' titik dulu.'; return; }
@@ -815,15 +852,16 @@
               layar.className = 'mtk-layar'; layar.textContent = ketik || '?';
             };
             ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'hapus', '0', 'ok'].forEach(function (t) {
-              var b = tombol(t === 'ok' ? 'mtk-ok' : '', t === 'hapus' ? '⌫' : t === 'ok' ? 'Periksa' : t, function () { tekan(t); });
+              var b = tombol(t === 'ok' ? 'mtk-ok' : '', t === 'hapus' ? '⌫' : t === 'ok' ? 'Periksa' : t, function (e) { tekan(t); if (e.detail > 0) b.blur(); });   /* klik mouse/sentuh: lepas fokus supaya Enter berarti Periksa */
               if (t === 'hapus') b.setAttribute('aria-label', 'Hapus');
               pad.appendChild(b);
             });
             area.appendChild(layar); area.appendChild(pad);
+            area.appendChild(el('p', 'mtk-papan', 'Bisa juga pakai keyboard: angka, lalu Enter.'));
             ketikAktif = tekan;
           }
           if (L.pilihan || L.petak) ketikAktif = null;
-          isi.appendChild(bantu); isi.appendChild(umpan); isi.appendChild(area); isi.appendChild(lanjut);
+          d.kiri.appendChild(bantu); d.kanan.appendChild(area); d.kanan.appendChild(umpan); d.kanan.appendChild(lanjut);
           window.scrollTo(0, 0); h.focus({ preventScroll: true });
         }
         langkah();
@@ -831,26 +869,31 @@
       soal();
     }
 
-    function hasil(benar, total, salah) {
-      var n = bintangUntuk(benar, total);
-      ketikAktif = null; kosongkan(isi); info.textContent = 'Hasil';
+    function hasil(meleset, salah, perbaikan, putaran) {
+      var total = JML_SOAL, benar = total - meleset.length, poin = S.nilai(benar, total), n = bintangUntuk(benar, total);
+      berjalan = false;
+      ketikAktif = null; kosongkan(isi); info.textContent = 'Hasil'; mode(true);
+      var d = salah.length ? dua(isi) : { kiri: isi };
+      var angkaBesar = el('p', 'bb-nilai' + (poin === 100 ? ' penuh' : '')); angkaBesar.appendChild(el('small', '', 'Nilaimu')); angkaBesar.appendChild(el('b', '', String(poin)));
+      d.kiri.appendChild(angkaBesar);
       var bs = el('div', 'bb-bintang'); bs.setAttribute('role', 'img'); bs.setAttribute('aria-label', n + ' dari 3 bintang');
       for (var i = 1; i <= 3; i++) bs.appendChild(el('span', i <= n ? 'on' : '', '★'));
-      isi.appendChild(bs);
-      isi.appendChild(el('h2', 'bb-judul bb-judul-s mtk-tengah', n === 3 ? 'Luar biasa!' : n === 2 ? 'Bagus sekali!' : 'Kamu sudah berusaha!'));
-      isi.appendChild(el('p', 'bb-sapa mtk-tengah', benar + ' dari ' + total + ' soal benar di percobaan pertama.'));
+      d.kiri.appendChild(bs);
+      d.kiri.appendChild(el('h2', 'bb-judul bb-judul-s mtk-tengah', (perbaikan && poin < 100 && meleset.length < putaran.length ? S.pilih('naik') : S.pilih(S.kelompokNilai(poin)))));
+      d.kiri.appendChild(el('p', 'bb-sapa mtk-tengah', poin === 100 ? benar + ' dari ' + total + ' soal beres.' : benar + ' dari ' + total + ' soal beres. Perbaiki ' + meleset.length + ' soal lagi untuk dapat 100.'));
       var aksi = el('div', 'bb-aksi');
-      if (hook.berikut) aksi.appendChild(tombol('bb-tombol', 'Bagian berikutnya', hook.berikut));
-      aksi.appendChild(tombol('bb-tombol bb-tombol-abu', 'Latihan lagi (soal baru)', latihan));
+      if (poin < 100) aksi.appendChild(tombol('bb-tombol', 'Perbaiki ' + meleset.length + ' soal · kejar 100', function () { latihan(putaran.filter(function (s) { return meleset.indexOf(s.no) >= 0; })); }));
+      else if (hook.berikut) aksi.appendChild(tombol('bb-tombol', 'Bagian berikutnya', hook.berikut));
+      aksi.appendChild(tombol('bb-tombol bb-tombol-abu', 'Latihan lagi (soal baru)', function () { latihan(); }));
       aksi.appendChild(tombol('bb-tombol bb-tombol-abu', 'Kembali ke daftar bagian', hook.kembali));
-      isi.appendChild(aksi);
+      d.kiri.appendChild(aksi);
       if (salah.length) {
         var box = el('article', 'bb-kartu bb-pad'); box.appendChild(el('h2', 'bb-h3', 'Yuk ulangi yang ini'));
         var ul = el('ul', 'bb-salah'); salah.forEach(function (x) { var li = el('li'); li.appendChild(el('b', 'mtk-baris-baru', x.s)); li.appendChild(el('div', 'v', x.pj)); ul.appendChild(li); });
-        box.appendChild(ul); isi.appendChild(box);
+        box.appendChild(ul); d.kanan.appendChild(box);
       }
       window.scrollTo(0, 0);
-      hook.selesai(benar, total, n);
+      hook.selesai(benar, total, n, perbaikan);
     }
 
     cobaDulu();
@@ -869,5 +912,5 @@
     });
   }
 
-  window.MTO_MTK = { buka: buka, _uji: { TOPIK: TOPIK, buatSoal: buatSoal, pasanganFaktor: pasanganFaktor, cekGambar: cekGambar, BENTUK: BENTUK } };
+  window.MTO_MTK = { buka: buka, sedangLatihan: function () { return berjalan; }, _uji: { soalBaru: soalBaru, TOPIK: TOPIK, buatSoal: buatSoal, pasanganFaktor: pasanganFaktor, cekGambar: cekGambar, BENTUK: BENTUK } };
 })();
