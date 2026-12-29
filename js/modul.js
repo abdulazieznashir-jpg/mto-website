@@ -35,13 +35,14 @@
   /* Sumber per bab dipindah ke akhir, seperti catatan di buku */
   function kumpulkanRujukan() {
     var akhir = null;
-    isi.querySelectorAll('section').forEach(function (s) { if (s.querySelector('h2').textContent === 'Rujukan') akhir = s; });
+    isi.querySelectorAll('section').forEach(function (s) { var h = s.querySelector('h2'); if (h && h.textContent === 'Rujukan') akhir = s; });
     if (!akhir) return;
     var kotak = document.createElement('div'); kotak.className = 'kartu';
     isi.querySelectorAll('section p.kecil').forEach(function (p) {
       var teks = p.textContent.trim(); if (!/^\(?Rujukan:/.test(teks)) return;
       var label = p.closest('section').querySelector('h2').textContent.split('.')[0] + ': ';
-      var rujuk = teks.replace(/^\(?Rujukan:\s*/, '').replace(/\)$/, '');
+      var rujuk = teks.replace(/^\(?Rujukan:\s*/, '');
+      if (teks.charAt(0) === '(') rujuk = rujuk.replace(/\)$/, '');
       var lalu = kotak.lastElementChild;
       if (lalu && lalu.firstChild.textContent === label) lalu.appendChild(document.createTextNode(' ' + rujuk));
       else {
@@ -66,7 +67,10 @@
     });
     var tutup = document.createElement('button'); tutup.type = 'button'; tutup.className = 'tutup'; tutup.textContent = 'Tutup'; lembar.appendChild(tutup);
     tutup.onclick = function () { lembar.close(); };
-    lembar.onclick = function (e) { if (e.target === lembar) lembar.close(); };
+    lembar.onclick = function (e) {
+      var k = lembar.getBoundingClientRect();
+      if (e.target === lembar && (e.clientX < k.left || e.clientX > k.right || e.clientY < k.top || e.clientY > k.bottom)) lembar.close();
+    };
     tombol.onclick = function () {
       var kini = 0; judul.forEach(function (h, i) { if (h.getBoundingClientRect().top < 120) kini = i; });
       lembar.showModal();
