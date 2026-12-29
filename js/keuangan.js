@@ -498,7 +498,7 @@
     $('kgTimDaftar').innerHTML = orang.map(function (o) {
       var s = o.s, isi = '', lama = '', catatan = '', tg = o.ok && s.bayar.dibayar_tgl ? ' ' + tgl(s.bayar.dibayar_tgl) : '';
       var atur = OWNER ? ' <button type="button" class="kg-mini" data-gaji="' + esc(s.email) + '">' + (s.gaji == null ? 'Atur gaji' : 'Ubah gaji') + '</button>' : '';
-      if (s.gaji) isi += item('Gaji ' + namaBulan(BL), o.ok ? lencanaStat('lunas', 'Ditransfer' + esc(tg)) : '', o.ok && s.bayar.jumlah != null ? s.bayar.jumlah : s.gaji, tombolBayar('data-gj', s.email, o.ok) + atur);
+      if (s.gaji) isi += item('Gaji ' + namaBulan(BL), o.ok ? lencanaStat('lunas', 'Ditransfer' + esc(tg)) : (s.bayar && s.bayar.dibayar_tgl ? 'Jadwal transfer ' + esc(tgl(s.bayar.dibayar_tgl)) : ''), o.ok && s.bayar.jumlah != null ? s.bayar.jumlah : s.gaji, tombolBayar('data-gj', s.email, o.ok) + atur);
       else isi += item('Gaji belum diatur', '', null, atur);
       o.bonus.forEach(function (b) {
         var kunci = ' data-email="' + esc(s.email) + '" data-mulai="' + esc(b.mulai) + '"';

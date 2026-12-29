@@ -25,9 +25,8 @@
     var guru = man.guru != null ? Number(man.guru) : (Number(b.guru_sistem) || null);
     var tim = man.tim != null ? Number(man.tim) : (Number(b.tim_sistem) || null);
     var mkt = man.marketing != null ? Number(man.marketing) : null;
-    var timSebagian = man.tim == null && tim != null && Number(b.tim_gaji_n) < Number(b.tim_staf_n);
-    var guruSistem = man.guru == null && guru != null;
-    var laba = guru == null ? null : omset - guru - (tim || 0) - (mkt || 0);
+    var ops = b.rutin && b.rutin.total != null ? Number(b.rutin.total) : null;
+    var laba = guru == null ? null : omset - guru - (tim || 0) - (mkt || 0) - (ops || 0);
     var pct = function (x) { var r = bagi(x, omset); return r == null ? null : r * 100; };
     var konv = bagi(Number(u.closing_baru) || 0, lead);
     return {
@@ -36,8 +35,8 @@
       closing: Number(u.closing) || 0, closingBaru: Number(u.closing_baru) || 0,
       lead: lead > 0 ? lead : null, konv: konv == null ? null : konv * 100,
       aov: bagi(omset, Number(u.closing) || 0), mkt: mkt, perLead: bagi(mkt, lead), rasioMkt: mkt == null ? null : pct(mkt),
-      guru: guru, guruSistem: guruSistem, tim: tim, timSebagian: timSebagian, laba: laba,
-      labaSementara: laba != null && (tim == null || mkt == null || timSebagian || guruSistem || s.berjalan)
+      guru: guru, tim: tim, ops: ops, laba: laba,
+      labaKurang: laba != null && (tim == null || mkt == null || ops == null)
     };
   }
 
@@ -93,18 +92,18 @@
     [['Omzet', 'omset', rpS], ['Omzet peserta baru', 'baru', rpS], ['Omzet pendaftaran ulang', 'du', rpS], ['% pendaftaran ulang', 'pctDu', persen],
      ['Jumlah transaksi', 'closing', angka], ['Peserta baru', 'closingBaru', angka], ['Calon peserta', 'lead', angka], ['Konversi', 'konv', persen],
      ['Rata-rata per transaksi', 'aov', rpS], ['Biaya pemasaran', 'mkt', rpS], ['Biaya pemasaran per calon peserta', 'perLead', rpS], ['Rasio biaya pemasaran', 'rasioMkt', persen],
-     ['Honor pengajar', 'guru', rpS], ['Gaji tim', 'tim', rpS], ['Laba', 'laba', rpS]].forEach(function (r) {
+     ['Honor pengajar', 'guru', rpS], ['Gaji tim', 'tim', rpS], ['Operasional rutin', 'ops', rpS], ['Laba', 'laba', rpS]].forEach(function (r) {
       var tr = el('tr'); tr.appendChild(el('th', '', r[0]));
       data.forEach(function (d) {
         var v = d[r[1]], teks = r[2](v);
-        if (v != null && ((r[1] === 'laba' && d.labaSementara) || (r[1] === 'tim' && d.timSebagian) || (r[1] === 'guru' && d.guruSistem))) teks += ' †';
+        if (v != null && r[1] === 'laba' && d.labaKurang) teks += ' †';
         tr.appendChild(el('td', v == null ? 'ob-redup' : '', teks));
       });
       tb.appendChild(tr);
     });
     t.appendChild(tb); w.appendChild(t); kartu.appendChild(w);
-    kartu.appendChild(el('p', 'ob-catatan', '* Siklus masih berjalan. † Sementara: belum semua biaya tercatat. Laba = omzet dikurangi honor pengajar, gaji tim, dan biaya pemasaran. "—" berarti datanya belum ada.'));
-    kartu.appendChild(el('p', 'ob-catatan', 'Honor pengajar dihitung dari pembayaran lunas untuk periode yang dimulai pada siklus tersebut (mulai P77). Data sebelum 10 Oktober belum lengkap.'));
+    kartu.appendChild(el('p', 'ob-catatan', '* Siklus masih berjalan. Biayanya sudah penuh satu siklus, omzetnya sampai hari ini. † Belum semua biaya tercatat. Laba = omzet dikurangi honor pengajar, gaji tim, biaya pemasaran, dan operasional rutin. "—" berarti datanya belum ada.'));
+    kartu.appendChild(el('p', 'ob-catatan', 'Honor pengajar dihitung dari data peserta untuk periode yang dimulai pada siklus tersebut (mulai P77). Data sebelum 10 Oktober belum lengkap.'));
     return kartu;
   }
 

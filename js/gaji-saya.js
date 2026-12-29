@@ -14,7 +14,7 @@
     r.pokok = d.gaji != null ? d.gaji : (t ? t.gaji : null);
     r.ketPokok = r.pokok == null ? 'Belum diatur Pembina'
       : d.gaji == null ? (t.disahkan ? 'Masa trial, sesuai kesepakatan' : 'Masa trial, menunggu pengesahan Pembina')
-        : ini && ini.status === 'lunas' ? '✓ ' + BLN[kini.slice(5) - 1] + ' sudah ditransfer' : BLN[kini.slice(5) - 1] + ' belum ditransfer';
+        : ini && ini.status === 'lunas' ? '✓ ' + BLN[kini.slice(5) - 1] + ' sudah ditransfer' : ini && ini.dibayar_tgl ? BLN[kini.slice(5) - 1] + ', ditransfer ' + tgl(ini.dibayar_tgl) : BLN[kini.slice(5) - 1] + ' belum ditransfer';
     r.lunas = !!(ini && ini.status === 'lunas');
     var b = d.bonus_dm, jalan = (d.bonus || []).filter(function (x) { return x.berjalan; })[0];
     var tunda = (d.bonus || []).filter(function (x) { return !x.berjalan && !x.dibayar_tgl; }).reduce(function (a, x) { return a + x.jumlah; }, 0);

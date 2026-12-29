@@ -1253,8 +1253,6 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .ob-beranda .ob-sub { font-size: 14px; color: var(--ob-ink); margin: 22px 0 2px; }
   .ob-beranda .ob-tombol { background: var(--ob-accent); }
   .ob-kepala { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .ob-pil { font-size: 13px; font-weight: 600; color: #8A4B08; background: #FCF0DF; border-radius: 999px; padding: 3px 10px; }
-  .ob-pil[hidden] { display: none; }
   .ob-angka-besar { display: block; font-size: 34px; font-weight: 700; letter-spacing: -.025em; line-height: 1.1; margin: 10px 0 2px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .ob-angka-besar.ob-angka-teks { font-size: 20px; letter-spacing: -.01em; color: var(--ob-ink2); }
   .ob-beranda .ob-angka-ket { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ob-ink2); }
@@ -2227,7 +2225,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <link rel="stylesheet" href="css/tur.css?v=9">
 <script src="js/mode-trial.js?v=20261230a"></script>
-<script src="js/gaji-saya.js?v=1"></script>
+<script src="js/gaji-saya.js?v=2"></script>
 <script src="js/tur.js?v=11" defer></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
@@ -2404,7 +2402,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
           <details class="ob-ket"><summary>Keterangan</summary><p class="ob-catatan" id="obDmCatatan"></p><p class="ob-catatan" id="obIklanCatatan"></p></details>
         </section>
         <section class="bd-kartu ob-kartu ob-k-laba" id="obBiaya" aria-labelledby="obJudulBiaya">
-          <div class="ob-kepala"><h2 class="bd-judul" id="obJudulBiaya">Laba dan biaya</h2><span class="ob-pil" id="obLabaPil" hidden>Sementara</span></div>
+          <div class="ob-kepala"><h2 class="bd-judul" id="obJudulBiaya">Laba dan biaya</h2></div>
           <div id="obLabaUtama"><b class="ob-angka-besar" id="obLaba">—</b><p class="ob-angka-ket" id="obLabaKet"></p></div>
           <p class="ob-catatan" id="obBiayaCatatan" hidden></p>
           <div class="ob-tumpuk" id="obTumpuk" role="img" aria-label="Komposisi omzet"></div>
@@ -3157,7 +3155,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script src="js/tren-owner.js?v=20261229d"></script>
+<script src="js/tren-owner.js?v=20261230a"></script>
 <script>
 (function () {
   var SUPABASE_URL = 'https://bvltmjurkgnzmwtgdaic.supabase.co';
@@ -7463,15 +7461,18 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     setTimeout(function () { tulis(el, nilai); }, dur + 150);
   }
   /* ===== Margin, laba, arus kas, titik impas, dan biaya per peserta baru untuk siklus terpilih
-     (honor pengajar baru dibayar tanggal 10 sesudahnya). Yang datanya belum ada tidak ditebak. ===== */
+     (biaya dihitung sejak siklusnya mulai, walau baru ditransfer kemudian). Yang datanya belum ada tidak ditebak. ===== */
+  /* Biaya operasional rutin satu siklus; null bila belum ada satu pun nominal. */
+  function obRutin(by) { var t = (by.rutin || {}).total; return t == null ? null : Number(t); }
   function obHitungAngka(lalu, kini) {
     var by = lalu.biaya || {}, man = by.manual || {}, u = (lalu.uang || {}).ini || {};
     var omset = Number(u.omset) || 0, closing = Number(u.closing) || 0, baru = Number(u.closing_baru) || 0;
     var guru = man.guru != null ? Number(man.guru) : (Number(by.guru_sistem) || null);
     var tim = man.tim != null ? Number(man.tim) : (Number(by.tim_sistem) || null), mkt = man.marketing != null ? Number(man.marketing) : null;
+    var ops = obRutin(by);
     var k = kini.biaya || {}, km = k.manual || {}, masuk = Number(((kini.uang || {}).ini || {}).omset) || 0;
     var keluarGuru = Number(k.guru_kas) || 0, keluarTim = km.tim != null ? Number(km.tim) : (Number(k.tim_kas) || 0);
-    var keluar = keluarGuru + keluarTim + (Number(km.marketing) || 0);
+    var keluar = keluarGuru + keluarTim + (Number(km.marketing) || 0) + (obRutin(k) || 0);
     var kurangKas = [];
     if (!keluarGuru) kurangKas.push('honor pengajar');
     if (km.tim == null && !keluarTim) kurangKas.push('gaji tim');
@@ -7479,9 +7480,9 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     var margin = guru != null && omset > 0 ? (omset - guru) / omset : null;
     var kurang = [];
     if (tim == null) kurang.push('gaji tim');
-    else if (man.tim == null && Number(by.tim_gaji_n) < Number(by.tim_staf_n)) kurang.push('sebagian gaji tim');
     if (mkt == null) kurang.push('biaya pemasaran');
-    var tetap = (tim || 0) + (mkt || 0);
+    if (ops == null) kurang.push('operasional rutin');
+    var tetap = (tim || 0) + (mkt || 0) + (ops || 0);
     return {
       omset: omset, guru: guru, guruN: man.guru != null ? 0 : Number(by.guru_sistem_n) || 0, margin: margin, kurang: kurang,
       laba: guru == null ? null : omset - guru - tetap,
@@ -7510,7 +7511,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     var a = obHitungAngka(p, p);
     if (!a.keluar) { k.appendChild(obKv('Arus kas bersih', 'Belum ada', 'Belum ada pengeluaran tercatat pada siklus ini')); return; }
     k.appendChild(obKv('Arus kas bersih', obRpTanda(a.kas), a.kurangKas.length ? 'Belum tercatat: ' + a.kurangKas.join(', ') : 'Penerimaan dikurangi pengeluaran', a.kas < 0));
-    var iklanSaja = Number((((p.biaya || {}).manual) || {}).marketing) === a.keluar;
+    var iklanSaja = (Number((((p.biaya || {}).manual) || {}).marketing) || 0) + (obRutin(p.biaya || {}) || 0) === a.keluar;
     if (!iklanSaja) k.appendChild(obKv('Pengeluaran tercatat', obRpPenuh(a.keluar), ''));
   }
   function tampilTitip(d, sk) {
@@ -8040,11 +8041,12 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     });
     w.appendChild(obEl('p', 'ob-paket-judul', 'Paket peserta periode ' + k.periode)); w.appendChild(bar); w.appendChild(lg);
   }
-  /* ===== Biaya dan keuntungan: patokan gaji guru 20%, tim 20%, marketing 20%, keuntungan minimal 40% ===== */
+  /* ===== Biaya dan keuntungan: patokan gaji guru 20%, tim 20%, marketing 20%, keuntungan minimal 40%. Operasional rutin tanpa patokan. ===== */
   var OB_BIAYA = [
     { k: 'guru', nama: 'Honor pengajar', batas: .20, warna: '#2F78B7' },
     { k: 'tim', nama: 'Gaji tim', batas: .20, warna: '#D98A3D' },
-    { k: 'marketing', nama: 'Pemasaran dan iklan', batas: .20, warna: '#8B6BB5' }
+    { k: 'marketing', nama: 'Pemasaran dan iklan', batas: .20, warna: '#8B6BB5' },
+    { k: 'operasional', nama: 'Operasional rutin', warna: '#A8892B' }
   ];
   function obPersen(x, total) { return total > 0 ? (x / total * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%' : '—'; }
   /* ===== Budget iklan: 20% dari omset siklus lalu (fungsi owner_budget_iklan) ===== */
@@ -8106,7 +8108,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     var nota = document.getElementById('obBiayaNota'); nota.textContent = '';
     if (!r.siklus) {
       var cb = document.getElementById('obBiayaCatatan'); cb.hidden = false; cb.textContent = 'Biaya dicatat per siklus (tanggal 10 hingga 9). Pilih Siklus untuk melihat laba dan biaya.';
-      ['obLabaUtama', 'obRasio', 'obLabaPil'].forEach(function (id) { document.getElementById(id).hidden = true; });
+      ['obLabaUtama', 'obRasio'].forEach(function (id) { document.getElementById(id).hidden = true; });
       bar.hidden = true; return;
     }
     bar.hidden = false; document.getElementById('obBiayaCatatan').hidden = true;
@@ -8118,8 +8120,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       else if (b.k === 'guru' && Number(by.guru_sistem) > 0) { nilai[b.k] = Number(by.guru_sistem); sumber[b.k] = 'sistem'; }
       else if (b.k === 'tim' && Number(by.tim_sistem) > 0) {
         nilai[b.k] = Number(by.tim_sistem); sumber[b.k] = 'sistem';
-        if (Number(by.tim_gaji_n) < Number(by.tim_staf_n)) kurang.push('sebagian gaji tim');
       }
+      else if (b.k === 'operasional' && obRutin(by) != null) { nilai[b.k] = obRutin(by); sumber[b.k] = 'sistem'; }
       else { nilai[b.k] = null; kurang.push(b.nama.toLowerCase()); }
       if (nilai[b.k] != null) jumlahCatat += nilai[b.k];
     });
@@ -8133,40 +8135,70 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     bar.setAttribute('aria-label', 'Komposisi omzet: ' + seg.map(function (x) { return x.l + ' ' + obPersen(x.n, tot); }).join(', '));
     /* baris biaya */
     OB_BIAYA.forEach(function (b) {
-      var v = nilai[b.k], batasRp = Math.round(omset * b.batas), lewat = v != null && omset > 0 && v > batasRp;
+      var v = nilai[b.k], lewat = b.batas && v != null && omset > 0 && v > Math.round(omset * b.batas);
       var baris = obEl('button', 'ob-biaya-baris'); baris.type = 'button'; baris.setAttribute('aria-expanded', OB_BIAYA_BUKA === b.k ? 'true' : 'false');
       var titik = obEl('span', 'ob-b-titik'); titik.style.background = b.warna; titik.setAttribute('aria-hidden', 'true'); baris.appendChild(titik);
       var info = obEl('span', 'ob-b-info'); info.appendChild(obEl('b', '', b.nama));
       var ket;
-      if (v == null) ket = b.k === 'guru' && r.berjalan ? 'Dibayarkan tanggal 10 berikutnya' : 'Belum diinput';
-      else ket = obPersen(v, omset) + ' dari omzet' + (lewat ? ' · di atas acuan 20%' : '') + (b.k === 'tim' && sumber.tim === 'sistem' && Number(by.tim_gaji_n) < Number(by.tim_staf_n) ? ' · gaji ' + by.tim_gaji_n + ' dari ' + by.tim_staf_n + ' staf tercatat' : '');
+      if (v == null) ket = 'Belum diinput';
+      else ket = obPersen(v, omset) + ' dari omzet' + (lewat ? ' · di atas acuan 20%' : '');
+      if (b.k === 'operasional') { var kosong = obRutinKosong(by); if (kosong.length) ket += ' · nominal belum diisi: ' + kosong.join(', '); }
       info.appendChild(obEl('small', lewat ? 'ob-merah' : '', ket)); baris.appendChild(info);
       baris.appendChild(obEl('span', 'ob-b-nilai' + (v == null ? ' kosong' : ''), v == null ? 'Isi' : obRpPenuh(v)));
       baris.appendChild(obEl('span', 'ob-p-panah', '›')).setAttribute('aria-hidden', 'true');
       baris.addEventListener('click', function () { OB_BIAYA_BUKA = OB_BIAYA_BUKA === b.k ? '' : b.k; renderBiaya(p, r); });
       daftar.appendChild(baris);
-      if (OB_BIAYA_BUKA === b.k) daftar.appendChild(obFormBiaya(b, man[b.k], r, by));
+      if (OB_BIAYA_BUKA === b.k) daftar.appendChild(b.k === 'operasional' ? obFormRutin(r, by) : obFormBiaya(b, man[b.k], r, by));
     });
-    var a = obHitungAngka(p, p), rendah = omset > 0 && untung < omset * .4, sementara = kurang.length > 0 || r.berjalan;
+    var a = obHitungAngka(p, p), rendah = omset > 0 && untung < omset * .4;
     var ang = document.getElementById('obLaba'), kt = document.getElementById('obLabaKet');
     ang.classList.toggle('ob-angka-teks', a.laba == null);
     ang.textContent = a.laba == null ? 'Belum dapat dihitung' : obRpTanda(a.laba);
-    kt.textContent = a.laba == null ? 'Honor pengajar siklus ini belum tercatat.' : obPersen(a.laba, omset) + ' dari omzet · acuan minimum 40%' + (kurang.length ? ' · belum termasuk ' + kurang.join(', ') : '');
-    kt.classList.toggle('ob-merah', a.laba != null && rendah);
-    document.getElementById('obLabaPil').hidden = a.laba == null || !sementara;
+    kt.textContent = a.laba == null ? 'Honor pengajar siklus ini belum tercatat.' : obPersen(a.laba, omset) + ' dari omzet · acuan minimum 40%' + (kurang.length ? ' · belum termasuk ' + kurang.join(', ') : '') + (r.berjalan ? '. Biaya sudah penuh satu siklus, omzet dihitung sampai hari ini.' : '');
+    kt.classList.toggle('ob-merah', a.laba != null && rendah && !r.berjalan);
     var ras = document.getElementById('obRasio'); ras.textContent = '';
     var sdm = nilai.guru != null && nilai.tim != null ? nilai.guru + nilai.tim : null;
     if (sdm != null) ras.appendChild(obPetak('Total biaya SDM', obRpPenuh(sdm), obPersen(sdm, omset) + ' dari omzet'));
     if (a.margin != null) ras.appendChild(obPetak('Margin kotor', obPersen(a.margin, 1)));
-    if (a.impas != null) ras.appendChild(obPetak('Titik impas', obRpPenuh(a.impas), a.impas != null && kurang.length ? 'sementara' : ''));
-    nota.textContent = 'Honor pengajar dihitung dari pembayaran lunas untuk periode yang dimulai pada siklus ini. Gaji tim diambil dari catatan Keuangan. Biaya pemasaran diinput secara manual. Margin kotor = omzet dikurangi honor pengajar. Titik impas = omzet minimum agar tidak rugi.';
+    if (a.impas != null) ras.appendChild(obPetak('Titik impas', obRpPenuh(a.impas)));
+    nota.textContent = 'Honor pengajar dihitung dari data peserta setiap pengajar untuk periode yang dimulai pada siklus ini; yang sudah ditransfer memakai jumlah transfernya. Gaji tim = gaji pokok seluruh tim ditambah bonus. Operasional rutin = langganan bulanan. Biaya pemasaran diinput secara manual. Margin kotor = omzet dikurangi honor pengajar. Titik impas = omzet minimum agar tidak rugi.';
+  }
+  function obRutinKosong(by) { return ((by.rutin || {}).item || []).filter(function (x) { return x.jumlah == null; }).map(function (x) { return x.nama; }); }
+  function obKolomRp(label, nilai) {
+    var lab = obEl('label', '', label), inp = obEl('input'); inp.type = 'text'; inp.inputMode = 'numeric'; inp.autocomplete = 'off'; inp.placeholder = 'Belum diisi'; inp.value = nilai != null ? Number(nilai).toLocaleString('id-ID') : '';
+    inp.addEventListener('input', function () { var n = obAngka(inp.value); inp.value = n != null ? n.toLocaleString('id-ID') : ''; });
+    lab.appendChild(inp); return { label: lab, inp: inp };
+  }
+  /* Rincian langganan bulanan. Nominal baru berlaku mulai siklus yang dibuka; siklus sebelumnya tetap. */
+  function obFormRutin(r, by) {
+    var f = obEl('form', 'ob-biaya-form'), item = (by.rutin || {}).item || [];
+    var kolom = item.filter(function (x) { return x.jumlah !== 0; }).map(function (x) { var k = obKolomRp(x.nama + ' (Rp)', x.jumlah); f.appendChild(k.label); return { id: x.id, lama: x.jumlah, inp: k.inp }; });
+    var ln = obEl('label', '', 'Tambah biaya rutin lain'), nm = obEl('input'); nm.type = 'text'; nm.maxLength = 60; nm.autocomplete = 'off'; nm.placeholder = 'Nama biaya'; ln.appendChild(nm); f.appendChild(ln);
+    var bk = obKolomRp('Nominal per bulan (Rp)', null); f.appendChild(bk.label);
+    f.appendChild(obEl('p', 'ob-catatan', 'Berlaku mulai siklus ' + r.rentang + ' dan seterusnya. Isi 0 bila langganan dihentikan.'));
+    var ps = obEl('p', 'ob-target-pesan'); ps.setAttribute('role', 'status'); f.appendChild(ps);
+    var aksi = obEl('div', 'ob-target-aksi'), bt = obEl('button', 'ob-tombol-dua', 'Batal'), sm = obEl('button', 'ob-tombol', 'Simpan'); bt.type = 'button'; sm.type = 'submit'; aksi.appendChild(bt); aksi.appendChild(sm); f.appendChild(aksi);
+    bt.addEventListener('click', function () { OB_BIAYA_BUKA = ''; renderBiaya(OB_PDATA, r); });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var kirim = [], nama = nm.value.trim(), nb = obAngka(bk.inp.value), kosong = false;
+      kolom.forEach(function (x) { var n = obAngka(x.inp.value); if (n == null) { if (x.lama != null) kosong = true; } else if (x.lama == null || n !== Number(x.lama)) kirim.push({ p_id: x.id, p_mulai: r.mulai, p_jumlah: n }); });
+      if (kosong) { ps.textContent = 'Nominal tidak boleh dikosongkan. Isi 0 bila langganan dihentikan.'; return; }
+      if (nama || nb != null) { if (nama.length < 2 || nb == null) { ps.textContent = 'Isi nama dan nominal biaya baru.'; return; } kirim.push({ p_id: null, p_mulai: r.mulai, p_jumlah: nb, p_nama: nama }); }
+      if (!kirim.length) { OB_BIAYA_BUKA = ''; renderBiaya(OB_PDATA, r); return; }
+      sm.disabled = true; sm.textContent = 'Menyimpan…';
+      /* Satu per satu; bila satu gagal, data dimuat ulang supaya yang sudah tersimpan tidak terkirim dua kali. */
+      kirim.reduce(function (p, a) { return p.then(function () { return sb.rpc('owner_rutin_atur', a).then(function (x) { if (x.error) throw x.error; }); }); }, Promise.resolve())
+        .then(function () { OB_BIAYA_BUKA = ''; muatPeriode(); }, function (g) { window.alert('Sebagian biaya gagal disimpan: ' + (g && g.message || 'periksa koneksi') + '. Data dimuat ulang.'); muatPeriode(); });
+    });
+    return f;
   }
   function obFormBiaya(b, manual, r, by) {
     var f = obEl('form', 'ob-biaya-form'), lab = obEl('label', '', 'Jumlah ' + b.nama.toLowerCase() + ' siklus ' + r.rentang + ' (Rp)');
     var inp = obEl('input'); inp.type = 'text'; inp.inputMode = 'numeric'; inp.autocomplete = 'off'; inp.placeholder = 'Contoh: 7.500.000'; inp.value = manual != null ? Number(manual).toLocaleString('id-ID') : '';
     inp.addEventListener('input', function () { var n = obAngka(inp.value); inp.value = n != null ? n.toLocaleString('id-ID') : ''; });
     lab.appendChild(inp); f.appendChild(lab);
-    var tip = b.k === 'guru' ? (Number(by.guru_sistem) > 0 ? 'Angka sistem: ' + obRpPenuh(by.guru_sistem) + '. Kosongkan kolom ini lalu simpan untuk memakai angka sistem.' : 'Belum ada pembayaran honor tercatat untuk siklus ini.') : b.k === 'tim' && Number(by.tim_sistem) > 0 ? 'Angka dari Keuangan: ' + obRpPenuh(by.tim_sistem) + '. Kosongkan kolom ini lalu simpan untuk memakai angka itu.' : 'Kosongkan kolom lalu simpan untuk menghapus angka.';
+    var tip = b.k === 'guru' ? (Number(by.guru_sistem) > 0 ? 'Angka sistem: ' + obRpPenuh(by.guru_sistem) + (Number(by.guru_belum) > 0 ? ', termasuk ' + obRpPenuh(by.guru_belum) + ' yang belum ditransfer' : '') + '. Kosongkan kolom ini lalu simpan untuk memakai angka sistem.' : 'Belum ada data honor untuk siklus ini.') : b.k === 'tim' && Number(by.tim_sistem) > 0 ? 'Angka dari Keuangan: ' + obRpPenuh(by.tim_sistem) + '. Kosongkan kolom ini lalu simpan untuk memakai angka itu.' : 'Kosongkan kolom lalu simpan untuk menghapus angka.';
     f.appendChild(obEl('p', 'ob-catatan', tip));
     var ps = obEl('p', 'ob-target-pesan'); ps.setAttribute('role', 'status'); f.appendChild(ps);
     var aksi = obEl('div', 'ob-target-aksi'), bt = obEl('button', 'ob-tombol-dua', 'Batal'); bt.type = 'button';

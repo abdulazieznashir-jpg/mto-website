@@ -40,7 +40,7 @@
     }).join('');
     $('gjGajiDaftar').innerHTML = riwayat.map(function (g) {
       var ok = g.status === 'lunas';
-      return kartu(bulan(g.bulan), 'Gaji bulanan', rp(g.jumlah != null ? g.jumlah : d.gaji), ok ? lencana('lunas', '✓ Sudah ditransfer' + (g.dibayar_tgl ? ' ' + tgl(g.dibayar_tgl) : '')) : lencana('belum', 'Belum ditransfer'));
+      return kartu(bulan(g.bulan), 'Gaji bulanan', rp(g.jumlah != null ? g.jumlah : d.gaji), ok ? lencana('lunas', '✓ Sudah ditransfer' + (g.dibayar_tgl ? ' ' + tgl(g.dibayar_tgl) : '')) : g.dibayar_tgl ? lencana('nanti', 'Jadwal transfer ' + tgl(g.dibayar_tgl)) : lencana('belum', 'Belum ditransfer'));
     }).join('') || (tr ? kartu('Masa trial', tr.disahkan ? 'Sesuai kesepakatan' : 'Menunggu pengesahan Pembina', rp(tr.gaji), lencana('nanti', 'Per bulan')) : '<p class="gj-ket">Gaji bulanan belum diatur.</p>');
     pesan(''); $('gjIsi').hidden = false;
   }
