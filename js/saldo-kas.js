@@ -1,4 +1,4 @@
-/* Beranda Owner: saldo kas per rekening, "Diambil Pembina", dan panduan fitur baru.
+/* Beranda Owner: saldo kas per rekening, "Gaji Owner", dan panduan fitur baru.
  * Setiap fitur baru untuk Pembina wajib ditambahkan ke daftar BARU di bawah (lihat CLAUDE.md). */
 (function () {
   'use strict';
@@ -10,8 +10,8 @@
       'Rekening yang tidak dipakai: buka "Ubah" lalu "Sembunyikan". Rekening baru: "Tambah rekening".',
       'Setelah semua saldo terisi, "Uang bebas" muncul otomatis.',
       'Perbarui saldo setiap tanggal 10, sebelum dan sesudah gajian.'] },
-    { id: 'diambil-pembina', tanggal: '29 Des 2026', judul: 'Catat uang yang Bapak ambil', letak: 'Beranda → kartu Kas → Diambil Pembina', sasaran: '#obAmbil', langkah: [
-      'Setiap memakai uang Mahkota untuk keperluan pribadi, tekan "Catat ambilan".',
+    { id: 'diambil-pembina', tanggal: '29 Des 2026', judul: 'Catat gaji owner', letak: 'Beranda → kartu Kas → Gaji Owner', sasaran: '#obAmbil', langkah: [
+      'Setiap mengambil gaji atau memakai uang Mahkota untuk keperluan pribadi, tekan "Catat gaji owner".',
       'Isi tanggal, jumlah, rekening, dan keperluan, lalu Simpan.',
       'Salah isi: tekan "Hapus" pada baris itu, lalu catat ulang.'] },
     { id: 'aturan-dm', tanggal: '29 Des 2026', judul: 'Ketentuan dan bonus Deal Maker', letak: 'Halaman Tim (HRD) → Surat Kesepakatan', halaman: 'hrd.html', langkah: [
@@ -74,7 +74,7 @@
     }
 
     var am = D.ambil || {}, a = el('div'); a.id = 'obAmbil'; k.appendChild(a);
-    a.appendChild(el('h3', 'ob-sub', 'Diambil Pembina'));
+    a.appendChild(el('h3', 'ob-sub', 'Gaji Owner'));
     a.appendChild(baris('Siklus ini', tgl(D.mulai) + ' – ' + tgl(D.akhir), rp(am.siklus)));
     a.appendChild(baris('Siklus sebelumnya', '', rp(am.lalu)));
     if (buka === 'ambil') {
@@ -84,7 +84,7 @@
         var v = angka(j.i.value); if (!v) { p.textContent = 'Isi jumlahnya dulu.'; return; }
         kirim('kas_ambil_simpan', { p_tanggal: t.i.value, p_jumlah: v, p_rekening: s.i.value ? Number(s.i.value) : null, p_catatan: c.i.value }, p);
       })); j.i.focus();
-    } else a.appendChild(tombol('Catat ambilan', function () { buka = 'ambil'; gambar(); }, true));
+    } else a.appendChild(tombol('Catat gaji owner', function () { buka = 'ambil'; gambar(); }, true));
     (am.rinci || []).slice(0, 20).forEach(function (x) {
       var p = el('p', 'sk-pesan');
       a.appendChild(baris(x.catatan || 'Tanpa keterangan', tgl(x.tanggal) + (x.rekening ? ' · ' + x.rekening : ''), rp(x.jumlah), tombol('Hapus', function () {

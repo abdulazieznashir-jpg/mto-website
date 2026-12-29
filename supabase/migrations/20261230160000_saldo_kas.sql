@@ -1,4 +1,4 @@
--- Saldo kas per rekening dan catatan "Diambil Pembina". Hanya Pembina yang boleh membaca dan mengubah.
+-- Saldo kas per rekening dan catatan "Gaji Owner". Hanya owner yang boleh membaca dan mengubah.
 create table if not exists public.kas_rekening (
   id int generated always as identity primary key, nama text not null unique, urut int not null default 100, aktif boolean not null default true);
 create table if not exists public.kas_saldo (
@@ -16,7 +16,7 @@ insert into public.kas_rekening (nama, urut) values ('BSI', 1), ('Mandiri', 2), 
 create or replace function public._kas_pembina() returns void
 language plpgsql stable set search_path to 'public' as $$
 begin
-  if not public.staf_owner(auth.jwt() ->> 'email') then raise exception 'Hanya Pembina yang boleh membuka saldo kas'; end if;
+  if not public.staf_owner(auth.jwt() ->> 'email') then raise exception 'Hanya owner yang boleh membuka saldo kas'; end if;
 end $$;
 
 create or replace function public.kas_ringkas() returns json
