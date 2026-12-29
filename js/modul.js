@@ -4,6 +4,10 @@
   var SUPABASE_URL = 'https://bvltmjurkgnzmwtgdaic.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g';
   var isi = document.getElementById('isi');
+  /* modul.html?bab=2 membuka bab 2; nilai lain kembali ke bab 1 */
+  var BAB = /[?&]bab=2(&|$)/.test(location.search) ? '2' : '1';
+  var tautanBab = document.querySelector('[data-bab="' + BAB + '"]');
+  if (tautanBab) tautanBab.setAttribute('aria-current', 'page');
   if (/\/hrd(\.html)?($|\?)/.test(document.referrer)) document.getElementById('kembali').href = 'hrd.html';
   function pesan(teks, masuk) {
     var p = document.createElement('p');
@@ -18,7 +22,7 @@
     var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     sb.auth.getSession().then(function (r) {
       if (!r.data || !r.data.session) { pesan('Anda belum masuk.', true); return; }
-      return sb.storage.from('modul').download('bab1.html').then(function (x) {
+      return sb.storage.from('modul').download('bab' + BAB + '.html').then(function (x) {
         if (x.error) { pesan('Modul tidak tersedia untuk akun ini.'); return; }
         return x.data.text().then(function (html) { isi.innerHTML = html; });
       });
