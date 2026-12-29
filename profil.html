@@ -735,7 +735,7 @@
   /* Mode lihat: susunan sama dengan milik guru (Saya + Notifikasi). Pengaturan tidak ditampilkan karena berisi data dan sandi akun sendiri. */
   body.lihat-guru .pf-tab[data-tab="pengaturan"], body.lihat-guru [data-go="pengaturan"], body.lihat-guru #puProfil { display: none !important; }
   body.lihat-guru .pf-pane:not([data-pane="saya"]):not([data-pane="notifikasi"]) { display: none !important; }
-  body.lihat-guru .pf-pane[data-pane="saya"] > :not(.sy-hero):not(#permintaanBox):not(#pengajarBox):not(.lg-banner) { display: none !important; }
+  body.lihat-guru .pf-pane[data-pane="saya"] > :not(.sy-hero):not(#permintaanBox):not(#pengajarBox):not(#modulKartu):not(.lg-banner) { display: none !important; }
   /* Akun guru: kartu khusus murid disembunyikan */
   /* Guru tidak punya Pencapaian (itu milik murid): tab dan layarnya disembunyikan */
   body.mode-guru .pf-tab[data-tab="pencapaian"], body.mode-guru .pf-pane[data-pane="pencapaian"] { display: none !important; }
@@ -853,6 +853,11 @@
     <div class="mr-judul"><span class="mr-label">Permintaan murid</span><b>Diterima atau tidak?</b></div>
     <div id="permintaanList"></div>
   </section>
+
+  <a class="sy-card sy-baris" id="modulKartu" href="modul.html" hidden style="display:flex;margin-bottom:12px;padding:16px;text-decoration:none;color:#1D1D1F">
+    <span style="flex:1;min-width:0"><b style="display:block;font-size:16px">Modul Pengajar</b><small style="display:block;color:#6E6E73">Materi Tajwid · uji coba</small></span><span aria-hidden="true" style="color:#8E8E93;font-size:20px">›</span>
+  </a>
+  <style>#modulKartu[hidden]{display:none!important}</style>
 
   <section class="sy-card sy-pengajar" id="pengajarBox" hidden>
     <div class="mr-judul"><span class="mr-label">Pengajar</span><b id="pengajarNama"></b></div>
@@ -1355,12 +1360,13 @@
 <script src="js/afiliasi.js?v=9b8aff0"></script>
 <script src="js/push.js?v=20261228f"></script>
 <script src="js/notif-tutorial.js?v=1"></script>
-<script src="js/profil.js?v=20261215a"></script>
+<script src="js/profil.js?v=20261229a"></script>
 <script src="js/tanggal-lahir.js?v=9b8aff0"></script>
 <script src="js/notifikasi.js?v=20261227a"></script>
 <script src="js/verifikasi.js?v=9b8aff0"></script>
 <script src="js/profil-tabs.js?v=20261227a"></script>
 <script src="js/bantuan.js?v=9b8aff0"></script>
+<script src="js/modul-tautan.js?v=1"></script>
 <script src="js/segarkan.js?v=20261230a" defer></script>
 </body>
 </html>

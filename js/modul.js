@@ -4,6 +4,7 @@
   var SUPABASE_URL = 'https://bvltmjurkgnzmwtgdaic.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g';
   var isi = document.getElementById('isi');
+  if (/\/hrd(\.html)?($|\?)/.test(document.referrer)) document.getElementById('kembali').href = 'hrd.html';
   function pesan(teks, masuk) {
     var p = document.createElement('p');
     p.className = 'pesan'; p.textContent = teks + ' ';
