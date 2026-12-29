@@ -8280,6 +8280,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   }
   function bukaNotif(n) {
     var tujuan = tujuanNotif(n.jenis);
+    if (n.jenis === 'laporan_bug' && window.MTO_LAPOR) window.MTO_LAPOR.daftar();
     if (n.dibaca_at) { if (tujuan) location.hash = tujuan.replace('#', ''); return; }
     sb.rpc('admin_tandai_notifikasi_dibaca', { p_id: n.id }).then(function (r) {
       if (!r.error) n.dibaca_at = new Date().toISOString();

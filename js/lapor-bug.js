@@ -69,29 +69,33 @@
     });
   }
   function potret() {
-    return muatPustaka().then(function () {
+    var batas = new Promise(function (_, gagal) { setTimeout(function () { gagal(new Error('lama')); }, 12000); });
+    return Promise.race([batas, muatPustaka().then(function () {
       var lebar = window.innerWidth, tinggi = window.innerHeight;
       /* Pop-up (dialog modal) kehilangan posisinya di salinan yang dipotret: catat letak aslinya, lalu pasang lagi. */
       var popup = Array.prototype.filter.call(document.querySelectorAll('dialog[open]:not(.lb)'), function (d) { return d.matches(':modal'); });
       popup.forEach(function (d, i) { var r = d.getBoundingClientRect(); d.setAttribute('data-lb-kotak', [i, r.left, r.top, r.width, r.height].join(',')); });
       function bersih() { popup.forEach(function (d) { d.removeAttribute('data-lb-kotak'); }); }
-      return Promise.race([
-        window.html2canvas(document.body, {
+      return window.html2canvas(document.body, {
           x: window.scrollX, y: window.scrollY, width: lebar, height: tinggi, windowWidth: lebar, windowHeight: tinggi,
           scale: Math.min(window.devicePixelRatio || 1, 2, 1600 / lebar), useCORS: true, logging: false,
-          backgroundColor: getComputedStyle(document.body).backgroundColor === 'rgba(0, 0, 0, 0)' ? '#ffffff' : null,
+          backgroundColor: latar(), /* tidak boleh transparan: JPEG mengubahnya jadi hitam */
           ignoreElements: function (e) { return e.id === 'mtoLapor' || (e.classList && e.classList.contains('lb')); },
           onclone: function (d) {
-            d.querySelectorAll('input[type=password]').forEach(function (i) { i.value = ''; });
+            /* Termasuk sandi yang sedang "Tampilkan" (js/pw.js mengubah tipenya jadi text). */
+            d.querySelectorAll('input[type=password],.pw-wrap input,input[autocomplete*=password]').forEach(function (i) { i.value = ''; i.setAttribute('value', ''); });
             d.querySelectorAll('[data-lb-kotak]').forEach(function (x) {
               var k = x.getAttribute('data-lb-kotak').split(',').map(Number);
               x.style.cssText += ';position:fixed;margin:0;inset:auto;left:' + k[1] + 'px;top:' + k[2] + 'px;width:' + k[3] + 'px;height:' + k[4] + 'px;max-width:none;max-height:none;box-sizing:border-box;z-index:' + (2147480000 + k[0]) + ';box-shadow:0 0 0 2000px rgba(0,0,0,.4)';
             });
           }
-        }),
-        new Promise(function (_, gagal) { setTimeout(function () { gagal(new Error('lama')); }, 12000); })
-      ]).then(function (c) { bersih(); return c; }, function (e) { bersih(); throw e; });
-    });
+      }).then(function (c) { bersih(); return c; }, function (e) { bersih(); throw e; });
+    })]);
+  }
+  function latar() {
+    var w = [document.body, document.documentElement].map(function (e) { return getComputedStyle(e).backgroundColor; })
+      .filter(function (c) { return c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent'; });
+    return w[0] || '#ffffff';
   }
   function dariBerkas(berkas) {
     return new Promise(function (ok, gagal) {
@@ -108,14 +112,15 @@
   }
 
   /* ---------- Lembar (dialog) ---------- */
-  function tutup() { if (!dlg) return; var d = dlg; dlg = null; if (d.open) d.close(); d.remove(); }
+  function tutup() { if (!dlg || dlg.getAttribute('data-kirim')) return; var d = dlg; dlg = null; if (d.open) d.close(); d.remove(); }
   function buka(judul) {
     tutup();
     var d = el('dialog', 'lb'), atas = el('div', 'lb-atas'), isi = el('div');
     d.setAttribute('aria-label', judul);
     atas.append(el('h2', '', judul), btn('lb-b', 'Tutup', tutup));
     d.append(atas, isi);
-    d.addEventListener('close', function () { if (dlg === d) tutup(); });
+    d.addEventListener('close', function () { if (dlg !== d) return; if (d.getAttribute('data-kirim')) d.showModal(); else tutup(); });
+    d.addEventListener('cancel', function (e) { if (d.getAttribute('data-kirim')) e.preventDefault(); });
     /* Klik di dalam lembar tidak boleh dianggap "klik di luar" oleh menu halaman di belakangnya. */
     d.addEventListener('click', function (e) { e.stopPropagation(); });
     document.body.appendChild(d); d.showModal(); dlg = d;
@@ -135,7 +140,7 @@
   }
 
   function formulir(kanvas) {
-    var isi = buka('Laporkan bug'), asal = kanvas, goresan = [], alat = 'coret', dikirim = false, jalurGambar = null;
+    var isi = buka('Laporkan bug'), lembar = dlg, asal = kanvas, goresan = [], alat = 'coret', dikirim = false, jalurGambar = null;
     var tampil = el('canvas', 'lb-gbr'), bingkai = el('div'), alatBar = el('div', 'lb-alat'), berkas = el('input');
     var bCoret = btn('lb-b', '🖍 Lingkari', function () { pilih('coret'); }), bTutup = btn('lb-b', '⬛ Tutup data', function () { pilih('tutup'); });
     var bUrung = btn('lb-b', '↶ Urungkan', function () { goresan.pop(); jalurGambar = null; gambar(); });
@@ -149,6 +154,12 @@
       berkas.value = '';
     });
     function pilih(a) { alat = a; bCoret.setAttribute('aria-pressed', a === 'coret'); bTutup.setAttribute('aria-pressed', a === 'tutup'); }
+    /* Selagi mengirim: gambar dan tombol dikunci, supaya yang terunggah sama dengan yang terlihat. */
+    function kunci(ya) {
+      if (ya) lembar.setAttribute('data-kirim', '1'); else lembar.removeAttribute('data-kirim');
+      lembar.querySelectorAll('button,textarea').forEach(function (b) { b.disabled = ya; });
+      tampil.style.pointerEvents = ya ? 'none' : '';
+    }
     function gambar() {
       if (!asal) return;
       var g = tampil.getContext('2d'), tebal = Math.max(4, asal.width / 130);
@@ -185,7 +196,7 @@
       if (dikirim) return;
       var teks = catatan.value.trim();
       if (teks.length < 5) { salah.textContent = 'Tulis dulu apa yang terjadi.'; catatan.focus(); return; }
-      dikirim = true; bKirim.disabled = true; bKirim.textContent = 'Mengirim…'; salah.textContent = '';
+      dikirim = true; aktif = null; kunci(true); bKirim.textContent = 'Mengirim…'; salah.textContent = '';
       var s = sesi();
       var unggah = !asal ? Promise.resolve(null) : jalurGambar ? Promise.resolve(jalurGambar) : new Promise(function (ok, gagal) {
         tampil.toBlob(function (b) {
@@ -201,16 +212,17 @@
           p_info: { perangkat: navigator.userAgent, layar: window.innerWidth + 'x' + window.innerHeight, tampilan: document.body.getAttribute('data-tampilan') || '', latihan: !!(window.MTO_TRIAL && window.MTO_TRIAL.latihan()), galat: galat }
         });
       }).then(function (id) {
+        kunci(false);
         var i2 = buka('Terima kasih');
         i2.append(el('p', '', 'Laporan nomor ' + id + ' sudah terkirim. Balasan dan statusnya bisa dilihat di "Laporan saya".'), btn('lb-b lb-utama', 'Selesai', tutup));
-      }, function (e) { dikirim = false; bKirim.disabled = false; bKirim.textContent = 'Kirim laporan'; salah.textContent = e.message; });
+      }, function (e) { dikirim = false; kunci(false); bKirim.textContent = 'Kirim laporan'; salah.textContent = e.message; });
     });
 
+    var bDaftar = btn('lb-b', titik && !titik.hidden ? '🔴 Ada kabar baru · Laporan saya' : 'Laporan saya', daftar);
     alatBar.append(bCoret, bTutup, bUrung, bBuang, bGanti);
     bingkai.append(tampil);
-    isi.append(kosong, bingkai, alatBar, berkas, l1, catatan, l2, harapan, salah, bKirim,
-      el('p', 'lb-kecil', 'Yang ikut terkirim: akun Anda, nama halaman, jenis HP/browser, dan pesan kesalahan program.'),
-      btn('lb-b', 'Laporan saya', daftar));
+    isi.append(bDaftar, kosong, bingkai, alatBar, berkas, l1, catatan, l2, harapan, salah, bKirim,
+      el('p', 'lb-kecil', 'Yang ikut terkirim: akun Anda, nama halaman, jenis HP/browser, dan pesan kesalahan program.'));
     pilih('coret'); siapkan();
   }
 
@@ -280,14 +292,14 @@
     tombol.addEventListener('click', function (e) {
       e.stopPropagation();
       if (geser) { geser = false; return; }
-      if (titik.hidden) lapor(); else daftar();
+      lapor();
     });
     document.body.appendChild(tombol);
     letak(y || window.innerHeight * 0.62);
     window.addEventListener('resize', function () { letak(y || window.innerHeight * 0.62); });
   }
 
-  var sudahCek = false;
+  var sudahCek = false, cekLagi = 0;
   function periksa() {
     var s = sesi();
     if (!s) { if (tombol) tombol.hidden = true, tombol.style.display = 'none'; sudahCek = false; return; }
@@ -296,17 +308,23 @@
     /* Dialog halaman (form, panel) menutup semua di belakangnya: tombol ikut pindah ke dalamnya supaya bug di situ bisa dilaporkan. */
     var buka_ = Array.prototype.filter.call(document.querySelectorAll('dialog[open]'), function (d) { return !d.classList.contains('lb') && !d.classList.contains('tur') && d.matches(':modal'); });
     var rumah = buka_.length ? buka_[buka_.length - 1] : document.body;
+    if (buka_.length > 1) rumah = buka_.filter(function (d) { var r = d.getBoundingClientRect(); return d.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })[0] || rumah;
     if (tombol.parentNode !== rumah) rumah.appendChild(tombol);
-    if (!sudahCek) {
+    if (!sudahCek && Date.now() >= cekLagi) {
       sudahCek = true;
       rpc('lapor_bug_daftar').then(function (d) {
         var lihat = ''; try { lihat = localStorage.getItem(kunciLihat()) || ''; } catch (e) { /* abaikan */ }
         titik.hidden = !(terbaru(d) > lihat);
         /* Dibuka dari notifikasi Owner. */
-        if (/[?&]laporan=1/.test(location.search) && !dlg) daftar();
-      }, function () { /* fungsi belum ada atau sesi lama: tombol tetap bisa dipakai */ });
+        var q = new URLSearchParams(location.search);
+        if (q.get('laporan') !== '1' || dlg) return;
+        q.delete('laporan'); q = q.toString();
+        history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+        daftar();
+      }, function () { sudahCek = false; cekLagi = Date.now() + 15000; /* token lama atau internet putus: coba lagi */ });
     }
   }
+  window.MTO_LAPOR = { daftar: daftar };
   function mulai() { periksa(); setInterval(periksa, 800); }
   if (document.body) mulai(); else document.addEventListener('DOMContentLoaded', mulai);
 })();
