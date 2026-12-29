@@ -755,13 +755,16 @@
   /* Mode lihat: susunan sama dengan milik guru (Saya + Notifikasi). Pengaturan tidak ditampilkan karena berisi data dan sandi akun sendiri. */
   body.lihat-guru .pf-tab[data-tab="pengaturan"], body.lihat-guru [data-go="pengaturan"], body.lihat-guru #puProfil { display: none !important; }
   body.lihat-guru .pf-pane:not([data-pane="saya"]):not([data-pane="notifikasi"]) { display: none !important; }
-  body.lihat-guru .pf-pane[data-pane="saya"] > :not(.sy-hero):not(#permintaanBox):not(#pengajarBox):not(#modulKartu):not(.lg-banner) { display: none !important; }
+  body.lihat-guru .pf-pane[data-pane="saya"] > :not(.sy-hero):not(#permintaanBox):not(#pengajarBox):not(.lg-banner) { display: none !important; }
   /* Akun guru: kartu khusus murid disembunyikan */
   /* Guru tidak punya Pencapaian (itu milik murid): tab dan layarnya disembunyikan */
   body.mode-guru .pf-tab[data-tab="pencapaian"], body.mode-guru .pf-pane[data-pane="pencapaian"] { display: none !important; }
   body.mode-guru .pf-tabbar { grid-template-columns: repeat(3, 1fr); }
   body.lihat-guru .pf-tabbar { grid-template-columns: repeat(2, 1fr); }
   body.mode-guru #pbPaket { display: none !important; }
+  /* Menu Modul (hanya akun yang diizinkan database): kolom mengikuti jumlah tombol yang tampil */
+  #modulKartu[hidden] { display: none !important; }
+  body.ada-modul .pf-tabbar { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: 1fr; }
   body.mode-guru .sy-runtun, body.mode-guru .sy-grup, body.mode-guru .sy-jadwal#jadwalMurid, body.mode-guru .sy-tahap, body.mode-guru .sy-garansi, body.mode-guru #daftarSayaBox, body.mode-guru #notifJadwal { display: none !important; }
   .lg-banner { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; padding: 14px 16px; border: 1px solid #E6C9A0; border-radius: 14px; background: #FBF3E4; color: #5C4614; }
   .lg-banner b { font-size: 15px; }
@@ -873,11 +876,6 @@
     <div class="mr-judul"><span class="mr-label">Permintaan murid</span><b>Diterima atau tidak?</b></div>
     <div id="permintaanList"></div>
   </section>
-
-  <a class="sy-card sy-baris" id="modulKartu" href="modul.html" hidden style="display:flex;margin-bottom:12px;padding:16px;text-decoration:none;color:#1D1D1F">
-    <span style="flex:1;min-width:0"><b style="display:block;font-size:16px">Modul Pengajar</b><small style="display:block;color:#6E6E73">Materi Tajwid · uji coba</small></span><span aria-hidden="true" style="color:#8E8E93;font-size:20px">›</span>
-  </a>
-  <style>#modulKartu[hidden]{display:none!important}</style>
 
   <section class="sy-card sy-pengajar" id="pengajarBox" hidden>
     <div class="mr-judul"><span class="mr-label">Pengajar</span><b id="pengajarNama"></b></div>
@@ -1368,6 +1366,7 @@
 <nav class="pf-tabbar" aria-label="Menu akun">
   <button type="button" class="pf-tab" data-tab="pencapaian" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="12" width="3.5" height="8" rx="1"/><rect x="10.25" y="7" width="3.5" height="13" rx="1"/><rect x="16.5" y="3" width="3.5" height="17" rx="1"/></svg><span>Pencapaian</span></button>
   <button type="button" class="pf-tab" data-tab="notifikasi" aria-selected="false"><span class="pf-tab-ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span class="pf-tab-badge" id="tabNotifBadge" hidden></span></span><span>Notifikasi</span></button>
+  <a class="pf-tab" id="modulKartu" href="modul.html" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.5 5 8 4.5 3 4.5v13c5 0 7.5.5 9 2 1.5-1.5 4-2 9-2v-13c-5 0-7.5.5-9 2z"/><path d="M12 6.5v13"/></svg><span>Modul</span></a>
   <button type="button" class="pf-tab" data-tab="saya" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Saya</span></button>
   <button type="button" class="pf-tab" data-tab="pengaturan" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Pengaturan</span></button>
 </nav>
@@ -1386,7 +1385,7 @@
 <script src="js/verifikasi.js?v=9b8aff0"></script>
 <script src="js/profil-tabs.js?v=20261227a"></script>
 <script src="js/bantuan.js?v=9b8aff0"></script>
-<script src="js/modul-tautan.js?v=1"></script>
+<script src="js/modul-tautan.js?v=2"></script>
 <script src="js/segarkan.js?v=20261230a" defer></script>
 </body>
 </html>
