@@ -104,7 +104,7 @@
     });
     t.appendChild(tb); w.appendChild(t); kartu.appendChild(w);
     kartu.appendChild(el('p', 'ob-catatan', '* Siklus masih berjalan. † Sementara: belum semua biaya tercatat. Laba = omset dikurangi gaji guru, gaji tim, dan marketing. "—" berarti datanya belum ada.'));
-    kartu.appendChild(el('p', 'ob-catatan', 'Gaji guru diambil dari pembayaran tanggal 10 sampai 19 sesudah siklus; yang ditransfer lebih lambat belum ikut. Isi angka sebenarnya di Beranda bila perlu. Data siklus sebelum 10 Oktober belum lengkap.'));
+    kartu.appendChild(el('p', 'ob-catatan', 'Gaji guru diambil dari mukafaah lunas untuk periode yang mulai di siklus itu (mulai P77). Isi angka sebenarnya di Beranda bila perlu. Data siklus sebelum 10 Oktober belum lengkap.'));
     return kartu;
   }
 

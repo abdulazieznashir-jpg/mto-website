@@ -3067,7 +3067,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script src="js/tren-owner.js?v=20261229a"></script>
+<script src="js/tren-owner.js?v=20261229b"></script>
 <script>
 (function () {
   var SUPABASE_URL = 'https://bvltmjurkgnzmwtgdaic.supabase.co';
@@ -8046,7 +8046,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     var rendah = omset > 0 && untung < omset * .4;
     i2.appendChild(obEl('small', kurang.length || rendah ? (rendah && !kurang.length ? 'ob-merah' : '') : 'ob-hijau', obPersen(untung, omset) + ' dari omset · minimal 40% = ' + obRpPenuh(Math.round(omset * .4)) + (kurang.length ? ' · belum termasuk ' + kurang.join(', ') : '')));
     u.appendChild(i2); u.appendChild(obEl('span', 'ob-b-nilai', obRpPenuh(untung))); daftar.appendChild(u);
-    nota.textContent = 'Gaji guru diambil dari pembayaran mukafaah yang tercatat di sistem pada tanggal 10 sampai 19 setelah siklus berakhir; bila belum lengkap, ketuk barisnya dan isi angka sebenarnya. Biaya tim diambil dari gaji dan bonus yang dicatat Finance (bisa diganti manual); marketing diisi manual.';
+    nota.textContent = 'Gaji guru diambil dari mukafaah yang sudah lunas untuk periode yang mulai di siklus ini (gelombang 1 dan 2); bila belum lengkap, ketuk barisnya dan isi angka sebenarnya. Biaya tim diambil dari gaji dan bonus yang dicatat Finance (bisa diganti manual); marketing diisi manual.';
   }
   function obFormBiaya(b, manual, r, by) {
     var f = obEl('form', 'ob-biaya-form'), lab = obEl('label', '', 'Jumlah ' + b.nama.toLowerCase() + ' siklus ' + r.rentang + ' (Rp)');
