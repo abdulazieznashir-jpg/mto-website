@@ -63,7 +63,7 @@
   function isiDokumen(d, sesi) {
     var s = d.syarat || {}, i = d.isian || {};
     var nama = i.nama_ktp || s.nama_lengkap || '…';
-    var h = '<div class="ks-dok"><p class="ks-kop">MAHKOTA TAHFIZH ONLINE</p><h3 class="ks-judul-dok">' + esc(JENIS[d.jenis]) + '</h3>' +
+    var h = '<div class="ks-dok"><p class="ks-kop">MAHKOTA TAHFIZH ONLINE</p><h3 class="ks-judul-dok">' + esc(d.jenis === 'bonus' && baruDm(s) ? 'Ketentuan dan Bonus Deal Maker' : JENIS[d.jenis]) + '</h3>' +
       '<p>Pada tanggal ' + esc(tgl(d.dibuat_at)) + ', yang bertanda tangan di bawah ini:</p>' +
       '<ol class="ks-pihak"><li><b>Pihak Pertama</b>: ' + esc(PIHAK_PERTAMA) + '.</li>' +
       '<li><b>Pihak Kedua</b>: ' + esc(nama) + (i.nik ? ', NIK ' + esc(i.nik) : '') + ', sebagai ' + esc(s.posisi || 'Admin') + '.</li></ol>';
@@ -87,8 +87,8 @@
         h += pasal('Pasal 1 · Masa trial',
           '<p>Pihak Kedua menjalani masa trial paling lama <b>' + esc(s.trial_bulan || 3) + ' bulan</b>, terhitung ' + esc(tgl(s.mulai)) + ' sampai ' + esc(tgl(s.selesai)) + '.</p>');
         h += pasal('Pasal 2 · Mukafa\'ah selama trial',
-          '<p>Selama masa trial Pihak Kedua menerima mukafa\'ah tetap <b>' + esc(rupiah(s.gaji)) + ' per bulan</b> dan <b>tidak menerima bonus</b>.</p>');
-        h += pasal('Pasal 3 · Lulus trial',
+          '<p>Selama masa trial Pihak Kedua menerima mukafa\'ah tetap <b>' + esc(rupiah(s.gaji)) + ' per bulan</b>' + (baruDm(s) ? ' ditambah <b>fee per closing</b> sesuai Ketentuan dan Bonus Deal Maker' : ' dan <b>tidak menerima bonus</b>') + '.</p>');
+        h += pasal('Pasal 3 · Lulus trial', baruDm(s) ? '<p>Pihak Kedua lulus trial bila penilaian pada Ketentuan dan Bonus Deal Maker terpenuhi, lalu menandatangani perjanjian Deal Maker Tetap. Sejak itu mukafa\'ah pokok menjadi <b>' + esc(rupiah(s.gaji_setelah)) + ' per bulan</b> ditambah bonus.</p>' :
           '<p>Pihak Kedua dinyatakan lulus trial bila omzet closing yang ditanganinya mencapai <b>' + esc(rupiah(s.target_omzet)) + '</b> dalam satu bulan. Sejak lulus, mukafa\'ah pokok menjadi <b>' + esc(rupiah(s.gaji_setelah)) + ' per bulan</b> dan berlaku Kesepakatan Bonus.</p>' +
           '<p>Bila sampai akhir masa trial target belum tercapai, Pihak Pertama dapat mengakhiri atau meninjau ulang kerja sama.</p>');
       } else {
@@ -97,6 +97,8 @@
       }
       h += pasal('Pasal ' + (s.status === 'trial' ? 4 : 3) + ' · Pembayaran',
         '<p>Mukafa\'ah dibayarkan setiap bulan' + (s.tanggal_bayar ? ' pada tanggal <b>' + esc(s.tanggal_bayar) + '</b>' : '') + ' ke rekening Pihak Kedua. Kerja tambahan di luar jam paten tidak dihitung lembur.</p>');
+    } else if (d.jenis === 'bonus' && baruDm(s)) {
+      h += teksDealMaker(s);
     } else if (d.jenis === 'bonus') {
       h += pasal('Pasal 1 · Syarat bonus',
         (s.trial ? '<p>Selama masa trial Pihak Kedua <b>tidak menerima bonus</b>. Bonus mulai berlaku setelah Pihak Kedua lulus trial.</p>' : '') +
@@ -114,7 +116,7 @@
         '<p>Para pihak sepakat bekerja sama selama <b>' + esc(s.lama_bulan || 12) + ' bulan</b>, terhitung ' + esc(tgl(s.mulai)) + ' sampai ' + esc(tgl(s.selesai)) + ', dan dapat diperpanjang atas kesepakatan bersama.</p>');
       h += pasal('Pasal 2 · Posisi dan tugas',
         '<p>Pihak Kedua bekerja sebagai <b>' + esc(s.posisi || 'Admin') + '</b> dengan tugas sesuai daftar tugas di dashboard admin dan arahan Pihak Pertama.</p>');
-      h += pasal('Pasal 3 · Mukafa\'ah', '<p>Mukafa\'ah diatur dalam Kesepakatan Mukafa\'ah tersendiri (' + esc(rupiah(s.gaji)) + ' per bulan, karyawan tetap).</p>');
+      h += pasal('Pasal 3 · Mukafa\'ah', '<p>Mukafa\'ah diatur dalam Kesepakatan Mukafa\'ah tersendiri (' + esc(rupiah(s.gaji)) + ' per bulan, karyawan tetap).' + (baruDm(s) ? ' Bonus dibayar di luar gaji pokok dan diatur dalam <b>Ketentuan dan Bonus Deal Maker</b>, yang menjadi bagian dari perjanjian ini.' : '') + '</p>');
       h += pasal('Pasal 4 · Jam kerja', '<p>Jam kerja mengikuti jam paten pada Surat Kesepakatan Kerja.</p>');
       h += pasal('Pasal 5 · Berakhirnya kerja sama',
         '<p>Kerja sama berakhir pada akhir masa kerja sama, atau lebih awal atas kesepakatan para pihak dengan pemberitahuan paling lambat 14 hari sebelumnya, atau bila Pihak Kedua melanggar kesepakatan ini.</p>');
@@ -123,6 +125,39 @@
     h += '<div class="ks-ttd"><div><span>Pihak Pertama</span>' + (d.owner_setuju_at ? '<b class="ks-ttd-ok">Disetujui ' + esc(tgl(d.owner_setuju_at)) + '</b>' : '<i>Belum disetujui</i>') + '<b>Abdul Aziez</b></div>' +
       '<div><span>Pihak Kedua</span><span class="ks-ttd-img" data-ks-ttd="' + esc(d.ttd_path || '') + '"></span>' + (d.staf_setuju_at ? '<small>Disetujui ' + esc(tgl(d.staf_setuju_at)) + '</small>' : '') + '<b>' + esc(nama) + '</b></div></div></div>';
     return h;
+  }
+  /* Ketentuan Deal Maker versi 2 (30 Des 2026). Dokumen lama tanpa "versi" tetap memakai teks saat ditandatangani. */
+  function baruDm(s) { return Number(s.versi) >= 2; }
+  function ul(a) { return '<ul class="ks-ul">' + a.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
+  function tabel(kepala, baris) {
+    return '<table class="ks-tabel"><thead><tr>' + kepala.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      baris.map(function (b) { return '<tr>' + b.map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+  }
+  var TAHAP = { magang: 'Magang', trial: 'Trial', tetap: 'Deal Maker Tetap' };
+  function teksDealMaker(s) {
+    return '<p>Pihak Kedua berada pada tahap <b>' + esc(TAHAP[s.tahap] || TAHAP.tetap) + '</b>. Ketentuan ini berlaku mulai ' + esc(tgl(s.mulai)) + '.</p>' +
+      pasal('Pasal 1 · Jenjang', '<ol class="ks-ul"><li>Magang: maksimal 1 bulan.</li><li>Trial: maksimal 3 bulan.</li><li>Deal Maker Tetap: kontrak 1 tahun, dievaluasi berkala. Perpanjangan atas kesepakatan bersama.</li></ol>' +
+        '<p>Setiap tahap wajib memiliki perjanjian tertulis yang disetujui sebelum tahap dimulai.</p>') +
+      pasal('Pasal 2 · Target', ul(['Target minimum bulanan: omzet peserta baru <b>Rp17.000.000</b>.', 'Target individu (bonus maksimal tangga): <b>Rp25.000.000</b>.',
+        'Target dihitung per individu, bukan target tim, dan direset setiap bulan. Satu bulan mengikuti periode gaji: tanggal 10 sampai tanggal 9 bulan berikutnya.'])) +
+      pasal('Pasal 3 · Syarat naik tahap', ul(['Magang selesai bila omzet peserta baru mencapai Rp8.500.000, lalu wawancara dengan HRD dan founder. Setelah itu masuk Trial.',
+        'Bila omzet mencapai Rp17.000.000 saat masih magang, langsung menjadi Deal Maker Tetap tanpa Trial.',
+        'Trial lolos bila penilaian terpenuhi, lalu menandatangani Perjanjian Kerja Deal Maker Tetap.',
+        'Penilaian: omzet peserta baru, konversi, kecepatan balasan, kepatuhan follow-up, dan skor kualitas chat.'])) +
+      pasal('Pasal 4 · Kompensasi Magang dan Trial', tabel(['', 'Magang', 'Trial'], [['Gaji per bulan', 'Tidak ada', 'Rp1.000.000'], ['Fee closing Silver', 'Rp15.000', 'Rp15.000'], ['Fee closing Gold', 'Rp25.000', 'Rp20.000'], ['Fee closing Platinum', 'Rp35.000', 'Rp35.000']]) +
+        '<p>Fee dihitung per closing peserta baru dan dibayar tanggal 10 bulan berikutnya.</p>') +
+      pasal('Pasal 5 · Kompensasi Deal Maker Tetap', '<p>Gaji pokok <b>Rp2.000.000 per bulan</b>, diterima tetap. Bonus adalah komponen terpisah, dibayar di luar gaji pokok, dan dihitung dari omzet peserta baru yang di-closing secara individu dalam sebulan.</p>' +
+        tabel(['Omzet peserta baru', 'Bonus'], [['Di bawah Rp17.000.000', 'Rp0'], ['Rp17.000.000 sampai di bawah Rp20.000.000', 'Rp1.500.000 + 15% dari kelebihan di atas Rp17.000.000'],
+          ['Rp20.000.000 sampai di bawah Rp25.000.000', 'Rp2.500.000 + 15% dari kelebihan di atas Rp20.000.000'], ['Rp25.000.000 ke atas', 'Rp4.000.000 + 15% dari kelebihan di atas Rp25.000.000']]) +
+        '<p>Contoh gaji pokok + bonus omzet peserta baru:</p>' +
+        tabel(['Omzet', 'Total', 'Omzet', 'Total'], [['Rp10 juta', 'Rp2.000.000', 'Rp25 juta', 'Rp6.000.000'], ['Rp17 juta', 'Rp3.500.000', 'Rp30 juta', 'Rp6.750.000'], ['Rp19 juta', 'Rp3.800.000', 'Rp35 juta', 'Rp7.500.000'], ['Rp20 juta', 'Rp4.500.000', 'Rp40 juta', 'Rp8.250.000'], ['Rp23 juta', 'Rp4.950.000', '', '']])) +
+      pasal('Pasal 6 · Bonus daftar ulang 1%', '<p>Selain bonus di Pasal 5, Deal Maker Tetap menerima <b>1% dari omzet daftar ulang</b> peserta yang pertama kali di-closing olehnya, setiap kali peserta itu membayar daftar ulang pada bulan berikutnya. Omzet daftar ulang tidak dihitung untuk mengejar target.</p>') +
+      pasal('Pasal 7 · Aturan perhitungan', '<ol class="ks-ul">' + ['Peserta baru adalah peserta yang belum pernah terdaftar di MTO dalam 6 bulan terakhir.', 'Pendaftar ulang dan peserta aktif tidak dihitung sebagai omzet peserta baru.', 'Omzet dihitung dari pembayaran yang sudah masuk.',
+        'Bonus dan komisi batal bila peserta refund atau berhenti dalam 30 hari. Garansi 7 hari tidak dihitung sebagai closing.', 'Closing dihitung dari data Leads MTO.', 'Gaji dan bonus dibayar setiap tanggal 10.', 'Rasio biaya SDM dijaga maksimal 20% dari total omzet MTO.'].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>') +
+      pasal('Pasal 8 · Tugas dan kewajiban', ul(['Memantau WhatsApp pagi, siang, sore, dan malam.', 'Membalas lead baru maksimal 5 menit.', 'Menjalankan tangga follow-up H+0, H+1, H+3, H+7, H+14.', 'Closing sesuai SOP Sales dan Closing (transfer dahulu, baru isi formulir).',
+        'Mencatat leads dan closing di Leads MTO.', 'Mengunggah transkrip chat setiap shift dan mengisi logbook transkrip.', 'Latihan kuis simulasi dan mencatat nilainya.', 'Membaca SOP dan KPI setiap hari.', 'Menyediakan minimal 1 jam per hari untuk inovasi yang didelegasikan.',
+        'Batas kerja harian pukul 21.00 sampai 21.30. Lembur dihitung hanya bila diminta manajemen.', 'Izin wajib menyebut tanggal dan jam mulai serta selesai.', 'Dilarang bertransaksi keuangan langsung dengan peserta. Semua melalui admin.', 'Menjaga kerahasiaan data peserta, nomor WhatsApp bisnis, dan informasi bisnis.'])) +
+      pasal('Pasal 9 · Penutup', '<p>Ketentuan ini menggantikan Kesepakatan Bonus sebelumnya. Bila berbeda dengan Kesepakatan Mukafa\'ah yang sudah ditandatangani, ketentuan ini yang berlaku.</p>' + (s.catatan ? '<p>' + esc(s.catatan) + '</p>' : ''));
   }
   /* Pembaruan akad: beberapa opsi, staf memilih satu. */
   function teksPilihan(s, i) {
@@ -409,10 +444,10 @@
   function templat(jenis, s, varian) {
     var nama = NAMA_LENGKAP[s.email] || s.nama, posisi = POSISI[s.peran] || 'Admin';
     if (jenis === 'kerja') return { nama_lengkap: nama, posisi: posisi, mulai: varian === 'trial' ? '2026-12-10' : hariIni() };
-    if (jenis === 'mukafaah' && varian === 'trial') return { nama_lengkap: nama, posisi: posisi, status: 'trial', gaji: 1000000, mulai: '2026-12-10', trial_bulan: 3, selesai: tambahBulan('2026-12-10', 3), target_omzet: 17000000, gaji_setelah: 2000000, tanggal_bayar: '' };
+    if (jenis === 'mukafaah' && varian === 'trial') return Object.assign({ nama_lengkap: nama, posisi: posisi, status: 'trial', gaji: 1000000, mulai: '2026-12-10', trial_bulan: 3, selesai: tambahBulan('2026-12-10', 3), gaji_setelah: 2000000, tanggal_bayar: '' }, s.peran === 'dealmaker' ? { tanggal_bayar: '10', versi: 2 } : { target_omzet: 17000000 });
     if (jenis === 'mukafaah') return { nama_lengkap: nama, posisi: posisi, status: 'tetap', gaji: 2000000, mulai: hariIni(), tanggal_bayar: '' };
-    if (jenis === 'bonus') return { nama_lengkap: nama, posisi: posisi, trial: varian === 'trial', target_omzet: 17000000, bonus: 1500000, bonus_persen: 1, catatan: '' };
-    if (jenis === 'kontrak') { var m = hariIni(); return { nama_lengkap: nama, posisi: posisi, mulai: m, lama_bulan: 12, selesai: tambahBulan(m, 12), gaji: 2000000 }; }
+    if (jenis === 'bonus') return { nama_lengkap: nama, posisi: posisi, mulai: hariIni(), catatan: '', tahap: varian, versi: 2 };
+    if (jenis === 'kontrak') { var m = hariIni(); return { nama_lengkap: nama, posisi: posisi, mulai: m, lama_bulan: 12, selesai: tambahBulan(m, 12), gaji: 2000000, versi: s.peran === 'dealmaker' ? 2 : 1 }; }
     return {};
   }
   var FIELD = {
@@ -447,7 +482,7 @@
       '<label class="ks-label">Jenis kesepakatan<select name="pilih">' +
       '<option value="kerja|">Surat Kesepakatan Kerja (jam paten, KTP, tanda tangan)</option>' +
       '<option value="mukafaah|trial">Mukafa\'ah · masa trial</option><option value="mukafaah|tetap">Mukafa\'ah · karyawan tetap</option>' +
-      '<option value="bonus|trial">Bonus · setelah lulus trial</option><option value="bonus|tetap">Bonus · karyawan tetap</option>' +
+      (s.peran === 'dealmaker' ? '<option value="bonus|magang">Ketentuan &amp; bonus Deal Maker · magang</option><option value="bonus|trial">Ketentuan &amp; bonus Deal Maker · trial</option><option value="bonus|tetap">Ketentuan &amp; bonus Deal Maker · tetap</option>' : '') +
       '<option value="kontrak|">Perjanjian Kerja Sama (kontrak)</option></select></label><div data-ks-field></div>' +
       '<p class="ks-pesan" role="status"></p><div class="ks-aksi"><button type="button" class="ts-tombol ts-tombol-kedua" data-ks-pratinjau>Pratinjau</button><button type="button" class="ts-tombol ts-tombol-utama ts-tombol-besar" data-ks-kirim-tawar>Tawarkan ke staf</button></div><div data-ks-pv></div></form>';
     var el = lembar('Tawarkan kesepakatan', h);
@@ -456,14 +491,14 @@
       var p = f.pilih.value.split('|'), t = templat(p[0], s, p[1]);
       f.querySelector('[data-ks-field]').innerHTML = Object.keys(t).filter(function (k) { return FIELD[k]; }).map(function (k) {
         return '<label class="ks-label">' + esc(FIELD[k][0]) + '<input type="' + FIELD[k][1] + '" name="f_' + k + '" value="' + esc(t[k]) + '"></label>';
-      }).join('') + (t.trial !== undefined ? '<input type="hidden" name="f_trial" value="' + (t.trial ? '1' : '') + '">' : '') + (t.status ? '<input type="hidden" name="f_status" value="' + esc(t.status) + '">' : '');
+      }).join('') + ['status', 'tahap', 'versi'].filter(function (k) { return t[k]; }).map(function (k) { return '<input type="hidden" name="f_' + k + '" value="' + esc(t[k]) + '">'; }).join('');
       f.querySelector('[data-ks-pv]').innerHTML = '';
     }
     function baca() {
       var p = f.pilih.value.split('|'), syarat = {};
       Array.prototype.forEach.call(f.querySelectorAll('[name^=f_]'), function (x) {
         var k = x.name.slice(2), v = x.value;
-        if (k === 'trial') v = !!v; else if (x.type === 'number') v = v === '' ? null : Number(v);
+        if (k === 'versi') v = Number(v); else if (x.type === 'number') v = v === '' ? null : Number(v);
         syarat[k] = v;
       });
       if (syarat.mulai && syarat.trial_bulan && p[0] === 'mukafaah') syarat.selesai = syarat.selesai || tambahBulan(syarat.mulai, syarat.trial_bulan);

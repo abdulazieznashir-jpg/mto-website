@@ -67,6 +67,9 @@ html.ks-terkunci { overflow: hidden; }
 .ks-judul-dok { text-align: center; font-size: 18px; margin: 0 0 14px; }
 .ks-dok h4 { font-size: 14px; margin: 14px 0 4px; }
 .ks-dok p { margin: 0 0 6px; }
+.ks-tabel { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ks-tabel th, .ks-tabel td { text-align: left; vertical-align: top; padding: 7px 8px; border: 1px solid #E5E5EA; }
+.ks-tabel th { background: #F7F7F9; font-weight: 600; }
 .ks-pihak, .ks-ul { margin: 4px 0 8px; padding-left: 20px; }
 .ks-data { color: #48484A; font-size: 13px; margin-top: 10px !important; }
 .ks-ttd { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; text-align: center; }

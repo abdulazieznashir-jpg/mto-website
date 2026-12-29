@@ -18,8 +18,11 @@
     r.lunas = !!(ini && ini.status === 'lunas');
     var b = d.bonus_dm, jalan = (d.bonus || []).filter(function (x) { return x.berjalan; })[0];
     var tunda = (d.bonus || []).filter(function (x) { return !x.berjalan && !x.dibayar_tgl; }).reduce(function (a, x) { return a + x.jumlah; }, 0);
-    if (t) { r.bonus = null; r.ketBonus = 'Belum berlaku selama masa trial' + (t.selesai ? ' (sampai ' + tgl(t.selesai) + ')' : ''); }
-    else if (b) { r.bonus = b.jumlah; r.ketBonus = tgl(b.mulai) + '–' + tgl(b.akhir) + (b.target ? ' · target tercapai' : ' · 1% omset; target kurang ' + rp(b.batas - b.baru)); }
+    if (b && b.tahap) {
+      r.bonus = b.jumlah;
+      r.ketBonus = tgl(b.mulai) + '–' + tgl(b.akhir) + (b.tahap !== 'tetap' ? ' · fee ' + (b.silver + b.gold + b.platinum) + ' closing' : (b.target ? ' · target tercapai' : ' · 1% daftar ulang') + (b.berikut ? '; kurang ' + rp(b.berikut - b.baru) + ' ke tingkat berikutnya' : ''));
+      if (b.tahap !== 'tetap') r.namaBonus = 'Fee closing';
+    }
     else if (jalan) {
       r.bonus = jalan.jumlah + tunda;
       r.ketBonus = tunda ? rp(tunda) + ' siklus lalu belum ditransfer' : tgl(jalan.mulai) + '–' + tgl(jalan.akhir) + (jalan.omset > jalan.batas ? ' · batas sudah lewat' : ' · kurang ' + rp(jalan.batas - jalan.omset) + ' agar cair');
@@ -41,7 +44,7 @@
       atas.appendChild(kiri); atas.appendChild(el('span', 'gs-buka', 'Rincian ›')); a.appendChild(atas);
       var bagi = el('span', 'gs-bagi');
       bagi.appendChild(kolom('Gaji pokok', r.pokok == null ? '—' : rp(r.pokok), r.ketPokok, r.lunas));
-      if (r.ketBonus) bagi.appendChild(kolom('Bonus', r.bonus == null ? '—' : rp(r.bonus), r.ketBonus));
+      if (r.ketBonus) bagi.appendChild(kolom(r.namaBonus || 'Bonus', r.bonus == null ? '—' : rp(r.bonus), r.ketBonus));
       a.appendChild(bagi); a.hidden = false;
     });
   }
@@ -57,15 +60,12 @@
     kunci = k; var saya = ++token;
     if (!sama) {
       document.querySelectorAll('[data-gaji-saya]').forEach(function (a) { a.hidden = true; });
-      window.MTO_GAJI_TRIAL = null; /* belum diketahui: kotak bonus di omset ditahan dulu */
     }
-    if (A.peran === 'owner' && !lihat) { window.MTO_GAJI_TRIAL = false; return; }
+    if (A.peran === 'owner' && !lihat) return;
     A.sb.rpc('staf_gaji_saya', { p_lihat: lihat || null }).then(function (r) {
       if (saya !== token) return;
       if (r.error || !r.data) { kunci = null; return; } /* kartu tidak tampil; dicoba lagi saat tampilan berganti */
-      window.MTO_GAJI_TRIAL = !!r.data.trial;
       gambar(r.data, lihat);
-      document.dispatchEvent(new CustomEvent('mto-gaji-siap'));
     }, function () { if (saya === token) kunci = null; });
   }
   document.addEventListener('mto-lihat-ganti', muat);

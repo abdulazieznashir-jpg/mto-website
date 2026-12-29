@@ -2221,11 +2221,11 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <link rel="apple-touch-icon" href="/img/ikon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/kesepakatan.css?v=20261229a">
+<link rel="stylesheet" href="css/kesepakatan.css?v=20261230a">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <link rel="stylesheet" href="css/tur.css?v=9">
 <script src="js/mode-trial.js?v=20261230a"></script>
-<script src="js/gaji-saya.js?v=2"></script>
+<script src="js/gaji-saya.js?v=3"></script>
 <script src="js/tur.js?v=11" defer></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
@@ -2557,9 +2557,6 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
             </div>
             <p class="dmv-catatan dmv-rinci-ket" id="dmTanpaAsal" hidden></p>
             <dl class="dmv-bonus" id="dmBonus" hidden>
-              <div><dt>Bonus target</dt><dd id="dmBonusTarget"></dd></div>
-              <div><dt>1% omset baru dan daftar ulang</dt><dd id="dmBonusPersen"></dd></div>
-              <div class="is-total"><dt>Perkiraan bonus</dt><dd id="dmBonusTotal"></dd></div>
             </dl>
             <p class="dmv-catatan dmv-rinci-ket">Daftar ulang = peserta yang pertama kali di-closing oleh Deal Maker ini, siapa pun yang memproses perpanjangannya. Daftar ulang tidak masuk target.</p>
             <ul class="dmv-ringkas">
@@ -9350,16 +9347,20 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     /* Target dan bonus target berlaku untuk satu bulan/periode gaji, bukan untuk rentang harian. */
     var penuh = DM_PERIODE.kode === 'gaji' || DM_PERIODE.kode === 'bulan';
     var persen = Math.min(100, Math.round(omset / 17000000 * 100));
-    dmIsi('dmTargetTeks', (DM_PERIODE.kode === 'gaji' ? 'Target periode gaji (' + labelGaji(DM_PERIODE) + ') Rp17 juta' : 'Target bulanan Rp17 juta') + (d ? ' · ' + persen + '%' : ''));
+    dmIsi('dmTargetTeks', (DM_PERIODE.kode === 'gaji' ? 'Target minimum periode gaji (' + labelGaji(DM_PERIODE) + ') Rp17 juta' : 'Target minimum bulanan Rp17 juta') + (d ? ' · ' + persen + '%' : ''));
     var bar = document.getElementById('dmBar');
     if (bar) { bar.style.width = (d ? persen : 0) + '%'; bar.parentNode.setAttribute('aria-valuenow', String(d ? persen : 0)); }
     var bonus = document.getElementById('dmBonus');
     if (bonus) {
-      bonus.hidden = !d || !penuh || window.MTO_GAJI_TRIAL !== false; /* masa trial (atau belum diketahui): bonus tidak ditampilkan */
-      var bonusTarget = omset >= 25000000 ? 4000000 : omset >= 17000000 ? 1500000 : 0, bonusPersen = Math.round((omset + ulang) * 0.01);
-      dmIsi('dmBonusTarget', bonusTarget ? dmRp(bonusTarget) : 'Belum tercapai');
-      dmIsi('dmBonusPersen', dmRp(bonusPersen));
-      dmIsi('dmBonusTotal', dmRp(bonusTarget + bonusPersen));
+      /* Hitungan bonus/fee datang dari server (ketentuan Deal Maker), bukan dihitung ulang di sini. */
+      var k = d && d.kompensasi, isi = [];
+      bonus.hidden = !k || !penuh; bonus.textContent = '';
+      if (k && k.dibayar != null) isi = [['Bonus sudah ditransfer', dmRp(k.dibayar), 1]];
+      else if (k && k.tahap === 'tetap') isi = [['Bonus omzet peserta baru', k.target ? dmRp(k.target) : 'Belum tercapai'],
+        ['1% dari daftar ulang', dmRp(k.persen)], ['Perkiraan bonus', dmRp(k.jumlah), 1]].concat(k.berikut ? [['Menuju bonus tingkat ' + dmRp(k.berikut), 'kurang ' + dmRp(k.berikut - omset)]] : []);
+      else if (k) isi = [['Silver', k.silver], ['Gold', k.gold], ['Platinum', k.platinum]].filter(function (x) { return x[1]; }).map(function (x) { return ['Closing ' + x[0], x[1] + ' orang']; })
+        .concat([['Perkiraan fee closing (' + k.tahap + ')', dmRp(k.fee), 1]]);
+      isi.forEach(function (x) { var b = pkEl('div', x[2] ? 'is-total' : ''); b.appendChild(pkEl('dt', '', x[0])); b.appendChild(pkEl('dd', '', x[1])); bonus.appendChild(b); });
     }
     dmAlurIsi('dmAlurLunas', d ? d.baru.total : '—');
     var ta = document.getElementById('dmTanpaAsal'), x = d && d.tanpa_asal;
@@ -9369,7 +9370,6 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     }
     ['baru', 'ulang'].forEach(function (j) { var pn = document.getElementById(DM_RINCI[j][2]); if (pn && !pn.hidden) gambarRincianDm(j, 30); });
   }
-  document.addEventListener('mto-gaji-siap', function () { if (DM_OMSET) gambarOmsetDm(DM_OMSET_PESAN); });
   function gambarRincianDm(jenis, batas) {
     var panel = document.getElementById(DM_RINCI[jenis][2]);
     if (!panel) return;
@@ -10428,7 +10428,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <script src="js/tugas-staf.js?v=20261230a"></script>
 <script src="js/push.js?v=20261228f"></script>
 <script src="js/ttd-olah.js?v=20261219a"></script>
-<script src="js/kesepakatan.js?v=20261228a"></script>
+<script src="js/kesepakatan.js?v=20261230a"></script>
 <script src="js/segarkan.js?v=20261230a" defer></script>
 <script src="js/denyut.js?v=20261219a" defer></script>
 <script src="js/lapor-bug.js?v=1" defer></script>
