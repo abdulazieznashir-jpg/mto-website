@@ -8,7 +8,13 @@
   var BAB = /[?&]bab=2(&|$)/.test(location.search) ? '2' : '1';
   var tautanBab = document.querySelector('[data-bab="' + BAB + '"]');
   if (tautanBab) tautanBab.setAttribute('aria-current', 'page');
-  if (/\/hrd(\.html)?($|\?)/.test(document.referrer)) document.getElementById('kembali').href = 'hrd.html';
+  /* Ingat asal dari panel HRD, karena pindah bab mengubah referrer */
+  var dariHrd = /\/hrd(\.html)?($|\?)/.test(document.referrer);
+  try {
+    if (!/\/modul(\.html)?($|\?)/.test(document.referrer)) sessionStorage.setItem('mto_modul_hrd', dariHrd ? '1' : '');
+    else dariHrd = sessionStorage.getItem('mto_modul_hrd') === '1';
+  } catch (e) { /* abaikan */ }
+  if (dariHrd) document.getElementById('kembali').href = 'hrd.html';
   function pesan(teks, masuk) {
     var p = document.createElement('p');
     p.className = 'pesan'; p.textContent = teks + ' ';
