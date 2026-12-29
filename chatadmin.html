@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261207f">
+<link rel="stylesheet" href="css/style.css?v=20261229a">
 
 <!-- Schema Markup: EducationalOrganization -->
 <!-- Schema Markup: WebSite -->
@@ -114,8 +114,8 @@
   /* Harga coret sejajar dengan harga promo, satu baris di HP */
   .hero-price-main { white-space: nowrap; }
   @media (max-width: 420px) { .hero-price-main { font-size: 15px; } .hero-price-main strong { font-size: 30px; } .hero-price-main span { font-size: 13px; } }
-  @media (max-width: 400px) { .hero-price-main { font-size: 14px; letter-spacing: -.01em; } .hero-price-main strong { font-size: 27px; } .hero-price-main span { font-size: 12px; } .hero-price { padding-left: 14px; padding-right: 14px; } }
-  @media (max-width: 370px) { .hero-price-main { font-size: 13px; } .hero-price-main strong { font-size: 24px; } .hero-price-main span { font-size: 11px; } }
+  /* HP sempit: harga coret di baris sendiri supaya harga utama tetap besar dan tidak menembus kotak */
+  @media (max-width: 400px) { .hero-price { padding-left: 14px; padding-right: 14px; } .hero-price-main s { display: block; font-size: 15px; } .hero-price-main span { font-size: 14px; } }
   .hero-price-note { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
   .promo-batas { margin: 6px 0 0; font-size: 14px; color: #B3261E; font-weight: 600; }
   .promo-batas strong { font-weight: 800; }
@@ -387,12 +387,12 @@
   .harga-now .rb { font-size: 0.5em; font-weight: 700; margin-left: 2px; }
   .harga-now .per { font-size: 15px; font-weight: 500; color: var(--text-secondary); letter-spacing: 0; }
   .harga-pct, .harga-hemat { display: inline-block; background: #E53935; color: #fff; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
-  .harga-coret { color: #86868b; text-decoration: line-through; font-size: 15px; margin-top: 6px; }
+  .harga-coret { color: #6A6A6F; text-decoration: line-through; font-size: 15px; margin-top: 6px; }
   .harga-hemat { margin-top: 8px; }
   .rb { font-size: 0.55em; font-weight: 600; }
   .cek-check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.5; min-height: 44px; margin-top: 8px; color: var(--text-primary); }
   .cek-check input { width: 20px; height: 20px; flex-shrink: 0; margin-top: 1px; accent-color: #BE966A; }
-  .harga-pct { background: #FDECEC; color: #D32F2F; }
+  .harga-pct { background: #FDECEC; color: #C62828; }
   .harga-note { font-size: 13px; color: var(--text-secondary); margin: 8px 0 0; line-height: 1.4; }
   .harga-hemat { margin: 0 0 10px; }
   .promo-sec { background: #f6f2ec; border-radius: 22px; overflow: hidden; margin: 16px 0; }
@@ -422,7 +422,7 @@
   .promo-card::before, .promo-card::after { content: ""; position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; background: #f6f2ec; transform: translateY(-50%); }
   .promo-card::before { left: -10px; }
   .promo-card::after { right: -10px; }
-  .pricing-was { font-size: 15px; color: #86868b; text-decoration: line-through; margin-bottom: 4px; }
+  .pricing-was { font-size: 15px; color: #6A6A6F; text-decoration: line-through; margin-bottom: 4px; }
   .pricing-price .rb { font-size: 22px; font-weight: 700; color: var(--text-primary); align-self: baseline; }
   .pricing-price .harga-pct { align-self: center; margin-left: 6px; }
   /* Panel bantuan tampil sebagai modal, tidak menambah ruang setelah footer. */
@@ -448,7 +448,7 @@
   .ask-opt-col .ask-right, .ask-opt .ask-right { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 600; }
   .ask-name { display: block; }
   .ask-price { font-size: 15px; color: #1d1d1f; }
-  .ask-price s { color: #86868b; font-weight: 400; margin-right: 4px; }
+  .ask-price s { color: #66666B; font-weight: 400; margin-right: 4px; }
   .ask-price small, .ask-m { display: inline; font-weight: 400; font-size: 13px; color: #6e6e73; }
   .ask-pct { display: inline-block; background: #FDECEC; color: #D32F2F; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-left: 4px; }
   .ask-m { display: block; margin-top: 2px; }
@@ -509,7 +509,7 @@
   .rc-disc { color: #C62828; font-weight: 600; }
   .rc-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 8px; padding-top: 14px; border-top: 1px solid #e6dccf; font-size: 16px; font-weight: 700; color: #5a3b1c; }
   .rc-total strong { font-size: 18px; color: #2b1c0e; }
-  .rc-old { color: #8a8a8a; font-weight: 400; font-size: 14px; margin-right: 6px; }
+  .rc-old { color: #6A6A6F; font-weight: 400; font-size: 14px; margin-right: 6px; }
 
   /* Pendaftaran full-page: susunan konten dan kontrol untuk layar tersendiri. */
   html.embed, html.embed body { min-height: 100%; background: #f7f5f0; }
@@ -553,7 +553,6 @@
   .btn-wa, a.btn.btn-wa, html.embed .cek-full.btn-wa, .flow-step a.step-admin-link { background: #0F8576; color: #fff; border: 1px solid #0F8576; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 9px; text-decoration: none; }
   .btn-wa:hover:not(:disabled), a.btn.btn-wa:hover, html.embed .cek-full.btn-wa:hover:not(:disabled), .flow-step a.step-admin-link:hover { background: #0B6E62; color: #fff; border-color: #0B6E62; }
   .btn-wa .wa-ico, .flow-step a.step-admin-link .wa-ico { width: 21px; height: 21px; flex: 0 0 21px; display: block; color: #fff; }
-  .btn-wa .wa-tel, .flow-step a.step-admin-link .wa-tel { fill: #0F8576; }
   a.ask-btn.ask-btn-wa, .ask-btn.ask-btn-wa { background: #0F8576; color: #fff; }
   .cek-data-ringkas { margin: 14px 0 6px; padding: 14px 16px; border: 1px solid #e8dfd1; border-radius: 14px; background: #fffdf9; font-size: 15px; line-height: 1.5; }
   .cek-data-ringkas h4 { margin: 0 0 8px; font-size: 15px; }
@@ -838,8 +837,8 @@
   .journey-package .flow-option-body { grid-column:1; }.journey-package .flow-option-price { grid-column:2; grid-row:2; align-self:center; text-align:right; }
   @media(max-width:540px) { html.registration-active .flow { padding: max(14px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom)); } html.registration-active [data-step="program"] .flow-options, html.registration-active [data-step^="jenis"] .flow-options { grid-template-columns:1fr; } .journey-progress { padding-left:4px; padding-right:4px; } .journey-progress small { font-size:9px; } .journey-banner { min-height:100px; } }
 </style>
-  <link rel="stylesheet" href="css/premium-ui.css?v=20261207f">
-<link rel="stylesheet" href="css/testimoni.css?v=20261205e">
+  <link rel="stylesheet" href="css/premium-ui.css?v=20261229a">
+<link rel="stylesheet" href="css/testimoni.css?v=20261229a">
 <style>
   /* Halaman /chatadmin: ringkas, satu tujuan (chat admin). */
   .ca-nav-cta { display: flex; align-items: center; }
@@ -864,6 +863,8 @@
   .ca-foot a { color: #5a3b1c; }
 </style>
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
+<script src="js/mode-trial.js?v=20261230a"></script>
+<link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
 <body>
 <a href="#konten" class="skip-link">Lewati ke konten utama</a>
@@ -899,7 +900,7 @@
       </div>
       <div class="hero-cta animate" style="animation-delay: 0.2s; margin-bottom: 40px; flex-direction: column; align-items: center; gap: 12px">
         <a href="#chat" class="btn btn-primary btn-lg" data-ask data-niat="daftar">Daftar Sekarang</a>
-        <a href="#chat" class="btn btn-secondary btn-lg btn-wa" data-ask data-niat="konsultasi"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5a10.5 10.5 0 0 0-9 15.9L1.5 22.5l5.3-1.4A10.5 10.5 0 1 0 12 1.5z"/><path class="wa-tel" d="M8.2 6.8c.3-.4.8-.4 1.1 0l1 1.6c.2.3.1.7-.1.9l-.6.6c.6 1.2 1.6 2.2 2.8 2.8l.6-.6c.2-.2.6-.3.9-.1l1.6 1c.4.3.4.8 0 1.1-.6.8-1.5 1.2-2.5 1-3-.8-5.4-3.2-6.2-6.2-.2-1 .2-1.9 1-2.5z"/></svg><span>Konsultasi dulu dengan admin</span></a>
+        <a href="#chat" class="btn btn-secondary btn-lg btn-wa" data-ask data-niat="konsultasi"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>Konsultasi dulu dengan admin</span></a>
       </div>
     </div>
   </div>
@@ -984,7 +985,7 @@
     <div class="ca-chat">
       <h2 style="text-align:center;margin:0 0 6px">Masih ada yang ingin ditanyakan?</h2>
       <a href="#chat" class="btn btn-primary btn-lg" data-ask data-niat="daftar">Daftar Sekarang</a>
-      <a href="#chat" class="btn btn-secondary btn-lg btn-wa" data-ask data-niat="konsultasi"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5a10.5 10.5 0 0 0-9 15.9L1.5 22.5l5.3-1.4A10.5 10.5 0 1 0 12 1.5z"/><path class="wa-tel" d="M8.2 6.8c.3-.4.8-.4 1.1 0l1 1.6c.2.3.1.7-.1.9l-.6.6c.6 1.2 1.6 2.2 2.8 2.8l.6-.6c.2-.2.6-.3.9-.1l1.6 1c.4.3.4.8 0 1.1-.6.8-1.5 1.2-2.5 1-3-.8-5.4-3.2-6.2-6.2-.2-1 .2-1.9 1-2.5z"/></svg><span>Konsultasi dulu dengan admin</span></a>
+      <a href="#chat" class="btn btn-secondary btn-lg btn-wa" data-ask data-niat="konsultasi"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>Konsultasi dulu dengan admin</span></a>
       <p class="ca-kecil">Isi nama, nomor HP, dan email, lalu WhatsApp terbuka langsung ke admin.</p>
     </div>
   </div>
@@ -997,7 +998,7 @@
   </div>
 </footer>
 
-<div class="ca-bar"><a href="#chat" class="btn btn-primary" data-ask data-niat="daftar">Daftar Sekarang</a><a href="#chat" class="btn btn-secondary btn-wa" data-ask data-niat="konsultasi"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5a10.5 10.5 0 0 0-9 15.9L1.5 22.5l5.3-1.4A10.5 10.5 0 1 0 12 1.5z"/><path class="wa-tel" d="M8.2 6.8c.3-.4.8-.4 1.1 0l1 1.6c.2.3.1.7-.1.9l-.6.6c.6 1.2 1.6 2.2 2.8 2.8l.6-.6c.2-.2.6-.3.9-.1l1.6 1c.4.3.4.8 0 1.1-.6.8-1.5 1.2-2.5 1-3-.8-5.4-3.2-6.2-6.2-.2-1 .2-1.9 1-2.5z"/></svg><span>Konsultasi</span></a></div>
+<div class="ca-bar"><a href="#chat" class="btn btn-primary" data-ask data-niat="daftar">Daftar Sekarang</a><a href="#chat" class="btn btn-secondary btn-wa" data-ask data-niat="konsultasi"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>Konsultasi</span></a></div>
 
 <div class="ask-backdrop" id="askModal" hidden>
   <div class="ask-panel" role="dialog" aria-modal="true" aria-labelledby="askTitle">
@@ -1152,9 +1153,9 @@
 <script>
 /* Promo /chatadmin. PROMO_SAMPAI = batas akhir harga promo (WIB). Setelah lewat, halaman otomatis menampilkan
    harga normal (Silver 350rb, Gold 580rb, Platinum 875rb) tanpa harga coret dan tanpa label promo.
-   PENTING: harus sama dengan batas promo di database (daftar_pendaftaran, jadikan_pendaftaran_dari_draf) dan halaman pendaftaran (batas 2027-01-01 00:00 WIB). */
+   PENTING: harus sama dengan batas promo di database (daftar_pendaftaran, jadikan_pendaftaran_dari_draf) dan halaman pendaftaran (batas 2027-01-17 00:00 WIB). */
 (function () {
-  var PROMO_SAMPAI = '2026-12-31T23:59:59+07:00'; // diputuskan pemilik: 31 Des 2026
+  var PROMO_SAMPAI = '2027-01-16T23:59:59+07:00'; // diputuskan pemilik: 16 Jan 2027
   var AKHIR = Date.parse(PROMO_SAMPAI);
   var NORMAL = { '199': '350', '349': '580', '499': '875' };
   function normal() {

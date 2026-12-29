@@ -183,6 +183,7 @@
     s.src = SUPABASE_JS;
     s.onload = function () {
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      window.MTO_SB_PROFIL = sb; document.dispatchEvent(new CustomEvent('mto-sb-profil')); /* dipakai js/modul-tautan.js */
       sb.auth.getSession().then(function (r) {
         if (!r.data || !r.data.session) { window.location.replace('login'); return; }
         user = r.data.session.user;

@@ -13,7 +13,7 @@
   --primary-lighter: #FAF5EE;
   --text-primary: #1D1D1F;
   --text-secondary: #6E6E73;
-  --text-tertiary: #86868B;
+  --text-tertiary: #6A6A6F;
   --bg-white: #FFFFFF;
   --bg-off-white: #FBFBFD;
   --bg-gray: #F5F5F7;
@@ -126,7 +126,7 @@ h4, .h4 { font-size: 21px; font-weight: 600; line-height: 1.25; letter-spacing: 
 .nav-masuk { color: var(--text-primary); font-size: 14px; font-weight: 500; opacity: 0.85; padding: 8px 6px; }
 .nav-masuk:hover { opacity: 1; }
 .nav-toggle {
-  display: none; width: 28px; height: 28px; padding: 0;
+  display: none; width: 44px; height: 44px; padding: 0; margin-right: -11px;
   background: none; border: 0; cursor: pointer;
   align-items: center; justify-content: center;
   color: var(--text-primary);

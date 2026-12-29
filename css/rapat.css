@@ -1,0 +1,60 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #F2F2F7; color: #1D1D1F; font: 16px/1.4 -apple-system, system-ui, "Segoe UI", sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 12px 16px 120px; }
+h1 { font-size: 30px; letter-spacing: -.5px; margin: 4px 0 14px; } h2 { font-size: 20px; margin: 0 0 2px; }
+.atas { margin: 0; } a { color: #8A6420; font-weight: 600; text-decoration: none; }
+#pesan { margin: 8px 0 12px; padding: 10px 14px; border-radius: 12px; background: #FDF3DC; font-size: 15px; } #pesan:empty, #pesan[hidden] { display: none; } #pesan.buruk { background: #FDE8E7; color: #A2271E; }
+button { font: inherit; font-weight: 600; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #E5E5EA; color: inherit; cursor: pointer; }
+button:disabled { opacity: .5; }
+.utama { background: #1E7B34; color: #fff; }
+.penuh { display: block; width: 100%; margin: 8px 0; }
+.teks-tombol { background: none; color: #8A6420; padding: 0 8px; }
+/* Pilihan bersegmen (tab, gelombang, saringan) */
+.seg { display: flex; gap: 2px; padding: 2px; margin: 0 0 12px; background: #E3E3E8; border-radius: 11px; }
+.seg button { flex: 1; min-height: 40px; padding: 0 6px; background: transparent; border-radius: 9px; font-size: 14.5px; }
+.seg button[aria-selected=true], .seg button[aria-pressed=true] { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+/* Kelompok baris dalam satu bidang putih */
+.judul { margin: 20px 4px 6px; font-size: 13px; font-weight: 600; color: #6E6E73; text-transform: uppercase; letter-spacing: .04em; }
+.bidang { background: #fff; border-radius: 14px; overflow: hidden; }
+.bidang > * + * { border-top: .5px solid #E5E5EA; }
+.isian { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 4px 14px; }
+.isian input, .isian select { border: 0; background: transparent; font: inherit; text-align: right; color: #1E5AA8; min-height: 40px; max-width: 62%; }
+.isian .seg { width: 190px; margin: 0; }
+label.kolom { display: block; padding: 10px 14px; font-size: 13.5px; font-weight: 600; color: #6E6E73; }
+label.kolom input, label.kolom select, label.kolom textarea { display: block; width: 100%; margin-top: 4px; padding: 4px 0; border: 0; background: transparent; font-family: inherit; font-size: 16px; line-height: 1.45; color: #1D1D1F; min-height: 36px; }
+label.kolom textarea { min-height: 96px; resize: vertical; font-weight: 400; }
+input.cari { width: 100%; min-height: 40px; padding: 8px 14px; margin: 0 0 8px; font: inherit; border: 0; border-radius: 11px; background: #E3E3E8; }
+/* Daftar absen */
+.kepala-absen { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 20px 4px 8px; }
+.kepala-absen strong { font-size: 17px; } .kepala-absen div { display: flex; }
+.absen label { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.absen label:active { background: #F2F2F7; }
+.absen label.ya { background: #F1F9F3; }
+.no { flex: none; width: 22px; font-size: 13px; color: #66666B; text-align: right; font-variant-numeric: tabular-nums; }
+.nama { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.absen input { appearance: none; -webkit-appearance: none; flex: none; width: 28px; height: 28px; margin: 0; border: 2px solid #C7C7CC; border-radius: 50%; display: grid; place-content: center; }
+.absen input:checked { background: #1E7B34; border-color: #1E7B34; } .absen input:checked::after { content: "✓"; color: #fff; font: 700 16px/1 system-ui; }
+.bilah { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #F9F9FB; border-top: .5px solid #D1D1D6; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+.bilah > div { max-width: 608px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+.bilah p { flex: 1; margin: 0; line-height: 1.25; } .bilah p b { display: block; font-size: 17px; } .bilah p small { color: #6E6E73; }
+body:has(#mtoTrial:not([hidden])) .bilah { bottom: 0; } body:has(.bilah) #mtoTrial { bottom: calc(84px + env(safe-area-inset-bottom)); }
+/* Daftar rapat dan keluhan */
+.kartu { background: #fff; border-radius: 14px; padding: 14px; margin: 10px 0; }
+.kartu p { margin: 4px 0; } .ket { font-size: 13.5px; color: #6E6E73; }
+.baris-atas { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.angka { text-align: right; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; } .angka small { display: block; font-weight: 400; color: #6E6E73; }
+.teks { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tanda { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: #FFF4D6; color: #7A5600; margin: 4px 6px 0 0; }
+.tanda.ok { background: #E3F5EA; color: #11683A; } .tanda.merah { background: #FDE8E7; color: #A2271E; }
+.aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .aksi button { flex: 1 0 auto; padding: 8px 14px; line-height: 1.25; white-space: nowrap; }
+.aksi a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 6px; flex: 1 0 auto; white-space: nowrap; }
+.teks-tombol { white-space: nowrap; }
+details summary { cursor: pointer; font-weight: 600; min-height: 34px; padding-top: 6px; color: #3A3A3C; }
+/* Rekap seperti buku absen */
+.gulir { overflow-x: auto; background: #fff; border-radius: 14px; }
+.rekap { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.rekap th, .rekap td { padding: 9px 8px; text-align: center; border-bottom: .5px solid #E5E5EA; white-space: nowrap; }
+.rekap th { font-size: 12px; color: #6E6E73; font-weight: 600; vertical-align: bottom; }
+.rekap tr > :first-child { position: sticky; left: 0; background: #fff; text-align: left; max-width: 150px; overflow: hidden; text-overflow: ellipsis; padding-left: 14px; box-shadow: 1px 0 0 #E5E5EA; }
+.rekap .ya { color: #1E7B34; font-weight: 800; } .rekap .tidak { color: #C7C7CC; }
+body.mengisi #tab { display: none; }

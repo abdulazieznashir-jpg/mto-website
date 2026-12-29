@@ -65,7 +65,8 @@
     var k = sb();
     if (!k) return Promise.reject(new Error('Belum tersambung ke server'));
     var lihat = lihatSebagai();
-    if (lihat) {
+    /* Mode trial: aksi dipanggil biasa, lalu ditahan dan disimulasikan oleh js/mode-trial.js. */
+    if (lihat && !(BACA_SAJA.indexOf(nama) === -1 && (window.MTO_TRIAL && window.MTO_TRIAL.aktif()))) {
       if (BACA_SAJA.indexOf(nama) === -1) return Promise.reject(new Error('Mode lihat: tombol hanya bisa ditekan oleh admin itu sendiri.'));
       args = { p_email: lihat, p_fungsi: nama, p_args: args || {} };
       nama = 'owner_lihat_sebagai';
@@ -87,7 +88,7 @@
     return '<p class="ts-pesan' + (p && p.buruk ? ' ts-pesan-buruk' : '') + '" id="' + id + '" role="status" aria-live="polite"' + (p ? '' : ' hidden') + '>' + esc(p ? p.teks : '') + '</p>';
   }
   function tampilPesan() {
-    ['tsPesan', 'tsPesanStrip'].forEach(function (id) {
+    ['tsPesan', 'tsPesanStrip', 'tsPesanAju'].forEach(function (id) {
       var el = $(id), p = ST.pesan;
       if (!el) return;
       el.textContent = p ? p.teks : '';
@@ -593,12 +594,12 @@
         else { ket = 'Tidak diabsen'; kanan = d.punya_paten ? '<span class="ts-chip ts-chip-hambat">Terlewat</span>' : '<span class="ts-chip ts-chip-kosong">Terlewat</span>'; }
         /* Lupa menekan Mulai sesi: ajukan jam mulai yang benar (berlaku setelah disetujui Pembina). */
         if (!x.masuk_at && x.status !== 'izin' && !(x.wajib === false && !x.status))
-          ket += ' · <button type="button" class="ts-tautan ts-tautan-tombol" data-ts-koreksi="koreksi_sesi" data-ts-tgl="' + esc(tgl) + '" data-ts-sesi="' + x.no + '">Lupa menekan Mulai? Ajukan koreksi</button>';
+          ket += '<br><button type="button" class="ts-tautan ts-tautan-tombol" data-ts-koreksi="koreksi_sesi" data-ts-tgl="' + esc(tgl) + '" data-ts-sesi="' + x.no + '">Lupa menekan Mulai? Ajukan koreksi</button>';
       }
       else { ket = 'Bisa dimulai 10 menit sebelumnya'; kanan = '<span class="ts-chip ts-chip-kosong">Mulai ' + esc(jamTitik(x.mulai)) + '</span>'; }
       if ((k === 'nanti' || k === 'buka') && x.wajib !== false && !x.izin_sesi && !x.izin_hari) {
         var telatMulai = tsJadwal(tgl, x.mulai) < kini();
-        ket += (ket ? ' · ' : '') + '<button type="button" class="ts-tautan ts-tautan-tombol" data-ts-izin-sesi="' + x.no + '" data-ts-tgl="' + esc(tgl) + '">' + (k === 'buka' ? 'Terlambat / tidak bisa hadir? Ajukan izin' : 'Tidak bisa hadir / akan terlambat? Ajukan izin') + '</button>';
+        ket += (ket ? '<br>' : '') + '<button type="button" class="ts-tautan ts-tautan-tombol" data-ts-izin-sesi="' + x.no + '" data-ts-tgl="' + esc(tgl) + '">' + (k === 'buka' ? 'Terlambat / tidak bisa hadir? Ajukan izin' : 'Tidak bisa hadir / akan terlambat? Ajukan izin') + '</button>';
       }
       if (x.izin_sesi || x.izin_telat) ket += (ket ? ' · ' : '') + esc((x.izin_sesi ? 'Izin tidak hadir ' : 'Izin terlambat ') + ((x.izin_sesi || x.izin_telat) === 'disetujui' ? 'disetujui' : 'menunggu persetujuan'));
       var label = d.punya_paten ? (x.paten ? ' <span class="ts-chip ts-chip-jalan">Jam paten</span>' : ' <span class="ts-chip ts-chip-kosong">Tambahan, bukan lembur</span>') : '';
@@ -733,6 +734,15 @@
     }
     return '<section class="bd-kartu ts-absen" aria-label="Absen hari ini"><div class="ts-absen-teks">' + isi + '</div>' + tombol + '</section>';
   }
+  /* Pilihan bersegmen: semua opsi terlihat, sekali ketuk. form.jenis.value tetap bekerja. */
+  function segmen(label, opsi, terpilih) {
+    return '<fieldset class="ts-segmen ts-penuh"><legend>' + label + '</legend><div>' + opsi.map(function (o) {
+      return '<label><input type="radio" name="jenis" value="' + o[0] + '"' + (o[0] === terpilih ? ' checked' : '') + '><span>' + o[1] + '</span></label>';
+    }).join('') + '</div></fieldset>';
+  }
+  function tombolAju(jenis, judul, ket) {
+    return '<button type="button" class="ts-pilihan" data-ts-aju="' + jenis + '"><span><b>' + judul + '</b><small>' + ket + '</small></span><i aria-hidden="true">›</i></button>';
+  }
   function blokPengajuan() {
     var f = ST.formAju, isi = '';
     var pre = ST.prefillAju || {};
@@ -741,13 +751,17 @@
     if (hariIni) { var dm = new Date(hariIni + 'T00:00:00Z'); dm.setUTCDate(dm.getUTCDate() - 7); minTgl = dm.toISOString().slice(0, 10); }
     if (f === 'izin') {
       isi = '<form class="ts-form-staf ts-form-aju" id="tsFormIzin" novalidate>' +
-        '<p class="ts-catatan-kecil ts-penuh">Sesuai SOP Ketidakhadiran: izin sah setelah disetujui Pembina. Izin terencana diajukan minimal H-1.</p>' +
-        '<label>Jenis<select name="jenis"><option value="izin">Izin</option><option value="sakit">Sakit</option><option value="cuti">Cuti</option></select></label>' +
-        '<label>Pengganti<input type="text" name="pengganti" maxlength="60" placeholder="Nama pengganti (opsional)"></label>' +
-        '<label>Mulai<input type="date" name="mulai" required min="' + esc(minTgl) + '" value="' + esc(hariIni || '') + '"></label>' +
-        '<label>Sampai<input type="date" name="selesai" required min="' + esc(minTgl) + '" value="' + esc(hariIni || '') + '"></label>' +
+        '<p class="ts-catatan-kecil ts-penuh">Izin dan cuti diajukan paling lambat H-1. Sakit dan mendadak boleh hari ini. Izin sah setelah disetujui Owner.' +
+        (ST.status && ST.status.staf && ST.status.staf.peran === 'aftersales' ? ' Tanggal 10&ndash;12 dan 25&ndash;27: ajukan paling lambat H-2.' : '') + '</p>' +
+        segmen('Jenis', [['izin', 'Izin'], ['sakit', 'Sakit'], ['mendadak', 'Mendadak'], ['cuti', 'Cuti']], 'izin') +
+        '<label>Mulai tanggal<input type="date" name="mulai" required min="' + esc(minTgl) + '"></label>' +
+        '<label>Pukul (WIB)<input type="time" name="jam_mulai" required></label>' +
+        '<label>Sampai tanggal<input type="date" name="selesai" required min="' + esc(minTgl) + '"></label>' +
+        '<label>Pukul (WIB)<input type="time" name="jam_selesai" required></label>' +
         '<label class="ts-penuh">Alasan<textarea name="alasan" rows="2" required maxlength="300" placeholder="Alasan singkat"></textarea></label>' +
-        '<label class="ts-penuh">Tugas yang diserahkan<textarea name="tugas" rows="2" maxlength="500" placeholder="Daftar tugas dan statusnya (opsional)"></textarea></label>' +
+        '<label class="ts-penuh">Pengganti<input type="text" name="pengganti" required maxlength="60" placeholder="Siapa yang mengambil alih"></label>' +
+        '<label class="ts-penuh">Tugas diserahkan<textarea name="tugas" rows="4" required maxlength="500" placeholder="1. Tugas - status (belum / sedang / tinggal finalisasi)\nUrgent hari ini: ..."></textarea></label>' +
+        '<label class="ts-penuh">Bisa dihubungi?<select name="kontak"><option>Ya, via WhatsApp</option><option>Tidak</option></select></label>' +
         '<div class="ts-penuh ts-tombol-grup"><button type="submit" class="ts-tombol ts-tombol-utama">Kirim pengajuan</button><button type="button" class="ts-tombol ts-tombol-kedua" data-ts-aju="">Batal</button></div></form>';
     } else if (f === 'koreksi') {
       /* Staf absen per sesi: koreksi sesi yang lupa dimulai. Jenis harian tetap ada untuk tanggal sebelum absen per sesi. */
@@ -775,7 +789,7 @@
       }).join('');
       isi = '<form class="ts-form-staf ts-form-aju" id="tsFormSesi" novalidate>' +
         '<p class="ts-catatan-kecil ts-penuh">Jam paten wajib dihadiri. Tidak bisa hadir atau akan terlambat: ajukan izin sebelum sesi dimulai. Terlambat tetap tercatat; izin yang disetujui menandai alasannya sah. Pengajuan setelah sesi dimulai ditandai &ldquo;menyusul&rdquo;.</p>' +
-        '<label>Jenis<select name="jenis"><option value="izin_sesi"' + (pre.jenis === 'izin_sesi' ? ' selected' : '') + '>Tidak bisa hadir di sesi</option><option value="izin_telat"' + (pre.jenis !== 'izin_sesi' ? ' selected' : '') + '>Akan terlambat</option></select></label>' +
+        segmen('Kendalanya', [['izin_telat', 'Akan terlambat'], ['izin_sesi', 'Tidak bisa hadir']], pre.jenis === 'izin_sesi' ? 'izin_sesi' : 'izin_telat') +
         '<label>Sesi<select name="sesi">' + opsi + '</select></label>' +
         '<label>Tanggal<input type="date" name="tanggal" required min="' + esc(hariIni || '') + '" value="' + esc(pre.tanggal || hariIni || '') + '"></label>' +
         '<label class="ts-penuh">Alasan<textarea name="alasan" rows="2" required maxlength="300" placeholder="Alasan singkat"></textarea></label>' +
@@ -786,11 +800,43 @@
       var st = STATUS_AJU[p.status] || ['kosong', p.status];
       return '<li><div><b>' + esc(JENIS_AJU[p.jenis] || p.jenis) + '</b> · ' + esc(teksTanggalAju(p)) + ' <span class="ts-chip ts-chip-' + st[0] + '">' + esc(st[1]) + '</span>' +
         '<br><small>' + esc(p.alasan) + (p.catatan_owner ? ' · Catatan Pembina: ' + esc(p.catatan_owner) : '') + '</small></div>' +
-        (p.status === 'menunggu' ? '<button type="button" class="ts-tombol ts-tombol-kedua" data-ts-batal-aju="' + p.id + '">Batalkan</button>' : '') + '</li>';
+        (p.status === 'menunggu' ? '<span class="ts-aju-aksi">' + (p.jenis.indexOf('koreksi') === 0 ? '' : tombolWA(p, 'Kirim WA')) + '<button type="button" class="ts-tombol ts-tombol-kedua" data-ts-batal-aju="' + p.id + '">Batalkan</button></span>' : '') + '</li>';
     }).join('') + '</ul>' : '';
     return '<section class="bd-kartu ts-blok" aria-labelledby="tsJudulAju"><div class="ts-blok-kepala"><h2 class="bd-judul" id="tsJudulAju">Izin &amp; koreksi absen</h2></div>' +
-      (f ? '' : '<div class="ts-tombol-grup"><button type="button" class="ts-tombol ts-tombol-kedua" data-ts-aju="sesi">Izin sesi jam paten</button><button type="button" class="ts-tombol ts-tombol-kedua" data-ts-aju="izin">Ajukan izin / sakit / cuti</button><button type="button" class="ts-tombol ts-tombol-kedua" data-ts-aju="koreksi">Koreksi absen</button></div>') +
-      isi + daftarHtml + '</section>';
+      (f ? '' : '<div class="ts-pilihan-daftar">' +
+        (ST.sesi ? tombolAju('sesi', 'Terlambat atau absen satu sesi', 'Khusus sesi jam paten. Ajukan sebelum sesi mulai.') : '') +
+        tombolAju('izin', 'Izin, sakit, atau cuti', 'Satu hari atau lebih.') +
+        tombolAju('koreksi', 'Perbaiki absen', 'Lupa menekan tombol atau jam salah, maksimal 7 hari ke belakang.') + '</div>') +
+      isi + htmlPesan('tsPesanAju') +
+      (ST.kirimWA && !f ? '<div class="ts-wa-langkah"><b>Langkah terakhir</b><span>Kirim format izin ke Owner. Pilih kontak Owner di WhatsApp.</span>' + tombolWA(ST.kirimWA, 'Kirim ke Owner via WhatsApp') + '</div>' : '') +
+      daftarHtml + '</section>';
+  }
+  /* Format "PERMOHONAN IZIN" dari SOP Ketidakhadiran. Tanpa nomor tujuan: staf memilih kontak Owner di WhatsApp. */
+  function tautanWA(p) {
+    var st = (ST.status && ST.status.staf) || {};
+    var hari = function (t) { return tglPanjang(t); };
+    var sesi = p.jenis === 'izin_sesi' || p.jenis === 'izin_telat';
+    var baris = ['PERMOHONAN IZIN', '', 'Nama: ' + (st.nama || ''), 'Jabatan: ' + (PERAN[st.peran] || 'Staf'), 'Jenis: ' + (JENIS_AJU[p.jenis] || p.jenis)];
+    if (sesi) baris.push('Tanggal: ' + hari(p.tanggal_mulai), 'Sesi: ' + (p.sesi_nama || '-'), 'Alasan: ' + p.alasan);
+    else baris.push('Mulai: ' + hari(p.tanggal_mulai), 'Sampai: ' + hari(p.tanggal_selesai || p.tanggal_mulai), 'Alasan: ' + p.alasan,
+      'Pengganti: ' + (p.pengganti || '-'), 'Tugas diserahkan: ' + (p.tugas_diserahkan || '-'));
+    baris.push('', 'Sudah diajukan di website. Mohon izin, jazakumullahu khairan.');
+    return 'https://wa.me/?text=' + encodeURIComponent(baris.join('\n'));
+  }
+  function tombolWA(p, teks) { return '<a class="ts-tombol ts-tombol-wa" target="_blank" rel="noopener" href="' + esc(tautanWA(p)) + '">' + teks + '</a>'; }
+  /* Aturan waktu dari SOP. Mengembalikan teks galat, atau '' bila sah. */
+  function cekWaktuIzin(form, jenis) {
+    var hi = ST.status && ST.status.tanggal, m = form.mulai.value, sl = form.selesai.value;
+    if (!m || !sl || !form.jam_mulai.value || !form.jam_selesai.value) return 'Isi tanggal dan jam mulai sampai selesai.';
+    if (sl < m || (sl === m && form.jam_selesai.value <= form.jam_mulai.value)) return 'Waktu sampai harus setelah waktu mulai.';
+    if (!hi || (jenis !== 'izin' && jenis !== 'cuti')) return '';
+    var min = 1;
+    if (ST.status.staf.peran === 'aftersales') {
+      for (var t = m, i = 0; t <= sl && i < 31; t = geserTanggal(t, 1), i++) {
+        var tg = +t.slice(8); if ((tg >= 10 && tg <= 12) || (tg >= 25 && tg <= 27)) { min = 2; break; }
+      }
+    }
+    return selisihHari(m, hi) < min ? 'Izin dan cuti diajukan paling lambat H-' + min + '. Kalau kejadian tidak terduga, pilih Mendadak atau Sakit.' : '';
   }
   function kirimPengajuan(form) {
     var jenis = form.jenis.value, alasan = (form.alasan.value || '').trim();
@@ -799,9 +845,15 @@
       if (!form.tanggal.value || !form.sesi.value) { pesan('Pilih tanggal dan sesi.', true); return; }
       args = { p_jenis: jenis, p_mulai: form.tanggal.value, p_selesai: form.tanggal.value, p_jam: null, p_alasan: alasan, p_pengganti: null, p_tugas: null, p_sesi: parseInt(form.sesi.value, 10) };
     } else if (form.id === 'tsFormIzin') {
-      if (!form.mulai.value || !form.selesai.value) { pesan('Isi tanggal mulai dan sampai.', true); return; }
-      if (form.selesai.value < form.mulai.value) { pesan('Tanggal sampai tidak boleh sebelum tanggal mulai.', true); return; }
-      args = { p_jenis: jenis, p_mulai: form.mulai.value, p_selesai: form.selesai.value, p_jam: null, p_alasan: alasan, p_pengganti: form.pengganti.value || null, p_tugas: form.tugas.value || null };
+      var galat = cekWaktuIzin(form, jenis);
+      var pengganti = form.pengganti.value.trim(), tugas = form.tugas.value.trim();
+      if (!galat && !alasan) galat = 'Tulis alasannya dulu.';
+      if (!galat && !pengganti) galat = 'Isi nama pengganti.';
+      if (!galat && !tugas) galat = 'Isi tugas yang diserahkan.';
+      if (galat) { pesan(galat, true); return; }
+      /* Database belum punya kolom jam, jenis mendadak, dan kontak: dicatat di dalam alasan. */
+      var lengkap = (jenis === 'mendadak' ? '[Mendadak] ' : '') + alasan + ' (pukul ' + jamTitik(form.jam_mulai.value) + ' s.d. ' + jamTitik(form.jam_selesai.value) + ' WIB; bisa dihubungi: ' + form.kontak.value + ')';
+      args = { p_jenis: jenis === 'mendadak' ? 'izin' : jenis, p_mulai: form.mulai.value, p_selesai: form.selesai.value, p_jam: null, p_alasan: lengkap, p_pengganti: pengganti, p_tugas: tugas };
     } else {
       if (!form.tanggal.value || !form.jam.value) { pesan('Isi tanggal dan jam yang benar.', true); return; }
       args = { p_jenis: jenis, p_mulai: form.tanggal.value, p_selesai: form.tanggal.value, p_jam: form.jam.value, p_alasan: alasan, p_pengganti: null, p_tugas: null };
@@ -815,7 +867,10 @@
     tombol.disabled = true;
     rpc('pengajuan_buat', args).then(function () {
       ST.formAju = null; ST.prefillAju = null;
-      pesan('Pengajuan terkirim. Menunggu persetujuan Pembina.');
+      /* Izin (bukan koreksi): tampilkan tombol kirim ke Owner. */
+      var sx = ((ST.sesi && ST.sesi.sesi) || []).filter(function (x) { return x.no === args.p_sesi; })[0];
+      ST.kirimWA = jenis.indexOf('koreksi') === 0 ? null : { jenis: args.p_jenis, tanggal_mulai: args.p_mulai, tanggal_selesai: args.p_selesai, alasan: args.p_alasan, pengganti: args.p_pengganti, tugas_diserahkan: args.p_tugas, sesi_nama: sx && sx.nama };
+      pesan(ST.kirimWA ? 'Pengajuan tersimpan. Belum selesai: kirim ke Owner lewat WhatsApp.' : 'Pengajuan terkirim. Menunggu persetujuan Owner.');
       return muatPengajuanSaya();
     }).catch(function (e) { tombol.disabled = false; pesan(e.message, true); });
   }
@@ -932,6 +987,7 @@
     rpc('staf_daftar').then(function (d) { ST.stafDaftar = d || []; renderKelola(); }).catch(function () { /* belum tersedia */ });
     if (ST.sinkron === undefined) muatSinkron();
     rpc('pengajuan_daftar', { p_status: 'menunggu' }).then(function (d) { ST.pengajuanMenunggu = d || []; var el = $('tsMenungguWadah'); if (el) el.innerHTML = blokMenunggu(); }).catch(function () { /* belum tersedia */ });
+    rpc('pengajuan_daftar', { p_status: 'disetujui' }).then(function (d) { ST.izinSah = d || []; var el = $('tsIzinWadah'); if (el) el.innerHTML = blokSedangIzin(); }).catch(function () { /* belum tersedia */ });
     if (!ST.bulanOwner) muatBulanOwner('');
     rpc('rekap_sesi', tgl ? { p_tanggal: tgl } : {}).then(function (x) { ST.rekapSesi = x || {}; if (ST.rekap) renderRekap(); }).catch(function () { ST.rekapSesi = {}; });
     rpc('rekap_tim', tgl ? { p_tanggal: tgl } : {}).then(function (d) {
@@ -992,6 +1048,17 @@
     return '<div class="ts-absen-baris ts-sesi-rekap"><span class="ts-catatan-kecil">Sesi kerja · total ' + esc(menit ? durasiTeks(menit) : '0 mnt') + '</span>' + isi +
       '<button type="button" class="ts-tautan ts-tautan-tombol" data-ts-pv="' + esc(kunci) + '">' + (buka ? 'Tutup pratinjau' : 'Lihat tampilan admin') + '</button></div>' + pv;
   }
+  function blokSedangIzin() {
+    var hi = (ST.rekap && ST.rekap.hari_ini) || '';
+    var daftar = (ST.izinSah || []).filter(function (p) { return /^(izin|sakit|cuti)$/.test(p.jenis) && p.tanggal_selesai >= hi; })
+      .sort(function (a, b) { return a.tanggal_mulai < b.tanggal_mulai ? -1 : 1; });
+    if (!daftar.length) return '';
+    return '<section class="bd-kartu ts-blok" aria-labelledby="tsJudulIzin"><div class="ts-blok-kepala"><h2 class="bd-judul" id="tsJudulIzin">Sedang &amp; akan izin</h2><span class="ts-angka">' + daftar.length + '</span></div><ul class="ts-aju-daftar">' +
+      daftar.map(function (p) {
+        return '<li><div><b>' + esc(p.nama || p.email) + '</b> <span class="ts-chip ts-chip-' + (p.tanggal_mulai <= hi ? 'tunda">Sedang izin' : 'awal">Akan izin') + '</span><br>' +
+          esc(JENIS_AJU[p.jenis]) + ' · ' + esc(teksTanggalAju(p)) + '<br><small>Pengganti: ' + esc(p.pengganti || 'belum diisi') + (p.tugas_diserahkan ? ' · Tugas: ' + esc(p.tugas_diserahkan) : '') + '</small></div></li>';
+      }).join('') + '</ul></section>';
+  }
   function blokMenunggu() {
     var daftar = ST.pengajuanMenunggu || [];
     if (!daftar.length) return '';
@@ -1001,7 +1068,7 @@
           '<br><small>Alasan: ' + esc(p.alasan) + (p.pengganti ? ' · Pengganti: ' + esc(p.pengganti) : '') + (p.tugas_diserahkan ? '<br>Tugas diserahkan: ' + esc(p.tugas_diserahkan) : '') + '</small></div>' +
           '<div class="ts-aju-aksi"><input type="text" maxlength="200" placeholder="Catatan (opsional)" data-ts-catatan="' + p.id + '" aria-label="Catatan untuk ' + esc(p.nama || '') + '">' +
           '<button type="button" class="ts-tombol ts-tombol-utama" data-ts-putus="' + p.id + '" data-ts-setuju="1">Setujui</button>' +
-          '<button type="button" class="ts-tombol ts-tombol-kedua" data-ts-putus="' + p.id + '" data-ts-setuju="0">Tolak</button></div></li>';
+          '<button type="button" class="ts-tombol ts-tombol-tolak" data-ts-putus="' + p.id + '" data-ts-setuju="0">Tolak</button></div></li>';
       }).join('') + '</ul></section>';
   }
   function putuskan(id, setuju, tombol) {
@@ -1103,7 +1170,7 @@
         '<div><b>' + tepat + '</b><span>tepat waktu / lebih awal</span></div>' +
         '<div class="' + (telat ? 'ts-ringkas-awas' : '') + '"><b>' + telat + '</b><span>terlambat</span></div>' +
         '<div class="' + (masalah ? 'ts-ringkas-awas' : '') + '"><b>' + doneH + '/' + totalH + '</b><span>tugas harian selesai' + (masalah ? ' · ' + masalah + ' perlu perhatian' : '') + '</span></div>' +
-      '</div>' + htmlPesan('tsPesan') + '<div id="tsMenungguWadah">' + blokMenunggu() + '</div>';
+      '</div>' + htmlPesan('tsPesan') + '<div id="tsMenungguWadah">' + blokMenunggu() + '</div><div id="tsIzinWadah">' + blokSedangIzin() + '</div>';
     staf.forEach(function (s) {
       var th = (s.tugas || []).filter(function (t) { return t.siklus === 'harian'; });
       var n = hitung(th);
@@ -1420,7 +1487,7 @@
     w.addEventListener('submit', function (e) {
       if (e.target.id === 'tsFormStaf') { e.preventDefault(); return simpanStaf(e.target); }
       if (e.target.id === 'tsFormJadwal') { e.preventDefault(); return simpanJadwal(e.target); }
-      if (e.target.id === 'tsFormIzin' || e.target.id === 'tsFormKoreksi') { e.preventDefault(); return kirimPengajuan(e.target); }
+      if (e.target.id === 'tsFormIzin' || e.target.id === 'tsFormKoreksi' || e.target.id === 'tsFormSesi') { e.preventDefault(); return kirimPengajuan(e.target); }
       if (e.target.id === 'tsFormTambah') {
         e.preventDefault();
         var ft = e.target, nama = (ft.nama.value || '').trim();
@@ -1485,7 +1552,7 @@
     }).catch(function () { /* fungsi belum tersedia: strip tidak ditampilkan */ });
   }
   function tandaiLihat() {
-    var on = !!lihatSebagai();
+    var on = !!lihatSebagai() && !(window.MTO_TRIAL && window.MTO_TRIAL.aktif());
     document.body.classList.toggle('mto-mode-lihat', on);
   }
   function gantiLihat() {
@@ -1501,7 +1568,7 @@
   /* Penjaga klik di mode lihat: hanya tombol untuk melihat (ganti hari, buka detail/riwayat, buka/tutup/cetak surat) yang jalan. */
   var BOLEH_LIHAT = '[data-ts-hari],[data-ts-detail],[data-ts-riwayat],summary,[data-ks-buka],[data-ks-tutup],[data-ks-cetak]';
   function jagaMode(e) {
-    if (!lihatSebagai()) return;
+    if (!lihatSebagai() || (window.MTO_TRIAL && window.MTO_TRIAL.aktif())) return;
     var t = e.target;
     if (!t || !t.closest) return;
     var area = t.closest('#tsHalaman,#tsStrip,#ksWadah,#ksStrip,#ksLembar');
@@ -1518,7 +1585,7 @@
   }
   document.addEventListener('click', jagaMode, true);
   document.addEventListener('submit', jagaMode, true);
-  document.addEventListener('change', function (e) { if (lihatSebagai() && e.target && e.target.closest && e.target.closest('#tsHalaman,#ksWadah,#ksLembar') && !e.target.closest('[data-ts-riwayat]')) { e.stopPropagation(); } }, true);
+  document.addEventListener('change', function (e) { if (lihatSebagai() && !(window.MTO_TRIAL && window.MTO_TRIAL.aktif()) && e.target && e.target.closest && e.target.closest('#tsHalaman,#ksWadah,#ksLembar') && !e.target.closest('[data-ts-riwayat]')) { e.stopPropagation(); } }, true);
   /* Mirroring: segarkan data admin yang sedang dilihat tiap 30 detik */
   setInterval(function () {
     if (!lihatSebagai() || !diHalamanTugas() || document.hidden) return;

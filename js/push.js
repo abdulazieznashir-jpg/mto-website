@@ -14,7 +14,43 @@
     return os + (br ? ' · ' + br : '');
   }
   var URL_BUKA = '/admin';
+  /* Dipakai kartu di bawah dan tutorial notifikasi (js/notif-tutorial.js). */
+  function ambilSub() { return navigator.serviceWorker.getRegistration(URL_SW).then(function (r) { return r ? r.pushManager.getSubscription() : null; }); }
+  function simpan(sb, s) {
+    return sb.rpc('push_simpan', { p_endpoint: s.endpoint, p_p256dh: ke64(s.getKey('p256dh')), p_auth: ke64(s.getKey('auth')), p_perangkat: namaPerangkat() })
+      .then(function (r) { if (r && r.error) throw new Error('Gagal menyimpan: ' + r.error.message); });
+  }
+  /* 'aktif' hanya bila server juga menyimpannya: langganan disimpan ulang (sekaligus pindah ke akun yang sedang login). */
+  function status(sb) {
+    if (!mendukung) return Promise.resolve('tidak-didukung');
+    if (Notification.permission === 'denied') return Promise.resolve('diblokir');
+    return ambilSub().then(function (s) {
+      if (!s || Notification.permission !== 'granted') return 'belum';
+      return simpan(sb, s).then(function () { return 'aktif'; }, function () { return 'belum'; });
+    });
+  }
+  function nyalakan(sb) {
+    return Notification.requestPermission().then(function (izin) {
+      if (izin !== 'granted') throw new Error('Izin tidak diberikan. Tekan lagi lalu pilih Izinkan.');
+      return Promise.all([navigator.serviceWorker.register(URL_SW), sb.rpc('push_kunci_publik')]).then(function (h) {
+        var kunci = h[1] && h[1].data; if (!kunci) throw new Error('Kunci belum tersedia. Coba lagi.');
+        return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(kunci) }); });
+      }).then(function (s) {
+        /* Gagal tersimpan: batalkan langganan supaya tidak terlihat aktif padahal server tidak tahu. */
+        return simpan(sb, s).catch(function (e) { return s.unsubscribe().then(function () { throw e; }, function () { throw e; }); });
+      });
+    });
+  }
+  function tes(sb, url) {
+    return sb.functions.invoke('push-kirim', { body: { tes: true, url: url } }).then(function (r) {
+      if (!r || r.error) throw new Error('Tes gagal dikirim. Periksa internet, lalu coba lagi.');
+      var n = r.data && r.data.terkirim;
+      if (!n) throw new Error('Tes tidak sampai. Matikan lalu nyalakan lagi di perangkat ini.');
+      return n;
+    });
+  }
   function bangun(sb, indukPilih, sebelumPilih, urlBuka) {
+    window.MTO_PUSH.sb = sb;
     var induk = indukPilih ? document.querySelector(indukPilih) : document.querySelector('[data-view="notifikasi"] .nt-wrap');
     if (!induk || document.getElementById('puKartu')) return;
     if (urlBuka) URL_BUKA = urlBuka;
@@ -34,7 +70,7 @@
     var isi = el('div', '');
     var alamat = 'mahkotatahfizh.com' + URL_BUKA;
     var panduan = {
-      Android: { l: ['Buka situs di <b>Chrome</b>: ' + alamat + ', lalu masuk.', 'Buka menu <b>Notifikasi</b> di admin, tekan <b>Nyalakan notifikasi</b>.', 'Saat muncul pertanyaan "Izinkan notifikasi?", pilih <b>Izinkan</b>.', 'Tekan <b>Kirim tes</b>. Notifikasi akan muncul di bagian atas layar.', 'Agar lebih rapi: menu titik tiga di Chrome → <b>Tambahkan ke layar utama</b>.'], c: 'Kalau tidak muncul: Pengaturan HP → Aplikasi → Chrome → Notifikasi, pastikan menyala. Matikan juga mode hemat baterai untuk Chrome.' },
+      Android: { l: ['Buka situs di <b>Chrome</b>: ' + alamat + ', lalu masuk.', 'Buka menu <b>Notifikasi</b>, tekan <b>Nyalakan notifikasi</b>.', 'Saat muncul pertanyaan "Izinkan notifikasi?", pilih <b>Izinkan</b>.', 'Tekan <b>Kirim tes</b>. Notifikasi akan muncul di bagian atas layar.', 'Agar lebih rapi: menu titik tiga di Chrome → <b>Tambahkan ke layar utama</b>.'], c: 'Kalau tidak muncul: Pengaturan HP → Aplikasi → Chrome → Notifikasi, pastikan menyala. Matikan juga mode hemat baterai untuk Chrome.' },
       iPhone: { l: ['Pastikan iPhone memakai <b>iOS 16.4 atau lebih baru</b> (Pengaturan → Umum → Info).', 'Buka situs di <b>Safari</b> (bukan Chrome): ' + alamat + '.', 'Tekan tombol <b>Bagikan</b> (kotak dengan panah ke atas) → <b>Tambah ke Layar Utama</b> → <b>Tambah</b>.', 'Tutup Safari. Buka <b>ikon Mahkota di layar utama</b>, lalu masuk.', 'Di menu <b>Notifikasi</b> (tab Notifikasi), tekan <b>Nyalakan notifikasi</b> dan pilih <b>Izinkan</b>.', 'Tekan <b>Kirim tes</b>.'], c: 'Di iPhone, notifikasi hanya bisa dinyalakan dari ikon di layar utama, bukan dari Safari biasa. Kalau tombol Nyalakan tidak berfungsi, cek langkah 3 dan 4.' },
       Laptop: { l: ['Buka situs di <b>Chrome, Edge, atau Firefox</b>: ' + alamat + ', lalu masuk.', 'Buka menu <b>Notifikasi</b>, tekan <b>Nyalakan notifikasi</b>.', 'Pilih <b>Izinkan</b> pada kotak di dekat bilah alamat.', 'Tekan <b>Kirim tes</b>. Notifikasi muncul di pojok layar.'], c: 'Kalau sudah terlanjur memilih Blokir: klik ikon gembok di bilah alamat → Notifikasi → Izinkan. Pastikan Windows/macOS tidak dalam mode Jangan Ganggu.' }
     };
@@ -51,7 +87,6 @@
 
     function setStatus(teks, kelas) { status.textContent = teks; status.className = 'pu-status' + (kelas ? ' ' + kelas : ''); }
     function lapor(t) { pesan.textContent = t || ''; }
-    function ambilSub() { return navigator.serviceWorker.getRegistration(URL_SW).then(function (r) { return r ? r.pushManager.getSubscription() : null; }); }
     function segarkan() {
       if (!mendukung) {
         setStatus(iOS && !mandiri ? 'Belum bisa: pasang dulu ke layar utama' : 'Browser ini belum mendukung', 'pu-off');
@@ -67,28 +102,13 @@
     }
     bNyala.addEventListener('click', function () {
       bNyala.disabled = true; lapor('Meminta izin…');
-      Notification.requestPermission().then(function (izin) {
-        if (izin !== 'granted') { bNyala.disabled = false; lapor('Izin tidak diberikan. Tekan lagi lalu pilih Izinkan.'); segarkan(); return; }
-        return Promise.all([navigator.serviceWorker.register(URL_SW), sb.rpc('push_kunci_publik')]).then(function (h) {
-          var kunci = h[1] && h[1].data; if (!kunci) throw new Error('Kunci belum tersedia');
-          return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(kunci) }); });
-        }).then(function (s) {
-          return sb.rpc('push_simpan', { p_endpoint: s.endpoint, p_p256dh: ke64(s.getKey('p256dh')), p_auth: ke64(s.getKey('auth')), p_perangkat: namaPerangkat() });
-        }).then(function (r) {
-          bNyala.disabled = false;
-          if (r && r.error) { lapor('Gagal menyimpan: ' + r.error.message); return; }
-          lapor('Notifikasi aktif. Tekan Kirim tes untuk mencoba.'); segarkan();
-        });
-      }).catch(function (e) { bNyala.disabled = false; lapor('Gagal menyalakan: ' + (e && e.message ? e.message : 'coba lagi')); });
+      nyalakan(sb).then(function () { bNyala.disabled = false; lapor('Notifikasi aktif. Tekan Kirim tes untuk mencoba.'); segarkan(); })
+        .catch(function (e) { bNyala.disabled = false; lapor('Gagal menyalakan: ' + (e && e.message ? e.message : 'coba lagi')); segarkan(); });
     });
     bTes.addEventListener('click', function () {
       bTes.disabled = true; lapor('Mengirim tes…');
-      sb.functions.invoke('push-kirim', { body: { tes: true, url: URL_BUKA } }).then(function (r) {
-        bTes.disabled = false;
-        var d = r && r.data;
-        if (r && r.error) { lapor('Tes gagal dikirim.'); return; }
-        lapor(d && d.terkirim ? 'Tes terkirim ke ' + d.terkirim + ' perangkat. Lihat bagian atas layar.' : 'Tes tidak sampai. Matikan lalu nyalakan lagi di perangkat ini.');
-      }).catch(function () { bTes.disabled = false; lapor('Tes gagal dikirim.'); });
+      tes(sb, URL_BUKA).then(function (n) { bTes.disabled = false; lapor('Tes terkirim ke ' + n + ' perangkat. Lihat bagian atas layar.'); })
+        .catch(function (e) { bTes.disabled = false; lapor(e && e.message ? e.message : 'Tes gagal dikirim.'); });
     });
     bMati.addEventListener('click', function () {
       bMati.disabled = true;
@@ -101,7 +121,7 @@
     });
     segarkan();
   }
-  window.MTO_PUSH = { bangun: bangun };
+  window.MTO_PUSH = { bangun: bangun, mendukung: mendukung, status: function () { return status(window.MTO_PUSH.sb); }, nyalakan: function () { return nyalakan(window.MTO_PUSH.sb); }, tes: function (url) { return tes(window.MTO_PUSH.sb, url); } };
   if (!document.querySelector('[data-view="notifikasi"]')) return;
   var coba = 0;
   var t = setInterval(function () {

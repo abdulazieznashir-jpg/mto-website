@@ -1,0 +1,104 @@
+/* Tutorial pengenalan (js/tur.js) */
+dialog.tur { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; }
+dialog.tur::backdrop { background: transparent; }
+.tur-sorot { position: fixed; border-radius: 14px; box-shadow: 0 0 0 3px #E0B04A, 0 0 0 200vmax rgba(0, 0, 0, .66); pointer-events: none; transition: left .2s, top .2s, width .2s, height .2s; }
+.tur-kartu { position: fixed; width: min(340px, calc(100vw - 24px)); box-sizing: border-box; background: #fff; color: #1D1D1F; border-radius: 18px; padding: 16px; max-height: calc(100dvh - 16px); overflow: auto; box-shadow: 0 16px 50px rgba(0, 0, 0, .35); font-family: -apple-system, BlinkMacSystemFont, Inter, system-ui, "Segoe UI", Roboto, sans-serif; }
+.tur-urutan { margin: 0 0 4px; font-size: 12.5px; color: #6E6E73; }
+.tur-judul { margin: 0 0 6px; font-size: 18px; line-height: 1.25; }
+.tur-teks { margin: 0 0 14px; font-size: 15px; line-height: 1.5; }
+.tur-aksi { display: flex; align-items: center; gap: 8px; }
+.tur-aksi button { min-height: 44px; border: 0; border-radius: 12px; padding: 0 14px; font: 600 14.5px inherit; font-family: inherit; cursor: pointer; }
+.tur-aksi button[hidden] { display: none; }
+.tur-lewati { background: none; color: #6E6E73; padding: 0 4px !important; margin-right: auto; }
+.tur-balik { background: #E9E9EE; color: #1D1D1F; }
+.tur-lanjut { background: #1E7B34; color: #fff; margin-left: auto; }
+.tur-panduan { flex: none; min-height: 40px; margin-left: auto; border: 1px solid #C9A25E; border-radius: 999px; padding: 0 14px; background: #fff; color: #7A5C17; font: 600 13.5px Inter, system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+.adm-topbar-aksi .tur-panduan { margin-left: 0; }
+@media (max-width: 480px) { .adm-topbar-aksi .tur-panduan { width: 40px; padding: 0; } .adm-topbar-aksi .tur-panduan span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tur-sorot { transition: none; } }
+
+/* Misi latihan */
+dialog.tur-misi { width: min(440px, 100vw); max-width: 100vw; max-height: 90dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 22px 22px 0 0; background: #fff; color: #1D1D1F; }
+@media (min-width: 700px) { dialog.tur-misi { margin: auto; border-radius: 22px; } }
+dialog.tur-misi::backdrop { background: rgba(0, 0, 0, .5); }
+.tur-misi-isi { display: flex; flex-direction: column; gap: 10px; padding: 20px; font-family: -apple-system, BlinkMacSystemFont, Inter, system-ui, "Segoe UI", Roboto, sans-serif; }
+.tur-misi h2 { margin: 0; font-size: 20px; } .tur-misi h3 { margin: 6px 0 0; font-size: 15px; }
+.tur-misi-ket { margin: 0; font-size: 13.5px; color: #6E6E73; line-height: 1.5; }
+.tur-misi-baris { display: flex; flex-direction: column; gap: 3px; padding: 12px; border-radius: 14px; background: #F2F2F7; font-size: 14px; line-height: 1.45; }
+.tur-misi-baris.beres { background: #E8F5EC; }
+.tur-hasil { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
+.tur-misi button { flex: none; min-height: 44px; border: 0; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
+.tur-misi .tur-lanjut { margin: 0; }
+.tur-misi .tur-lewati { margin: 0; }
+.tur-hapus { background: #FDE8E7; color: #C62828; }
+.tur-beres { position: fixed; top: 12px; left: 12px; right: 12px; z-index: 2147483001; max-width: 520px; margin: 0 auto; border: 0; border-radius: 14px; padding: 14px 16px; background: #1E7B34; color: #fff; font: 600 14.5px/1.4 Inter, system-ui, sans-serif; text-align: left; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); cursor: pointer; }
+
+/* Contoh soal terpandu (js/contoh.js) */
+.tur-misi .tur-contoh { align-self: stretch; margin-top: 8px; background: #1E7B34; color: #fff; }
+.tur-misi-baris.beres .tur-contoh { background: #fff; color: #1E7B34; }
+.ct { font-family: -apple-system, BlinkMacSystemFont, Inter, system-ui, "Segoe UI", Roboto, sans-serif; }
+.ct-pandu { display: block; position: relative; z-index: 3; flex: none; width: 100%; max-width: 520px; margin: 10px auto 18px; scroll-margin-top: 84px; text-align: left; }
+.ct-kartu { position: relative; box-sizing: border-box; padding: 14px 16px 10px; border-radius: 18px; background: #fff; color: #1D1D1F; border: 3px solid #FFC93C; box-shadow: 0 8px 28px rgba(0, 0, 0, .18); }
+.ct-jari { position: absolute; left: 50%; bottom: -30px; margin-left: -16px; font-size: 30px; line-height: 1; pointer-events: none; animation: ct-ketuk 1.2s infinite; }
+@keyframes ct-ketuk { 50% { transform: translateY(6px); } }
+.ct-target { outline: 4px solid #FFC93C !important; outline-offset: 2px; animation: ct-denyut 1.2s infinite; }
+@keyframes ct-denyut { 50% { outline-color: #C47F00; } }
+.ct p { margin: 0; } .ct-atas { font-size: 13px; color: #6E6E73; }
+.ct .ct-teks { margin: 4px 0 8px; font-size: 17px; line-height: 1.45; } .ct-teks b { color: #14602A; }
+.ct .ct-salah { margin: 0 0 8px; padding: 9px 11px; border-radius: 10px; background: #FDE8E7; color: #A61B1B; font-size: 14.5px; line-height: 1.4; }
+.ct-aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ct button { min-height: 44px; border: 0; border-radius: 12px; padding: 0 12px; font: 600 14px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.ct button[hidden] { display: none; }
+.ct .ct-kecil { background: #F2F2F7; color: #1D1D1F; } .ct .ct-ketik { background: #1E7B34; color: #fff; }
+.ct-mandiri { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; }
+.ct-mandiri .ct-kartu { position: fixed; pointer-events: auto; top: 8px; left: 50%; transform: translateX(-50%); width: min(520px, calc(100vw - 16px)); max-height: 170px; overflow: auto; padding: 10px 14px; border: 2px solid #FFC93C; }
+.ct-mandiri .ct-teks { font-size: 14.5px; }
+body.mto-mandiri { padding-top: 170px; }
+body.mto-mandiri .gk-panel, body.mto-mandiri .gk-panel-isi { max-height: calc(100dvh - 186px); }
+body.mto-mandiri .gk-panel { margin-bottom: 0; }
+body.mto-contoh .gk-toast { display: none; }
+/* Di iPhone, kotak pilihan bisa terbuka walau ketukan ditahan: hanya kotak yang diminta yang bisa disentuh. */
+body.mto-contoh :is(#gkApp, .gk-panel) :is(input, select, textarea) { pointer-events: none; }
+body.mto-contoh :is(#gkApp, .gk-panel) .ct-target, body.mto-contoh :is(#gkApp, .gk-panel) .ct-target * { pointer-events: auto; }
+.ct-cerita { margin: 0; font-size: 17px; line-height: 1.5; } .ct-sub { font-size: 14px; }
+.ct-isian { margin: 0; border-radius: 14px; background: #F2F2F7; padding: 4px 14px; }
+.ct-isian div { display: flex; gap: 12px; justify-content: space-between; padding: 9px 0; font-size: 15.5px; } .ct-isian div + div { border-top: 1px solid #E0E0E5; }
+.ct-isian dt { flex: none; color: #6E6E73; } .ct-isian dd { margin: 0; font-weight: 700; text-align: right; }
+@media (prefers-reduced-motion: reduce) { .ct-target, .ct-jari { animation: none !important; } }
+
+/* Tutorial notifikasi (js/notif-tutorial.js) */
+.nf .nf-teks { margin: 0; font-size: 17px; line-height: 1.5; }
+.nf button { min-height: 48px; }
+body.notif-aktif .gk-push { display: none !important; }
+.nf-pilih { display: flex; gap: 6px; } .tur-misi .nf-pilih button { flex: 1; background: #F2F2F7; color: #1D1D1F; }
+.tur-misi .nf-pilih button[aria-pressed="true"] { background: #1D1D1F; color: #fff; }
+.nf-pesan { margin: 0; padding: 10px 12px; border-radius: 12px; background: #FDF3DC; } .nf .nf-pesan .nf-teks { font-size: 14.5px; }
+.nf-bantu { margin: 0; padding-left: 20px; } .nf-bantu li { margin-bottom: 8px; }
+.nf-gambar { padding: 14px; border-radius: 16px; background: #E9E9EE; font-size: 14px; display: flex; flex-direction: column; gap: 8px; }
+.nf-gambar i { font-style: normal; color: #66666B; } .nf-gambar em { font-style: normal; color: #007AFF; font-weight: 700; }
+.nf-gambar svg { width: 22px; height: 22px; display: block; }
+.nf-sorot { outline: 3px solid #FFC93C; outline-offset: 2px; border-radius: 10px; }
+.nf-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: #fff; border-radius: 14px; }
+.nf-daftar { background: #fff; border-radius: 14px; } .nf-daftar div { padding: 11px 14px; display: flex; justify-content: space-between; } .nf-daftar div + div { border-top: 1px solid #eee; } .nf-daftar .nf-sorot { font-weight: 700; }
+.nf-ikon { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; justify-items: center; align-items: start; } .nf-ikon > i { width: 46px; height: 46px; border-radius: 11px; background: #C7C7CC; }
+.nf-ikon div { display: flex; flex-direction: column; align-items: center; gap: 3px; } .nf-ikon img { width: 46px; height: 46px; border-radius: 11px; }
+.nf-tanya { background: #fff; border-radius: 16px; text-align: center; } .nf-tanya p { margin: 0; padding: 14px; font-weight: 700; } .nf-tanya > div { display: flex; border-top: 1px solid #eee; } .nf-tanya span { flex: 1; padding: 11px; color: #007AFF; font-weight: 600; }
+.nf-notif { display: flex; gap: 10px; align-items: center; padding: 12px; background: #fff; } .nf-notif img { width: 38px; height: 38px; border-radius: 9px; } .nf-notif div { display: flex; flex-direction: column; }
+
+/* ---------- Pusat panduan guru ---------- */
+.pg .tur-misi-isi button.pg-balik { align-self: flex-start; width: auto; min-height: 44px; padding: 0; margin: 0; border: 0; background: none; color: #8A6A1F; font: 600 15px Inter, system-ui, sans-serif; cursor: pointer; }
+.pg-bilah { height: 6px; border-radius: 999px; background: #EFEFF2; overflow: hidden; flex: none; }
+.pg-bilah span { display: block; height: 100%; background: #34C759; border-radius: 999px; }
+.pg-grup { border: 1px solid #E8E8ED; border-radius: 16px; overflow: hidden; flex: none; margin-top: 8px; }
+.pg .tur-misi-isi button.pg-baris { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; margin: 0; padding: 10px 14px; border: 0; border-radius: 0; background: #fff; color: #1D1D1F; text-align: left; font-family: Inter, system-ui, sans-serif; cursor: pointer; }
+.pg .tur-misi-isi button.pg-baris + button.pg-baris { border-top: 1px solid #EFEFF2; }
+.pg .tur-misi-isi button.pg-baris:active { background: #F5F5F7; }
+.pg-ikon { flex: none; width: 34px; height: 34px; border-radius: 10px; background: #F5F5F7; display: grid; place-items: center; font-size: 17px; }
+.pg-baris.beres .pg-ikon { background: #E7F6EA; color: #1E7B34; }
+.pg-teks { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pg-teks b { font-size: 15px; font-weight: 600; }
+.pg-teks small { font-size: 12.5px; color: #6E6E73; }
+.pg-baris i { flex: none; font-style: normal; font-size: 20px; color: #C7C7CC; }
+.pg-langkah { margin: 4px 0 10px; padding-left: 22px; font: 400 15px/1.55 Inter, system-ui, sans-serif; color: #1D1D1F; text-align: left; }
+.pg-langkah li { margin-bottom: 8px; }
+.pg-catat { margin: 0; padding: 10px 12px; border-radius: 12px; background: #FBF0D6; color: #6B5117; font: 500 13px/1.45 Inter, system-ui, sans-serif; }

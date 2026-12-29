@@ -1,5 +1,5 @@
 /* Uji tampilan Beranda Owner (gaya Apple). Pakai: NODE_PATH=$(npm root -g) node tests/owner-beranda.cjs <folder> */
-const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
+const { chromium } = require('./tanpa-tur.cjs'); const path = require('path'); const fs = require('fs');
 const KELUAR = process.argv[2] || '/tmp/hq'; fs.mkdirSync(KELUAR, { recursive: true });
 const ROOT = path.resolve(__dirname, '..');
 const OWNER = (fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8').match(/var OWNER = '([^']+)'/) || [])[1];
@@ -71,7 +71,7 @@ window.supabase = { createClient: function () {
     console.log(nm, 'BUTIR', JSON.stringify(butir));
     if (butir.length !== 2 || butir[0].indexOf('11 Nov 2026, pukul 15.47') < 0 || butir[0].indexOf('Tulisan admin: Sarfa - SLV') < 0) lap.push(nm + ': rincian per butir salah ' + JSON.stringify(butir));
     await page.screenshot({ path: path.join(KELUAR, nm + '-lalu.png'), fullPage: true });
-    await page.click('.ob-biaya-baris:nth-of-type(2)'); await page.fill('.ob-biaya-form input', '7500000'); await page.click('.ob-biaya-form button[type=submit]'); await page.waitForTimeout(900);
+    await page.click('#obBiayaDaftar .ob-biaya-baris:nth-of-type(2)'); await page.fill('.ob-biaya-form input', '7500000'); await page.click('.ob-biaya-form button[type=submit]'); await page.waitForTimeout(900);
     const man = await page.evaluate(() => JSON.stringify(window.__man)); if (man.indexOf('7500000') < 0) lap.push(nm + ': simpan biaya gagal ' + man);
     const setelah = await lbl(); console.log(nm, 'BIAYA', JSON.stringify(setelah.biaya)); if (!setelah.biaya.some(x => x.indexOf('Rp7.500.000') >= 0)) lap.push(nm + ': biaya tim tidak tampil setelah simpan');
     await page.click('#obSeg [data-p="7"]'); await page.waitForTimeout(700);

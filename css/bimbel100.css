@@ -222,3 +222,147 @@ body.sw-terbuka .bb-top { -webkit-backdrop-filter: none; backdrop-filter: none; 
 .bb-kartu-pasang.terbuka { background: #fff; color: var(--bb-teks); border-color: #BE966A; font-size: 17px; font-weight: 600; line-height: 1.3; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
 .bb-kartu-pasang.cocok { background: #E8F6EC; color: #1F7A42; border-color: #2E9E57; font-size: 17px; font-weight: 600; line-height: 1.3; }
 .bb-kartu-pasang:disabled { cursor: default; }
+
+/* Bacaan Arab (Fikih). Baris baru di soal punya arah teks sendiri-sendiri. */
+.bb-arab { font-family: "Amiri", "Scheherazade New", "Noto Naskh Arabic", "Geeza Pro", serif; font-size: 1.6rem; line-height: 2.1; text-align: right; }
+#bbOpsi .bb-arab { flex: 1; }
+#bbSoal, #bbSalah b, #bbSalah .v, #bbSalah .x, #bbSalah .pj, #bbPenjelasan p { white-space: pre-line; unicode-bidi: plaintext; }
+
+/* Gambar gerakan shalat di dalam materi. Latar putih: potongan gambar buku berwarna di atas putih. */
+.bb-foto { margin: 14px 0 18px; padding: 16px 12px 12px; background: #fff; border: 1px solid var(--bb-sep); border-radius: 18px; text-align: center; }
+.bb-foto img { display: block; margin: 0 auto; max-width: 100%; max-height: 260px; width: auto; height: auto; }
+.bb-foto figcaption { margin-top: 12px; padding: 8px 12px; border-radius: 12px; background: #F4EFE6; font-size: .95rem; font-weight: 600; line-height: 1.45; }
+
+/* Matematika (js/bimbel100-mtk.js) */
+.mtk-kenal { margin: 10px 0 14px; font-size: 19px; line-height: 1.5; }
+.mtk-lab { margin: 0 0 16px; }
+.mtk-tengah { text-align: center; }
+.mtk-atur { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+.mtk-atur span { flex: 1; font-size: 16px; font-weight: 600; }
+.mtk-atur b { min-width: 36px; text-align: center; font-size: 22px; font-variant-numeric: tabular-nums; }
+.mtk-atur button { width: 48px; height: 48px; border: 0; border-radius: 50%; background: #F2EBDF; color: var(--bb-emas); font-size: 24px; font-weight: 700; cursor: pointer; }
+.mtk-kalimat { margin: 8px 0; text-align: center; font-size: 21px; font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.mtk-kelompok { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0; }
+.mtk-piring { display: flex; align-items: center; justify-content: center; min-width: 58px; min-height: 58px; padding: 8px; border: 2px solid #D9C7A8; border-radius: 16px; background: #FFFBF2; }
+.mtk-titik { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 92px; }
+.mtk-titik i { display: block; width: 15px; height: 15px; border-radius: 50%; background: #C9982F; }
+.mtk-sisa { max-width: none; margin: 10px 0; }
+.mtk-susun { display: grid; gap: 5px; justify-content: center; margin: 12px 0; }
+.mtk-susun .mtk-baris { flex-wrap: nowrap; max-width: none; gap: 5px; }
+.mtk-piring .mtk-susun { margin: 0; }
+.mtk-batang { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mtk-batang b { display: block; width: 76px; border-radius: 6px; background: #2E7D9E; color: #fff; font-size: 13px; line-height: 18px; text-align: center; }
+.mtk-garis { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 26px; margin: 12px 0; }
+.mtk-pos { position: relative; min-width: 40px; padding: 8px 4px; border-radius: 10px; background: #fff; border: 2px solid #D9C7A8; text-align: center; font-weight: 700; }
+.mtk-pos + .mtk-pos::before { content: "→"; position: absolute; left: -22px; top: 8px; color: var(--bb-emas); }
+.mtk-soal { white-space: pre-line; text-align: center; }
+.mtk-baris-baru { white-space: pre-line; }
+.mtk-bantu:not(:empty) { margin: 10px 0; padding: 10px; border-radius: 18px; background: #FFF8E8; }
+.mtk-layar { display: block; max-width: 280px; margin: 0 auto 12px; min-height: 58px; border: 2px solid #BE966A; border-radius: 16px; background: #fff; text-align: center; font-size: 32px; font-weight: 700; line-height: 54px; }
+.mtk-layar.benar { border-color: var(--bb-hijau); background: var(--bb-hijau-bg); }
+.mtk-layar.salah { border-color: var(--bb-merah); background: var(--bb-merah-bg); }
+.mtk-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 320px; margin: 0 auto 14px; }
+.mtk-pad button { min-height: 56px; border: 0; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.06); color: var(--bb-teks); font-size: 24px; font-weight: 700; cursor: pointer; }
+.mtk-pad .mtk-ok { background: var(--bb-teks); color: #fff; font-size: 16px; }
+.mtk-pilih { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 12px; }
+.mtk-pilih-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mtk-pilih button { min-height: 52px; padding: 10px 16px; border: 2px solid transparent; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.06); color: var(--bb-teks); font-size: 19px; font-weight: 700; cursor: pointer; }
+.mtk-pilih button[aria-pressed="true"] { border-color: #BE966A; background: #FFF1D6; }
+.mtk-pilih button.benar { border-color: var(--bb-hijau); background: var(--bb-hijau-bg); }
+.mtk-pilih button.salah { border-color: var(--bb-merah); background: var(--bb-merah-bg); }
+.mtk-eks { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 10px 0; font-size: 30px; font-weight: 700; }
+.mtk-eks button { width: 56px; height: 56px; border: 2px solid #BE966A; border-radius: 14px; background: #FFF8E8; font-size: 30px; font-weight: 700; cursor: pointer; }
+.mtk-lab button:focus-visible, .mtk-pad button:focus-visible, .mtk-pilih button:focus-visible { outline: 3px solid #BE966A; outline-offset: 2px; }
+.mtk-lanjut { margin: 0 0 12px; }
+.mtk-bentuk { display: block; width: 100%; max-width: 220px; height: auto; margin: 8px auto; }
+.mtk-bentuk polygon, .mtk-bentuk ellipse { fill: #FBE3B0; stroke: #8B6E4E; stroke-width: 2; stroke-linejoin: round; }
+.mtk-bentuk line, .mtk-bentuk .mtk-siku { fill: none; stroke: #8B6E4E; stroke-width: 2; }
+.mtk-hitung line { stroke-width: 7; stroke-linecap: round; opacity: .35; cursor: pointer; }
+.mtk-hitung line.on { stroke: var(--bb-hijau); opacity: 1; }
+.mtk-contoh polygon { stroke-width: .1; }
+.mtk-piring .mtk-bentuk { width: 66px; margin: 0; }
+.mtk-pilih button .mtk-bentuk { width: 90px; margin: 0 auto; }
+.mtk-petak { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto 12px; background: #fff; border-radius: 16px; touch-action: manipulation; }
+.mtk-kisi { stroke: #D6D6DB; stroke-width: 1.5; }
+.mtk-gambar { fill: rgba(201,152,47,.25); stroke: #8B6E4E; stroke-width: 4; stroke-linejoin: round; }
+.mtk-titikpetak { fill: transparent; cursor: pointer; }
+.mtk-titikpetak[aria-pressed="true"] { fill: #8B6E4E; }
+.mtk-titikpetak:focus-visible, .mtk-hitung line:focus-visible { outline: 3px solid #BE966A; }
+.mtk-piring > .mtk-titik { max-width: 53px; }
+.mtk-diagram p { margin: 0 0 8px; text-align: center; font-weight: 600; }
+.mtk-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.mtk-bar span { min-width: 36px; padding: 6px 4px; border: 2px solid #BE966A; border-radius: 8px; background: #fff; text-align: center; font-weight: 700; }
+
+/* ---------- Matematika: HP ---------- */
+.mtk-dua { display: flex; flex-direction: column; }
+.mtk-kiri, .mtk-kanan { min-width: 0; }
+/* di langkah "Coba", tombol mulai turun ke bawah alatnya */
+.mtk-kiri:has(.mtk-mulai) { display: contents; }
+.mtk-mulai { order: 2; }
+.mtk-mode-latihan #bbMtkJudul { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body[data-bbview="mtk"] .bb-wrap { padding-top: 16px; }
+.mtk-mode-latihan .bb-balik { margin-bottom: 8px; }
+.mtk-mode-latihan .bb-bar { margin-bottom: 14px; }
+.mtk-mode-latihan .mtk-soal { margin-bottom: 12px; font-size: 22px; }
+.mtk-cerita { margin: 0 0 10px; font-size: 17px; line-height: 1.45; text-align: center; }
+.mtk-ekspresi { margin: 0 0 6px; font-size: 28px; font-weight: 800; text-align: center; white-space: pre-line; }
+.mtk-papan { display: none; margin: -4px 0 10px; color: #6E6E73; font-size: 13px; text-align: center; }
+@media (max-width: 340px), (max-height: 640px) {
+  .mtk-mode-latihan .mtk-soal { font-size: 20px; }
+  .mtk-mode-latihan .mtk-bentuk { max-width: 170px; }
+  .mtk-mode-latihan .mtk-titik i { width: 12px; height: 12px; }
+  .mtk-layar { min-height: 46px; margin-bottom: 8px; font-size: 26px; line-height: 42px; }
+  .mtk-pad { gap: 6px; }
+  .mtk-pad button { min-height: 46px; font-size: 21px; }
+  .mtk-pad .mtk-ok { font-size: 15px; }
+}
+
+/* ---------- Matematika: tablet dan PC (dua kolom) ---------- */
+@media (min-width: 740px) {
+  body[data-bbview="mtk"] .bb-wrap,
+  body[data-bbview="mtk"] .bb-top-in { max-width: 1040px; }
+  .mtk-dua { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .mtk-kiri:has(.mtk-mulai) { display: block; }
+  .mtk-mulai { margin-top: 8px; }
+  .mtk-lab { margin: 0; }
+  .mtk-kenal { font-size: 21px; }
+  .mtk-mode-latihan .mtk-soal { font-size: 28px; }
+  .mtk-cerita { font-size: 20px; }
+  .mtk-titik i { width: 19px; height: 19px; }
+  .mtk-piring > .mtk-titik { max-width: 65px; }
+  .mtk-susun .mtk-baris { gap: 7px; }
+  .mtk-kiri .mtk-bentuk { max-width: 300px; }
+  .mtk-kiri .mtk-piring .mtk-bentuk { max-width: 66px; }
+  .mtk-layar { max-width: 340px; min-height: 68px; font-size: 40px; line-height: 64px; }
+  .mtk-pad { max-width: 340px; gap: 10px; }
+  .mtk-pad button { min-height: 66px; font-size: 28px; }
+  .mtk-petak { max-width: 440px; }
+  .mtk-pilih-2 button { min-height: 68px; }
+}
+/* petunjuk keyboard hanya untuk yang pakai mouse */
+@media (hover: hover) and (pointer: fine) { .mtk-papan { display: block; } }
+
+/* ---------- Daftar pelajaran dan bagian di layar lebar ---------- */
+@media (min-width: 740px) {
+  body[data-bbview="beranda"] .bb-wrap,
+  body[data-bbview="beranda"] .bb-top-in,
+  body[data-bbview="materi"] .bb-wrap,
+  body[data-bbview="materi"] .bb-top-in { max-width: 960px; }
+  #bbPelajaran { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+  #bbPelajaran > li { margin: 0; }
+  #bbPelajaran > li > * { height: 100%; }
+  #bbBagian.mtk-daftar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #bbBagian.mtk-daftar > li { margin: 0; }
+  #bbBagian.mtk-daftar > li > * { height: 100%; }
+}
+@media (min-width: 1100px) { #bbPelajaran { grid-template-columns: repeat(3, minmax(0, 1fr)); } body[data-bbview="beranda"] .bb-wrap, body[data-bbview="beranda"] .bb-top-in { max-width: 1120px; } }
+
+/* ---------- Nilai 0-100 dan kata penyemangat ---------- */
+.bb-nilai { margin: 0 0 6px; text-align: center; }
+.bb-nilai small { display: block; font-size: 14px; font-weight: 700; color: #6E6E73; text-transform: uppercase; letter-spacing: .08em; }
+.bb-nilai b { display: block; font-size: 88px; line-height: 1; font-weight: 800; color: var(--bb-emas); font-variant-numeric: tabular-nums; }
+.bb-nilai.penuh b { color: var(--bb-hijau); }
+.mtk-semangat { margin: 0 0 10px; padding: 8px 14px; border-radius: 14px; background: #FFF4DA; color: #6B5230; font-size: 15px; font-weight: 600; line-height: 1.4; text-align: center; }
+.mtk-semangat[hidden] { display: none; }
+.bb-capai { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px; background: #FFF4DA; color: #6B5230; font-size: 13px; font-weight: 700; }
+.bb-capai.penuh { background: var(--bb-hijau-bg); color: var(--bb-hijau); }
