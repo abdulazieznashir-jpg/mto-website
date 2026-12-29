@@ -935,30 +935,6 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .ob-besar { font-size: 24px; font-weight: 800; color: #1D1D1F; line-height: 1.15; overflow-wrap: anywhere; }
   .ob-uang small { font-size: 12px; color: #4A4740; line-height: 1.4; }
   .ob-catatan { font-size: 12px; color: #6E6E73; margin: 10px 0 0; line-height: 1.5; }
-  /* Performa perusahaan (susunan dan warna mengikuti Dashboard Aliba) */
-  .pf-kartu { background: #FFFFFF; border: 1px solid #EEE6D8; border-radius: 18px; overflow: hidden; margin-bottom: 14px; padding-bottom: 6px; }
-  .pf-kartu > .ob-tautan-blok { margin: 0 14px; }
-  body:not([data-tampilan="owner"]) .pf-kartu { display: none; }
-  .pf-kepala { background: #5BC0BE; color: #06292B; padding: 14px 16px; }
-  .pf-kepala h2 { margin: 0; font-size: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; }
-  .pf-kepala p { margin: 2px 0 0; font-size: 13px; font-weight: 600; }
-  .pf-isi { display: grid; gap: 10px; padding: 10px; }
-  .pf-baris { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pf-3 > :last-child { grid-column: 1 / -1; }
-  @media (min-width: 720px) { .pf-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pf-3 > :last-child { grid-column: auto; } }
-  .pf-petak { border: 1px solid #E5E1D8; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; text-align: center; background: #FFFFFF; min-width: 0; }
-  .pf-judul { padding: 6px 8px; font-size: 13px; font-weight: 800; text-transform: uppercase; min-height: 32px; display: flex; align-items: center; justify-content: center; }
-  .pf-nilai { font-size: clamp(19px, 5.4vw, 30px); font-weight: 800; color: #1D1D1F; padding: 12px 6px 10px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-  .pf-nilai.pf-kosong { font-size: 15px; font-weight: 600; color: #6E6E73; }
-  .pf-petak small { font-size: 13px; color: #6E6E73; padding: 0 6px 8px; margin-top: -6px; }
-  .pf-hijau .pf-judul { background: #4F7A68; color: #FFFFFF; }
-  .pf-kuning .pf-judul { background: #FFD966; color: #1D1D1F; }
-  .pf-utama .pf-judul, .pf-iklan .pf-judul { background: #1155CC; color: #FFFFFF; font-size: 14px; }
-  .pf-utama { background: #57CC99; border-color: #57CC99; }
-  .pf-iklan { background: #B7CDB0; border-color: #B7CDB0; }
-  .pf-utama small, .pf-iklan small { color: #1D1D1F; }
-  .pf-iklan .pf-kosong { color: #2E3A2B; }
-
   /* Tren bulanan (Owner) */
   .tr-wrap { max-width: 1100px; margin-inline: auto; width: 100%; }
   .tr-kisi { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
@@ -1190,19 +1166,6 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   @media (prefers-reduced-motion: reduce) { .ob-skel, .ob-muat .ob-hero-angka { animation: none; } .ob-cincin .ob-c-isi { transition: none; } .ob-tren-garis { animation: none !important; } }
   @media (min-width: 900px) { .ob-beranda .bd-kartu, .ob-beranda .ob-hero { padding: 24px 20px 20px; } .ob-beranda .ob-grup, .ob-beranda .ob-hero-rinci, .ob-beranda .ob-target { margin-left: -20px; margin-right: -20px; } .ob-beranda .ob-perhatian, .ob-beranda .ob-hero-rinci > div { padding-left: 20px; padding-right: 20px; } .ob-beranda .ob-target { padding-left: 20px; padding-right: 20px; } .ob-beranda .ob-perhatian + .ob-perhatian::before { left: 41px; } .ob-beranda .ob-hero-rinci > div + div::before { left: 20px; } }
 
-  /* Layar lebar (monitor PC): Beranda owner ditata dua kolom, lebar dibatasi, huruf keterangan sedikit lebih besar.
-     Di bawah 1280px tidak ada perubahan: pembungkus .ob-kol "menghilang" (display:contents). */
-  .ob-beranda .ob-kol { display: contents; }
-  @media (min-width: 1280px) {
-    body[data-tampilan="owner"] .ob-beranda { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; align-items: start; max-width: 1480px; margin-inline: auto; width: 100%; }
-    .ob-beranda > * { grid-column: 1 / -1; }
-    .ob-beranda > .ob-kol { grid-column: auto; display: flex; flex-direction: column; min-width: 0; }
-    .ob-beranda .ob-periode { max-width: 760px; }
-    .ob-beranda .ob-catatan, .ob-beranda .bd-catatan { font-size: 14px; }
-    .ob-beranda .ob-hero-rinci small, .ob-beranda .ob-biaya-baris small, .ob-beranda .ob-tabel th { font-size: 14px; }
-  }
-  .ob-beranda .ob-ringkas small:not(.ob-merah) { display: none; }
-  .ob-beranda .ob-rinci-btn { display: block; margin-top: 8px; }
   /* Pemilih periode */
   .ob-periode { margin: 0 0 16px; display: flex; flex-direction: column; gap: 12px; }
   .ob-seg { display: flex; gap: 2px; padding: 2px; background: rgba(118, 118, 128, .12); border-radius: 10px; overflow-x: auto; scrollbar-width: none; }
@@ -1231,7 +1194,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .ob-kustom label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 130px; font-size: 13px; color: var(--ob-ink2); }
   .ob-kustom input { min-height: 44px; border: 0; border-radius: 10px; padding: 0 10px; background: var(--ob-fill); font: inherit; font-size: 16px; color: var(--ob-ink); }
   .ob-kustom .ob-target-pesan { flex: 1 0 100%; }
-  .ob-ganti .ob-hero-angka, .ob-ganti .ob-tren, .ob-ganti #obBiayaDaftar, .ob-ganti .pf-kartu .pf-isi { opacity: .4; transition: opacity .2s; }
+  .ob-ganti .ob-hero-angka, .ob-ganti .ob-tren, .ob-ganti #obBiayaDaftar, .ob-ganti #obLaba, .ob-ganti .ob-corong, .ob-ganti #obKasDaftar, .ob-ganti #obRasio { opacity: .4; transition: opacity .2s; }
   /* Daftar ulang yang belum pasti */
   .ob-ragu { margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; background: rgba(255, 159, 10, .10); }
   .ob-ragu[hidden] { display: none; }
@@ -1270,6 +1233,121 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .ob-biaya-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ob-ink2); }
   .ob-biaya-form input { min-height: 44px; border: 0; border-radius: 10px; padding: 0 12px; background: #FFFFFF; font: inherit; font-size: 16px; color: var(--ob-ink); }
   .ob-biaya-form .ob-catatan { margin: 0; }
+  /* ===== Beranda Owner v4 =====
+     Warna: dasar netral, satu warna utama (hijau zamrud) dan emas hanya di panel omzet. Merah = perlu perhatian.
+     Biru, oranye, ungu, hijau = honor, gaji tim, pemasaran, laba (lolos uji buta warna).
+     Susunan mengikuti lebar ruang (container query): HP 1 lajur, tablet/laptop 2, komputer 3, layar sangat lebar 4. */
+  body[data-tampilan="owner"] .adm-main:has(> * .ob-beranda), body[data-tampilan="owner"] .adm-view[data-view="dashboard"] { background: #F4F7F5; }
+  .ob-beranda { --ob-ink: #14211B; --ob-ink2: #56645D; --ob-line: rgba(20, 45, 34, .13); --ob-fill: #F1F5F2;
+    --ob-accent: #0F6B50; --ob-accent-ink: #0F6B50; --ob-accent-bg: #E3F0EA; --ob-ok: #0F6B50; --ob-bad: #B3261E; --ob-warn: #B45309;
+    --ob-kartu: 0 0 0 1px rgba(20, 45, 34, .07), 0 1px 2px rgba(20, 45, 34, .04);
+    container: beranda / inline-size; width: 100%; max-width: 2360px; margin-inline: auto; }
+  .ob-beranda .adm-dash-judul { font-size: 28px; }
+  .ob-atas { display: flex; flex-direction: column; gap: 4px; }
+  .ob-beranda .ob-diperbarui { margin: 0 0 8px; }
+  .ob-beranda .ob-diperbarui button { padding: 0; text-decoration: none; }
+  .ob-beranda .bd-kartu, .ob-beranda .ob-hero { margin: 0; padding: 20px; border-radius: 18px; min-width: 0; box-sizing: border-box; }
+  .ob-beranda .ob-grup, .ob-beranda .ob-hero-rinci, .ob-beranda .ob-target { margin-left: -20px; margin-right: -20px; }
+  .ob-beranda .ob-perhatian, .ob-beranda .ob-biaya-baris, .ob-beranda .ob-hero-rinci > div, .ob-beranda .ob-target { padding-left: 20px; padding-right: 20px; }
+  .ob-beranda .bd-judul { font-size: 17px; font-weight: 650; margin: 0; }
+  .ob-beranda .ob-sub { font-size: 14px; color: var(--ob-ink); margin: 22px 0 2px; }
+  .ob-beranda .ob-tombol { background: var(--ob-accent); }
+  .ob-kepala { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ob-pil { font-size: 13px; font-weight: 600; color: #8A4B08; background: #FCF0DF; border-radius: 999px; padding: 3px 10px; }
+  .ob-pil[hidden] { display: none; }
+  .ob-angka-besar { display: block; font-size: 34px; font-weight: 700; letter-spacing: -.025em; line-height: 1.1; margin: 10px 0 2px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .ob-angka-besar.ob-angka-teks { font-size: 20px; letter-spacing: -.01em; color: var(--ob-ink2); }
+  .ob-beranda .ob-angka-ket { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ob-ink2); }
+  .ob-beranda .ob-angka-ket.ob-merah { color: var(--ob-bad); }
+  /* Panel omzet: satu-satunya bidang berwarna penuh */
+  .ob-beranda .ob-hero { overflow: hidden; padding-top: 0; }
+  .ob-puncak { margin: 0 -20px; padding: 20px 20px 18px; background: #0B3B2E; color: #FFFFFF; }
+  .ob-beranda .ob-puncak .ob-hero-label { font-size: 15px; color: #CFE3DA; }
+  .ob-beranda .ob-puncak .ob-hero-angka { color: #FFFFFF; font-size: clamp(34px, 11.5cqi, 54px); margin: 8px 0 6px; }
+  .ob-puncak .ob-rp { color: #A9CBBD; }
+  .ob-beranda .ob-puncak .ob-hero-banding, .ob-beranda .ob-puncak .ob-hero-banding.naik { color: #CFE3DA; }
+  .ob-beranda .ob-puncak .ob-hero-banding.turun { color: #FFC9BF; }
+  .ob-puncak .ob-tren-sumbu, .ob-puncak .ob-tren-legenda { color: #B9D3C8; }
+  .ob-puncak .ob-tren-legenda i { border-top-color: #F2D38B; } .ob-puncak .ob-tren-legenda i.lalu { border-top-color: rgba(255, 255, 255, .55); }
+  .ob-puncak .ob-info-btn { background: rgba(255, 255, 255, .14); color: #FFFFFF; } .ob-puncak .ob-info-btn[aria-expanded="true"] { background: #FFFFFF; color: #0B3B2E; }
+  .ob-puncak .ob-info-isi { background: rgba(255, 255, 255, .1); color: #E4F0EA; }
+  .ob-muat .ob-puncak .ob-hero-angka { color: transparent; background: rgba(255, 255, 255, .12); }
+  .ob-beranda .ob-target { border-top: 0; padding-top: 16px; padding-bottom: 4px; }
+  .ob-beranda .ob-progres-atas { display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; }
+  .ob-beranda .ob-batang i { background: var(--ob-accent); }
+  .ob-beranda .ob-laju { font-size: 14px; line-height: 1.45; margin: 8px 0 0; color: var(--ob-ink2); }
+  .ob-beranda .ob-laju.telat { color: var(--ob-bad); }
+  .ob-beranda .ob-hero-rinci { margin-top: 4px; } .ob-beranda .ob-hero-rinci > div { min-height: 56px; box-sizing: border-box; padding-top: 7px; padding-bottom: 7px; margin: 0; }
+  .ob-baris-k { flex: 1 1 auto; }
+  .ob-beranda .ob-baris-k .ob-label { font-size: 15px; }
+  /* Penjualan */
+  .ob-corong { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 12px; margin: 14px 0 4px; }
+  .ob-corong > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .ob-corong > div:last-child { text-align: right; }
+  .ob-corong .ob-label { font-size: 14px; color: var(--ob-ink2); }
+  .ob-corong b { font-size: 32px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .ob-corong small { font-size: 13px; color: var(--ob-ink2); }
+  .ob-corong-konv { align-items: center; text-align: center; background: var(--ob-accent-bg); border-radius: 12px; padding: 8px 14px; }
+  .ob-beranda .ob-corong-konv .ob-label { color: var(--ob-accent-ink); } .ob-corong-konv b { font-size: 22px; color: var(--ob-accent-ink); }
+  .ob-pasang { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .ob-pasang[hidden], .ob-pasang:empty { display: none; }
+  .ob-pasang-3 { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+  .ob-pasang > div { display: flex; flex-direction: column; gap: 2px; background: var(--ob-fill); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  .ob-pasang span, .ob-pasang small { font-size: 13px; line-height: 1.35; color: var(--ob-ink2); }
+  .ob-pasang b { font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .ob-beranda .ob-redup { color: var(--ob-ink2); font-weight: 500; }
+  .ob-beranda .ob-tabel { font-size: 14px; } .ob-beranda .ob-tabel td { padding-top: 10px; padding-bottom: 10px; }
+  .ob-beranda .ob-tabel td:not(:first-child), .ob-beranda .ob-tabel th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+  .ob-beranda .ob-tabel td:last-child, .ob-beranda .ob-tabel th:last-child { padding-right: 0; }
+  .ob-beranda .ob-tabel td.ob-hijau { color: var(--ob-ink); font-weight: 600; }
+  .ob-beranda .ob-dm-bar { margin-left: auto; background: #E3EAE6; } .ob-beranda .ob-dm-bar i { background: var(--ob-accent); }
+  .ob-beranda .ob-iklan { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .ob-beranda .ob-iklan > div { padding: 10px 12px; border-radius: 12px; gap: 2px; } .ob-beranda .ob-iklan b { font-size: 17px; font-weight: 650; }
+  /* Laba dan biaya */
+  .ob-beranda .ob-k-laba .ob-tumpuk { margin: 16px 0 0; } .ob-beranda .ob-anggaran .ob-tumpuk { margin: 8px 0 8px; height: 8px; }
+  .ob-beranda .ob-k-laba .ob-grup { margin-bottom: 0; }
+  .ob-beranda .ob-biaya-baris { min-height: 56px; } .ob-b-info b { font-size: 15px; } .ob-b-nilai { font-size: 15px; }
+  .ob-biaya-baris + .ob-biaya-baris::before, .ob-biaya-form + .ob-biaya-baris::before { left: 42px; }
+  .ob-anggaran { border-top: 1px solid var(--ob-line); margin-top: 18px; } .ob-beranda .ob-anggaran .ob-sub { margin-top: 14px; }
+  .ob-rinci-kv > div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--ob-line); font-size: 15px; }
+  .ob-rinci-kv:first-of-type > div:first-child, .ob-anggaran .ob-rinci-kv > div:first-child { border-top: 0; }
+  .ob-kv-k { min-width: 0; } .ob-kv-k small { display: block; font-size: 13px; line-height: 1.4; color: var(--ob-ink2); }
+  .ob-rinci-kv b { flex-shrink: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+  #obPeserta { margin-top: 10px; } #obPeserta > div:first-child { border-top: 1px solid var(--ob-line); }
+  .ob-paket-judul { margin: 16px 0 8px; font-size: 13px; color: var(--ob-ink2); }
+  .ob-paket-lg { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font-size: 14px; }
+  .ob-paket-lg > div { display: inline-flex; align-items: center; gap: 6px; } .ob-paket-lg b { font-weight: 650; }
+  /* Keterangan dilipat supaya halaman tetap tenang */
+  .ob-ket { margin-top: 8px; } .ob-ket summary { display: flex; align-items: center; gap: 6px; min-height: 40px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 600; color: var(--ob-accent-ink); }
+  .ob-ket summary::-webkit-details-marker { display: none; } .ob-ket summary::after { content: "›"; font-size: 18px; line-height: 1; transition: transform .15s; } .ob-ket[open] > summary::after { transform: rotate(90deg); }
+  .ob-ket .ob-catatan { margin: 0 0 8px; } .ob-ket .ob-catatan:empty { display: none; }
+  .ob-ket-baris { margin: 0; border-top: 1px solid var(--ob-line); } .ob-ket-baris summary { justify-content: space-between; min-height: 48px; color: var(--ob-ink); }
+  .ob-beranda .ob-k-tim .ts-ob { margin: 8px 0; padding: 12px; border-radius: 12px; background: var(--ob-fill); box-shadow: none; }
+  .ob-beranda .ob-tautan-blok { margin-top: 2px; font-size: 14px; }
+  .ob-beranda :is(button, a, summary, [role="button"]):focus-visible { outline: 2px solid var(--ob-accent); outline-offset: 2px; }
+  /* Susunan */
+  .ob-papan { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+  .ob-lajur { display: flex; flex-direction: column; gap: inherit; min-width: 0; }
+  .ob-papan[data-lajur="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .ob-papan[data-lajur="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .ob-papan[data-lajur="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .ob-hero { container-type: inline-size; }
+  .ob-k-jual { container: jual / inline-size; }
+  @container jual (max-width: 400px) {
+    .ob-beranda .ob-tabel { font-size: 13px; } .ob-beranda .ob-tabel td, .ob-beranda .ob-tabel th { padding-right: 5px; } .ob-beranda .ob-tabel th { white-space: normal; vertical-align: bottom; } .ob-beranda .ob-dm-bar { width: 44px; } .ob-beranda .ob-tabel td:first-child { white-space: normal; }
+  }
+  @container beranda (max-width: 420px) {
+    .ob-pasang-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container beranda (min-width: 860px) {
+    .ob-atas { flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+    .ob-atas .ob-periode { flex: 0 1 560px; margin: 0; }
+    .ob-beranda .ob-diperbarui { margin: 0; }
+  }
+  @container beranda (min-width: 1120px) {
+    .ob-atas .ob-periode { flex: 0 1 860px; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+    .ob-atas .ob-seg { flex: 1 1 440px; } .ob-atas .ob-stepper { flex: 0 1 330px; } .ob-atas .ob-kustom { flex: 1 1 100%; }
+  }
   /* Bilah atas: kaca buram, Keluar jadi tombol sekunder */
   .adm-topbar { background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: .5px solid rgba(60, 60, 67, .16); }
   .adm-keluar#admKeluar { background: transparent; border-color: transparent; color: #6E6E73; font-weight: 500; }
@@ -2238,10 +2316,11 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     <div class="adm-kerangka" id="admKerangka">Memuat halaman admin…</div>
     <section class="adm-view" data-view="dashboard" hidden>
       <div class="adm-dash-wrap bd-wrap ob-beranda ob-muat" id="obBeranda">
+        <div class="ob-atas">
+        <div class="ob-atas-judul">
         <h1 class="adm-dash-judul">Laporan Kinerja Perusahaan</h1>
-        <p class="adm-dash-sub" id="obSub">Ringkasan kinerja periode berjalan</p>
         <p class="ob-diperbarui"><span id="obDiperbarui" aria-live="polite"></span><button type="button" id="obMuatUlang">Muat ulang</button></p>
-        <p class="ob-gagal" id="obGagal" hidden>Data belum dapat dimuat. Silakan muat ulang halaman.</p>
+        </div>
         <div class="ob-periode" id="obPeriode">
           <div class="ob-seg" id="obSeg" role="group" aria-label="Pilih periode">
             <button type="button" data-p="siklus" aria-selected="true">Siklus</button>
@@ -2265,39 +2344,23 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
           </div>
           <p class="ob-target-pesan" id="obPeriodeGagal" hidden>Data periode ini belum dapat dimuat. Silakan coba kembali.</p>
         </div>
-        <section class="pf-kartu" aria-labelledby="pfJudul">
-          <div class="pf-kepala"><h2 id="pfJudul">Performa perusahaan</h2><p id="pfRentang"></p></div>
-          <div class="pf-isi" id="pfIsi"></div>
-          <a class="ob-tautan-blok" href="#tren">Lihat tren bulanan ›</a>
-        </section>
-        <div class="ob-kol ob-kol-a">
-        <section class="ob-hero" aria-labelledby="obJudulHero">
-          <div class="ob-hero-atas">
-            <h2 class="ob-hero-label" id="obJudulHero">Omzet siklus berjalan</h2>
-            <button type="button" class="ob-info-btn" id="obInfoBtn" aria-expanded="false" aria-controls="obUangCatatan" aria-label="Sumber angka omzet">i</button>
-          </div>
-          <p class="ob-hero-rentang" id="obSiklusRentang"></p>
-          <div class="ob-info-isi" id="obUangCatatan" hidden></div>
-          <b class="ob-hero-angka" id="obOmset">—</b>
-          <p class="ob-hero-banding" id="obOmsetBanding"></p>
-          <div class="ob-tren" id="obTrenWadah" hidden>
-            <div class="ob-tren-gambar" id="obTren" role="img" aria-label="Grafik omzet kumulatif"></div>
-            <div class="ob-tren-sumbu"><span id="obTrenMulai"></span><span id="obTrenAkhir"></span></div>
-            <div class="ob-tren-legenda" id="obTrenLegenda"></div>
-          </div>
-          <div class="ob-hero-rinci">
-            <div class="ob-omset-baris" data-jenis="baru" role="button" tabindex="0" aria-expanded="false"><span class="ob-baris-k"><span class="ob-label">Peserta baru</span><small id="obClosingBaru"></small></span><b id="obOmsetBaru">—</b><span class="ob-on-panah" aria-hidden="true">›</span></div>
-            <div class="ob-omset-detail" id="obRincianBaru" hidden></div>
-            <div class="ob-omset-baris" data-jenis="daftar_ulang" role="button" tabindex="0" aria-expanded="false"><span class="ob-baris-k"><span class="ob-label">Pendaftaran ulang</span><small id="obClosingDu"></small></span><b id="obOmsetDu">—</b><span class="ob-on-panah" aria-hidden="true">›</span></div>
-            <div class="ob-omset-detail" id="obRincianDu" hidden></div>
-          </div>
-          <div class="ob-ragu" id="obRagu" hidden>
-            <p class="ob-ragu-ringkas" id="obRaguRingkas"></p>
-            <details class="ob-ragu-rinci">
-              <summary>Lihat rincian yang belum terverifikasi</summary>
-              <ul id="obRaguDaftar"></ul>
-              <p class="ob-catatan">Pendaftaran ulang yang dihitung hanya yang nama, paket, dan nominalnya terbaca jelas pada bukti transfer. Angka dalam daftar ini belum termasuk dalam omzet di atas dan akan ditambahkan setelah diverifikasi.</p>
-            </details>
+        </div>
+        <p class="ob-gagal" id="obGagal" hidden>Data belum dapat dimuat. Silakan muat ulang halaman.</p>
+        <div class="ob-papan" id="obPapan">
+        <section class="ob-hero ob-k-omzet" aria-labelledby="obJudulHero">
+          <div class="ob-puncak">
+            <div class="ob-hero-atas">
+              <h2 class="ob-hero-label" id="obJudulHero">Omzet siklus berjalan</h2>
+              <button type="button" class="ob-info-btn" id="obInfoBtn" aria-expanded="false" aria-controls="obUangCatatan" aria-label="Sumber angka omzet">i</button>
+            </div>
+            <div class="ob-info-isi" id="obUangCatatan" hidden></div>
+            <b class="ob-hero-angka" id="obOmset">—</b>
+            <p class="ob-hero-banding" id="obOmsetBanding"></p>
+            <div class="ob-tren" id="obTrenWadah" hidden>
+              <div class="ob-tren-gambar" id="obTren" role="img" aria-label="Grafik omzet kumulatif"></div>
+              <div class="ob-tren-sumbu"><span id="obTrenMulai"></span><span id="obTrenAkhir"></span></div>
+              <div class="ob-tren-legenda" id="obTrenLegenda"></div>
+            </div>
           </div>
           <div class="ob-target" id="obTarget"></div>
           <form class="ob-target-form" id="obTargetForm" hidden>
@@ -2307,83 +2370,82 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
             <p class="ob-target-pesan" id="obTargetPesan" role="status"></p>
             <div class="ob-target-aksi"><button type="button" class="ob-tombol-dua" id="obTargetBatal">Batal</button><button type="submit" class="ob-tombol" id="obTargetSimpan">Simpan target</button></div>
           </form>
-        </section>
-        <section class="bd-kartu ob-kartu" aria-labelledby="obJudulTunggu">
-          <h2 class="bd-judul" id="obJudulTunggu">Hal yang perlu ditindaklanjuti</h2>
-          <p class="ob-catatan" style="margin:0">Diurutkan berdasarkan tingkat prioritas.</p>
-          <div class="ob-grup" id="obTunggu"><span class="ob-skel" style="height:16px;width:72%"></span><span class="ob-skel" style="height:16px;width:58%"></span><span class="ob-skel" style="height:16px;width:66%"></span></div>
-        </section>
-        <section class="bd-kartu ob-kartu" aria-labelledby="obJudulJual">
-          <h2 class="bd-judul" id="obJudulJual">Penjualan siklus berjalan</h2>
-          <div class="ob-stat3">
-            <div><span class="ob-label">Calon peserta</span><b id="obStLead">—</b><small id="obStLeadBanding"></small></div>
-            <div><span class="ob-label">Peserta baru</span><b id="obStClosing">—</b><small id="obStClosingBanding"></small></div>
-            <div><span class="ob-label">Konversi</span><b id="obStKonv">—</b><small>peserta baru ÷ calon peserta</small></div>
+
+          <div class="ob-hero-rinci">
+            <div class="ob-omset-baris" data-jenis="baru" role="button" tabindex="0" aria-expanded="false"><span class="ob-baris-k"><span class="ob-label">Peserta baru</span><small id="obPorsiBaru"></small></span><b id="obOmsetBaru">—</b><span class="ob-on-panah" aria-hidden="true">›</span></div>
+            <div class="ob-omset-detail" id="obRincianBaru" hidden></div>
+            <div class="ob-omset-baris" data-jenis="daftar_ulang" role="button" tabindex="0" aria-expanded="false"><span class="ob-baris-k"><span class="ob-label">Pendaftaran ulang</span><small id="obPorsiDu"></small></span><b id="obOmsetDu">—</b><span class="ob-on-panah" aria-hidden="true">›</span></div>
+            <div class="ob-omset-detail" id="obRincianDu" hidden></div>
+            <div class="ob-baris-rata"><span class="ob-baris-k"><span class="ob-label">Rata-rata per transaksi</span><small id="obJumlahTransaksi"></small></span><b id="obRataTransaksi">—</b><span class="ob-on-panah" aria-hidden="true" style="visibility:hidden">›</span></div>
           </div>
+          <div class="ob-ragu" id="obRagu" hidden>
+            <p class="ob-ragu-ringkas" id="obRaguRingkas"></p>
+            <details class="ob-ragu-rinci">
+              <summary>Lihat rincian yang belum terverifikasi</summary>
+              <ul id="obRaguDaftar"></ul>
+              <p class="ob-catatan">Pendaftaran ulang yang dihitung hanya yang nama, paket, dan nominalnya terbaca jelas pada bukti transfer. Angka dalam daftar ini belum termasuk dalam omzet di atas dan akan ditambahkan setelah diverifikasi.</p>
+            </details>
+          </div>
+          <a class="ob-tautan-blok" href="#tren">Lihat tren bulanan ›</a>
+        </section>
+        <section class="bd-kartu ob-kartu ob-k-jual" aria-labelledby="obJudulJual">
+          <h2 class="bd-judul" id="obJudulJual">Penjualan siklus berjalan</h2>
+          <div class="ob-corong">
+            <div><span class="ob-label">Calon peserta</span><b id="obStLead">—</b><small id="obStLeadBanding"></small></div>
+            <div class="ob-corong-konv"><span class="ob-label">Konversi</span><b id="obStKonv">—</b></div>
+            <div><span class="ob-label">Peserta baru</span><b id="obStClosing">—</b><small id="obStClosingBanding"></small></div>
+          </div>
+          <div class="ob-pasang" id="obBiayaJual"></div>
           <h3 class="ob-sub">Kinerja tim penjualan</h3>
           <div class="ob-tabel-wrap"><table class="ob-tabel"><thead><tr><th>Nama</th><th>Prospek</th><th>Penjualan</th><th>Omzet baru</th><th>Transkrip</th></tr></thead><tbody id="obDm"></tbody></table></div>
-          <p class="ob-catatan" id="obDmCatatan"></p>
-        </section>
-        <section class="bd-kartu ob-kartu" aria-labelledby="obJudulTumbuh">
-          <h2 class="bd-judul" id="obJudulTumbuh">Sumber calon peserta</h2>
-          <p class="bd-catatan">Calon peserta dan penjualan siklus berjalan menurut sumber.</p>
+          <h3 class="ob-sub" id="obJudulTumbuh">Sumber calon peserta</h3>
           <div class="ob-tabel-wrap"><table class="ob-tabel"><thead><tr><th>Sumber</th><th>Prospek</th><th>Penjualan</th><th>Omzet</th></tr></thead><tbody id="obKanal"></tbody></table></div>
           <div class="ob-iklan" id="obIklan"></div>
+          <details class="ob-ket"><summary>Keterangan</summary><p class="ob-catatan" id="obDmCatatan"></p><p class="ob-catatan" id="obIklanCatatan"></p></details>
         </section>
-        <section class="bd-kartu ob-kartu" aria-labelledby="obJudulMurid">
-          <h2 class="bd-judul" id="obJudulMurid">Peserta dan pendaftaran ulang</h2>
-          <div class="ob-kotak" id="obPeserta"></div>
-          <a class="ob-tautan-blok" href="#pengajar">Buka halaman Halaqoh ›</a>
-        </section>
-        </div>
-        <div class="ob-kol ob-kol-b">
-        <section class="bd-kartu ob-kartu" id="obAngka" aria-labelledby="obJudulAngka">
-          <h2 class="bd-judul" id="obJudulAngka">Lima indikator utama</h2>
-          <p class="ob-catatan" id="obAngkaCatatan" style="margin:0 0 12px">Memuat…</p>
-          <div class="ob-grup ob-ringkas" id="obAngkaDaftar"></div>
-          <button type="button" class="ob-tautan ob-rinci-btn" aria-expanded="false" aria-controls="obAngkaDaftar">Tampilkan metode perhitungan</button>
-          <p class="ob-catatan" id="obAngkaNota"></p>
-        </section>
-        <section class="bd-kartu ob-kartu" id="obTitip" aria-labelledby="obJudulTitip">
-          <h2 class="bd-judul" id="obJudulTitip">Pendapatan diterima di muka dan retensi</h2>
-          <div class="ob-grup ob-ringkas" id="obTitipDaftar"></div>
-          <button type="button" class="ob-tautan ob-rinci-btn" aria-expanded="false" aria-controls="obTitipDaftar">Tampilkan metode perhitungan</button>
-          <p class="ob-catatan" id="obTitipNota">Memuat…</p>
-        </section>
-        <section class="bd-kartu ob-kartu" id="obBudget" aria-labelledby="obJudulBudget" style="display:none">
-          <h2 class="bd-judul" id="obJudulBudget">Anggaran iklan</h2>
-          <p class="ob-catatan" id="obBudgetRumus" style="margin:0 0 12px"></p>
-          <div class="ob-tumpuk" id="obBudgetBar" role="img" aria-label="Anggaran iklan yang telah digunakan"></div>
-          <div class="ob-grup" id="obBudgetDaftar"></div>
-          <p class="ob-catatan" id="obBudgetStatus"></p>
-          <div id="obBudgetRiwayat"></div>
-          <p class="ob-catatan" id="obBudgetNota"></p>
-        </section>
-        <section class="bd-kartu ob-kartu" id="obBiaya" aria-labelledby="obJudulBiaya">
-          <h2 class="bd-judul" id="obJudulBiaya">Biaya dan laba</h2>
-          <p class="ob-catatan" id="obBiayaCatatan" style="margin:0 0 12px"></p>
+        <section class="bd-kartu ob-kartu ob-k-laba" id="obBiaya" aria-labelledby="obJudulBiaya">
+          <div class="ob-kepala"><h2 class="bd-judul" id="obJudulBiaya">Laba dan biaya</h2><span class="ob-pil" id="obLabaPil" hidden>Sementara</span></div>
+          <div id="obLabaUtama"><b class="ob-angka-besar" id="obLaba">—</b><p class="ob-angka-ket" id="obLabaKet"></p></div>
+          <p class="ob-catatan" id="obBiayaCatatan" hidden></p>
           <div class="ob-tumpuk" id="obTumpuk" role="img" aria-label="Komposisi omzet"></div>
           <div class="ob-grup" id="obBiayaDaftar"></div>
-          <p class="ob-catatan" id="obBiayaNota"></p>
+          <div class="ob-pasang ob-pasang-3" id="obRasio"></div>
+          <div id="obBudget" class="ob-anggaran" style="display:none">
+            <h3 class="ob-sub" id="obJudulBudget">Anggaran iklan</h3>
+            <div class="ob-tumpuk" id="obBudgetBar" role="img" aria-label="Anggaran iklan yang telah digunakan"></div>
+            <p class="ob-catatan" id="obBudgetStatus"></p>
+            <div class="ob-rinci-kv" id="obBudgetDaftar"></div>
+          </div>
+          <details class="ob-ket"><summary>Keterangan dan riwayat</summary><p class="ob-catatan" id="obBiayaNota"></p><p class="ob-catatan" id="obBudgetRumus"></p><div id="obBudgetRiwayat"></div><p class="ob-catatan" id="obBudgetNota"></p></details>
         </section>
-        <section class="bd-kartu ob-kartu" aria-labelledby="obJudulSehat">
+        <section class="bd-kartu ob-kartu ob-k-kas" aria-labelledby="obJudulKas">
+          <h2 class="bd-judul" id="obJudulKas">Kas</h2>
+          <div class="ob-rinci-kv" id="obKasDaftar"></div>
+          <div class="ob-rinci-kv" id="obTitipDaftar"></div>
+        </section>
+        <section class="bd-kartu ob-kartu ob-k-tindak" aria-labelledby="obJudulTunggu">
+          <h2 class="bd-judul" id="obJudulTunggu">Perlu ditindaklanjuti</h2>
+          <div class="ob-grup" id="obTunggu"><span class="ob-skel" style="height:16px;width:72%"></span><span class="ob-skel" style="height:16px;width:58%"></span><span class="ob-skel" style="height:16px;width:66%"></span></div>
+        </section>
+        <section class="bd-kartu ob-kartu ob-k-peserta" aria-labelledby="obJudulMurid">
+          <h2 class="bd-judul" id="obJudulMurid">Peserta</h2>
+          <b class="ob-angka-besar" id="obAktif">—</b><p class="ob-angka-ket">pendaftaran aktif saat ini</p>
+          <div id="obPaket"></div>
+          <div class="ob-rinci-kv" id="obPeserta"></div>
+          <details class="ob-ket"><summary>Keterangan</summary><p class="ob-catatan">Pendaftaran aktif dihitung per pendaftaran; peserta yang mendaftar ulang dapat terhitung dua kali.</p><p class="ob-catatan" id="obTitipNota"></p></details>
+          <a class="ob-tautan-blok" href="#pengajar">Buka halaman Halaqoh ›</a>
+        </section>
+        <section class="bd-kartu ob-kartu ob-k-tim" aria-labelledby="obJudulSehat">
           <h2 class="bd-judul" id="obJudulSehat">Tim dan pengajar</h2>
           <div id="obTimSlot"></div>
-          <p class="ob-catatan" id="obOnlineRingkas">Memuat…</p>
-          <div id="obOnline" class="ob-online"></div>
-          <h3 class="ob-sub">Pengajar</h3>
           <div id="obTim"></div>
-        </section>
-        <section class="bd-kartu ob-kartu" aria-labelledby="obJudulRotasi">
-          <h2 class="bd-judul" id="obJudulRotasi">Pembagian percakapan admin</h2>
-          <p class="ob-catatan">Percakapan dan pendaftar baru dibagikan secara bergiliran kepada admin yang aktif. Nonaktifkan admin yang libur atau izin; data lamanya tetap tersimpan.</p>
-          <div id="obRotasi"><p class="bd-kosong">Memuat…</p></div>
-          <p class="ob-rot-pesan" id="obRotasiPesan" role="status"></p>
-        </section>
-        <section class="bd-kartu ob-kartu" aria-labelledby="obJudulLinkTim">
-          <h2 class="bd-judul" id="obJudulLinkTim">Tim &amp; undangan</h2>
-          <p class="ob-catatan">Undang pengajar, HRD, atau Deal Maker melalui tautan pribadi sekali pakai (berlaku 7 hari).</p>
-          <a class="ob-tim-btn utama" href="tim">Buka halaman Tim</a>
+          <details class="ob-ket ob-ket-baris"><summary><span id="obOnlineRingkas">Status staf</span></summary><div id="obOnline" class="ob-online"></div></details>
+          <details class="ob-ket ob-ket-baris"><summary id="obJudulRotasi">Pembagian percakapan admin</summary>
+            <p class="ob-catatan">Percakapan dan pendaftar baru dibagikan secara bergiliran kepada admin yang aktif. Nonaktifkan admin yang libur atau izin; data lamanya tetap tersimpan.</p>
+            <div id="obRotasi"><p class="bd-kosong">Memuat…</p></div>
+            <p class="ob-rot-pesan" id="obRotasiPesan" role="status"></p>
+          </details>
+          <a class="ob-tautan-blok" href="tim">Kelola tim dan undangan ›</a>
         </section>
         </div>
       </div>
@@ -3095,8 +3157,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script src="js/tren-owner.js?v=20261229c"></script>
-<script src="js/performa-owner.js?v=20261229b"></script>
+<script src="js/tren-owner.js?v=20261229d"></script>
 <script>
 (function () {
   var SUPABASE_URL = 'https://bvltmjurkgnzmwtgdaic.supabase.co';
@@ -7357,6 +7418,28 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   }
   var OB_KANAL = { iklan: 'Iklan Meta', website: 'Website', chat: 'WhatsApp langsung', admin: 'Dicatat admin', lainnya: 'Lainnya' };
   function obRentang(sk) { return obTgl(sk.mulai) + ' – ' + obTgl(sk.akhir) + ' ' + String(sk.akhir).slice(0, 4); }
+  /* Kartu dibagi ke 1-4 lajur menurut lebar ruang; pembagiannya dipilih supaya tinggi tiap lajur seimbang. */
+  (function aturLajur() {
+    var papan = document.getElementById('obPapan'); if (!papan) return;
+    var K = {}; ['omzet', 'laba', 'tindak', 'jual', 'peserta', 'kas', 'tim'].forEach(function (n) { K[n] = papan.querySelector('.ob-k-' + n); });
+    var BAGI = {
+      1: [['omzet', 'laba', 'tindak', 'jual', 'peserta', 'kas', 'tim']],
+      2: [['omzet', 'jual', 'kas'], ['laba', 'tindak', 'peserta', 'tim']],
+      3: [['omzet', 'kas', 'tim'], ['laba', 'peserta'], ['tindak', 'jual']],
+      4: [['omzet', 'kas'], ['laba', 'tindak'], ['jual'], ['peserta', 'tim']]
+    }, kini = 0;
+    function atur() {
+      var l = papan.clientWidth; if (!l) return;
+      var n = l >= 1680 ? 4 : l >= 1120 ? 3 : l >= 680 ? 2 : 1; if (n === kini) return; kini = n;
+      var lama = papan.querySelectorAll('.ob-lajur'), fokus = document.activeElement;
+      BAGI[n].forEach(function (isi) { var d = document.createElement('div'); d.className = 'ob-lajur'; isi.forEach(function (k) { d.appendChild(K[k]); }); papan.appendChild(d); });
+      lama.forEach(function (e) { e.remove(); });
+      papan.setAttribute('data-lajur', n); obTrenUlang();
+      if (fokus && papan.contains(fokus)) fokus.focus({ preventScroll: true });
+    }
+    atur(); window.addEventListener('resize', atur);
+    if (window.ResizeObserver) new ResizeObserver(atur).observe(papan);
+  })();
   function obIsi(id, teks) { var e = document.getElementById(id); if (e) e.textContent = teks; }
   var OB_GERAK = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var OB_SUDAH = false;
@@ -7379,9 +7462,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     window.requestAnimationFrame(langkah);
     setTimeout(function () { tulis(el, nilai); }, dur + 150);
   }
-  /* ===== 5 angka penting: HPP & margin, laba, arus kas, titik impas, per peserta.
-     Arus kas memakai siklus berjalan; empat lainnya memakai siklus terakhir yang sudah selesai
-     (gaji guru baru dibayar tanggal 10 sesudahnya). Yang datanya belum ada tidak ditebak. ===== */
+  /* ===== Margin, laba, arus kas, titik impas, dan biaya per peserta baru untuk siklus terpilih
+     (honor pengajar baru dibayar tanggal 10 sesudahnya). Yang datanya belum ada tidak ditebak. ===== */
   function obHitungAngka(lalu, kini) {
     var by = lalu.biaya || {}, man = by.manual || {}, u = (lalu.uang || {}).ini || {};
     var omset = Number(u.omset) || 0, closing = Number(u.closing) || 0, baru = Number(u.closing_baru) || 0;
@@ -7409,56 +7491,55 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       nilai: closing > 0 ? Math.round(omset / closing) : null
     };
   }
-  function tampilAngka(lalu, kini, sk) {
-    var d = document.getElementById('obAngkaDaftar'); if (!d) return;
-    d.textContent = '';
-    var a = obHitungAngka(lalu, kini), belum = 'Belum ada';
-    var tanpa = a.kurang.length ? ' Belum memperhitungkan seluruh ' + a.kurang.join(' dan ') + '.' : '';
-    function baris(warna, judul, ket, kelas, nilai) { d.appendChild(obBudgetBaris(warna, judul, ket, kelas, nilai)); }
-    obIsi('obAngkaCatatan', 'Berdasarkan siklus terakhir yang telah selesai (' + obRentang({ mulai: sk.mulai_lalu, akhir: sk.akhir_lalu }) + '), kecuali arus kas.');
-    baris('#E0A030', 'Beban pokok dan margin kotor', a.margin == null ? 'Honor pengajar pada siklus tersebut belum tercatat.' : 'Honor pengajar ' + obRpPenuh(a.guru) + ' dari omzet ' + obRpPenuh(a.omset) + (a.guruN ? '. Berdasarkan ' + a.guruN + ' pembayaran yang tercatat.' : ''), '', a.margin == null ? belum : obPersen(a.margin, 1));
-    baris('#34A853', a.kurang.length ? 'Laba bersih sementara' : 'Laba bersih', a.laba == null ? 'Menunggu data honor pengajar.' : 'Omzet dikurangi honor pengajar, gaji tim, dan biaya pemasaran.' + tanpa, a.kurang.length ? 'ob-merah' : '', a.laba == null ? belum : obRpPenuh(a.laba));
-    baris('#5B9BE8', 'Arus kas siklus ini', 'Penerimaan ' + obRpPenuh(a.masuk) + ', pengeluaran tercatat ' + obRpPenuh(a.keluar) + '.' + (a.kurangKas.length ? ' Belum tercatat: ' + a.kurangKas.join(', ') + '.' : '') + ' Biaya pemasaran diinput secara manual.', a.kurangKas.length ? 'ob-merah' : '', obRpPenuh(a.kas));
-    baris('#A675D8', 'Titik impas (break-even)', a.impas == null ? 'Memerlukan data honor pengajar dan biaya pemasaran.' : 'Omzet minimum per siklus untuk mencapai titik impas.' + (a.kurang.length ? ' Gaji tim belum lengkap tercatat.' : ''), a.kurang.length && a.impas != null ? 'ob-merah' : '', a.impas == null ? belum : obRpPenuh(a.impas));
-    baris('#8E8E93', 'Biaya pemasaran per peserta baru', (a.nilai == null ? '' : 'Rata-rata per transaksi ' + obRpPenuh(a.nilai) + '. ') + 'Biaya pemasaran dibagi jumlah peserta baru.', '', a.perBaru == null ? belum : obRpPenuh(a.perBaru));
-    obIsi('obAngkaNota', 'Lengkapi data gaji tim melalui halaman Keuangan atau kartu Biaya dan laba.');
-    document.getElementById('obAngkaNota').hidden = a.kurang.join().indexOf('gaji tim') < 0 && a.kurangKas.indexOf('gaji tim') < 0;
+  function obRpTanda(n) { return n < 0 ? '−' + obRpPenuh(-n) : obRpPenuh(n); }
+  /* Baris ringkas: nama dan keterangan di kiri, satu angka di kanan. */
+  function obKv(judul, nilai, ket, awas, id) {
+    var d = obEl('div'), k = obEl('span', 'ob-kv-k', judul); if (ket) k.appendChild(obEl('small', '', ket)); d.appendChild(k);
+    var b = obEl('b', (awas ? 'ob-merah' : '') + (nilai === 'Belum ada' ? ' ob-redup' : ''), nilai); if (id) b.id = id; d.appendChild(b); return d;
+  }
+  /* Jumlah ini milik periode terpilih, tetapi barisnya digambar ulang setiap data beranda dimuat. */
+  var OB_DU = null;
+  function tampilDu() { var e = document.getElementById('obMuridDu'); if (!e || !OB_DU) return; e.textContent = OB_DU.n; e.previousSibling.firstChild.nodeValue = OB_DU.l; }
+  function obPetak(judul, nilai, ket) {
+    var d = obEl('div'); d.appendChild(obEl('span', '', judul)); d.appendChild(obEl('b', nilai == null ? 'ob-redup' : '', nilai == null ? 'Belum ada' : nilai)); if (ket) d.appendChild(obEl('small', '', ket)); return d;
+  }
+  /* Kas hanya untuk satu siklus penuh; penerimaan = omzet, jadi tidak ditulis ulang. */
+  function tampilKas(p, r) {
+    var k = document.getElementById('obKasDaftar'); if (!k) return; k.textContent = '';
+    if (!r.siklus) return;
+    var a = obHitungAngka(p, p);
+    if (!a.keluar) { k.appendChild(obKv('Arus kas bersih', 'Belum ada', 'Belum ada pengeluaran tercatat pada siklus ini')); return; }
+    k.appendChild(obKv('Arus kas bersih', obRpTanda(a.kas), a.kurangKas.length ? 'Belum tercatat: ' + a.kurangKas.join(', ') : 'Penerimaan dikurangi pengeluaran', a.kas < 0));
+    var iklanSaja = Number((((p.biaya || {}).manual) || {}).marketing) === a.keluar;
+    if (!iklanSaja) k.appendChild(obKv('Pengeluaran tercatat', obRpPenuh(a.keluar), ''));
   }
   function tampilTitip(d, sk) {
     var k = document.getElementById('obTitipDaftar'); if (!k) return;
     k.textContent = '';
     var habis = Number(d.habis_orang) || 0, lanjut = Number(d.lanjut_orang) || 0;
-    k.appendChild(obBudgetBaris('#D9822B', 'Pendapatan diterima di muka', 'Pembayaran dari ' + (Number(d.titipan_orang) || 0) + ' peserta untuk masa belajar yang belum berjalan. Dicadangkan untuk honor pengajar dan kemungkinan pengembalian dana.', '', obRpPenuh(d.titipan)));
-    k.appendChild(obBudgetBaris('#1E8E3E', 'Tingkat pendaftaran ulang', habis ? lanjut + ' dari ' + habis + ' peserta yang masa belajarnya berakhir ' + obRentang({ mulai: sk.mulai_lalu, akhir: sk.akhir_lalu }) + ' mendaftar ulang.' : 'Belum ada masa belajar yang berakhir pada siklus sebelumnya.', '', habis ? obPersen(lanjut, habis) : 'Belum ada'));
-    obIsi('obTitipNota', 'Angka perkiraan. Masa belajar dihitung sejak tanggal pembayaran dan peserta dicocokkan berdasarkan nama atau nomor telepon.');
-  }
-  function muatAngka(sk) {
-    if (!document.getElementById('obAngka') || !sk || !sk.mulai_lalu) return;
-    function ambil(m, a) {
-      return sb.rpc('owner_periode', { p_mulai: m, p_akhir: a, p_b_mulai: m, p_b_akhir: a }).then(function (x) {
-        if (x.error || !x.data) throw x.error || new Error('kosong');
-        return x.data;
-      });
+    k.appendChild(obKv('Pendapatan diterima di muka', obRpPenuh(d.titipan), (Number(d.titipan_orang) || 0) + ' peserta, masa belajar belum berjalan. Dicadangkan untuk honor dan pengembalian dana.'));
+    var ret = document.getElementById('obRetensi');
+    if (ret) {
+      ret.querySelector('b').textContent = habis ? obPersen(lanjut, habis) : 'Belum ada';
+      ret.querySelector('small').textContent = habis ? lanjut + ' dari ' + habis + ' peserta yang masa belajarnya berakhir ' + obRentang({ mulai: sk.mulai_lalu, akhir: sk.akhir_lalu }) : 'Belum ada masa belajar yang berakhir pada siklus sebelumnya';
     }
-    Promise.all([ambil(sk.mulai_lalu, sk.akhir_lalu), ambil(sk.mulai, sk.akhir)]).then(function (h) {
-      tampilAngka(h[0], h[1], sk);
-      obIsi('obMuridDu', ((h[1].uang || {}).ini || {}).closing_du || 0);
-    })
-      .catch(function (e) { console.error('Angka penting gagal dimuat', e); obIsi('obAngkaCatatan', 'Indikator belum dapat dimuat.'); });
+    obIsi('obTitipNota', 'Tingkat pendaftaran ulang dan pendapatan diterima di muka adalah angka perkiraan: masa belajar dihitung sejak tanggal pembayaran dan peserta dicocokkan berdasarkan nama atau nomor telepon.');
+  }
+  function muatTitip(sk) {
+    if (!document.getElementById('obTitipDaftar') || !sk || !sk.mulai_lalu) return;
+    function gagal() { var k = document.getElementById('obTitipDaftar'); if (!k.children.length) k.appendChild(obKv('Pendapatan diterima di muka', '—', 'Belum dapat dimuat.')); var rt = document.getElementById('obRetensi'); if (rt && rt.querySelector('b').textContent === '—') rt.querySelector('small').textContent = 'Belum dapat dimuat.'; }
     sb.rpc('owner_kewajiban', { p_mulai: sk.mulai_lalu, p_akhir: sk.akhir_lalu }).then(function (x) {
-      if (x.error || !x.data) { obIsi('obTitipNota', 'Belum dapat dimuat.'); return; }
+      if (x.error || !x.data) { gagal(); return; }
       tampilTitip(x.data, sk);
-    }, function () { obIsi('obTitipNota', 'Belum dapat dimuat.'); });
+    }, gagal);
   }
 
   function renderOwnerBeranda(d) {
     OB_DATA = d;
     var sk = d.siklus || {}, u = d.uang || {}, ini = u.ini || {}, sd = u.lalu_sd || {}, lalu = u.lalu || {}, cr = d.corong || {};
-    obIsi('obSub', 'Siklus ' + obRentang(sk) + ' · hari ke-' + sk.hari_ke + ' dari ' + sk.hari_total);
 
     /* 1. Omset, grafik, biaya, penjualan dan sumber lead mengikuti periode terpilih: lihat renderPeriode() */
     document.getElementById('obBeranda').classList.remove('ob-muat');
-    muatAngka(sk);
 
     /* 2. Perlu perhatian: hanya yang menyimpang */
     var t = document.getElementById('obTunggu'); t.textContent = '';
@@ -7496,14 +7577,16 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       });
     }
 
-    /* 4. Murid dan daftar ulang */
+    /* 4. Peserta. Yang sudah tampil di "Perlu ditindaklanjuti" tidak ditulis dua kali. */
     var ps = d.peserta || {}, kp = document.getElementById('obPeserta'); kp.textContent = '';
-    [[ps.aktif, 'Pendaftaran aktif'], ['—', 'Pendaftaran ulang siklus ini', 'obMuridDu'], [ps.berakhir_14_hari, 'Masa belajar berakhir ≤ 14 hari'],
-     [ps.tanpa_guru, 'Belum memiliki pengajar'], [ps.jeda, 'Sedang cuti belajar'], [ps.keluar_siklus, 'Berhenti pada siklus ini']].forEach(function (x) {
-      var b = obEl('div'), angka = obEl('b', '', x[0] || 0); if (x[2]) angka.id = x[2]; b.appendChild(angka); b.appendChild(obEl('span', '', x[1])); kp.appendChild(b);
-    });
-    var catPs = document.getElementById('obPesertaCatatan');
-    if (!catPs) { catPs = obEl('p', 'ob-catatan', 'Pendaftaran aktif dihitung per pendaftaran; peserta yang mendaftar ulang dapat terhitung dua kali.'); catPs.id = 'obPesertaCatatan'; kp.parentNode.insertBefore(catPs, kp.nextSibling); }
+    obIsi('obAktif', Number(ps.aktif) || 0);
+    var retensi = obKv('Tingkat pendaftaran ulang', '—', 'Memuat…'); retensi.id = 'obRetensi'; kp.appendChild(retensi);
+    kp.appendChild(obKv('Pendaftaran ulang', '—', '', false, 'obMuridDu')); tampilDu();
+    kp.appendChild(obKv('Masa belajar berakhir ≤ 14 hari', ps.berakhir_14_hari || 0));
+    if (Number(ps.tanpa_guru) && !(d.menunggu || []).some(function (m) { return m.kunci === 'tanpa_guru'; })) kp.appendChild(obKv('Belum memiliki pengajar', ps.tanpa_guru, '', true));
+    kp.appendChild(obKv('Cuti belajar', ps.jeda || 0));
+    kp.appendChild(obKv('Berhenti pada siklus berjalan', ps.keluar_siklus || 0));
+    muatTitip(sk);
 
     /* 5. Pengajar */
     var tim = document.getElementById('obTim'); tim.textContent = '';
@@ -7522,8 +7605,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   function obBatang(label, kini, target, teks, persenWaktu) {
     var pct = target ? Math.min(100, Math.round(kini / target * 100)) : 0;
     var w = obEl('div', 'ob-progres'), atas = obEl('div', 'ob-progres-atas');
-    var kiri = obEl('span', '', label + ': '); kiri.appendChild(obEl('b', '', teks(kini) + ' / ' + teks(target)));
-    atas.appendChild(kiri); atas.appendChild(obEl('span', '', pct + '%')); w.appendChild(atas);
+    var kiri = obEl('span', '', label + (teks ? ': ' : '')); if (teks) kiri.appendChild(obEl('b', '', teks(kini) + ' / ' + teks(target)));
+    atas.appendChild(kiri); atas.appendChild(obEl('b', 'ob-pct', pct + '%')); w.appendChild(atas);
     var bt = obEl('div', 'ob-batang'), isi = obEl('i', kini / target >= persenWaktu ? 'ok' : ''); isi.style.width = pct + '%'; bt.appendChild(isi);
     var tanda = obEl('em'); tanda.style.left = 'calc(' + Math.round(persenWaktu * 100) + '% - 1px)'; tanda.title = 'Posisi hari ini'; bt.appendChild(tanda);
     w.appendChild(bt); return w;
@@ -7542,7 +7625,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       wadah.appendChild(k); return;
     }
     var kurang = Math.max(0, Number(tg.omset) - omset);
-    wadah.appendChild(obCincin(omset, Number(tg.omset), 'Target omzet siklus', kurang > 0 ? 'Selisih ' + obRp(kurang) + ' dari target.' : 'Target tercapai.'));
+    wadah.appendChild(obBatang('Target ' + obRp(tg.omset), omset, Number(tg.omset), null, waktu));
     if (tg.closing) wadah.appendChild(obBatang('Target penjualan', c.closing, Number(tg.closing), function (x) { return String(x); }, waktu));
     if (c.berjalan) {
       var proyeksi = Math.round(omset / c.sk.hari_ke * c.sk.hari_total), aman = proyeksi >= Number(tg.omset);
@@ -7554,64 +7637,48 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     }
     var ubah = obEl('button', 'ob-tautan', 'Ubah target'); ubah.type = 'button'; ubah.addEventListener('click', bukaFormTarget); wadah.appendChild(ubah);
   }
-  /* Cincin kemajuan (gaya Activity Rings): omset peserta baru terhadap target bonus. */
   function obSvg(nama, attr) {
     var e = document.createElementNS('http://www.w3.org/2000/svg', nama);
     Object.keys(attr || {}).forEach(function (k) { e.setAttribute(k, attr[k]); });
     return e;
   }
-  function obCincin(kini, target, judul, ket) {
-    var pct = Math.min(100, Math.round(kini / target * 100)), r = 26, keliling = 2 * Math.PI * r;
-    var baris = obEl('div', 'ob-cincin-baris'), c = obEl('div', 'ob-cincin');
-    var svg = obSvg('svg', { viewBox: '0 0 64 64', 'aria-hidden': 'true' });
-    svg.appendChild(obSvg('circle', { class: 'ob-c-latar', cx: 32, cy: 32, r: r }));
-    var isi = obSvg('circle', { class: 'ob-c-isi' + (pct >= 100 ? ' ok' : ''), cx: 32, cy: 32, r: r, 'stroke-dasharray': keliling.toFixed(2), 'stroke-dashoffset': (OB_GERAK && !OB_SUDAH) ? keliling.toFixed(2) : (keliling * (1 - pct / 100)).toFixed(2) });
-    svg.appendChild(isi); c.appendChild(svg); c.appendChild(obEl('b', '', pct + '%')); baris.appendChild(c);
-    if (OB_GERAK && !OB_SUDAH) window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { isi.setAttribute('stroke-dashoffset', (keliling * (1 - pct / 100)).toFixed(2)); }); });
-    var t = obEl('div', 'ob-cincin-teks');
-    t.appendChild(obEl('strong', '', judul));
-    t.appendChild(obEl('span', '', obRp(kini) + ' dari ' + obRp(target)));
-    t.appendChild(obEl('small', '', ket));
-    baris.appendChild(t);
-    return baris;
-  }
   /* Grafik omset kumulatif: garis siklus ini (emas) dan bayangan siklus lalu pada hari yang sama (abu putus-putus). */
   var OB_TREN_ARGS = null, OB_TREN_LEBAR = 0;
-  window.addEventListener('resize', function () {
+  window.addEventListener('resize', obTrenUlang);
+  function obTrenUlang() {
     var b = document.getElementById('obTren');
     if (OB_TREN_ARGS && b && b.clientWidth && Math.abs(b.clientWidth - OB_TREN_LEBAR) > 8) { OB_TREN_LEBAR = b.clientWidth; obGambarTren.apply(null, OB_TREN_ARGS); }
-  });
+  }
   function obGambarTren(t, sk, tg, lb) {
     var wadah = document.getElementById('obTrenWadah'), box = document.getElementById('obTren');
     if (!wadah || !box) return;
-    var ini = (t && t.ini) || [], lalu = (t && t.lalu) || [], K = ini.length, N = Math.max(sk.hari_total || 0, K, 2);
+    var ini = (t && t.ini) || [], lalu = (t && (t.banding || t.lalu)) || [], K = ini.length, N = Math.max(sk.hari_total || 0, K, 2);
     if (!K || (sk.hari_total || 0) < 4) { wadah.hidden = true; return; }
     wadah.hidden = false;
     var laluK = lalu.slice(0, K), W = Math.max(240, Math.round(box.clientWidth || 320)), H = 132, x0 = 8, x1 = W - 8, yb = 120, yt = 12;
     OB_TREN_ARGS = [t, sk, tg, lb];
-    var atas = Math.max(Number(ini[K - 1]) || 0, Number(laluK[laluK.length - 1]) || 0, tg ? Number(tg.omset) || 0 : 0, 1) * 1.1;
+    var atas = Math.max(Number(ini[K - 1]) || 0, Number(laluK[laluK.length - 1]) || 0, 1) * 1.1;
     function X(i) { return x0 + i / (N - 1) * (x1 - x0); }
     function Y(v) { return yb - (Number(v) || 0) / atas * (yb - yt); }
     function lintasan(arr) { return arr.map(function (v, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); }).join(' '); }
     box.textContent = '';
     var svg = obSvg('svg', { viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', focusable: 'false' });
     var defs = obSvg('defs'), g = obSvg('linearGradient', { id: 'obGrad', x1: 0, y1: 0, x2: 0, y2: 1 });
-    g.appendChild(obSvg('stop', { offset: '0%', 'stop-color': '#A9801F', 'stop-opacity': '.22' }));
-    g.appendChild(obSvg('stop', { offset: '100%', 'stop-color': '#A9801F', 'stop-opacity': '0' }));
+    g.appendChild(obSvg('stop', { offset: '0%', 'stop-color': '#F2D38B', 'stop-opacity': '.30' }));
+    g.appendChild(obSvg('stop', { offset: '100%', 'stop-color': '#F2D38B', 'stop-opacity': '0' }));
     defs.appendChild(g); svg.appendChild(defs);
-    svg.appendChild(obSvg('line', { x1: x0, x2: x1, y1: yb, y2: yb, stroke: 'rgba(60,60,67,.16)', 'stroke-width': .75 }));
-    if (tg && Number(tg.omset) && Y(tg.omset) >= yt) svg.appendChild(obSvg('line', { x1: x0, x2: x1, y1: Y(tg.omset), y2: Y(tg.omset), stroke: '#A9801F', 'stroke-opacity': .55, 'stroke-width': 1.25, 'stroke-dasharray': '4 4' }));
-    if (laluK.length > 1) svg.appendChild(obSvg('path', { d: lintasan(laluK), fill: 'none', stroke: '#C7C7CC', 'stroke-width': 2, 'stroke-dasharray': '3 4', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    svg.appendChild(obSvg('line', { x1: x0, x2: x1, y1: yb, y2: yb, stroke: 'rgba(255,255,255,.22)', 'stroke-width': 1 }));
+    if (laluK.length > 1) svg.appendChild(obSvg('path', { d: lintasan(laluK), fill: 'none', stroke: 'rgba(255,255,255,.55)', 'stroke-width': 2, 'stroke-dasharray': '3 5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
     if (K > 1) {
       svg.appendChild(obSvg('path', { d: lintasan(ini) + ' L' + X(K - 1).toFixed(1) + ' ' + yb + ' L' + X(0).toFixed(1) + ' ' + yb + ' Z', fill: 'url(#obGrad)', stroke: 'none' }));
-      svg.appendChild(obSvg('path', { class: 'ob-tren-garis', pathLength: 1, d: lintasan(ini), fill: 'none', stroke: '#A9801F', 'stroke-width': 2.75, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+      svg.appendChild(obSvg('path', { class: 'ob-tren-garis', pathLength: 1, d: lintasan(ini), fill: 'none', stroke: '#F2D38B', 'stroke-width': 2.75, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
     }
-    svg.appendChild(obSvg('circle', { cx: X(K - 1).toFixed(1), cy: Y(ini[K - 1]).toFixed(1), r: 5, fill: '#A9801F', stroke: '#FFFFFF', 'stroke-width': 2.5 }));
+    svg.appendChild(obSvg('circle', { cx: X(K - 1).toFixed(1), cy: Y(ini[K - 1]).toFixed(1), r: 5, fill: '#F2D38B', stroke: '#0B3B2E', 'stroke-width': 2.5 }));
     box.appendChild(svg);
     box.setAttribute('aria-label', 'Grafik omzet kumulatif siklus ini ' + obRp(ini[K - 1]) + (laluK.length ? ', siklus lalu pada hari yang sama ' + obRp(laluK[laluK.length - 1]) : ''));
     obIsi('obTrenMulai', obTgl(sk.mulai)); obIsi('obTrenAkhir', obTgl(sk.akhir));
     var lg = document.getElementById('obTrenLegenda'); lg.textContent = '';
-    [['', (lb && lb[0]) || 'Periode ini'], ['lalu', (lb && lb[1]) || 'Pembanding']].concat(tg && Number(tg.omset) ? [['tgt', 'Target']] : []).forEach(function (x) {
+    [['', (lb && lb[0]) || 'Periode ini'], ['lalu', (lb && lb[1]) || 'Pembanding']].forEach(function (x) {
       var sp = obEl('span'); sp.appendChild(obEl('i', x[0])); sp.appendChild(document.createTextNode(x[1])); lg.appendChild(sp);
     });
     wadah.hidden = false;
@@ -7886,17 +7953,17 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     var u = p.uang || {}, ini = u.ini || {}, bd = u.banding || {}, cr = p.corong || {}, rg = p.rentang || {};
     if (r.rata) { bd = { omset: Math.round((Number(bd.omset) || 0) / r.rata), closing: Math.round((Number(bd.closing) || 0) / r.rata * 10) / 10 }; cr = Object.assign({}, cr, { lead_banding: cr.lead_banding ? Math.round(cr.lead_banding / r.rata * 10) / 10 : cr.lead_banding }); }
     obIsi('obJudulHero', r.judul);
-    obIsi('obSiklusRentang', r.siklus ? r.rentang + (r.berjalan ? ' · hari ke-' + rg.hari + ' dari ' + rg.hari_total + ' · sisa ' + (rg.hari_total - rg.hari) + ' hari' : '') : (r.mode === 'hari' ? obTgl(r.mulai) + ' ' + r.mulai.slice(0, 4) : obRentangIso(r.mulai, r.akhir)));
     obHitung(document.getElementById('obOmset'), Number(ini.omset) || 0, obTulisRp);
     var banding = document.getElementById('obOmsetBanding');
     var naik = Number(ini.omset) > Number(bd.omset) && bd.omset, turun = Number(ini.omset) < Number(bd.omset);
     banding.textContent = (naik ? '↑ ' : (turun ? '↓ ' : '')) + obBanding(ini.omset, bd.omset, obRp, r.kata);
     if (r.mode === 'hari' && r.gh === 0) banding.textContent += (banding.textContent ? ' · hari' : 'Hari') + ' ini berjalan hingga pukul ' + new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).format(new Date()).replace(':', '.');
+    banding.textContent = banding.textContent.replace(/ (jt|rb|M)\b/g, '\u00a0$1');
     banding.className = 'ob-hero-banding' + (naik ? ' naik' : (turun ? ' turun' : ''));
-    var sebut = r.siklus && r.berjalan ? 'periode yang sama pada siklus sebelumnya' : 'sebelumnya';
-    function vs(n) { return n == null ? '' : ' · ' + sebut + ': ' + n; }
-    obIsi('obOmsetBaru', obRpPenuh(ini.omset_baru)); obIsi('obClosingBaru', (ini.closing_baru || 0) + ' transaksi' + vs(bd.closing_baru));
-    obIsi('obOmsetDu', obRpPenuh(ini.omset_du)); obIsi('obClosingDu', (ini.closing_du ? ini.closing_du + ' pendaftaran ulang' : 'Belum ada data tercatat') + vs(bd.closing_du));
+    var oz = Number(ini.omset) || 0, trx = Number(ini.closing) || 0;
+    obIsi('obOmsetBaru', obRpPenuh(ini.omset_baru)); obIsi('obPorsiBaru', oz ? obPersen(Number(ini.omset_baru) || 0, oz) + ' dari omzet' : '');
+    obIsi('obOmsetDu', obRpPenuh(ini.omset_du)); obIsi('obPorsiDu', oz ? obPersen(Number(ini.omset_du) || 0, oz) + ' dari omzet' : '');
+    obIsi('obRataTransaksi', trx ? obRpPenuh(Math.round(oz / trx)) : '—'); obIsi('obJumlahTransaksi', trx + ' transaksi');
     OB_RENTANG = { mulai: r.mulai, akhir: r.akhir }; obPasangRincianOmset();
     ['obRincianBaru', 'obRincianDu'].forEach(function (id) { var pn = document.getElementById(id); if (pn) { pn.removeAttribute('data-kunci'); if (!pn.hidden) obMuatRincian(id === 'obRincianBaru' ? 'baru' : 'daftar_ulang', pn); } });
     renderRagu(p.du_ragu, r);
@@ -7909,11 +7976,12 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     renderTarget(r.siklus ? { sk: { hari_ke: rg.hari, hari_total: rg.hari_total }, omset: Number(ini.omset) || 0, closing: Number(ini.closing) || 0, target: p.target, berjalan: r.berjalan, mulai: r.mulai, rentang: r.rentang } : null);
     obGambarTren(p.tren, { hari_total: rg.hari_total, mulai: r.mulai, akhir: r.akhir }, r.siklus && p.target ? p.target : null, r.lb);
     renderBiaya(p, r);
-    if (window.MTO_PERFORMA) window.MTO_PERFORMA(p, r);
+    tampilKas(p, r); tampilPaket(p); tampilBiayaJual(p, r, cr);
+    OB_DU = { n: Number(ini.closing_du) || 0, l: 'Pendaftaran ulang ' + (r.siklus ? (r.berjalan ? 'siklus berjalan' : 'siklus terpilih') : 'periode terpilih') }; tampilDu();
     /* penjualan */
     obIsi('obJudulJual', 'Penjualan ' + (r.siklus ? (r.berjalan ? 'siklus berjalan' : 'siklus terpilih') : r.judul.replace('Omzet ', '')));
-    obIsi('obStLead', cr.lead || 0); obIsi('obStLeadBanding', cr.lead_banding ? (r.rata ? 'rata-rata 7 hari sebelumnya: ' : 'periode sebelumnya: ') + String(cr.lead_banding).replace('.', ',') : '');
-    obIsi('obStClosing', cr.closing_baru || 0); obIsi('obStClosingBanding', 'omzet baru ' + obRp(ini.omset_baru));
+    obIsi('obStLead', cr.lead || 0); obIsi('obStLeadBanding', cr.lead_banding ? (r.rata ? 'rata-rata sebelumnya ' : 'sebelumnya ') + String(cr.lead_banding).replace('.', ',') : '');
+    obIsi('obStClosing', cr.closing_baru || 0); obIsi('obStClosingBanding', bd.closing_baru != null ? 'sebelumnya ' + bd.closing_baru : '');
     obIsi('obStKonv', cr.lead ? Math.round((cr.closing_baru || 0) / cr.lead * 100) + '%' : '—');
     var db = document.getElementById('obDm'); db.textContent = '';
     var batasTranskrip = Date.now() - 2 * 86400000, bonus = Number((OB_DATA.uang || {}).target_bonus_baru) || 17000000;
@@ -7951,16 +8019,32 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     [[ik.kunjungan_lp, 'Pengunjung dari iklan'], [ik.chat_dari_web, 'Klik percakapan dari halaman iklan'], [ik.daftar_web, 'Pendaftaran melalui situs web (semua sumber)']].forEach(function (x) {
       var b = obEl('div'); b.appendChild(obEl('b', '', x[0] || 0)); b.appendChild(obEl('span', '', x[1])); wi.appendChild(b);
     });
-    var lama2 = document.getElementById('obIklanCatatan'); if (lama2) lama2.remove();
-    var ni = obEl('p', 'ob-catatan', (iklanDigabung ? 'Calon peserta dari iklan yang mengisi formulir web tercatat sebagai Website. ' : '') + 'Biaya iklan diinput secara manual per siklus pada kartu Biaya dan laba.'); ni.id = 'obIklanCatatan'; wi.parentNode.insertBefore(ni, wi.nextSibling);
-    obIsi('obJudulTumbuh', 'Sumber calon peserta');
+    obIsi('obIklanCatatan', (iklanDigabung ? 'Calon peserta dari iklan yang mengisi formulir web tercatat sebagai Website. ' : '') + 'Konversi = peserta baru dibagi calon peserta.');
     OB_SUDAH = true;
+  }
+  function tampilBiayaJual(p, r, cr) {
+    var w = document.getElementById('obBiayaJual'); w.textContent = ''; w.hidden = !r.siklus; if (!r.siklus) return;
+    var m = ((p.biaya || {}).manual || {}).marketing, lead = Number(cr.lead) || 0, a = obHitungAngka(p, p);
+    if (m == null) return;
+    w.appendChild(obPetak('Biaya per calon peserta', lead ? obRpPenuh(Math.round(Number(m) / lead)) : null));
+    w.appendChild(obPetak('Biaya per peserta baru', a.perBaru == null ? null : obRpPenuh(a.perBaru)));
+  }
+  var OB_PAKET = [['silver', 'Silver', '#8FA3AD'], ['gold', 'Gold', '#D9A93F'], ['platinum', 'Platinum', '#34505E']];
+  function tampilPaket(p) {
+    var w = document.getElementById('obPaket'), k = (p.biaya || {}).paket || {}; w.textContent = '';
+    var tot = OB_PAKET.reduce(function (n, x) { return n + (Number(k[x[0]]) || 0); }, 0); if (!tot) return;
+    var bar = obEl('div', 'ob-tumpuk'), lg = obEl('div', 'ob-paket-lg'); bar.setAttribute('aria-hidden', 'true');
+    OB_PAKET.forEach(function (x) {
+      var n = Number(k[x[0]]) || 0, i = obEl('i'); if (n) { i.style.width = n / tot * 100 + '%'; i.style.background = x[2]; bar.appendChild(i); }
+      var d = obEl('div'), t = obEl('span', 'ob-b-titik'); t.style.background = x[2]; d.appendChild(t); d.appendChild(obEl('span', '', x[1])); d.appendChild(obEl('b', '', n)); lg.appendChild(d);
+    });
+    w.appendChild(obEl('p', 'ob-paket-judul', 'Paket peserta periode ' + k.periode)); w.appendChild(bar); w.appendChild(lg);
   }
   /* ===== Biaya dan keuntungan: patokan gaji guru 20%, tim 20%, marketing 20%, keuntungan minimal 40% ===== */
   var OB_BIAYA = [
-    { k: 'guru', nama: 'Honor pengajar', batas: .20, warna: '#E0A030' },
-    { k: 'tim', nama: 'Gaji tim', batas: .20, warna: '#5B9BE8' },
-    { k: 'marketing', nama: 'Pemasaran dan iklan', batas: .20, warna: '#A675D8' }
+    { k: 'guru', nama: 'Honor pengajar', batas: .20, warna: '#2F78B7' },
+    { k: 'tim', nama: 'Gaji tim', batas: .20, warna: '#D98A3D' },
+    { k: 'marketing', nama: 'Pemasaran dan iklan', batas: .20, warna: '#8B6BB5' }
   ];
   function obPersen(x, total) { return total > 0 ? (x / total * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%' : '—'; }
   /* ===== Budget iklan: 20% dari omset siklus lalu (fungsi owner_budget_iklan) ===== */
@@ -7972,12 +8056,6 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     belum_diisi: ['', 'Biaya iklan siklus ini belum diinput (kartu Biaya dan laba, baris Pemasaran dan iklan).'],
     tanpa_dasar: ['', 'Belum tersedia omzet siklus sebelumnya sebagai dasar anggaran.']
   };
-  function obBudgetBaris(warna, judul, ket, kelas, nilai) {
-    var b = obEl('div', 'ob-biaya-baris'), t = obEl('span', 'ob-b-titik'); t.style.background = warna; t.setAttribute('aria-hidden', 'true'); b.appendChild(t);
-    var i = obEl('span', 'ob-b-info'); i.appendChild(obEl('b', '', judul)); if (ket) i.appendChild(obEl('small', kelas || '', ket)); b.appendChild(i);
-    b.appendChild(obEl('span', 'ob-b-nilai', nilai));
-    return b;
-  }
   function tampilBudget(d, r) {
     var kartu = document.getElementById('obBudget'); if (!kartu || !d || !d.siklus) return;
     kartu.style.display = '';
@@ -7987,26 +8065,17 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     document.getElementById('obBudgetRumus').textContent = rumus;
     var bar = document.getElementById('obBudgetBar'); bar.textContent = '';
     if (pakai != null && budget > 0) {
-      var seg = obEl('i'); seg.style.width = Math.min(100, pakai / budget * 100) + '%'; seg.style.background = pakai > budget ? '#B42318' : '#A675D8';
+      var seg = obEl('i'); seg.style.width = Math.min(100, pakai / budget * 100) + '%'; seg.style.background = pakai > budget ? '#B3261E' : '#8B6BB5';
       seg.title = 'Terpakai ' + obRpPenuh(pakai); bar.appendChild(seg);
     } else bar.appendChild(obEl('i'));
     var daftar = document.getElementById('obBudgetDaftar'); daftar.textContent = '';
-    daftar.appendChild(obBudgetBaris('#A675D8', 'Anggaran siklus ini', budget > 0 ? 'Tetap sepanjang siklus' : '', '', obRpPenuh(budget)));
-    var ketPakai = pakai == null ? 'Belum diisi' :
-      (d.persen_terpakai != null ? d.persen_terpakai.toLocaleString('id-ID') + '% dari anggaran' : '') + (sk.berjalan ? ' · waktu berjalan ' + Number(d.persen_waktu).toLocaleString('id-ID') + '%' : '') +
-      (d.terpakai_diubah_at ? ' · diperbarui ' + obTgl(d.terpakai_diubah_at) : '');
-    daftar.appendChild(obBudgetBaris('#E0A030', 'Terpakai', ketPakai, d.status === 'melebihi' || d.status === 'cepat' ? 'ob-merah' : '', pakai == null ? '—' : obRpPenuh(pakai)));
+    daftar.appendChild(obKv('Anggaran', obRpPenuh(budget), d.persen_terpakai != null ? d.persen_terpakai.toLocaleString('id-ID') + '% terpakai' + (sk.berjalan ? ' · ' + Number(d.persen_waktu).toLocaleString('id-ID') + '% waktu berjalan' : '') : ''));
     if (pakai != null) {
       var sisa = Number(d.sisa) || 0, sisaHari = sk.hari_total - sk.hari_ke;
-      daftar.appendChild(obBudgetBaris(sisa < 0 ? '#B42318' : '#34A853', sisa < 0 ? 'Kelebihan' : 'Sisa anggaran',
-        sisa >= 0 && d.sisa_per_hari != null ? 'Sekitar ' + obRpPenuh(d.sisa_per_hari) + ' per hari untuk ' + sisaHari + ' hari tersisa' : '', '', obRpPenuh(Math.abs(sisa))));
-      if (d.proyeksi != null) daftar.appendChild(obBudgetBaris('#5B9BE8', 'Perkiraan akhir siklus', 'Dengan laju penggunaan saat ini', Number(d.proyeksi) > budget ? 'ob-merah' : '', obRpPenuh(d.proyeksi)));
+      daftar.appendChild(obKv(sisa < 0 ? 'Melebihi anggaran' : 'Sisa anggaran', obRpPenuh(Math.abs(sisa)), sisa >= 0 && d.sisa_per_hari != null ? 'Sekitar ' + obRpPenuh(d.sisa_per_hari) + ' per hari untuk ' + sisaHari + ' hari' : '', sisa < 0));
+      if (d.proyeksi != null) daftar.appendChild(obKv('Proyeksi akhir siklus', obRpPenuh(d.proyeksi), '', Number(d.proyeksi) > budget));
     }
-    /* Siklus berjalan: budget siklus berikutnya, sementara (20% dari omset siklus ini sejauh ini) */
-    if (d.depan && d.depan.budget != null) {
-      daftar.appendChild(obBudgetBaris('#8E8E93', 'Proyeksi anggaran siklus berikutnya',
-        obTgl(d.depan.mulai) + ' sampai ' + obTgl(d.depan.akhir) + ' · ' + (Number(d.persen) || 20) + '% dari omzet siklus berjalan (' + obRpPenuh(d.depan.omset_dasar) + '). Ditetapkan setelah siklus ini selesai.', '', obRpPenuh(d.depan.budget)));
-    }
+    if (d.depan && d.depan.budget != null) daftar.appendChild(obKv('Proyeksi anggaran berikutnya', obRpPenuh(d.depan.budget), (Number(d.persen) || 20) + '% dari omzet siklus berjalan'));
     var ps = OB_BUDGET_PESAN[d.status] || ['', ''], st = document.getElementById('obBudgetStatus');
     var umur = d.terpakai_diubah_at && sk.berjalan ? Math.floor((Date.now() - new Date(d.terpakai_diubah_at).getTime()) / 86400000) : 0;
     if (umur >= 3) ps = ['ob-merah', 'Angka terpakai terakhir diisi ' + obTgl(d.terpakai_diubah_at) + ' (' + umur + ' hari lalu), sehingga status dan sisa anggaran mungkin belum akurat.'];
@@ -8036,12 +8105,13 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     daftar.textContent = ''; bar.textContent = '';
     var nota = document.getElementById('obBiayaNota'); nota.textContent = '';
     if (!r.siklus) {
-      document.getElementById('obBiayaCatatan').textContent = 'Biaya dicatat per siklus (tanggal 10 hingga 9). Pilih Siklus untuk melihat honor pengajar, gaji tim, pemasaran, dan laba.';
+      var cb = document.getElementById('obBiayaCatatan'); cb.hidden = false; cb.textContent = 'Biaya dicatat per siklus (tanggal 10 hingga 9). Pilih Siklus untuk melihat laba dan biaya.';
+      ['obLabaUtama', 'obRasio', 'obLabaPil'].forEach(function (id) { document.getElementById(id).hidden = true; });
       bar.hidden = true; return;
     }
-    bar.hidden = false;
+    bar.hidden = false; document.getElementById('obBiayaCatatan').hidden = true;
+    ['obLabaUtama', 'obRasio'].forEach(function (id) { document.getElementById(id).hidden = false; });
     var omset = Number((p.uang.ini || {}).omset) || 0, by = p.biaya || {}, man = by.manual || {};
-    document.getElementById('obBiayaCatatan').textContent = 'Acuan per siklus: honor pengajar, gaji tim, dan pemasaran masing-masing maksimum 20%; laba minimum 40% dari omzet.' + (r.berjalan ? ' Siklus masih berjalan; dihitung dari omzet yang telah tercatat.' : '');
     var nilai = {}, sumber = {}, jumlahCatat = 0, kurang = [];
     OB_BIAYA.forEach(function (b) {
       if (man[b.k] != null) { nilai[b.k] = Number(man[b.k]); sumber[b.k] = 'manual'; }
@@ -8056,7 +8126,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     var untung = omset - jumlahCatat;
     /* batang bertumpuk */
     var seg = OB_BIAYA.filter(function (b) { return nilai[b.k] != null; }).map(function (b) { return { n: nilai[b.k], w: b.warna, l: b.nama }; });
-    seg.push({ n: Math.max(0, untung), w: '#34A853', l: 'Laba' });
+    seg.push({ n: Math.max(0, untung), w: nilai.guru == null ? '#DCE5E0' : '#12805C', l: nilai.guru == null ? 'Belum dialokasikan' : 'Laba' });
     var tot = Math.max(omset, jumlahCatat) || 1;
     seg.forEach(function (x) { if (x.n > 0) { var i = obEl('i'); i.style.width = (x.n / tot * 100) + '%'; i.style.background = x.w; i.title = x.l + ' ' + obRpPenuh(x.n); bar.appendChild(i); } });
     if (!bar.children.length) bar.appendChild(obEl('i'));
@@ -8068,8 +8138,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       var titik = obEl('span', 'ob-b-titik'); titik.style.background = b.warna; titik.setAttribute('aria-hidden', 'true'); baris.appendChild(titik);
       var info = obEl('span', 'ob-b-info'); info.appendChild(obEl('b', '', b.nama));
       var ket;
-      if (v == null) ket = (b.k === 'guru' && r.berjalan ? 'Belum dibayarkan (jadwal tanggal 10 berikutnya)' : 'Belum diinput') + ' · batas 20% = ' + obRpPenuh(batasRp);
-      else ket = obPersen(v, omset) + ' dari omzet · batas 20% = ' + obRpPenuh(batasRp) + (sumber[b.k] !== 'sistem' ? '' : b.k === 'guru' ? ' · dari ' + by.guru_sistem_n + ' pembayaran honor tercatat' : ' · dari Keuangan: ' + by.tim_gaji_n + ' dari ' + by.tim_staf_n + ' staf' + (Number(by.tim_bonus) > 0 ? ' + bonus' : ''));
+      if (v == null) ket = b.k === 'guru' && r.berjalan ? 'Dibayarkan tanggal 10 berikutnya' : 'Belum diinput';
+      else ket = obPersen(v, omset) + ' dari omzet' + (lewat ? ' · di atas acuan 20%' : '') + (b.k === 'tim' && sumber.tim === 'sistem' && Number(by.tim_gaji_n) < Number(by.tim_staf_n) ? ' · gaji ' + by.tim_gaji_n + ' dari ' + by.tim_staf_n + ' staf tercatat' : '');
       info.appendChild(obEl('small', lewat ? 'ob-merah' : '', ket)); baris.appendChild(info);
       baris.appendChild(obEl('span', 'ob-b-nilai' + (v == null ? ' kosong' : ''), v == null ? 'Isi' : obRpPenuh(v)));
       baris.appendChild(obEl('span', 'ob-p-panah', '›')).setAttribute('aria-hidden', 'true');
@@ -8077,19 +8147,26 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       daftar.appendChild(baris);
       if (OB_BIAYA_BUKA === b.k) daftar.appendChild(obFormBiaya(b, man[b.k], r, by));
     });
-    var u = obEl('div', 'ob-biaya-baris ob-untung'), t2 = obEl('span', 'ob-b-titik'); t2.style.background = '#34A853'; u.appendChild(t2);
-    var i2 = obEl('span', 'ob-b-info'); i2.appendChild(obEl('b', '', kurang.length ? 'Laba sementara' : 'Laba'));
-    var rendah = omset > 0 && untung < omset * .4;
-    i2.appendChild(obEl('small', kurang.length || rendah ? (rendah && !kurang.length ? 'ob-merah' : '') : 'ob-hijau', obPersen(untung, omset) + ' dari omzet · minimum 40% = ' + obRpPenuh(Math.round(omset * .4)) + (kurang.length ? ' · belum termasuk ' + kurang.join(', ') : '')));
-    u.appendChild(i2); u.appendChild(obEl('span', 'ob-b-nilai', obRpPenuh(untung))); daftar.appendChild(u);
-    nota.textContent = 'Honor pengajar dihitung dari pembayaran lunas untuk periode yang dimulai pada siklus ini. Gaji tim diambil dari catatan Keuangan. Biaya pemasaran diinput secara manual.';
+    var a = obHitungAngka(p, p), rendah = omset > 0 && untung < omset * .4, sementara = kurang.length > 0 || r.berjalan;
+    var ang = document.getElementById('obLaba'), kt = document.getElementById('obLabaKet');
+    ang.classList.toggle('ob-angka-teks', a.laba == null);
+    ang.textContent = a.laba == null ? 'Belum dapat dihitung' : obRpTanda(a.laba);
+    kt.textContent = a.laba == null ? 'Honor pengajar siklus ini belum tercatat.' : obPersen(a.laba, omset) + ' dari omzet · acuan minimum 40%' + (kurang.length ? ' · belum termasuk ' + kurang.join(', ') : '');
+    kt.classList.toggle('ob-merah', a.laba != null && rendah);
+    document.getElementById('obLabaPil').hidden = a.laba == null || !sementara;
+    var ras = document.getElementById('obRasio'); ras.textContent = '';
+    var sdm = nilai.guru != null && nilai.tim != null ? nilai.guru + nilai.tim : null;
+    if (sdm != null) ras.appendChild(obPetak('Total biaya SDM', obRpPenuh(sdm), obPersen(sdm, omset) + ' dari omzet'));
+    if (a.margin != null) ras.appendChild(obPetak('Margin kotor', obPersen(a.margin, 1)));
+    if (a.impas != null) ras.appendChild(obPetak('Titik impas', obRpPenuh(a.impas), a.impas != null && kurang.length ? 'sementara' : ''));
+    nota.textContent = 'Honor pengajar dihitung dari pembayaran lunas untuk periode yang dimulai pada siklus ini. Gaji tim diambil dari catatan Keuangan. Biaya pemasaran diinput secara manual. Margin kotor = omzet dikurangi honor pengajar. Titik impas = omzet minimum agar tidak rugi.';
   }
   function obFormBiaya(b, manual, r, by) {
     var f = obEl('form', 'ob-biaya-form'), lab = obEl('label', '', 'Jumlah ' + b.nama.toLowerCase() + ' siklus ' + r.rentang + ' (Rp)');
     var inp = obEl('input'); inp.type = 'text'; inp.inputMode = 'numeric'; inp.autocomplete = 'off'; inp.placeholder = 'Contoh: 7.500.000'; inp.value = manual != null ? Number(manual).toLocaleString('id-ID') : '';
     inp.addEventListener('input', function () { var n = obAngka(inp.value); inp.value = n != null ? n.toLocaleString('id-ID') : ''; });
     lab.appendChild(inp); f.appendChild(lab);
-    var tip = b.k === 'guru' ? (Number(by.guru_sistem) > 0 ? 'Angka sistem: ' + obRpPenuh(by.guru_sistem) + '. Kosongkan kolom ini lalu simpan untuk memakai angka sistem.' : 'Belum ada pembayaran honor tercatat untuk siklus ini.') : b.k === 'tim' && Number(by.tim_sistem) > 0 ? 'Angka dari Finance: ' + obRpPenuh(by.tim_sistem) + '. Kosongkan kolom ini lalu simpan untuk memakai angka itu.' : 'Kosongkan kolom lalu simpan untuk menghapus angka.';
+    var tip = b.k === 'guru' ? (Number(by.guru_sistem) > 0 ? 'Angka sistem: ' + obRpPenuh(by.guru_sistem) + '. Kosongkan kolom ini lalu simpan untuk memakai angka sistem.' : 'Belum ada pembayaran honor tercatat untuk siklus ini.') : b.k === 'tim' && Number(by.tim_sistem) > 0 ? 'Angka dari Keuangan: ' + obRpPenuh(by.tim_sistem) + '. Kosongkan kolom ini lalu simpan untuk memakai angka itu.' : 'Kosongkan kolom lalu simpan untuk menghapus angka.';
     f.appendChild(obEl('p', 'ob-catatan', tip));
     var ps = obEl('p', 'ob-target-pesan'); ps.setAttribute('role', 'status'); f.appendChild(ps);
     var aksi = obEl('div', 'ob-target-aksi'), bt = obEl('button', 'ob-tombol-dua', 'Batal'); bt.type = 'button';

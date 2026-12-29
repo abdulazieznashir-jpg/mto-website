@@ -113,7 +113,7 @@
     var data = (d.siklus || []).map(olah);
     wadah.textContent = '';
     if (!data.length) { wadah.appendChild(el('p', 'bd-kosong', 'Belum ada data.')); return; }
-    var biru = '#257de0', oranye = '#f47230', toska = '#00b894';
+    var biru = '#12805C', oranye = '#D9A93F', toska = '#34505E';
     wadah.appendChild(grafik('Omzet', data, [{ k: 'baru', nama: 'Peserta baru', warna: biru }, { k: 'du', nama: 'Pendaftaran ulang', warna: oranye }], rp, rpS));
     wadah.appendChild(grafik('Calon peserta', data, [{ k: 'lead', nama: 'Calon peserta', warna: biru }], angka, angka));
     wadah.appendChild(grafik('Tingkat konversi (peserta baru ÷ calon peserta)', data, [{ k: 'konv', nama: 'Konversi', warna: biru }], persen, persen));
@@ -122,7 +122,7 @@
     wadah.appendChild(grafik('Biaya pemasaran per calon peserta', data, [{ k: 'perLead', nama: 'Per lead', warna: biru }], rp, rpS));
     wadah.appendChild(grafik('Rata-rata per transaksi', data, [{ k: 'aov', nama: 'Rata-rata', warna: biru }], rp, rpS));
     var paket = (d.paket || []).map(function (p) { return { label: p.periode, rentang: 'Periode ' + p.periode, silver: p.silver, gold: p.gold, platinum: p.platinum }; });
-    if (paket.length) wadah.appendChild(grafik('Peserta per paket', paket, [{ k: 'silver', nama: 'Silver', warna: biru }, { k: 'gold', nama: 'Gold', warna: oranye }, { k: 'platinum', nama: 'Platinum', warna: toska }], angka, angka));
+    if (paket.length) wadah.appendChild(grafik('Peserta per paket', paket, [{ k: 'silver', nama: 'Silver', warna: '#8FA3AD' }, { k: 'gold', nama: 'Gold', warna: oranye }, { k: 'platinum', nama: 'Platinum', warna: toska }], angka, angka));
     wadah.appendChild(tabel(data));
   }
 
