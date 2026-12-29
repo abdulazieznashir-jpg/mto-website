@@ -59,11 +59,11 @@ window.supabase = { createClient: function () {
     const lbl = async () => page.evaluate(() => ({ judul: document.getElementById('obJudulHero').textContent, omset: document.getElementById('obOmset').textContent, banding: document.getElementById('obOmsetBanding').textContent, stepper: document.getElementById('obStepperTeks').textContent, sub: document.getElementById('obStepperSub').textContent, biaya: Array.from(document.querySelectorAll('#obBiayaDaftar .ob-biaya-baris')).map(e => e.innerText.replace(/\n/g, ' | ')), tumpuk: document.querySelectorAll('#obTumpuk i').length, target: !document.getElementById('obTarget').hidden, jual: document.getElementById('obJudulJual').textContent }));
     await page.click('#obSebelum'); await page.waitForTimeout(900);
     const lalu = await lbl(); console.log(nm, 'LALU', JSON.stringify(lalu));
-    if (lalu.omset !== 'Rp37.279.000' || !/siklus lalu/i.test(lalu.judul) || lalu.stepper.indexOf('10 Nov') < 0) lap.push(nm + ': siklus lalu salah ' + JSON.stringify(lalu));
+    if (lalu.omset !== 'Rp37.279.000' || !/siklus sebelumnya/i.test(lalu.judul) || lalu.stepper.indexOf('10 Nov') < 0) lap.push(nm + ': siklus lalu salah ' + JSON.stringify(lalu));
     if (!lalu.biaya.some(x => x.indexOf('Rp12.145.000') >= 0 && x.indexOf('32,6%') >= 0)) lap.push(nm + ': gaji guru siklus lalu tidak tampil benar');
     const ragu = await page.evaluate(() => ({ tampil: !document.getElementById('obRagu').hidden, teks: document.getElementById('obRaguRingkas').textContent, baris: document.querySelectorAll('#obRaguDaftar li').length, lebar: document.documentElement.scrollWidth }));
     console.log(nm, 'RAGU', JSON.stringify(ragu));
-    if (!ragu.tampil || ragu.teks.indexOf('13 daftar ulang') < 0 || ragu.teks.indexOf('5 daftar ulang') < 0 || ragu.baris !== 4) lap.push(nm + ': bagian belum pasti salah ' + JSON.stringify(ragu));
+    if (!ragu.tampil || ragu.teks.indexOf('13 pendaftaran ulang') < 0 || ragu.teks.indexOf('5 pendaftaran ulang') < 0 || ragu.baris !== 4) lap.push(nm + ': bagian belum pasti salah ' + JSON.stringify(ragu));
     if (ragu.lebar > w + 1) lap.push(nm + ': scroll horizontal di bagian belum pasti');
     await page.evaluate(() => { document.querySelector('.ob-ragu-rinci').open = true; });
     await page.waitForTimeout(500);
