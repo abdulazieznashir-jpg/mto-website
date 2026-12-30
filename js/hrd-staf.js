@@ -99,10 +99,15 @@
     if (a && a.masuk_at && !lagi) {
       var st2 = el('div', 'hp-status'); st2.appendChild(el('span', 'hp-titik on')); st2.appendChild(el('span', '', 'Sedang bekerja'));
       k.appendChild(st2);
-      var ket = 'Absen masuk ' + hhmm(new Date(a.masuk_at)) + ' WIB' + (a.jadwal_pulang ? ' · rencana selesai ' + a.jadwal_pulang.replace(':', '.') : '');
+      var ket = 'Absen masuk ' + hhmm(new Date(a.masuk_at)) + ' WIB' + (a.jadwal_pulang ? ' · absen pulang otomatis pukul ' + a.jadwal_pulang.replace(':', '.') : '');
       k.appendChild(el('p', 'hp-ket', ket));
       var cnt = el('div', 'hp-hitung', ''); k.appendChild(cnt);
-      ST.tickFn = function () { cnt.textContent = hitung(sekarang() - new Date(a.masuk_at)); };
+      var habis = a.jadwal_pulang ? Date.parse(a.tanggal + 'T' + a.jadwal_pulang + ':00+07:00') : 0, dicek = 0;
+      ST.tickFn = function () {
+        var n = sekarang().getTime();
+        cnt.textContent = hitung(n - new Date(a.masuk_at));
+        if (habis && n > habis + 65000 && n - dicek > 60000) { dicek = n; segarkan(); }
+      };
       var bp = el('button', 'hp-btn merah besar', 'Absen pulang'); bp.type = 'button'; bp.disabled = hanyaLihat();
       bp.addEventListener('click', function () {
         bp.disabled = true;
