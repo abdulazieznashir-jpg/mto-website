@@ -641,6 +641,8 @@
           '<div class="cocok" data-terdekat="' + p.id + '"></div>' : '') +
         '</div>';
     }).join('');
+    /* Kotak ini disembunyikan di profil.html: jangan cari ustadz untuk ratusan peserta sekaligus (pernah memacetkan database, 30 Des 2026) */
+    if (window.getComputedStyle(box).display === 'none') return;
     list.forEach(function (p) {
       if (p.status !== 'diterima' || !sb) return;
       var terdekat = box.querySelector('[data-terdekat="' + p.id + '"]');
