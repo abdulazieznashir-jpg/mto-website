@@ -18,11 +18,15 @@
     r.lunas = !!(ini && ini.status === 'lunas');
     var b = d.bonus_dm, jalan = (d.bonus || []).filter(function (x) { return x.berjalan; })[0];
     var tunda = (d.bonus || []).filter(function (x) { return !x.berjalan && !x.dibayar_tgl; }).reduce(function (a, x) { return a + x.jumlah; }, 0);
+    var lama = ((d.bonus_dm_siklus || {}).bonus || []).filter(function (x) { return !x.berjalan && !x.dibayar_tgl; }).reduce(function (a, x) { return a + x.jumlah; }, 0);
     if (b && b.tahap) {
-      r.bonus = b.jumlah;
+      r.bonus = b.jumlah + lama;
       r.ketBonus = tgl(b.mulai) + '–' + tgl(b.akhir) + (b.tahap !== 'tetap' ? ' · fee ' + (b.silver + b.gold + b.platinum) + ' closing' : (b.target ? ' · target tercapai' : ' · 1% daftar ulang') + (b.berikut ? '; kurang ' + rp(b.berikut - b.baru) + ' ke tingkat berikutnya' : ''));
+      if (lama) r.ketBonus = rp(lama) + ' siklus lalu belum ditransfer';
       if (b.tahap !== 'tetap') r.namaBonus = 'Fee closing';
     }
+    else if (lama) { r.bonus = lama; r.ketBonus = rp(lama) + ' siklus lalu belum ditransfer'; }
+    else if ((d.bonus_dm_siklus || {}).gagal) { r.bonus = null; r.ketBonus = 'Gagal dihitung, hubungi Pembina'; }
     else if (jalan) {
       r.bonus = jalan.jumlah + tunda;
       r.ketBonus = tunda ? rp(tunda) + ' siklus lalu belum ditransfer' : tgl(jalan.mulai) + '–' + tgl(jalan.akhir) + (jalan.omset > jalan.batas ? ' · batas sudah lewat' : ' · kurang ' + rp(jalan.batas - jalan.omset) + ' agar cair');

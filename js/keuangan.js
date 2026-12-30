@@ -459,11 +459,16 @@
   var BN = [], BN_URL = {}, BN_PILIH = null, BN_KIRIM = false;
   function siklusTeks(b) { return tgl(b.mulai) + ' – ' + tgl(b.akhir); }
   function namaBulan(s) { return new Date(s + '-01T00:00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }); }
+  /* Dua sumber terpisah: satu gagal, yang lain tetap tampil (dengan peringatan). */
+  function muatBonus() {
+    var gagal = false, ambil = function (n) { return rpc(n).then(function (r) { return Array.isArray(r) ? r : []; }, function () { gagal = true; return []; }); };
+    return Promise.all([ambil('keu_bonus_daftar'), ambil('keu_bonus_dm_daftar')]).then(function (r) { BN_GAGAL = gagal; return r[0].concat(r[1]); });
+  }
   function muatGj() {
     if (!BULAN) return;
     var bulan = BULAN;
     if (bulan !== BULAN_DATA) $('kgTimDaftar').innerHTML = '<p class="kg-sub">Memuat…</p>';
-    return Promise.all([rpc('keu_gaji_daftar', { p_bulan: bulan }), rpc('keu_rekening_daftar'), rpc('keu_bonus_daftar').then(function (r) { BN_GAGAL = false; return r; }, function () { BN_GAGAL = true; return []; })]).then(function (x) {
+    return Promise.all([rpc('keu_gaji_daftar', { p_bulan: bulan }), rpc('keu_rekening_daftar'), muatBonus()]).then(function (x) {
       if (bulan !== BULAN) return; /* bulan sudah diganti; jawaban lama dibuang */
       BULAN_DATA = bulan; GJ = x[0] || []; REK = x[1] || {}; BN = x[2] || [];
       var paths = [].concat.apply([], BN.map(function (s) { return s.bonus.map(function (b) { return b.path; }).filter(Boolean); }));
@@ -471,6 +476,14 @@
     }).catch(function (e) { $('kgTimDaftar').innerHTML = '<p class="kg-kosong">' + esc(e.message) + '</p>'; });
   }
   function bonusOrang(email) { var s = BN.filter(function (x) { return x.email === email; })[0]; return s ? s.bonus : []; }
+  /* Deal Maker: rincian dari server (_dm_kompensasi). Tetap = bonus omset baru + 1% daftar ulang; magang/trial = fee per closing. */
+  function rincianDm(b) {
+    if (!b.tahap) return b.omset ? 'Omset peserta baru Rp' + rp(b.omset) : '';
+    return 'Omset peserta baru Rp' + rp(b.baru) + ' · ' + (b.tahap === 'tetap' ? 'bonus Rp' + rp(b.target) + ' + 1% daftar ulang Rp' + rp(b.persen)
+      : 'fee ' + Number(b.silver) + ' Silver, ' + Number(b.gold) + ' Gold, ' + Number(b.platinum) + ' Platinum');
+  }
+  function tanpaAsal(b) { return b.tahap === 'tetap' && b.tanpa_asal && b.tanpa_asal.total ? '. Belum termasuk ' + Number(b.tanpa_asal.total) + ' daftar ulang (Rp' + rp(b.tanpa_asal.nominal) + ') yang Deal Maker asalnya tidak tercatat' : ''; }
+  function namaDm(b) { return b.tahap && b.tahap !== 'tetap' ? 'Fee closing' : 'Bonus'; }
   function bonusTunggu(b) { return !b.berjalan && !b.dibayar_tgl && b.jumlah > 0; }
   function item(judul, ket, nilai, kanan, kelas) {
     return '<div class="kg-item ' + (kelas || '') + '"><div class="kg-item-teks"><b>' + judul + '</b>' + (ket ? '<small>' + ket + '</small>' : '') + '</div>' +
@@ -494,20 +507,23 @@
     orang.sort(function (a, b) { return (b.tunggu > 0) - (a.tunggu > 0) || !!b.s.gaji - !!a.s.gaji; });
     var l = $('kgLencanaGj'); l.hidden = !jmlTunda; l.textContent = String(jmlTunda);
     $('kgGjRekap').innerHTML = '<div class="belum"><small>Belum ditransfer (gaji bulan ini + semua bonus)</small><b>Rp' + rp(belum) + '</b></div><div class="ok"><small>Gaji bulan ini sudah ditransfer</small><b>Rp' + rp(sudah) + '</b></div>' +
-      (BN_GAGAL ? '<p class="kg-rapat-total" role="alert"><b>Bonus After Sales gagal dimuat.</b> Muat ulang sebelum transfer.</p>' : '');
+      (BN_GAGAL ? '<p class="kg-rapat-total" role="alert"><b>Sebagian bonus gagal dimuat.</b> Muat ulang sebelum transfer.</p>' : '');
     $('kgTimDaftar').innerHTML = orang.map(function (o) {
       var s = o.s, isi = '', lama = '', catatan = '', tg = o.ok && s.bayar.dibayar_tgl ? ' ' + tgl(s.bayar.dibayar_tgl) : '';
       var atur = OWNER ? ' <button type="button" class="kg-mini" data-gaji="' + esc(s.email) + '">' + (s.gaji == null ? 'Atur gaji' : 'Ubah gaji') + '</button>' : '';
       if (s.gaji) isi += item('Gaji ' + namaBulan(BL), o.ok ? lencanaStat('lunas', 'Ditransfer' + esc(tg)) : (s.bayar && s.bayar.dibayar_tgl ? 'Jadwal transfer ' + esc(tgl(s.bayar.dibayar_tgl)) : ''), o.ok && s.bayar.jumlah != null ? s.bayar.jumlah : s.gaji, tombolBayar('data-gj', s.email, o.ok) + atur);
       else isi += item('Gaji belum diatur', '', null, atur);
+      if (BN.some(function (x) { return x.email === s.email && x.gagal; })) catatan += '<p class="kg-catatan" role="alert"><b>Bonus gagal dihitung.</b> Jangan transfer bonusnya dulu.</p>';
       o.bonus.forEach(function (b) {
-        var kunci = ' data-email="' + esc(s.email) + '" data-mulai="' + esc(b.mulai) + '"';
-        if (bonusTunggu(b)) isi += item('Bonus 1% · ' + esc(siklusTeks(b)), 'Omset Rp' + rp(b.omset), b.jumlah, '<button type="button" class="kg-bayar" data-bn-bayar' + kunci + '>Transfer &amp; unggah bukti</button>');
+        var dm = b.jenis === 'dm', kunci = ' data-email="' + esc(s.email) + '" data-mulai="' + esc(b.mulai) + '"';
+        if (bonusTunggu(b)) isi += item((dm ? namaDm(b) : 'Bonus 1%') + ' · ' + esc(siklusTeks(b)), dm ? rincianDm(b) + tanpaAsal(b) : 'Omset Rp' + rp(b.omset), b.jumlah, '<button type="button" class="kg-bayar" data-bn-bayar' + kunci + '>Transfer &amp; unggah bukti</button>');
+        else if (dm && b.berjalan) catatan += '<p class="kg-catatan">' + namaDm(b) + ' ' + esc(siklusTeks(b)) + ': sementara Rp' + rp(b.jumlah) + ', ditransfer setelah siklus selesai.</p>';
+        else if (dm && !b.dibayar_tgl) catatan += '<p class="kg-catatan">' + namaDm(b) + ' ' + esc(siklusTeks(b)) + ': tidak ada yang cair. ' + rincianDm(b) + tanpaAsal(b) + '.</p>';
         else if (b.berjalan) catatan += '<p class="kg-catatan">' + (b.omset > b.batas
           ? 'Bonus ' + esc(siklusTeks(b)) + ': sementara Rp' + rp(b.jumlah) + ', ditransfer setelah siklus selesai.'
           : 'Bonus ' + esc(siklusTeks(b)) + ' belum bisa cair: omset Rp' + rp(b.omset) + ' dari batas Rp' + rp(b.batas) + '.') + '</p>';
         else lama += b.dibayar_tgl
-          ? item(esc(siklusTeks(b)), 'Ditransfer ' + esc(tgl(b.dibayar_tgl)), b.jumlah, (BN_URL[b.path] ? '<a class="kg-mini" href="' + esc(BN_URL[b.path]) + '" target="_blank" rel="noopener">Lihat bukti</a>' : '') + (OWNER ? '<button type="button" class="kg-batal" data-bn-batal' + kunci + '>Batalkan tanda</button>' : ''))
+          ? item(esc(siklusTeks(b)), 'Ditransfer ' + esc(tgl(b.dibayar_tgl)), b.jumlah, (BN_URL[b.path] ? '<a class="kg-mini" href="' + esc(BN_URL[b.path]) + '" target="_blank" rel="noopener">Lihat bukti</a>' : '') + (OWNER && (!dm || b.path) ? '<button type="button" class="kg-batal" data-bn-batal' + kunci + '>Batalkan tanda</button>' : ''))
           : item(esc(siklusTeks(b)), 'Omset tidak melewati batas Rp' + rp(b.batas), 0, '');
       });
       return '<article class="kg-orang' + (o.tunggu ? ' tunggu' : '') + '"><header><div><b>' + esc(s.nama) + '</b><small>' + esc(PERAN[s.peran] || s.peran) + '</small></div>' +
@@ -540,7 +556,7 @@
     var o = BN.filter(function (x) { return x.email === em; })[0], b = o && o.bonus.filter(function (x) { return x.mulai === mulai; })[0]; if (!b) return;
     if (t.hasAttribute('data-bn-batal')) {
       if (!window.confirm('Batalkan tanda "sudah ditransfer" untuk ' + o.nama + ', siklus ' + siklusTeks(b) + '?')) return;
-      rpc('keu_bonus_batal', { p_email: em, p_mulai: mulai }).then(muatGj).catch(function (er) { pesan(er.message, true); });
+      rpc(b.jenis === 'dm' ? 'keu_bonus_dm_batal' : 'keu_bonus_batal', { p_email: em, p_mulai: mulai }).then(muatGj).catch(function (er) { pesan(er.message, true); });
       return;
     }
     BN_PILIH = { email: em, b: b };
@@ -574,7 +590,7 @@
     kunci(true); $('kgBnInfo').textContent = 'Mengunggah…';
     sb.storage.from('bukti-gaji').upload(path, berkas, { contentType: berkas.type }).then(function (r) {
       if (r.error) throw new Error(r.error.message); naik = true;
-      return sb.rpc('keu_bonus_bayar', { p_email: p.email, p_mulai: p.b.mulai, p_jumlah: p.b.jumlah, p_path: path, p_tgl: f.tgl.value }).then(function (x) {
+      return sb.rpc(p.b.jenis === 'dm' ? 'keu_bonus_dm_bayar' : 'keu_bonus_bayar', { p_email: p.email, p_mulai: p.b.mulai, p_jumlah: p.b.jumlah, p_path: path, p_tgl: f.tgl.value }).then(function (x) {
         /* Berkas dihapus hanya bila server jelas menolak; kalau jawaban hilang di jalan, pembayaran mungkin sudah tercatat. */
         if (x.error) { if (x.error.code) naik = false, sb.storage.from('bukti-gaji').remove([path]); throw new Error(x.error.message); }
       });

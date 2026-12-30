@@ -8,6 +8,11 @@
       'Catat daftar ulang murid seperti biasa. Paling lama 5 menit kemudian murid masuk kelas gurunya dan honor guru bertambah sendiri.',
       'Gurunya mengikuti guru terakhir murid itu. Kelas periode berikutnya dibuka 7 hari sebelum mulai.',
       'Kalau gurunya belum jelas atau honornya sudah lunas, murid tidak dimasukkan diam-diam. Bapak dapat notifikasi untuk memutuskan.'] },
+    { id: 'bonus-dm-finance', tanggal: '31 Des 2026', judul: 'Catat transfer bonus Deal Maker', letak: 'Keuangan → tab Tim', langkah: [
+      'Mulai tanggal 10, bonus siklus sebelumnya muncul di kartu tiap Deal Maker.',
+      'Tekan "Transfer & unggah bukti", salin nominal dan rekening, transfer, lalu unggah buktinya.',
+      'Deal Maker mendapat notifikasi dan melihat buktinya di halaman Gaji & Bonus.',
+      'Salah catat? Buka "Riwayat bonus" di kartu itu, lalu tekan "Batalkan tanda" (hanya Pembina).'] },
     { id: 'sesi-ikut-sholat', tanggal: '31 Des 2026', judul: 'Jam sesi staf mengikuti waktu sholat', letak: 'Tugas → Absen per sesi (di akun staf)', langkah: [
       'Sesi Ba\'da Maghrib mulai minimal 20 menit setelah Maghrib dan selesai sebelum Isya. Jamnya berubah sendiri setiap hari.',
       'Sesi Siang selesai lebih awal bila Ashar masuk sebelum pukul 14.50. Sesi Pagi, Sore, dan Ba\'da Isya tetap.',
