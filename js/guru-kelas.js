@@ -122,7 +122,7 @@
       '<div class="gk-seg" role="tablist" aria-label="Jenis murid">' +
         '<button type="button" role="tab" data-tab="aktif" aria-selected="' + (TAB === 'aktif') + '">Murid saya <small>' + aktif.length + '</small></button>' +
         '<button type="button" role="tab" data-tab="jadwal" aria-selected="' + (TAB === 'jadwal') + '">Jadwal</button>' +
-        (document.body.classList.contains('gk-baca') ? '' : '<button type="button" role="tab" data-tab="mukafaah" aria-selected="' + (TAB === 'mukafaah') + '">Mukafaah</button>') +
+        '<button type="button" role="tab" data-tab="mukafaah" aria-selected="' + (TAB === 'mukafaah') + '">Mukafaah</button>' +
       '</div>' +
       '<div class="gk-alat">' +
         '<input type="search" class="gk-cari" placeholder="Cari nama murid" value="' + esc(CARI) + '" aria-label="Cari nama murid">' +
@@ -1320,6 +1320,13 @@
     if (!wadah) return;
     if (!wadah.dataset.ikat) {
       wadah.dataset.ikat = '1';
+      /* Akun lihat-saja: tombol tampil seperti milik pengajar, tetapi ditahan saat ditekan. */
+      wadah.addEventListener('click', function (e) {
+        if (!document.body.classList.contains('gk-baca') || (window.MTO_TRIAL && window.MTO_TRIAL.aktif())) return;
+        if (!e.target.closest('[data-aksi="absen"], [data-aksi="lapor"], [data-aksi="edit"], [data-aksi="waktu"], [data-aksi="hubungi"], [data-aksi="fee"], .gk-tulis')) return;
+        e.stopPropagation(); e.preventDefault();
+        toast('Mode lihat: tombol ini hanya bisa ditekan oleh pengajarnya sendiri.');
+      }, true);
       wadah.addEventListener('click', function (e) {
         var t = e.target.closest && e.target.closest('[data-tab]');
         if (t) { TAB = t.getAttribute('data-tab'); render(); return; }
