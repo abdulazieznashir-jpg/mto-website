@@ -175,7 +175,7 @@
       var m = Math.max(0, Math.round(((j.selesai_at ? Date.parse(j.selesai_at) : Date.now()) - Date.parse(j.mulai_at)) / 60000));
       per[j.alasan] = (per[j.alasan] || 0) + m;
     });
-    var rinci = Object.keys(per).map(function (k) { return (ALASAN_JEDA[k] || k) + ' ' + per[k] + 'm'; }).join(', ');
+    var rinci = Object.keys(per).map(function (k) { return (k === 'selang' ? 'Antar sesi' : ALASAN_JEDA[k] || k) + ' ' + per[k] + 'm'; }).join(', ');
     return (jd.aktif ? '<span class="ts-chip ts-chip-tunda">Sedang jeda (' + esc((ALASAN_JEDA[jd.aktif.alasan] || jd.aktif.alasan).toLowerCase()) + ')</span> ' : '') +
       '<span class="ts-waktu">Jeda ' + (jd.menit || 0) + ' menit' + (rinci ? ' (' + esc(rinci) + ')' : '') + (teksBersih(a) ? ' · ' + teksBersih(a) : '') + '</span>';
   }
