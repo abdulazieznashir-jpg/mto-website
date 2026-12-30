@@ -174,3 +174,16 @@ html.ks-terkunci { overflow: hidden; }
   .ks-baris-tombol { grid-column: 1 / -1; width: 100%; }
 }
 .ks-daftar-apple li > div.ks-baris-teks { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 2px; }
+
+/* Negosiasi */
+.ks-baris-aksi { display: flex; gap: 8px; justify-content: flex-end; }
+.ks-nego-riwayat { margin-bottom: 14px; }
+.ks-nego-item { border: 1px solid #E5DFD3; border-radius: 14px; padding: 10px 14px; margin-bottom: 8px; font-size: 14px; line-height: 1.5; }
+.ks-nego-item small { display: inline-block; margin-right: 8px; color: #6E6E73; }
+.ks-nego-item p { margin: 6px 0 0; overflow-wrap: anywhere; }
+.ks-nego-item em { color: #6E6E73; }
+.ks-nego-owner { background: #FBF6EC; }
+.ks-nego-poin { border: 1px solid #E5DFD3; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+.ks-nego-poin:only-child [data-ks-poin-hapus] { display: none; }
+.ks-nego-balas { border: 1px solid #F1DDB0; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; }
+@media (max-width: 640px) { .ks-baris-aksi { grid-column: 1 / -1; } .ks-baris-aksi > button { flex: 1; } }

@@ -129,7 +129,7 @@
     if (/^sesi_(masuk|keluar)$/.test(fn)) return tempel('sesi_hari_ini', c.sesi_hari_ini) || null;
     if (fn === 'pengajuan_batal') return tempel('pengajuan_saya', c.pengajuan_saya) || [];
     if (fn === 'tugas_set_status' || fn === 'tambahan_status') return hasilTugas(x);
-    if (fn === 'ks_isi' || fn === 'ks_tolak') return c.ks_saya || null;
+    if (fn === 'ks_isi' || fn === 'ks_tolak' || fn === 'ks_nego' || fn === 'ks_nego_tarik') return c.ks_saya || null;
     if (/^ks_owner_/.test(fn)) return c.ks_owner_daftar || null;
     /* Aksi lain: cukup "berhasil" dengan nomor palsu (negatif, tidak mungkin ada di database). */
     return { ok: true, id: -x.w, pendaftaran_id: -x.w, nama: (x.a.p_data && x.a.p_data.nama) || '', kurang: [] };
