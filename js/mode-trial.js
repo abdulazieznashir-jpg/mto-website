@@ -145,8 +145,8 @@
     if (rpc) {
       var fn = rpc[1], efektif = fn === 'owner_lihat_sebagai' ? args.p_fungsi : fn;
       /* Contoh soal terpandu (js/contoh.js): halaman diberi murid contoh, bukan murid sungguhan. */
-      var cth = latihan() && window.MTO_CONTOH && window.MTO_CONTOH.data(efektif, fn === 'owner_lihat_sebagai' ? args.p_args : args);
-      if (cth) return Promise.resolve(jawab(tempel(efektif, cth)));
+      var cth = latihan() && window.MTO_CONTOH ? window.MTO_CONTOH.data(efektif, fn === 'owner_lihat_sebagai' ? args.p_args : args) : null;
+      if (cth !== null && cth !== undefined) return Promise.resolve(jawab(tempel(efektif, cth)));
       if (BACA.indexOf(fn) !== -1 && BACA.indexOf(efektif) !== -1) {
         return asli(input, init).then(function (r) {
           if (!r.ok || !/^(absen_status_saya|sesi_hari_ini|pengajuan_saya|tugas_saya|ks_saya|ks_owner_daftar|guru_jadwal_mingguan)$/.test(efektif)) return r;

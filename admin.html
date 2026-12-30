@@ -532,7 +532,10 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .isu-aksi button { border:1px solid #E4DFD3; background:#fff; border-radius:8px; padding:6px 12px; font-size:13px; cursor:pointer; }
   .isu-aksi .is-utama { background:#1D1D1F; color:#fff; border-color:#1D1D1F; }
   .isu-aksi button.is-tegas { background:#C0392B; color:#fff; border-color:#C0392B; }
-  .isu-manual { margin-top:16px; font-size:13px; }
+  .isu-manual { margin:0 0 14px; font-size:13px; }
+  .isu-manual > summary { list-style:none; cursor:pointer; min-height:48px; display:flex; align-items:center; justify-content:center; border:1.5px solid var(--adm-gold,#B8912F); border-radius:14px; background:var(--adm-gold-soft,#F6EEDC); color:var(--adm-gold-ink,#8A6A1F); font-size:15px; font-weight:700; }
+  .isu-manual > summary::-webkit-details-marker { display:none; }
+  .isu-manual[open] > summary { margin-bottom:10px; }
   .isu-form { display:grid; gap:8px; margin-top:8px; }
   .isu-form input, .isu-form select, .isu-form textarea { border:1px solid #E4DFD3; border-radius:8px; padding:8px; font:inherit; }
   .dg-rekap { font-size: 13px; color: #6E6E73; margin: 0 0 10px; }
@@ -2224,12 +2227,12 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <link rel="stylesheet" href="css/kesepakatan.css?v=20261230a">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <link rel="stylesheet" href="css/tur.css?v=9">
-<script src="js/mode-trial.js?v=20261230b"></script>
-<script src="js/latihan-admin.js?v=1"></script>
+<script src="js/mode-trial.js?v=20261230c"></script>
+<script src="js/latihan-admin.js?v=2"></script>
 <script src="js/gaji-saya.js?v=3"></script>
-<script src="js/tur.js?v=12" defer></script>
+<script src="js/tur.js?v=13" defer></script>
 <link rel="stylesheet" href="css/saldo-kas.css?v=1">
-<script src="js/saldo-kas.js?v=3"></script>
+<script src="js/saldo-kas.js?v=4"></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
 <body>
@@ -3037,6 +3040,15 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       <div class="adm-murid-wrap nt-wrap">
         <h1 class="adm-dash-judul">Masalah</h1>
         <p class="adm-dash-sub">Data yang belum sesuai format sistem. Buka datanya, perbaiki, lalu tandai selesai.</p>
+        <details class="isu-manual"><summary>＋ Catat masalah sendiri</summary>
+          <form id="isuForm" class="isu-form">
+            <select id="isuFEntitas"><option value="peserta">Peserta (isi ID peserta)</option><option value="pengajar">Pengajar (isi email)</option></select>
+            <input id="isuFRujukan" placeholder="ID peserta atau email pengajar" required>
+            <input id="isuFJudul" placeholder="Masalahnya apa" required>
+            <textarea id="isuFDetail" rows="2" placeholder="Rincian (opsional)"></textarea>
+            <button type="submit" class="nt-semua">Simpan masalah</button>
+          </form>
+        </details>
         <div class="isu-bar">
           <div class="isu-tab" role="tablist" id="isuTab">
             <button type="button" role="tab" data-isu-status="terbuka" aria-selected="true">Terbuka <b id="isuHTerbuka">0</b></button>
@@ -3052,15 +3064,6 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
         </div>
         <div id="isuDaftar"></div>
         <p class="nt-kosong" id="isuKosong" hidden>Tidak ada masalah di sini.</p>
-        <details class="isu-manual"><summary>Catat masalah sendiri</summary>
-          <form id="isuForm" class="isu-form">
-            <select id="isuFEntitas"><option value="peserta">Peserta (isi ID peserta)</option><option value="pengajar">Pengajar (isi email)</option></select>
-            <input id="isuFRujukan" placeholder="ID peserta atau email pengajar" required>
-            <input id="isuFJudul" placeholder="Masalahnya apa" required>
-            <textarea id="isuFDetail" rows="2" placeholder="Rincian (opsional)"></textarea>
-            <button type="submit" class="nt-semua">Simpan masalah</button>
-          </form>
-        </details>
       </div>
     </section>
     <section class="adm-view" data-view="pengaturan" hidden>

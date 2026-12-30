@@ -5,8 +5,9 @@ Hanya ringkasan hasil pencarian yang dibaca, bukan artikel lengkap. Banyak sumbe
 | Keputusan | Dasar | Kekuatan |
 |---|---|---|
 | Latihan di layar asli dengan data contoh yang tidak disimpan | Praktik "sandbox training" | Praktik umum |
-| Soal pilihan dengan pembahasan langsung, yang salah diulang | Meta-analisis efek tes (latihan mengingat lebih baik daripada membaca ulang) | Kuat untuk belajar umum; belum banyak diuji di tempat kerja |
-| Pelajaran pendek per satu alur kerja | Saran penyedia alat tutorial | Praktik umum |
+| (Dihapus atas permintaan Pembina: soal pilihan dan bacaan. Diganti praktik dipandu satu tombol, lalu coba sendiri) | Meta-analisis efek tes (latihan mengingat lebih baik daripada membaca ulang) | Kuat untuk belajar umum; belum banyak diuji di tempat kerja |
+
+Tombol "Catat masalah sendiri" dipindah ke atas daftar. Panduan Material Design menyarankan aksi utama mudah dijangkau (biasanya tombol mengambang kanan bawah); tidak ditemukan penelitian yang membandingkan atas dan bawah. Kanan bawah tidak dipakai karena sudah ada tombol Lapor dan menu bawah.
 
 Isi aturan diambil dari kode aplikasi, fungsi database, dan daftar tugas staf, bukan dari sumber luar. Kasus soal layanan pelanggan (marah, menolak, refund) adalah praktik umum dan perlu dikoreksi Pembina bila kebijakan MTO berbeda. Isi Template Pesan TP-01 s.d. TP-21 tidak ada di aplikasi, jadi tidak dipakai.
 

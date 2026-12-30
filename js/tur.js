@@ -9,7 +9,7 @@
 
   function menu(h) { return '.adm-nav a[href="#' + h + '"], .adm-bottomnav a[href="#' + h + '"], .adm-bottomnav a.nb-lebih[href="#' + h + '"] ~ #btnLainnya'; }
   var LAPOR = { sel: '#mtoLapor', judul: 'Ada yang salah? Lapor di sini', teks: 'Tekan di halaman yang bermasalah: gambar layar diambil otomatis, lingkari bagiannya, tulis catatan, lalu kirim. Tidak perlu lewat WhatsApp. Tombolnya bisa digeser naik-turun.' };
-  var TUTUP = { judul: 'Panduan lengkap', teks: 'Tombol ini membuka pelajaran, latihan, dan soal kasus kapan saja.', sel: '#mtoPanduan' };
+  var TUTUP = { judul: 'Panduan lengkap', teks: 'Tombol ini membuka panduan dan latihan praktik kapan saja.', sel: '#mtoPanduan' };
 
   /* Misi: selesai bila salah satu fungsi di "aksi" dipanggil saat latihan. "ada" = hanya ditawarkan bila unsur itu ada. */
   var MISI = {
@@ -36,7 +36,7 @@
   /* Guru memakai pusat panduan berfolder (js/panduan-guru.js); "bebas" = latihan bebas dan hasilnya. */
   function bukaMisi(h, bebas, dasar) {
     if (document.querySelector('dialog.tur')) return;
-    /* After Sales, Deal Maker, dan Owner: pusat panduan di js/latihan-admin.js; misi lama tetap bisa dibuka dari sana. */
+    /* After Sales dan Deal Maker: latihan praktik di js/latihan-admin.js; misi lama tetap bisa dibuka dari sana. */
     if (h.kunci !== 'guru' && !bebas && !dasar && !(trial() && trial().latihan()) && window.MTO_AKADEMI && window.MTO_AKADEMI.ada()) {
       window.MTO_AKADEMI.buka({ misi: function () { bukaMisi(h, false, true); }, tur: function () { mulai(h); } });
       return;
@@ -271,6 +271,7 @@
       wadah.appendChild(tombol);
     }
     if (h.kunci === 'guru' && window.MTO_NOTIF && window.MTO_NOTIF.perlu() && !document.body.classList.contains('lihat-guru') && !(trial() && trial().aktif())) return; /* notifikasi didahulukan */
+    if (h.kunci === 'admin-owner') return; /* Pembina tidak diberi tutorial otomatis; tampilan After Sales/Deal Maker tetap */
     if (aktif || sudah(h) || (trial() && trial().latihan()) || document.querySelector('dialog[open]')) return;
     var r = h.siap.getBoundingClientRect(), atas = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     if (atas && (h.siap === atas || h.siap.contains(atas))) mulai(h);
