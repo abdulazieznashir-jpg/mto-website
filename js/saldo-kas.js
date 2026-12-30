@@ -4,6 +4,9 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'siapa-online', tanggal: '30 Des 2026', judul: 'Halaman Siapa Online', letak: 'Menu bawah, tombol Online', sasaran: 'a[href="#online"]', langkah: [
+      'Lihat admin dan pengajar yang sedang membuka aplikasi.',
+      'Rekap tersedia untuk hari ini, 7 hari, dan 30 hari. Tombol Masalah sekarang ada di Lainnya.'] },
     { id: 'latihan-admin', tanggal: '30 Des 2026', judul: 'Latihan praktik After Sales dan Deal Maker', letak: 'Tombol Panduan di kanan atas', sasaran: '#mtoPanduan', langkah: [
       'Pindah ke tampilan After Sales atau Deal Maker lewat Switch, lalu tekan Panduan. Di tampilan Pembina sendiri tidak ada latihan.',
       'Praktik dipandu tombol demi tombol, lalu coba sendiri. Data contoh, tidak ada yang disimpan.',
