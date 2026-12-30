@@ -4,6 +4,10 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'kelas-lanjut-otomatis', tanggal: '30 Des 2026', judul: 'Bayar tercatat, honor guru ikut terhitung', letak: 'Halaqoh → pilih periode → Murid', langkah: [
+      'Catat daftar ulang murid seperti biasa. Paling lama 5 menit kemudian murid masuk kelas gurunya dan honor guru bertambah sendiri.',
+      'Gurunya mengikuti guru terakhir murid itu. Kelas periode berikutnya dibuka 7 hari sebelum mulai.',
+      'Kalau gurunya belum jelas atau honornya sudah lunas, murid tidak dimasukkan diam-diam. Bapak dapat notifikasi untuk memutuskan.'] },
     { id: 'sesi-ikut-sholat', tanggal: '31 Des 2026', judul: 'Jam sesi staf mengikuti waktu sholat', letak: 'Tugas → Absen per sesi (di akun staf)', langkah: [
       'Sesi Ba\'da Maghrib mulai minimal 20 menit setelah Maghrib dan selesai sebelum Isya. Jamnya berubah sendiri setiap hari.',
       'Sesi Siang selesai lebih awal bila Ashar masuk sebelum pukul 14.50. Sesi Pagi, Sore, dan Ba\'da Isya tetap.',
