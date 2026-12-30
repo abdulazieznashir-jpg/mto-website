@@ -30,17 +30,21 @@
   function bintangUntuk(benar, total) { var p = Math.round(benar / total * 100); return p >= 90 ? 3 : p >= 60 ? 2 : 1; }   /* sama dengan server (bimbel_simpan) */
 
   /* Layar hasil bersama. benar = ketukan benar, total = semua ketukan. */
+  /* kata penyemangat dari js/bimbel100-motivasi.js */
+  function semangat() { return ' ' + window.MTO_SEMANGAT.pilih('salahGame'); }
   function tampilHasil(isi, info, benar, total, kalimat, hook, tanpaSalah) {
     var n = bintangUntuk(benar, total);   /* sama dengan yang dicatat (total sudah dibatasi) */
     kosongkan(isi); info.textContent = 'Hasil';
+    var poin = window.MTO_SEMANGAT.nilai(benar, total);
+    var besar = el('p', 'bb-nilai' + (poin === 100 ? ' penuh' : '')); besar.appendChild(el('small', '', 'Nilaimu')); besar.appendChild(el('b', '', String(poin))); isi.appendChild(besar);
     var bs = el('div', 'bb-bintang'); bs.setAttribute('role', 'img'); bs.setAttribute('aria-label', n + ' dari 3 bintang');
     for (var i = 1; i <= 3; i++) bs.appendChild(el('span', i <= n ? 'on' : '', '★'));
     isi.appendChild(bs);
-    isi.appendChild(el('h2', 'bb-judul bb-judul-s', n === 3 ? 'Luar biasa!' : n === 2 ? 'Bagus sekali!' : 'Kamu sudah berusaha!'));
-    isi.appendChild(el('p', 'bb-sapa', kalimat + (tanpaSalah ? '' : ' Salah ketuk: ' + (total - benar) + ' kali' + (total - benar >= 150 ? ' atau lebih' : '') + '.') + (n < 3 ? ' Main lagi, pasti makin ingat!' : '')));
+    isi.appendChild(el('h2', 'bb-judul bb-judul-s', window.MTO_SEMANGAT.pilih(window.MTO_SEMANGAT.kelompokNilai(poin))));
+    isi.appendChild(el('p', 'bb-sapa', kalimat + (tanpaSalah ? '' : ' Salah ketuk: ' + (total - benar) + ' kali' + (total - benar >= 150 ? ' atau lebih' : '') + '.') + (poin < 100 ? ' Main lagi sampai 100!' : '')));
     var aksi = el('div', 'bb-aksi');
     var k = el('button', 'bb-tombol', 'Kerjakan kuis'); k.type = 'button'; k.addEventListener('click', hook.kuis);
-    var u = el('button', 'bb-tombol bb-tombol-abu', 'Main lagi'); u.type = 'button'; u.addEventListener('click', hook.ulang);
+    var u = el('button', 'bb-tombol bb-tombol-abu', poin < 100 ? 'Main lagi · kejar 100' : 'Main lagi'); u.type = 'button'; u.addEventListener('click', hook.ulang);
     var m = el('button', 'bb-tombol bb-tombol-abu', 'Kembali ke materi'); m.type = 'button'; m.addEventListener('click', hook.kembali);
     aksi.appendChild(k); aksi.appendChild(u); aksi.appendChild(m); isi.appendChild(aksi);
   }
@@ -94,7 +98,7 @@
             b.className += ' ketemu'; b.textContent = '✓ ' + x; ketemu++; pesan.textContent = 'Betul! ' + x + ' ketemu.'; judulInfo();
             if (ketemu === jmlT) selesaiRonde(salahRonde);
           } else {
-            b.className += ' bukan'; salahRonde++; salahTotal++; pesan.textContent = 'Bukan ' + x + '. Coba lagi, pasti ketemu!';
+            b.className += ' bukan'; salahRonde++; salahTotal++; pesan.textContent = 'Bukan ' + x + '.' + semangat();
           }
         });
         grid.appendChild(b);
@@ -178,7 +182,7 @@
             if (berikut === jml) selesaiRonde();
           } else {
             salahTotal++; salahRonde++;
-            pesan.textContent = 'Belum. Ingat-ingat lagi: apa yang terjadi lebih dulu?';
+            pesan.textContent = 'Apa yang terjadi lebih dulu?' + semangat();
             b.className += ' goyang'; setTimeout(function () { b.className = 'bb-urut-tombol'; }, 400);
           }
         });
@@ -289,7 +293,7 @@
             pesan.textContent = 'Betul!';
             if (urutIsi === kosong.length) selesaiItem(salahItem);
           } else {
-            salahTotal++; salahItem++; pesan.textContent = 'Belum pas. Coba kata yang lain!';
+            salahTotal++; salahItem++; pesan.textContent = 'Coba kata yang lain.' + semangat();
             b.className += ' goyang'; setTimeout(function () { b.className = 'bb-kata-chip'; }, 400);
           }
         });
@@ -362,7 +366,7 @@
             var nb = el('button', 'bb-tombol', akhir ? 'Lihat hasil' : 'Tebakan berikutnya'); nb.type = 'button';
             nb.addEventListener('click', function () { if (akhir) tampilHasil(isi, info, jml, total, 'Kamu menebak ' + jml + ' tokoh dengan benar.', hook); else { ke++; soal(); } });
             isi.appendChild(nb); nb.focus();
-          } else { b.className += ' bukan'; salahTotal++; pesan.textContent = 'Bukan ' + n + '. Coba lagi, atau buka petunjuk berikutnya!'; }
+          } else { b.className += ' bukan'; salahTotal++; pesan.textContent = 'Bukan ' + n + '. Boleh buka petunjuk berikutnya.' + semangat(); }
         });
         grid.appendChild(b);
       });
@@ -422,7 +426,7 @@
               isi.appendChild(nb); nb.focus();
             }
           } else {
-            salah++; kunci = true; pesan.textContent = 'Belum cocok. Ingat-ingat posisinya!';
+            salah++; kunci = true; pesan.textContent = 'Belum cocok.' + semangat();
             setTimeout(function () { x.tutup(); y.tutup(); terbuka = []; kunci = false; }, 1100);
           }
         });

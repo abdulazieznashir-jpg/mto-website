@@ -54,3 +54,30 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     }
   });
 });
+
+// "Al-Qur'an" dan "1-on-1" tidak boleh terpenggal di ujung baris ("Al-" / "Qur'an")
+(function () {
+  const pola = /Al-Qur['’]an|\d-on-\d/g;
+  const jalan = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => (n.nodeValue.includes('-') && !n.parentElement.closest('script,style,textarea,select,option,title,svg,.nowrap'))
+      ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+  });
+  const daftar = [];
+  while (jalan.nextNode()) if (jalan.currentNode.nodeValue.search(pola) >= 0) daftar.push(jalan.currentNode);
+  daftar.forEach(n => {
+    // Induk flex/grid menjadikan setiap potongan teks sebagai kotak sendiri, jadi dilewati
+    if (/flex|grid/.test(getComputedStyle(n.parentElement).display)) return;
+    const potongan = document.createDocumentFragment();
+    let akhir = 0;
+    n.nodeValue.replace(pola, (kata, mulai) => {
+      potongan.append(n.nodeValue.slice(akhir, mulai));
+      const s = document.createElement('span');
+      s.style.whiteSpace = 'nowrap';
+      s.textContent = kata;
+      potongan.append(s);
+      akhir = mulai + kata.length;
+    });
+    potongan.append(n.nodeValue.slice(akhir));
+    n.replaceWith(potongan);
+  });
+})();
