@@ -380,7 +380,7 @@
     var c = q('#gkApp .gk-cari'); if (c && c.value) { c.value = ''; c.dispatchEvent(new Event('input', { bubbles: true })); }
     if (window.MTO_GURU_KELAS) window.MTO_GURU_KELAS.muat();
     var coba = 0, nama = x.m ? murid(x) : 'Salman (contoh)', tunggu = setInterval(function () {
-      var siap = !!kartu({ m: nama.replace(' (contoh)', '') }) && (q('#gkApp .gk-daftar') || {}).childElementCount === (x.m ? 2 : 1);
+      var siap = !!kartu({ m: nama.replace(' (contoh)', '') }) && document.querySelectorAll('#gkApp .gk-daftar:not(.gk-daftar-lama) .gk-kartu').length === (x.m ? 2 : 1); /* judul kelompok bukan kartu */
       if (!siap && coba++ < 40) return;
       clearInterval(tunggu); menyiapkan = false;
       if (!siap) { layar('Contoh belum bisa dibuka', [el('p', 'ct-cerita', 'Periksa internet Anda, lalu coba lagi.')], [tombol('tur-lanjut', 'Coba lagi', function () { siapkan(s, x); }), tombol('tur-lewati', 'Keluar latihan', keluar)], keluar); return; }

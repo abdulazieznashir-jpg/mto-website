@@ -38,7 +38,7 @@ Pemilik proyek berbahasa Indonesia dan masih belajar memakai AI. Jawab dalam bah
 - Beberapa tampilan belum pernah diuji di browser; sebut itu terus terang di laporan.
 
 ## Fitur baru wajib punya panduan
-- Setiap fitur baru untuk Pembina: tambahkan satu entri di daftar `BARU` (`js/saldo-kas.js`) berisi judul, letak, dan langkah pakai serta cara mengubahnya. Untuk guru/admin: perbarui `js/tur.js`.
+- Setiap fitur baru untuk Pembina: tambahkan satu entri di daftar `BARU` (`js/saldo-kas.js`) berisi judul, letak, dan langkah pakai serta cara mengubahnya. Untuk guru: tambahkan contoh soal praktik di `js/contoh.js`; untuk After Sales/Deal Maker: di `js/latihan-admin.js`. Panduan harus praktik (disorot, ditekan, dinilai), BUKAN bacaan atau tur slide.
 
 ## Sebelum melapor selesai
 - Jalankan `/code-review` dan, untuk kode yang menyentuh data pendaftar atau pembayaran, `/security-review`.

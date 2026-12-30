@@ -355,7 +355,6 @@
     if (berikut) isi.appendChild(tombol('ak-utama', 'Mulai: ' + berikut.judul, function () { mulaiLayar(berikut); }));
     ly.forEach(function (s) { isi.appendChild(tombol('ak-item', (n['l:' + s.id] ? '✓ ' : '') + s.judul, function () { mulaiLayar(s); })); });
     if (lain.misi) isi.appendChild(tombol('', 'Misi absen dan latihan bebas', function () { tutup(); lain.misi(); }));
-    if (lain.tur) isi.appendChild(tombol('', 'Putar ulang tutorial', function () { tutup(); lain.tur(); }));
   }
 
   function mulaiLayar(s, sendiri) {
