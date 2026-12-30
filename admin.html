@@ -2227,12 +2227,12 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <link rel="stylesheet" href="css/kesepakatan.css?v=20261230n">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <link rel="stylesheet" href="css/tur.css?v=9">
-<script src="js/mode-trial.js?v=20261230n"></script>
+<script src="js/mode-trial.js?v=20261230o"></script>
 <script src="js/latihan-admin.js?v=3"></script>
 <script src="js/gaji-saya.js?v=3"></script>
 <script src="js/tur.js?v=15" defer></script>
 <link rel="stylesheet" href="css/saldo-kas.css?v=1">
-<script src="js/saldo-kas.js?v=4"></script>
+<script src="js/saldo-kas.js?v=20261230o"></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
 <body>
@@ -2251,6 +2251,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       <li><a href="#murid"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Peserta</a></li>
       <li><a href="#pengajar"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span>Halaqoh</a></li>
       <li><a href="#transkrip"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg></span>Transkrip</a></li>
+      <li data-owner-online style="display:none"><a href="#online" style="display:none"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="18" cy="7" r="2.6" fill="currentColor"/></svg></span>Online</a></li>
       <li id="navIsu"><a href="#masalah"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></span>Masalah<span class="adm-nav-lencana" data-lencana="isu" hidden></span></a></li>
       <li><a href="#notifikasi"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>Notifikasi</a></li>
       <li style="display:none"><a href="#jadwal"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 4v4M16 4v4"/></svg></span>Jadwal</a></li>
@@ -3036,6 +3037,10 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
         <p class="nt-kosong" id="ntKosong" hidden>Belum ada notifikasi.</p>
       </div>
     </section>
+    <section class="adm-view" data-view="online" hidden>
+      <div class="ol-wrap"><h1>Siapa Online</h1><div id="olIsi"></div></div>
+    </section>
+
     <section class="adm-view" data-view="masalah" hidden>
       <div class="adm-murid-wrap nt-wrap">
         <h1 class="adm-dash-judul">Masalah</h1>
@@ -3139,6 +3144,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   <a href="#murid"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Peserta</a>
   <a href="#pengajar"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span>Halaqoh</a>
   <a href="#transkrip"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg></span>Transkrip</a>
+  <a href="#online" data-owner-online style="display:none"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="18" cy="7" r="2.6" fill="currentColor"/></svg></span>Online</a>
   <a href="#masalah" id="navIsuHp"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></span>Masalah<span class="adm-lencana-nav" data-lencana="isu" hidden>0</span></a>
   <a href="#notifikasi" id="navNotif"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>Notifikasi<span class="adm-lencana-nav" id="navNotifLencana" hidden>0</span></a>
   <a style="display:none" href="#jadwal"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 4v4M16 4v4"/></svg></span>Jadwal</a>
@@ -7244,7 +7250,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   /* Menu bawah HP paling banyak 5 tombol. Bila menu peran ini lebih dari 5, empat yang utama tetap di bawah
      dan sisanya pindah ke lembar "Lainnya". Menu mana yang boleh dilihat tetap diatur terapkanPeranUI(). */
   var NAV_UTAMA = {
-    owner: ['#dashboard', '#murid', '#pengajar', '#masalah'],
+    owner: ['#dashboard', '#murid', '#pengajar', '#online'],
     aftersales: ['#dashboard', '#tugas', '#murid', '#masalah'],
     dealmaker: ['#dealmaker', '#followup', '#tugas', '#transkrip']
   };
@@ -8656,7 +8662,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       if (pill) pill.textContent = data.length + " menunggu keputusan";
     });
   }
-  var RUTE = ['dashboard', 'tugas', 'dealmaker', 'followup', 'murid', 'pengajar', 'jadwal', 'pertemuan', 'periode', 'permintaan', 'pengaturan', 'transkrip', 'notifikasi', 'masalah', 'tren'];
+  var RUTE = ['dashboard', 'tugas', 'dealmaker', 'followup', 'murid', 'pengajar', 'jadwal', 'pertemuan', 'periode', 'permintaan', 'pengaturan', 'transkrip', 'notifikasi', 'masalah', 'tren', 'online'];
   var DM_RUTE = ['dealmaker', 'followup', 'tugas', 'transkrip', 'notifikasi'];
   /* Pengaman pengalihan hash: maksimal 3 pengalihan dalam 2 detik. Lewat batas itu pengalihan dihentikan
      agar halaman tidak berkedip tanpa henti dan tombol tetap bisa dipakai. */
@@ -8679,7 +8685,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     } else if (aktif === 'dealmaker') {
       if (DM_RUTE.indexOf(h) === -1) h = 'dealmaker';
       if (window.location.hash !== '#' + h) aliHash('#' + h);
-    } else if (RUTE.indexOf(h) === -1 || ((h === 'dealmaker' || h === 'followup') && aktif === 'aftersales') || (h === 'tren' && aktif !== 'owner')) {
+    } else if (RUTE.indexOf(h) === -1 || ((h === 'dealmaker' || h === 'followup') && aktif === 'aftersales') || ((h === 'tren' || h === 'online') && aktif !== 'owner')) {
       h = 'dashboard';
     }
     var views = document.querySelectorAll('.adm-view');
@@ -8697,6 +8703,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     if (h === 'dealmaker') muatDealMaker();
     if (h === 'followup') muatFollowUp();
     if (h === 'tren' && window.MTO_TREN) window.MTO_TREN();
+    if (h === 'online' && window.MTO_ONLINE) window.MTO_ONLINE();
     if (aktif === 'dealmaker' && h === 'transkrip') muatUsulanTranskrip();
     /* Akun tanpa Pindah tampilan (After Sales, Deal Maker biasa): kartu transkrip dimuat di sini, kalau tidak macet di "Memuat…" */
     if (h === 'transkrip' && window.MTO_ADMIN && !window.MTO_ADMIN.bisaSwitch) tampilTranskrip();
@@ -10440,6 +10447,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <script src="js/kesepakatan.js?v=20261230n"></script>
 <script src="js/segarkan.js?v=20261230a" defer></script>
 <script src="js/denyut.js?v=20261219a" defer></script>
+<link rel="stylesheet" href="css/online.css?v=20261230a">
+<script src="js/online.js?v=20261230a"></script>
 <script src="js/lapor-bug.js?v=1" defer></script>
 </body>
 </html>
