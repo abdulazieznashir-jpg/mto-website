@@ -8882,7 +8882,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     });
     menu.addEventListener('click', function (e) {
       var pilih = e.target.closest ? e.target.closest('[data-tampilan],[data-tautan]') : null;
-      if (!pilih) return;
+      /* Hanya tombol di dalam menu. <body> juga punya data-tampilan: tanpa cek ini, klik kotak cari dianggap memilih tampilan dan menunya menutup. */
+      if (!pilih || !menu.contains(pilih)) return;
       if (pilih.getAttribute('data-tautan')) {
         try {
           var dh = pilih.getAttribute('data-hrd') || '';
