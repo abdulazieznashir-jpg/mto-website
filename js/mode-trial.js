@@ -6,9 +6,10 @@
 (function () {
   'use strict';
   var OWNER = 'abdulaziez.nashir@gmail.com';
+  var RAHADI = 'mahkota.to15@gmail.com';
   var UMUR = 5 * 60 * 1000;
   var SB = 'bvltmjurkgnzmwtgdaic.supabase.co';
-  var BACA = ('keu_kembali_daftar tugas_saya absen_status_saya absensi_bulan admin_daftar_belum_guru admin_daftar_guru_murid admin_daftar_isu admin_daftar_jadwal admin_daftar_lunas admin_daftar_menunggu_masuk_grup admin_daftar_murid_baru admin_daftar_notifikasi admin_daftar_pengajar admin_daftar_pertemuan admin_daftar_peserta_grup admin_daftar_sampah_after_sales admin_daftar_ulang_terbuka admin_detail_after_sales admin_detail_guru admin_jadwal_gelombang admin_kapasitas_halaqoh admin_log_jadwal admin_mukafaah admin_murid_periode admin_peserta_daftar_ulang admin_ringkasan admin_riwayat_bayar admin_riwayat_pendaftaran admin_statistik_daftar_ulang admin_tahap_peserta akses_saya bimbel_riwayat daftar_deal_maker daftar_ganti_admin daftar_keluar_admin data_diri_saya dm_beranda dm_bukti_path dm_daftar_aktivitas dm_daftar_lead dm_daftar_sampah dm_detail_pendaftaran dm_kelengkapan_sheet dm_omset_rincian dm_transkrip gelombang_admin grup_besar_saya guru_gaji_tambahan guru_jadwal_mingguan guru_kelas_detail guru_klaim_daftar guru_mukafaah guru_nama_daftar guru_waktu_murid hrd_daftar_lamaran jadwal_murid_saya jadwal_saya keu_bukti_daftar keu_gaji_daftar keu_koreksi_daftar keu_notifikasi_saya keu_periode_daftar keu_rekening_daftar keu_saya ks_owner_daftar ks_saya murid_saya notifikasi_guru_lihat notifikasi_saya owner_admin_online owner_beranda owner_budget_iklan owner_daftar_rotasi owner_du_ragu_butir owner_kewajiban owner_omset_rincian_hal owner_periode pendaftaran_admin pendaftaran_saya pendaftaran_saya_lengkap pengajuan_daftar pengajuan_saya permintaan_saya pertemuan_saya profil_pengajar_saya profil_peserta_saya progres_juz_saya push_kunci_publik rekap_sesi_bulan rekap_tim ringkasan_mahkota sinkron_status staf_daftar staf_online_riwayat statistik_lamaran tim_anggota tim_undang_cek ustadz_cocok ustadz_terdekat owner_lihat_sebagai sesi_hari_ini rekap_sesi guru_kelas_saya absen_status_saya absensi_bulan admin_daftar_usulan_transkrip admin_ringkasan_lengkap status_pendaftaran status_pendaftaran_token rapat_akses rapat_data guru_rapat keu_rapat_daftar').split(' ');
+  var BACA = ('owner_online kas_ringkas keu_kembali_daftar staf_gaji_saya keu_bonus_daftar tugas_saya absen_status_saya absensi_bulan admin_daftar_belum_guru admin_daftar_guru_murid admin_daftar_isu admin_daftar_jadwal admin_daftar_lunas admin_daftar_menunggu_masuk_grup admin_daftar_murid_baru admin_daftar_notifikasi admin_daftar_pengajar admin_daftar_pertemuan admin_daftar_peserta_grup admin_daftar_sampah_after_sales admin_daftar_ulang_terbuka admin_detail_after_sales admin_detail_guru admin_jadwal_gelombang admin_kapasitas_halaqoh admin_log_jadwal admin_mukafaah admin_murid_periode admin_peserta_daftar_ulang admin_ringkasan admin_riwayat_bayar admin_riwayat_pendaftaran admin_statistik_daftar_ulang admin_tahap_peserta akses_saya bimbel_riwayat daftar_deal_maker daftar_ganti_admin daftar_keluar_admin data_diri_saya dm_beranda dm_bukti_path dm_daftar_aktivitas dm_daftar_lead dm_daftar_sampah dm_detail_pendaftaran dm_kelengkapan_sheet dm_omset_rincian dm_transkrip gelombang_admin grup_besar_saya guru_gaji_tambahan guru_jadwal_mingguan guru_kelas_detail guru_klaim_daftar guru_mukafaah guru_nama_daftar guru_waktu_murid hrd_daftar_lamaran jadwal_murid_saya jadwal_saya keu_bukti_daftar keu_gaji_daftar keu_koreksi_daftar keu_notifikasi_saya keu_periode_daftar keu_rekening_daftar keu_saya ks_owner_daftar ks_saya murid_saya notifikasi_guru_lihat notifikasi_saya owner_admin_online owner_beranda owner_budget_iklan owner_daftar_rotasi owner_du_ragu_butir owner_kewajiban owner_omset_rincian_hal owner_periode pendaftaran_admin pendaftaran_saya pendaftaran_saya_lengkap pengajuan_daftar pengajuan_saya permintaan_saya pertemuan_saya profil_pengajar_saya profil_peserta_saya progres_juz_saya push_kunci_publik rekap_sesi_bulan rekap_tim ringkasan_mahkota sinkron_status staf_daftar staf_online_riwayat statistik_lamaran tim_anggota tim_undang_cek ustadz_cocok ustadz_terdekat owner_lihat_sebagai sesi_hari_ini rekap_sesi guru_kelas_saya absen_status_saya absensi_bulan admin_daftar_usulan_transkrip admin_ringkasan_lengkap status_pendaftaran status_pendaftaran_token rapat_akses rapat_data guru_rapat keu_rapat_daftar').split(' ');
   var asli = window.fetch.bind(window);
   var cache = {}; /* jawaban baca terakhir per tampilan, dasar simulasi */
 
@@ -33,7 +34,16 @@
   function emailSesi() {
     try { var s = JSON.parse(localStorage.getItem('sb-' + SB.split('.')[0] + '-auth-token')); return String((s && s.user && s.user.email) || '').toLowerCase(); } catch (e) { return ''; }
   }
-  function aktifUntuk(email) { if (latihan()) return true; var v = tampilan(); return email === OWNER && !!v && baca('mto_trial_mati') !== v; }
+  /* Rahadi: trial HANYA saat melihat tampilan pengajar di halaman profil. Di halaman lain ia bekerja dengan data asli. */
+  function rahadiLihatGuru(email) {
+    return email === RAHADI && /\/profil(\.html)?$/.test(location.pathname) && baca('mto_tampilan') === 'guru' && !!baca('mto_guru');
+  }
+  function aktifUntuk(email) {
+    if (latihan()) return true;
+    var v = tampilan();
+    if (rahadiLihatGuru(email)) return true; /* selalu trial, tidak bisa dimatikan */
+    return email === OWNER && !!v && baca('mto_trial_mati') !== v;
+  }
 
   /* ---------- Catatan uji coba (kedaluwarsa 5 menit) ---------- */
   function catatan() {
@@ -119,7 +129,7 @@
     if (/^sesi_(masuk|keluar)$/.test(fn)) return tempel('sesi_hari_ini', c.sesi_hari_ini) || null;
     if (fn === 'pengajuan_batal') return tempel('pengajuan_saya', c.pengajuan_saya) || [];
     if (fn === 'tugas_set_status' || fn === 'tambahan_status') return hasilTugas(x);
-    if (fn === 'ks_isi' || fn === 'ks_tolak') return c.ks_saya || null;
+    if (fn === 'ks_isi' || fn === 'ks_tolak' || fn === 'ks_nego' || fn === 'ks_nego_tarik') return c.ks_saya || null;
     if (/^ks_owner_/.test(fn)) return c.ks_owner_daftar || null;
     /* Aksi lain: cukup "berhasil" dengan nomor palsu (negatif, tidak mungkin ada di database). */
     return { ok: true, id: -x.w, pendaftaran_id: -x.w, nama: (x.a.p_data && x.a.p_data.nama) || '', kurang: [] };
@@ -145,8 +155,8 @@
     if (rpc) {
       var fn = rpc[1], efektif = fn === 'owner_lihat_sebagai' ? args.p_fungsi : fn;
       /* Contoh soal terpandu (js/contoh.js): halaman diberi murid contoh, bukan murid sungguhan. */
-      var cth = latihan() && window.MTO_CONTOH && window.MTO_CONTOH.data(efektif, fn === 'owner_lihat_sebagai' ? args.p_args : args);
-      if (cth) return Promise.resolve(jawab(tempel(efektif, cth)));
+      var cth = latihan() && window.MTO_CONTOH ? window.MTO_CONTOH.data(efektif, fn === 'owner_lihat_sebagai' ? args.p_args : args) : null;
+      if (cth !== null && cth !== undefined) return Promise.resolve(jawab(tempel(efektif, cth)));
       if (BACA.indexOf(fn) !== -1 && BACA.indexOf(efektif) !== -1) {
         return asli(input, init).then(function (r) {
           if (!r.ok || !/^(absen_status_saya|sesi_hari_ini|pengajuan_saya|tugas_saya|ks_saya|ks_owner_daftar|guru_jadwal_mingguan)$/.test(efektif)) return r;
@@ -187,21 +197,62 @@
     };
   }
   /* Halaman yang dipulihkan tombol Back memuat ulang, supaya status trial sesuai tampilan sekarang. */
-  window.addEventListener('pageshow', function (e) { if (e.persisted && (latihan() || emailSesi() === OWNER)) location.reload(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted && (latihan() || emailSesi() === OWNER || emailSesi() === RAHADI)) location.reload(); });
 
-  /* ---------- Spanduk ---------- */
-  var bar, teks, tombolHapus, tombolMati, pesanSampai = 0;
-  function beriTahu() { pesanSampai = Date.now() + 3500; gambar(); }
-  function el(tag, isi) { var e = document.createElement(tag); if (isi) e.textContent = isi; return e; }
+  /* ---------- Tanda mode: pil kecil di pojok, ditekan = membesar ----------
+   * Aturan yang dipakai:
+   * - selalu terlihat, tidak bisa ditutup habis; hanya dikecilkan supaya tidak menutupi isi;
+   * - warna + ikon + tulisan (tidak mengandalkan warna saja): kuning = percobaan, merah = data asli;
+   * - mengecil sendiri saat halaman digulir atau bagian lain disentuh; ruang bawah halaman ditambah agar isi terakhir tetap terjangkau. */
+  var kotak, pil, pilTeks, panel, judul, teks, kabar, tombolHapus, tombolMati, buka = false, gulir = 0, pesanSampai = 0;
+  function beriTahu() { pesanSampai = Date.now() + 3500; gambar(); setTimeout(gambar, 3600); }
+  function el(tag, isi, kelas) { var e = document.createElement(tag); if (isi) e.textContent = isi; if (kelas) e.className = kelas; return e; }
+  function isi(e, s) { if (e.textContent !== s) e.textContent = s; }
+  function aturBuka(v, fokus) {
+    if (!kotak || buka === v) return;
+    buka = v; gulir = window.pageYOffset; kotak.classList.toggle('mt-buka', v); panel.hidden = !v; pil.hidden = v;
+    if (fokus) (v ? panel.querySelector('.mt-kecil') : pil).focus({ preventScroll: true });
+  }
   function pasang() {
-    if (bar || !document.body) return;
-    var css = el('style', '#mtoTrial{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:2147483000;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:14px;background:#1D1D1F;color:#fff;font:600 12px/1.3 -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3)}#mtoTrial[hidden]{display:none}body.mto-trial .ts-lihat-banner,body.mto-trial .hp-lihat,body.mto-trial .lg-banner small{display:none}#mtoTrial span{flex:1;min-width:0}#mtoTrial button{min-height:40px;flex:none;padding:0 10px;border-radius:999px;border:1px solid #6E6E73;background:transparent;color:#fff;font:inherit;cursor:pointer}');
-    document.head.appendChild(css);
-    bar = el('div'); bar.id = 'mtoTrial'; bar.setAttribute('role', 'status'); bar.hidden = true;
-    teks = el('span'); tombolHapus = el('button', 'Hapus'); tombolMati = el('button');
-    tombolHapus.type = tombolMati.type = 'button';
+    if (kotak || !document.body) return;
+    document.head.appendChild(el('style',
+      '#mtoTrial{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;justify-content:flex-end;pointer-events:none;transform:translateY(var(--mto-geser,0px));font:600 13px/1.35 Inter,-apple-system,system-ui,sans-serif;--mt-latar:#FFE9A8;--mt-tepi:#8A6100;--mt-teks:#3D2B00}' +
+      '#mtoTrial.mt-asli{--mt-latar:#B3261E;--mt-tepi:#7A130D;--mt-teks:#fff}' +
+      '#mtoTrial[hidden],#mtoTrial [hidden]{display:none!important}' +
+      '#mtoTrial .mt-pil,#mtoTrial .mt-panel{pointer-events:auto;background:var(--mt-latar);color:var(--mt-teks);border:1px solid var(--mt-tepi);box-shadow:0 4px 14px rgba(0,0,0,.2)}' +
+      '#mtoTrial button{font:inherit;cursor:pointer;min-height:44px}' +
+      '#mtoTrial .mt-pil{display:inline-flex;align-items:center;gap:7px;padding:0 14px;border-radius:999px;font-variant-numeric:tabular-nums}' +
+      '#mtoTrial .mt-panel{box-sizing:border-box;width:100%;max-width:340px;border-radius:16px;padding:6px 6px 10px 14px}' +
+      '#mtoTrial .mt-atas{display:flex;align-items:center;justify-content:space-between;gap:8px}' +
+      '#mtoTrial .mt-atas b{font-size:15px}' +
+      '#mtoTrial .mt-kecil{border:0;background:none;color:inherit;padding:0 10px;text-decoration:underline;text-underline-offset:3px}' +
+      '#mtoTrial p{margin:0 8px 10px 0;font-weight:500}' +
+      '#mtoTrial .mt-aksi{display:flex;gap:8px;padding-right:8px}' +
+      '#mtoTrial .mt-aksi button{flex:1;padding:0 10px;border-radius:12px;border:1px solid var(--mt-tepi);background:#fff;color:#1D1D1F}' +
+      '#mtoTrial button:focus-visible{outline:3px solid #1D1D1F;outline-offset:2px}' +
+      '#mtoTrial .mt-kabar{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}' +
+      'body.mto-ada-pil::after{content:"";display:block;height:60px}' +
+      '@media (min-width:900px){#mtoTrial{left:auto;right:20px;bottom:20px;width:340px}}' +
+      '@media print{#mtoTrial{display:none}}' +
+      'body.mto-trial .ts-lihat-banner,body.mto-trial .hp-lihat,body.mto-trial .lg-banner small{display:none}'));
+    kotak = el('div'); kotak.id = 'mtoTrial'; kotak.hidden = true; kotak.setAttribute('role', 'region'); kotak.setAttribute('aria-label', 'Mode tampilan');
+    pil = el('button', '', 'mt-pil'); pil.type = 'button'; pil.setAttribute('aria-expanded', 'false'); pil.setAttribute('aria-controls', 'mtoTrialPanel');
+    pilTeks = el('span'); pil.appendChild(pilTeks);
+    panel = el('div', '', 'mt-panel'); panel.id = 'mtoTrialPanel'; panel.hidden = true;
+    var atas = el('div', '', 'mt-atas'), kecil = el('button', 'Kecilkan', 'mt-kecil'), aksi = el('div', '', 'mt-aksi');
+    judul = el('b'); teks = el('p'); kabar = el('span', '', 'mt-kabar'); kabar.setAttribute('role', 'status');
+    tombolHapus = el('button', 'Hapus hasil coba'); tombolMati = el('button');
+    kecil.type = tombolHapus.type = tombolMati.type = 'button';
+    atas.appendChild(judul); atas.appendChild(kecil); aksi.appendChild(tombolHapus); aksi.appendChild(tombolMati);
+    panel.appendChild(atas); panel.appendChild(teks); panel.appendChild(aksi);
+    kotak.appendChild(pil); kotak.appendChild(panel); kotak.appendChild(kabar);
+    pil.addEventListener('click', function () { aturBuka(true, true); });
+    kecil.addEventListener('click', function () { aturBuka(false, true); });
+    document.addEventListener('pointerdown', function (e) { if (buka && !kotak.contains(e.target)) aturBuka(false); }, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && buka) aturBuka(false, kotak.contains(document.activeElement)); });
+    window.addEventListener('scroll', function () { if (buka && Math.abs(window.pageYOffset - gulir) > 40) aturBuka(false); }, { passive: true });
     tombolHapus.addEventListener('click', function () {
-      if (latihan()) { window.dispatchEvent(new CustomEvent('mto:misi')); return; }
+      if (latihan()) { aturBuka(false); window.dispatchEvent(new CustomEvent('mto:misi')); return; }
       simpanCatatan([]); location.reload();
     });
     tombolMati.addEventListener('click', function () {
@@ -211,23 +262,39 @@
       else return;
       location.reload();
     });
-    bar.appendChild(teks); bar.appendChild(tombolHapus); bar.appendChild(tombolMati);
-    document.body.appendChild(bar);
+    document.body.appendChild(kotak);
+  }
+  /* Isi pil dan panel. Pertama kali di tab ini dibuka lebar supaya artinya diketahui, sesudah itu selalu kecil. */
+  function tampilkan(o) {
+    kotak.hidden = !!o.sembunyi;
+    document.body.classList.toggle('mto-ada-pil', !o.sembunyi);
+    if (o.sembunyi) { aturBuka(false); return; }
+    var baru = Date.now() < pesanSampai;
+    kotak.classList.toggle('mt-asli', !!o.asli);
+    isi(pilTeks, baru ? '✓ Tidak disimpan' : o.pil);
+    pil.setAttribute('aria-label', o.judul + '. Buka keterangan');
+    isi(judul, o.judul); isi(teks, o.teks);
+    isi(kabar, baru ? 'Percobaan: tidak dikirim ke database.' : '');
+    tombolHapus.hidden = !o.kiri; if (o.kiri) isi(tombolHapus, o.kiri);
+    tombolMati.hidden = !o.kanan; isi(tombolMati, o.kanan || '');
+    var kenal = 'mto_trial_kenal_' + (o.asli ? 'asli' : 'coba');
+    if (!baca(kenal) && !document.querySelector('dialog[open]')) { tulis(kenal, '1'); aturBuka(true); }
   }
   function mulaiLatihan() { simpanCatatan([]); tulis('mto_latihan', '1'); if (latihan()) location.reload(); }
   function akhiriLatihan() { simpanCatatan([]); tulis('mto_contoh', null); tulis('mto_latihan', null); location.reload(); }
   var jumlahLalu = null, tampilanLalu = null;
   function gambar() {
     pasang();
-    if (!bar) return;
+    if (!kotak) return;
     if (latihan()) {
-      bar.hidden = !!(window.MTO_CONTOH && window.MTO_CONTOH.tampil()); /* petunjuk contoh soal sedang tampil; selain itu tanda latihan wajib terlihat */
       document.body.classList.add('mto-trial');
-      teks.textContent = Date.now() < pesanSampai ? 'Latihan: tidak dikirim ke database.' : 'MODE LATIHAN: tidak disimpan.';
-      tombolHapus.hidden = false; tombolHapus.textContent = 'Misi'; tombolMati.textContent = 'Akhiri';
+      tampilkan({
+        sembunyi: !!(window.MTO_CONTOH && window.MTO_CONTOH.tampil()), /* petunjuk contoh soal sedang tampil; selain itu tanda latihan wajib terlihat */
+        pil: '✎ Latihan', judul: '✎ Mode latihan', teks: 'Semua tombol boleh dicoba. Tidak ada yang disimpan.', kiri: 'Misi', kanan: 'Akhiri latihan'
+      });
       return;
     }
-    var v = tampilan(), owner = emailSesi() === OWNER;
+    var v = tampilan(), owner = emailSesi() === OWNER, rahadi = rahadiLihatGuru(emailSesi()), boleh = owner || rahadi;
     var a = catatan();
     /* Pindah tampilan di halaman yang sama: muat ulang supaya hasil uji coba tidak tertinggal di layar. */
     if (owner && tampilanLalu !== null && tampilanLalu !== v && a.length) {
@@ -235,19 +302,17 @@
       location.reload(); return;
     }
     tampilanLalu = v;
-    if (!v || !owner) { if (a.length) simpanCatatan([]); a = []; jumlahLalu = null; }
+    if (!v || !boleh) { if (a.length) simpanCatatan([]); a = []; jumlahLalu = null; }
     /* Ada uji coba yang habis umurnya: buang lalu muat ulang supaya layar kembali ke data asli. */
     if (jumlahLalu !== null && a.length < jumlahLalu) { jumlahLalu = a.length; simpanCatatan(a); location.reload(); return; }
     jumlahLalu = a.length;
-    bar.hidden = !(owner && v);
     document.body.classList.toggle('mto-trial', aktifUntuk(emailSesi()));
-    if (bar.hidden) return;
-    var on = aktifUntuk(OWNER), sisa = a.length ? Math.ceil((a[0].w + UMUR - Date.now()) / 1000) : 0;
-    teks.textContent = !on ? 'Mode trial MATI. Ini data asli.'
-      : (Date.now() < pesanSampai ? 'Uji coba: tidak dikirim ke database.'
-        : 'Mode trial: tidak disimpan.' + (a.length ? ' Hilang dalam ' + Math.floor(sisa / 60) + ':' + ('0' + sisa % 60).slice(-2) : ''));
-    tombolHapus.hidden = !a.length;
-    tombolMati.textContent = on ? 'Data asli' : 'Nyalakan trial';
+    if (!(boleh && v)) { tampilkan({ sembunyi: true }); return; }
+    var on = aktifUntuk(emailSesi()), sisa = a.length ? Math.ceil((a[0].w + UMUR - Date.now()) / 1000) : 0;
+    var jam = Math.floor(sisa / 60) + ':' + ('0' + sisa % 60).slice(-2);
+    tampilkan(on
+      ? { pil: a.length ? '⚗ Trial ' + jam : '⚗ Trial', judul: '⚗ Mode trial', teks: 'Tombol boleh dicoba, tidak ada yang disimpan.' + (a.length ? ' Hasil coba hilang dalam ' + jam + '.' : ''), kiri: a.length ? 'Hapus hasil coba' : '', kanan: owner ? 'Pakai data asli' : '' }
+      : { asli: true, pil: '⚠ Data asli', judul: '⚠ Data asli', teks: 'Mode trial mati. Tombol yang ditekan mengubah data sungguhan.', kanan: 'Nyalakan trial' });
   }
   window.MTO_TRIAL = {
     aktif: function () { return aktifUntuk(emailSesi()); },

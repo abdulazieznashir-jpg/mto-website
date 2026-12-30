@@ -145,6 +145,8 @@
         if (!hasil.length) { var kosong = el('p', 'dinding-kosong', 'Tidak ada testimoni yang cocok. Coba lepas filter atau pakai kata lain.'); grid.appendChild(kosong); }
         info.textContent = hasil.length ? 'Menampilkan ' + ribuan(tampil) + ' dari ' + ribuan(hasil.length) + ' testimoni' : '';
         lebih.parentNode.hidden = tampil >= hasil.length;
+        var sisa = root.querySelector('.dinding-lebih-info');
+        if (sisa) sisa.textContent = info.textContent;
       }
 
       chip.addEventListener('click', function (e) {

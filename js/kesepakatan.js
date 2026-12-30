@@ -60,10 +60,95 @@
     return baris.length ? '<ul class="ks-ul">' + baris.join('') + '</ul>' : '<p><i>Belum dipilih.</i></p>';
   }
   function pasal(judul, isi) { return '<h4>' + esc(judul) + '</h4>' + isi; }
+  /* ---------- Negosiasi ---------- */
+  var TOPIK = {
+    kerja: ['Tanggal mulai', 'Posisi', 'Jam kerja dan izin', 'Hari libur'],
+    kontrak: ['Lama kerja sama', 'Tanggal mulai', 'Posisi dan tugas', "Mukafa'ah", 'Pemberitahuan berakhir'],
+    mukafaah: ["Nominal mukafa'ah", "Mukafa'ah setelah lulus trial", 'Lama trial', 'Target omzet', 'Tanggal pembayaran', 'Tanggal mulai'],
+    bonus: ['Target omzet', 'Besaran bonus', 'Fee closing', 'Jam dan batas kerja', 'Tugas dan kewajiban'],
+    pilihan: ["Mukafa'ah", 'Jobdesk', 'Ketentuan', 'Tanggal penyaluran']
+  };
+  var PUTUSAN = { terima: ['Diterima', 'ok'], tawar_balik: ['Ditawar balik', 'jalan'], tolak: ['Tidak disetujui', 'hambat'] };
+  function negoMenunggu(d) { var n = d.nego || []; return d.status === 'ditawarkan' && !!n.length && n[n.length - 1].dari === 'staf'; }
+  function riwayatNego(d) {
+    var n = d.nego || [];
+    if (!n.length) return '';
+    return '<div class="ks-nego-riwayat"><p class="ks-langkah">Riwayat negosiasi</p>' + n.map(function (r) {
+      var p = PUTUSAN[r.putusan];
+      return '<div class="ks-nego-item ks-nego-' + (r.dari === 'owner' ? 'owner' : 'staf') + '"><small>' + (r.dari === 'owner' ? 'Pembina' : 'Pihak Kedua') + ' · ' + esc(tgl(r.at)) + '</small>' +
+        (p ? '<span class="ts-chip ts-chip-' + p[1] + '">' + p[0] + '</span>' : '') +
+        (r.poin || []).map(function (x) { return '<p><b>' + esc(x.topik) + ':</b> ' + esc(x.usulan) + '<br><em>Alasan: ' + esc(x.alasan) + '</em></p>'; }).join('') +
+        (r.pesan ? '<p>' + esc(r.pesan) + '</p>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  function barisNego(jenis) {
+    return '<div class="ks-nego-poin" data-ks-poin><label class="ks-label">Yang dinegosiasikan<select name="topik">' +
+      (TOPIK[jenis] || []).concat('Lainnya').map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="ks-label">Usulan Anda<input type="text" name="usulan" maxlength="500" placeholder="Contoh: Rp2.500.000 per bulan"></label>' +
+      '<label class="ks-label">Alasan<textarea name="alasan" rows="2" maxlength="500"></textarea></label>' +
+      '<button type="button" class="ts-tautan ts-tautan-tombol" data-ks-poin-hapus>Hapus poin ini</button></div>';
+  }
+  function bukaNego(id) {
+    var d = (ST.data.dokumen || []).filter(function (x) { return x.id === id; })[0];
+    if (!d) return;
+    var el = lembar('Negosiasi · ' + JENIS[d.jenis], riwayatNego(d) +
+      '<div class="ks-form"><div data-ks-poin-daftar>' + barisNego(d.jenis) + '</div>' +
+      '<button type="button" class="ts-tombol ts-tombol-kedua" data-ks-poin-tambah>+ Tambah poin</button>' +
+      '<label class="ks-label">Pesan untuk Pembina (boleh dikosongkan)<textarea name="pesan" rows="2" maxlength="1000"></textarea></label>' +
+      '<p class="ts-catatan-kecil">Selama menunggu balasan, dokumen ini belum bisa disetujui. Usulan bisa Anda tarik kapan saja sebelum dibalas.</p>' +
+      '<p class="ks-pesan" role="status"></p><div class="ks-aksi"><button type="button" class="ts-tombol ts-tombol-utama ts-tombol-besar" data-ks-nego-kirim>Kirim usulan</button></div></div>');
+    var daftar = el.querySelector('[data-ks-poin-daftar]');
+    el.addEventListener('click', function (e) {
+      var b;
+      if (e.target.closest('[data-ks-poin-tambah]')) { if (daftar.children.length < 8) daftar.insertAdjacentHTML('beforeend', barisNego(d.jenis)); return; }
+      if ((b = e.target.closest('[data-ks-poin-hapus]'))) { if (daftar.children.length > 1) b.closest('[data-ks-poin]').remove(); return; }
+      if (!(b = e.target.closest('[data-ks-nego-kirim]'))) return;
+      var poin = Array.prototype.map.call(daftar.children, function (x) {
+        return { topik: x.querySelector('[name=topik]').value, usulan: x.querySelector('[name=usulan]').value.trim(), alasan: x.querySelector('[name=alasan]').value.trim() };
+      });
+      if (poin.some(function (x) { return x.usulan.length < 2 || x.alasan.length < 5; })) return pesanDi(el, 'Isi usulan dan alasan di setiap poin.', true);
+      b.disabled = true; pesanDi(el, 'Mengirim…');
+      rpc('ks_nego', { p_id: id, p_poin: poin, p_pesan: el.querySelector('[name=pesan]').value.trim() || null })
+        .then(function (x) { ST.data = x; tutup(); renderStaf(); window.alert('Usulan terkirim. Menunggu balasan Pembina.'); })
+        .catch(function (er) { b.disabled = false; pesanDi(el, er.message, true); });
+    });
+  }
+  function tarikNego(id, el) {
+    if (!window.confirm('Tarik usulan negosiasi ini?')) return;
+    rpc('ks_nego_tarik', { p_id: id }).then(function (x) { ST.data = x; tutup(); renderStaf(); })
+      .catch(function (e) { pesanDi(el, e.message, true); });
+  }
+  function formBalasNego(d) {
+    var s = d.syarat || {};
+    return '<form class="ks-form ks-nego-balas" data-ks-nego-form onsubmit="return false"><p class="ks-langkah">Balas negosiasi</p>' +
+      '<p class="ts-catatan-kecil">Untuk menerima atau menawar balik, ubah isinya di bawah. Nilai di dokumen lain (mis. gaji di Perjanjian Kerja Sama dan Kesepakatan Mukafa\'ah) tidak ikut berubah otomatis.</p>' +
+      Object.keys(s).filter(function (k) { return FIELD[k] && k !== 'selesai'; }).map(function (k) {
+        return '<label class="ks-label">' + esc(FIELD[k][0]) + '<input type="' + FIELD[k][1] + '" name="f_' + k + '" value="' + esc(s[k]) + '"></label>';
+      }).join('') +
+      '<label class="ks-label">Ketentuan tambahan yang disepakati (tercetak di dokumen)<textarea name="tambahan" rows="3">' + esc(s.tambahan || '') + '</textarea></label>' +
+      '<label class="ks-label">Balasan untuk staf<textarea name="balasan" rows="2" maxlength="1000"></textarea></label>' +
+      '<p class="ks-pesan" role="status"></p><div class="ks-aksi">' +
+      '<button type="button" class="ts-tombol ts-tombol-kedua" data-ks-putus="tolak">Tolak usulan</button>' +
+      '<button type="button" class="ts-tombol ts-tombol-kedua" data-ks-putus="tawar_balik">Tawar balik</button>' +
+      '<button type="button" class="ts-tombol ts-tombol-utama ts-tombol-besar" data-ks-putus="terima">Terima usulan</button></div></form>';
+  }
+  function syaratBaru(f, d) {
+    var s = d.syarat || {}, u = {};
+    Array.prototype.forEach.call(f.querySelectorAll('[name^=f_]'), function (x) {
+      var k = x.name.slice(2), v = x.type === 'number' ? (x.value === '' ? null : Number(x.value)) : x.value;
+      if (String(v == null ? '' : v) !== String(s[k] == null ? '' : s[k])) u[k] = v;
+    });
+    var t = f.querySelector('[name=tambahan]').value.trim();
+    if (t !== String(s.tambahan || '')) u.tambahan = t;
+    var mulai = u.mulai || s.mulai;
+    if (d.jenis === 'kontrak' && (u.mulai || u.lama_bulan)) u.selesai = tambahBulan(mulai, u.lama_bulan || s.lama_bulan);
+    if (d.jenis === 'mukafaah' && s.status === 'trial' && (u.mulai || u.trial_bulan)) u.selesai = tambahBulan(mulai, u.trial_bulan || s.trial_bulan);
+    return u;
+  }
   function isiDokumen(d, sesi) {
     var s = d.syarat || {}, i = d.isian || {};
     var nama = i.nama_ktp || s.nama_lengkap || '…';
-    var h = '<div class="ks-dok"><p class="ks-kop">MAHKOTA TAHFIZH ONLINE</p><h3 class="ks-judul-dok">' + esc(JENIS[d.jenis]) + '</h3>' +
+    var h = '<div class="ks-dok"><p class="ks-kop">MAHKOTA TAHFIZH ONLINE</p><h3 class="ks-judul-dok">' + esc(d.jenis === 'bonus' && baruDm(s) ? 'Ketentuan dan Bonus Deal Maker' : JENIS[d.jenis]) + '</h3>' +
       '<p>Pada tanggal ' + esc(tgl(d.dibuat_at)) + ', yang bertanda tangan di bawah ini:</p>' +
       '<ol class="ks-pihak"><li><b>Pihak Pertama</b>: ' + esc(PIHAK_PERTAMA) + '.</li>' +
       '<li><b>Pihak Kedua</b>: ' + esc(nama) + (i.nik ? ', NIK ' + esc(i.nik) : '') + ', sebagai ' + esc(s.posisi || 'Admin') + '.</li></ol>';
@@ -87,8 +172,8 @@
         h += pasal('Pasal 1 · Masa trial',
           '<p>Pihak Kedua menjalani masa trial paling lama <b>' + esc(s.trial_bulan || 3) + ' bulan</b>, terhitung ' + esc(tgl(s.mulai)) + ' sampai ' + esc(tgl(s.selesai)) + '.</p>');
         h += pasal('Pasal 2 · Mukafa\'ah selama trial',
-          '<p>Selama masa trial Pihak Kedua menerima mukafa\'ah tetap <b>' + esc(rupiah(s.gaji)) + ' per bulan</b> dan <b>tidak menerima bonus</b>.</p>');
-        h += pasal('Pasal 3 · Lulus trial',
+          '<p>Selama masa trial Pihak Kedua menerima mukafa\'ah tetap <b>' + esc(rupiah(s.gaji)) + ' per bulan</b>' + (baruDm(s) ? ' ditambah <b>fee per closing</b> sesuai Ketentuan dan Bonus Deal Maker' : ' dan <b>tidak menerima bonus</b>') + '.</p>');
+        h += pasal('Pasal 3 · Lulus trial', baruDm(s) ? '<p>Pihak Kedua lulus trial bila penilaian pada Ketentuan dan Bonus Deal Maker terpenuhi, lalu menandatangani perjanjian Deal Maker Tetap. Sejak itu mukafa\'ah pokok menjadi <b>' + esc(rupiah(s.gaji_setelah)) + ' per bulan</b> ditambah bonus.</p>' :
           '<p>Pihak Kedua dinyatakan lulus trial bila omzet closing yang ditanganinya mencapai <b>' + esc(rupiah(s.target_omzet)) + '</b> dalam satu bulan. Sejak lulus, mukafa\'ah pokok menjadi <b>' + esc(rupiah(s.gaji_setelah)) + ' per bulan</b> dan berlaku Kesepakatan Bonus.</p>' +
           '<p>Bila sampai akhir masa trial target belum tercapai, Pihak Pertama dapat mengakhiri atau meninjau ulang kerja sama.</p>');
       } else {
@@ -97,6 +182,8 @@
       }
       h += pasal('Pasal ' + (s.status === 'trial' ? 4 : 3) + ' · Pembayaran',
         '<p>Mukafa\'ah dibayarkan setiap bulan' + (s.tanggal_bayar ? ' pada tanggal <b>' + esc(s.tanggal_bayar) + '</b>' : '') + ' ke rekening Pihak Kedua. Kerja tambahan di luar jam paten tidak dihitung lembur.</p>');
+    } else if (d.jenis === 'bonus' && baruDm(s)) {
+      h += teksDealMaker(s);
     } else if (d.jenis === 'bonus') {
       h += pasal('Pasal 1 · Syarat bonus',
         (s.trial ? '<p>Selama masa trial Pihak Kedua <b>tidak menerima bonus</b>. Bonus mulai berlaku setelah Pihak Kedua lulus trial.</p>' : '') +
@@ -114,15 +201,49 @@
         '<p>Para pihak sepakat bekerja sama selama <b>' + esc(s.lama_bulan || 12) + ' bulan</b>, terhitung ' + esc(tgl(s.mulai)) + ' sampai ' + esc(tgl(s.selesai)) + ', dan dapat diperpanjang atas kesepakatan bersama.</p>');
       h += pasal('Pasal 2 · Posisi dan tugas',
         '<p>Pihak Kedua bekerja sebagai <b>' + esc(s.posisi || 'Admin') + '</b> dengan tugas sesuai daftar tugas di dashboard admin dan arahan Pihak Pertama.</p>');
-      h += pasal('Pasal 3 · Mukafa\'ah', '<p>Mukafa\'ah diatur dalam Kesepakatan Mukafa\'ah tersendiri (' + esc(rupiah(s.gaji)) + ' per bulan, karyawan tetap).</p>');
+      h += pasal('Pasal 3 · Mukafa\'ah', '<p>Mukafa\'ah diatur dalam Kesepakatan Mukafa\'ah tersendiri (' + esc(rupiah(s.gaji)) + ' per bulan, karyawan tetap).' + (baruDm(s) ? ' Bonus dibayar di luar gaji pokok dan diatur dalam <b>Ketentuan dan Bonus Deal Maker</b>, yang menjadi bagian dari perjanjian ini.' : '') + '</p>');
       h += pasal('Pasal 4 · Jam kerja', '<p>Jam kerja mengikuti jam paten pada Surat Kesepakatan Kerja.</p>');
       h += pasal('Pasal 5 · Berakhirnya kerja sama',
         '<p>Kerja sama berakhir pada akhir masa kerja sama, atau lebih awal atas kesepakatan para pihak dengan pemberitahuan paling lambat 14 hari sebelumnya, atau bila Pihak Kedua melanggar kesepakatan ini.</p>');
       h += pasal('Pasal 6 · Kerahasiaan', '<p>Pihak Kedua menjaga kerahasiaan data peserta, lead, dan lembaga selama dan sesudah masa kerja sama.</p>');
     }
+    if (s.tambahan) h += pasal('Ketentuan tambahan (hasil negosiasi)', '<p style="white-space:pre-line">' + esc(s.tambahan) + '</p><p>Bila berbeda dengan pasal di atas, ketentuan tambahan ini yang berlaku.</p>');
     h += '<div class="ks-ttd"><div><span>Pihak Pertama</span>' + (d.owner_setuju_at ? '<b class="ks-ttd-ok">Disetujui ' + esc(tgl(d.owner_setuju_at)) + '</b>' : '<i>Belum disetujui</i>') + '<b>Abdul Aziez</b></div>' +
       '<div><span>Pihak Kedua</span><span class="ks-ttd-img" data-ks-ttd="' + esc(d.ttd_path || '') + '"></span>' + (d.staf_setuju_at ? '<small>Disetujui ' + esc(tgl(d.staf_setuju_at)) + '</small>' : '') + '<b>' + esc(nama) + '</b></div></div></div>';
     return h;
+  }
+  /* Ketentuan Deal Maker versi 2 (30 Des 2026). Dokumen lama tanpa "versi" tetap memakai teks saat ditandatangani. */
+  function baruDm(s) { return Number(s.versi) >= 2; }
+  function ul(a) { return '<ul class="ks-ul">' + a.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
+  function tabel(kepala, baris) {
+    return '<table class="ks-tabel"><thead><tr>' + kepala.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      baris.map(function (b) { return '<tr>' + b.map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+  }
+  var TAHAP = { magang: 'Magang', trial: 'Trial', tetap: 'Deal Maker Tetap' };
+  function teksDealMaker(s) {
+    return '<p>Pihak Kedua berada pada tahap <b>' + esc(TAHAP[s.tahap] || TAHAP.tetap) + '</b>. Ketentuan ini berlaku mulai ' + esc(tgl(s.mulai)) + '.</p>' +
+      pasal('Pasal 1 · Jenjang', '<ol class="ks-ul"><li>Magang: maksimal 1 bulan.</li><li>Trial: maksimal 3 bulan.</li><li>Deal Maker Tetap: kontrak 1 tahun, dievaluasi berkala. Perpanjangan atas kesepakatan bersama.</li></ol>' +
+        '<p>Setiap tahap wajib memiliki perjanjian tertulis yang disetujui sebelum tahap dimulai.</p>') +
+      pasal('Pasal 2 · Target', ul(['Target minimum bulanan: omzet peserta baru <b>Rp17.000.000</b>.', 'Target individu (bonus maksimal tangga): <b>Rp25.000.000</b>.',
+        'Target dihitung per individu, bukan target tim, dan direset setiap bulan. Satu bulan mengikuti periode gaji: tanggal 10 sampai tanggal 9 bulan berikutnya.'])) +
+      pasal('Pasal 3 · Syarat naik tahap', ul(['Magang selesai bila omzet peserta baru mencapai Rp8.500.000, lalu wawancara dengan HRD dan founder. Setelah itu masuk Trial.',
+        'Bila omzet mencapai Rp17.000.000 saat masih magang, langsung menjadi Deal Maker Tetap tanpa Trial.',
+        'Trial lolos bila penilaian terpenuhi, lalu menandatangani Perjanjian Kerja Deal Maker Tetap.',
+        'Penilaian: omzet peserta baru, konversi, kecepatan balasan, kepatuhan follow-up, dan skor kualitas chat.'])) +
+      pasal('Pasal 4 · Kompensasi Magang dan Trial', tabel(['', 'Magang', 'Trial'], [['Gaji per bulan', 'Tidak ada', 'Rp1.000.000'], ['Fee closing Silver', 'Rp15.000', 'Rp15.000'], ['Fee closing Gold', 'Rp25.000', 'Rp20.000'], ['Fee closing Platinum', 'Rp35.000', 'Rp35.000']]) +
+        '<p>Fee dihitung per closing peserta baru dan dibayar tanggal 10 bulan berikutnya.</p>') +
+      pasal('Pasal 5 · Kompensasi Deal Maker Tetap', '<p>Gaji pokok <b>Rp2.000.000 per bulan</b>, diterima tetap. Bonus adalah komponen terpisah, dibayar di luar gaji pokok, dan dihitung dari omzet peserta baru yang di-closing secara individu dalam sebulan.</p>' +
+        tabel(['Omzet peserta baru', 'Bonus'], [['Di bawah Rp17.000.000', 'Rp0'], ['Rp17.000.000 sampai di bawah Rp20.000.000', 'Rp1.500.000 + 15% dari kelebihan di atas Rp17.000.000'],
+          ['Rp20.000.000 sampai di bawah Rp25.000.000', 'Rp2.500.000 + 15% dari kelebihan di atas Rp20.000.000'], ['Rp25.000.000 ke atas', 'Rp4.000.000 + 15% dari kelebihan di atas Rp25.000.000']]) +
+        '<p>Contoh gaji pokok + bonus omzet peserta baru:</p>' +
+        tabel(['Omzet', 'Total', 'Omzet', 'Total'], [['Rp10 juta', 'Rp2.000.000', 'Rp25 juta', 'Rp6.000.000'], ['Rp17 juta', 'Rp3.500.000', 'Rp30 juta', 'Rp6.750.000'], ['Rp19 juta', 'Rp3.800.000', 'Rp35 juta', 'Rp7.500.000'], ['Rp20 juta', 'Rp4.500.000', 'Rp40 juta', 'Rp8.250.000'], ['Rp23 juta', 'Rp4.950.000', '', '']])) +
+      pasal('Pasal 6 · Bonus daftar ulang 1%', '<p>Selain bonus di Pasal 5, Deal Maker Tetap menerima <b>1% dari omzet daftar ulang</b> peserta yang pertama kali di-closing olehnya, setiap kali peserta itu membayar daftar ulang pada bulan berikutnya. Omzet daftar ulang tidak dihitung untuk mengejar target.</p>') +
+      pasal('Pasal 7 · Aturan perhitungan', '<ol class="ks-ul">' + ['Peserta baru adalah peserta yang belum pernah terdaftar di MTO dalam 6 bulan terakhir.', 'Pendaftar ulang dan peserta aktif tidak dihitung sebagai omzet peserta baru.', 'Omzet dihitung dari pembayaran yang sudah masuk.',
+        'Bonus dan komisi batal bila peserta refund atau berhenti dalam 30 hari. Garansi 7 hari tidak dihitung sebagai closing.', 'Closing dihitung dari data Leads MTO.', 'Gaji dan bonus dibayar setiap tanggal 10.', 'Rasio biaya SDM dijaga maksimal 20% dari total omzet MTO.'].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>') +
+      pasal('Pasal 8 · Tugas dan kewajiban', ul(['Memantau WhatsApp pagi, siang, sore, dan malam.', 'Membalas lead baru maksimal 5 menit.', 'Menjalankan tangga follow-up H+0, H+1, H+3, H+7, H+14.', 'Closing sesuai SOP Sales dan Closing (transfer dahulu, baru isi formulir).',
+        'Mencatat leads dan closing di Leads MTO.', 'Mengunggah transkrip chat setiap shift dan mengisi logbook transkrip.', 'Latihan kuis simulasi dan mencatat nilainya.', 'Membaca SOP dan KPI setiap hari.', 'Menyediakan minimal 1 jam per hari untuk inovasi yang didelegasikan.',
+        'Batas kerja harian pukul 21.00 sampai 21.30. Lembur dihitung hanya bila diminta manajemen.', 'Izin wajib menyebut tanggal dan jam mulai serta selesai.', 'Dilarang bertransaksi keuangan langsung dengan peserta. Semua melalui admin.', 'Menjaga kerahasiaan data peserta, nomor WhatsApp bisnis, dan informasi bisnis.'])) +
+      pasal('Pasal 9 · Penutup', '<p>Ketentuan ini menggantikan Kesepakatan Bonus sebelumnya. Bila berbeda dengan Kesepakatan Mukafa\'ah yang sudah ditandatangani, ketentuan ini yang berlaku.</p>' + (s.catatan ? '<p>' + esc(s.catatan) + '</p>' : ''));
   }
   /* Pembaruan akad: beberapa opsi, staf memilih satu. */
   function teksPilihan(s, i) {
@@ -227,7 +348,7 @@
   function blobTtd(el) { return el._ttd ? window.MTO_TTD.blob(el._ttd.canvas) : Promise.reject(new Error('Tanda tangan belum terbaca. Pilih foto lagi atau geser ketebalannya.')); }
 
   /* ---------- Staf ---------- */
-  function menunggu() { return ((ST.data && ST.data.dokumen) || []).filter(function (d) { return d.status === 'ditawarkan'; }); }
+  function menunggu() { return ((ST.data && ST.data.dokumen) || []).filter(function (d) { return d.status === 'ditawarkan' && !negoMenunggu(d); }); }
   var IKON_DOK = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>';
   var IKON_CEK = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   var IKON_JAM = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
@@ -236,7 +357,8 @@
   function pilDok(st) { return '<span class="ks-pil ks-pil-' + (KELAS_DOK[st] || 'belum') + '">' + esc(LABEL_DOK[st] || st) + '</span>'; }
   /* Kartu utama di atas halaman: tiga keadaan (belum diisi, menunggu Pembina, berlaku) */
   function kartuUtama(dok) {
-    var perlu = dok.filter(function (x) { return x.status === 'ditawarkan'; });
+    var nego = dok.filter(negoMenunggu);
+    var perlu = dok.filter(function (x) { return x.status === 'ditawarkan' && !negoMenunggu(x); });
     var tunggu = dok.filter(function (x) { return x.status === 'diisi'; });
     var jadi = dok.filter(function (x) { return x.status === 'berlaku'; });
     var total = dok.length, selesai = tunggu.length + jadi.length;
@@ -244,11 +366,16 @@
     if (perlu.length) {
       var revisi = perlu.filter(function (x) { return x.catatan_owner; })[0];
       kelas = 'ks-hero-perlu'; ikon = IKON_DOK; id = perlu[0].id;
-      judul = 'Harap isi formulir kontrak kerja sama';
+      judul = 'Isi kontrak kerja sama';
       sub = perlu.length === 1 ? JENIS[perlu[0].jenis] + ': baca isinya, lengkapi, lalu setujui. Siapkan nomor KTP dan foto tanda tangan di kertas putih.'
-        : perlu.length + ' dokumen menunggu Anda: ' + perlu.map(function (x) { return JENIS[x.jenis]; }).join(', ') + '. Siapkan nomor KTP dan foto tanda tangan.';
+        : perlu.length + ' dokumen belum diisi. Siapkan nomor KTP dan foto tanda tangan.';
       if (revisi) sub = 'Catatan Pembina: ' + revisi.catatan_owner;
       tombol = perlu[0].jenis === 'kerja' ? 'Isi formulir sekarang' : (perlu[0].jenis === 'pilihan' && ((perlu[0].syarat || {}).opsi || []).length > 1 ? 'Pilih dan setujui' : 'Baca dan setujui');
+    } else if (nego.length) {
+      kelas = 'ks-hero-tunggu'; ikon = IKON_JAM; id = nego[0].id;
+      judul = 'Usulan negosiasi terkirim';
+      sub = nego.length + ' dokumen menunggu balasan Pembina.';
+      tombol = 'Lihat usulan';
     } else if (tunggu.length) {
       var terakhir = tunggu.map(function (x) { return x.staf_setuju_at || x.diubah_at; }).sort().pop();
       kelas = 'ks-hero-tunggu'; ikon = IKON_JAM; id = tunggu[0].id;
@@ -275,12 +402,16 @@
     renderStrip();
     if (!d || !d.dokumen || !d.dokumen.length) { w.innerHTML = ''; return; }
     var dok = d.dokumen;
-    var daftar = dok.length > 1 || dok[0].status !== 'ditawarkan' ? '<ul class="ks-daftar ks-daftar-apple">' + dok.map(function (x) {
-      var aksi = x.status === 'ditawarkan' ? (x.jenis === 'kerja' ? 'Isi formulir' : x.jenis === 'pilihan' && ((x.syarat || {}).opsi || []).length > 1 ? 'Pilih dan setujui' : 'Baca dan setujui') : 'Lihat';
+    var daftar = dok.length ? '<ul class="ks-daftar ks-daftar-apple">' + dok.map(function (x) {
+      var ng = negoMenunggu(x);
+      var aksi = x.status === 'ditawarkan' && !ng ? (x.jenis === 'kerja' ? 'Isi formulir' : x.jenis === 'pilihan' && ((x.syarat || {}).opsi || []).length > 1 ? 'Pilih dan setujui' : 'Baca dan setujui') : 'Lihat';
+      var bisaNego = x.status === 'ditawarkan' && !ng;
+      var balas = (x.nego || []).length && !ng && x.status === 'ditawarkan' ? (x.nego[x.nego.length - 1]) : null;
       var tglInfo = x.status === 'ditawarkan' ? 'Ditawarkan ' + tgl(x.dibuat_at) : (x.status === 'berlaku' ? 'Disetujui ' + tgl(x.owner_setuju_at || x.diubah_at) : 'Dikirim ' + tgl(x.staf_setuju_at || x.diubah_at));
       return '<li><div class="ks-baris-teks"><b>' + esc(JENIS[x.jenis]) + '</b><small>' + esc(tglInfo) + '</small>' +
-        (x.catatan_owner && x.status === 'ditawarkan' ? '<small class="ks-revisi">Catatan Pembina: ' + esc(x.catatan_owner) + '</small>' : '') + '</div>' + pilDok(x.status) +
-        '<button type="button" class="ks-baris-tombol' + (x.status === 'ditawarkan' ? ' ks-baris-utama' : '') + '" data-ks-buka="' + x.id + '">' + aksi + '</button></li>';
+        (x.catatan_owner && x.status === 'ditawarkan' ? '<small class="ks-revisi">Catatan Pembina: ' + esc(x.catatan_owner) + '</small>' : '') + (balas ? '<small class="ks-revisi">Negosiasi sudah dibalas Pembina</small>' : '') + '</div>' + (ng ? '<span class="ks-pil ks-pil-tunggu">Negosiasi · menunggu Pembina</span>' : pilDok(x.status)) +
+        '<span class="ks-baris-aksi">' + (bisaNego ? '<button type="button" class="ks-baris-tombol" data-ks-nego="' + x.id + '">Negosiasi</button>' : '') +
+        '<button type="button" class="ks-baris-tombol' + (bisaNego ? ' ks-baris-utama' : '') + '" data-ks-buka="' + x.id + '">' + aksi + '</button></span></li>';
     }).join('') + '</ul>' : '';
     w.innerHTML = kartuUtama(dok) + daftar;
   }
@@ -291,18 +422,24 @@
     if (!el) {
       var main = $('konten'); if (!main || !n) return;
       el = document.createElement('div'); el.id = 'ksStrip'; el.className = 'ks-strip';
-      main.insertBefore(el, main.firstChild);
+      /* Di bawah kepala halaman (dan banner "Sedang melihat sebagai"), sebelum strip absen */
+      var setelah = $('admKerangka');
+      main.insertBefore(el, setelah && setelah.parentNode === main ? setelah : main.firstChild);
     }
     if (!n || (location.hash || '') === '#tugas') { el.hidden = true; return; }
     el.hidden = false;
-    el.innerHTML = '<span class="ks-strip-ikon" aria-hidden="true">' + IKON_DOK + '</span><span class="ks-strip-teks"><b>Harap isi formulir kontrak kerja sama</b><small>' + n + ' dokumen menunggu Anda di halaman Tugas.</small></span><a class="ks-hero-tombol" href="#tugas">Isi sekarang</a>';
+    el.innerHTML = '<a class="ks-strip-baris" href="#tugas"><span class="ks-strip-ikon" aria-hidden="true">' + IKON_DOK + '</span>' +
+      '<span class="ks-strip-teks"><b>Isi kontrak kerja sama</b><small>' + n + ' dokumen belum diisi</small></span>' +
+      '<span class="ks-strip-aksi">Isi</span></a>';
   }
   function bukaStaf(id, ubah) {
     var d = (ST.data.dokumen || []).filter(function (x) { return x.id === id; })[0];
     if (!d) return;
     var sesi = ST.data.sesi || [];
-    var bisa = d.status === 'ditawarkan' || (d.status === 'diisi' && !!ubah);
+    var ng = negoMenunggu(d);
+    var bisa = (d.status === 'ditawarkan' && !ng) || (d.status === 'diisi' && !!ubah);
     var h = '';
+    h += riwayatNego(d);
     if (d.jenis === 'kerja' && bisa) h += formKerja(d, sesi);
     h += '<details class="ks-baca"' + (d.jenis === 'kerja' && bisa ? '' : ' open') + '><summary>' + (d.jenis === 'kerja' && bisa ? 'Pratinjau surat' : 'Isi kesepakatan') + '</summary>' + isiDokumen(d.jenis === 'pilihan' && bisa ? Object.assign({}, d, { isian: {} }) : d, sesi) + '</details>';
     if (d.jenis === 'pilihan' && bisa) h += formPilihan(d);
@@ -314,15 +451,18 @@
         '<label class="ks-cek ks-cek-utama"><input type="checkbox" name="setuju"> Saya sudah membaca dan menyetujui isi ' + esc(JENIS[d.jenis]) + ' ini.</label>' +
         '<p class="ks-pesan" role="status"></p>' +
         '<div class="ks-aksi"><button type="button" class="ts-tombol ts-tombol-kedua" data-ks-tolak="' + d.id + '">Tolak</button>' +
+        (d.status === 'ditawarkan' ? '<button type="button" class="ts-tombol ts-tombol-kedua" data-ks-nego="' + d.id + '">Negosiasi</button>' : '') +
         '<button type="button" class="ts-tombol ts-tombol-utama ts-tombol-besar" data-ks-kirim="' + d.id + '">Setujui & kirim</button></div></div>';
     } else {
-      h += '<div class="ks-aksi">' + (d.status === 'diisi' && !lihatSebagai() ? '<button type="button" class="ts-tombol ts-tombol-kedua" data-ks-ubah="' + d.id + '">Ubah isian</button>' : '') + '<button type="button" class="ts-tombol ts-tombol-kedua" data-ks-cetak>Cetak / simpan PDF</button></div>';
+      h += '<p class="ks-pesan" role="status"></p><div class="ks-aksi">' + (ng ? '<button type="button" class="ts-tombol ts-tombol-kedua" data-ks-nego-tarik="' + d.id + '">Tarik usulan</button>' : '') + (d.status === 'diisi' && !lihatSebagai() ? '<button type="button" class="ts-tombol ts-tombol-kedua" data-ks-ubah="' + d.id + '">Ubah isian</button>' : '') + '<button type="button" class="ts-tombol ts-tombol-kedua" data-ks-cetak>Cetak / simpan PDF</button></div>';
     }
     var el = lembar(JENIS[d.jenis], h);
     el.addEventListener('click', function (e) {
       var b;
       if ((b = e.target.closest('[data-ks-kirim]'))) return kirimStaf(d, el, b);
       if ((b = e.target.closest('[data-ks-tolak]'))) return tolakStaf(d, el);
+      if (e.target.closest('[data-ks-nego]')) return bukaNego(d.id);
+      if (e.target.closest('[data-ks-nego-tarik]')) return tarikNego(d.id, el);
       if ((b = e.target.closest('[data-ks-ubah]'))) return bukaStaf(d.id, true);
       if (e.target.closest('[data-ks-cetak]')) return window.print();
     });
@@ -405,10 +545,10 @@
   function templat(jenis, s, varian) {
     var nama = NAMA_LENGKAP[s.email] || s.nama, posisi = POSISI[s.peran] || 'Admin';
     if (jenis === 'kerja') return { nama_lengkap: nama, posisi: posisi, mulai: varian === 'trial' ? '2026-12-10' : hariIni() };
-    if (jenis === 'mukafaah' && varian === 'trial') return { nama_lengkap: nama, posisi: posisi, status: 'trial', gaji: 1000000, mulai: '2026-12-10', trial_bulan: 3, selesai: tambahBulan('2026-12-10', 3), target_omzet: 17000000, gaji_setelah: 2000000, tanggal_bayar: '' };
+    if (jenis === 'mukafaah' && varian === 'trial') return Object.assign({ nama_lengkap: nama, posisi: posisi, status: 'trial', gaji: 1000000, mulai: '2026-12-10', trial_bulan: 3, selesai: tambahBulan('2026-12-10', 3), gaji_setelah: 2000000, tanggal_bayar: '' }, s.peran === 'dealmaker' ? { tanggal_bayar: '10', versi: 2 } : { target_omzet: 17000000 });
     if (jenis === 'mukafaah') return { nama_lengkap: nama, posisi: posisi, status: 'tetap', gaji: 2000000, mulai: hariIni(), tanggal_bayar: '' };
-    if (jenis === 'bonus') return { nama_lengkap: nama, posisi: posisi, trial: varian === 'trial', target_omzet: 17000000, bonus: 1500000, bonus_persen: 1, catatan: '' };
-    if (jenis === 'kontrak') { var m = hariIni(); return { nama_lengkap: nama, posisi: posisi, mulai: m, lama_bulan: 12, selesai: tambahBulan(m, 12), gaji: 2000000 }; }
+    if (jenis === 'bonus') return { nama_lengkap: nama, posisi: posisi, mulai: hariIni(), catatan: '', tahap: varian, versi: 2 };
+    if (jenis === 'kontrak') { var m = hariIni(); return { nama_lengkap: nama, posisi: posisi, mulai: m, lama_bulan: 12, selesai: tambahBulan(m, 12), gaji: 2000000, versi: s.peran === 'dealmaker' ? 2 : 1 }; }
     return {};
   }
   var FIELD = {
@@ -426,12 +566,12 @@
       '<p class="ts-catatan-kecil">Tawarkan kesepakatan, staf mengisi dan menyetujui dari akunnya, lalu Bapak setujui. Jam paten dari Surat Kesepakatan Kerja otomatis dipakai absen per sesi.</p>' +
       d.staf.map(function (s) {
         var dok = s.dokumen || [];
-        var perlu = dok.filter(function (x) { return x.status === 'diisi'; }).length;
+        var perlu = dok.filter(function (x) { return x.status === 'diisi' || negoMenunggu(x); }).length;
         return '<div class="ks-orang"><div class="ks-orang-kepala"><b>' + esc(NAMA_LENGKAP[s.email] || s.nama) + '</b><span>' + esc(POSISI[s.peran] || 'Staf') + '</span>' +
           (perlu ? '<span class="ts-chip ts-chip-jalan">' + perlu + ' menunggu Bapak</span>' : '') + '</div>' +
           (dok.length ? '<ul class="ks-daftar">' + dok.map(function (x) {
-            return '<li><div><b>' + esc(JENIS[x.jenis]) + '</b>' + chip(x.status) + (x.alasan_tolak ? '<small class="ks-revisi">Alasan: ' + esc(x.alasan_tolak) + '</small>' : '') + '</div>' +
-              '<button type="button" class="ts-tombol ' + (x.status === 'diisi' ? 'ts-tombol-utama' : 'ts-tombol-kedua') + '" data-ks-lihat="' + x.id + '" data-ks-email="' + esc(s.email) + '">' + (x.status === 'diisi' ? 'Periksa' : 'Lihat') + '</button></li>';
+            return '<li><div><b>' + esc(JENIS[x.jenis]) + '</b>' + (negoMenunggu(x) ? '<span class="ts-chip ts-chip-jalan">Minta negosiasi</span>' : chip(x.status)) + (x.alasan_tolak ? '<small class="ks-revisi">Alasan: ' + esc(x.alasan_tolak) + '</small>' : '') + '</div>' +
+              '<button type="button" class="ts-tombol ' + (x.status === 'diisi' || negoMenunggu(x) ? 'ts-tombol-utama' : 'ts-tombol-kedua') + '" data-ks-lihat="' + x.id + '" data-ks-email="' + esc(s.email) + '">' + (x.status === 'diisi' || negoMenunggu(x) ? 'Periksa' : 'Lihat') + '</button></li>';
           }).join('') + '</ul>' : '<p class="ts-catatan-kecil">Belum ada kesepakatan.</p>') +
           '<button type="button" class="ts-tautan ts-tautan-tombol" data-ks-tawar="' + esc(s.email) + '">+ Tawarkan kesepakatan</button></div>';
       }).join('') + '</section>';
@@ -443,7 +583,7 @@
       '<label class="ks-label">Jenis kesepakatan<select name="pilih">' +
       '<option value="kerja|">Surat Kesepakatan Kerja (jam paten, KTP, tanda tangan)</option>' +
       '<option value="mukafaah|trial">Mukafa\'ah · masa trial</option><option value="mukafaah|tetap">Mukafa\'ah · karyawan tetap</option>' +
-      '<option value="bonus|trial">Bonus · setelah lulus trial</option><option value="bonus|tetap">Bonus · karyawan tetap</option>' +
+      (s.peran === 'dealmaker' ? '<option value="bonus|magang">Ketentuan &amp; bonus Deal Maker · magang</option><option value="bonus|trial">Ketentuan &amp; bonus Deal Maker · trial</option><option value="bonus|tetap">Ketentuan &amp; bonus Deal Maker · tetap</option>' : '') +
       '<option value="kontrak|">Perjanjian Kerja Sama (kontrak)</option></select></label><div data-ks-field></div>' +
       '<p class="ks-pesan" role="status"></p><div class="ks-aksi"><button type="button" class="ts-tombol ts-tombol-kedua" data-ks-pratinjau>Pratinjau</button><button type="button" class="ts-tombol ts-tombol-utama ts-tombol-besar" data-ks-kirim-tawar>Tawarkan ke staf</button></div><div data-ks-pv></div></form>';
     var el = lembar('Tawarkan kesepakatan', h);
@@ -452,14 +592,14 @@
       var p = f.pilih.value.split('|'), t = templat(p[0], s, p[1]);
       f.querySelector('[data-ks-field]').innerHTML = Object.keys(t).filter(function (k) { return FIELD[k]; }).map(function (k) {
         return '<label class="ks-label">' + esc(FIELD[k][0]) + '<input type="' + FIELD[k][1] + '" name="f_' + k + '" value="' + esc(t[k]) + '"></label>';
-      }).join('') + (t.trial !== undefined ? '<input type="hidden" name="f_trial" value="' + (t.trial ? '1' : '') + '">' : '') + (t.status ? '<input type="hidden" name="f_status" value="' + esc(t.status) + '">' : '');
+      }).join('') + ['status', 'tahap', 'versi'].filter(function (k) { return t[k]; }).map(function (k) { return '<input type="hidden" name="f_' + k + '" value="' + esc(t[k]) + '">'; }).join('');
       f.querySelector('[data-ks-pv]').innerHTML = '';
     }
     function baca() {
       var p = f.pilih.value.split('|'), syarat = {};
       Array.prototype.forEach.call(f.querySelectorAll('[name^=f_]'), function (x) {
         var k = x.name.slice(2), v = x.value;
-        if (k === 'trial') v = !!v; else if (x.type === 'number') v = v === '' ? null : Number(v);
+        if (k === 'versi') v = Number(v); else if (x.type === 'number') v = v === '' ? null : Number(v);
         syarat[k] = v;
       });
       if (syarat.mulai && syarat.trial_bulan && p[0] === 'mukafaah') syarat.selesai = syarat.selesai || tambahBulan(syarat.mulai, syarat.trial_bulan);
@@ -486,7 +626,7 @@
   function bukaOwner(id, email) {
     var s = cariStaf(email), d = (s.dokumen || []).filter(function (x) { return x.id === id; })[0];
     if (!d) return;
-    var h = isiDokumen(d, ST.owner.sesi);
+    var h = riwayatNego(d) + (negoMenunggu(d) ? formBalasNego(d) : '') + isiDokumen(d, ST.owner.sesi);
     h += '<p class="ks-pesan" role="status"></p><div class="ks-aksi">';
     if (d.status === 'diisi') h += '<button type="button" class="ts-tombol ts-tombol-kedua" data-ks-revisi>Minta revisi</button><button type="button" class="ts-tombol ts-tombol-utama ts-tombol-besar" data-ks-setujui>Setujui</button>';
     h += '<button type="button" class="ts-tombol ts-tombol-kedua" data-ks-cetak>Cetak / PDF</button>';
@@ -494,7 +634,17 @@
     h += '</div>';
     var el = lembar(JENIS[d.jenis] + ' · ' + (NAMA_LENGKAP[s.email] || s.nama), h);
     el.addEventListener('click', function (e) {
-      var tindak = null;
+      var tindak = null, pt = e.target.closest('[data-ks-putus]');
+      if (pt) {
+        var f = el.querySelector('[data-ks-nego-form]'), putusan = pt.getAttribute('data-ks-putus'), bl = f.querySelector('[name=balasan]').value.trim();
+        var u = putusan === 'tolak' ? null : syaratBaru(f, d);
+        var salah = function (t) { var p = f.querySelector('.ks-pesan'); p.textContent = t; p.className = 'ks-pesan ks-pesan-buruk'; };
+        if (putusan !== 'terima' && !bl) return salah('Tulis balasan untuk staf.');
+        if (putusan === 'terima' && !Object.keys(u).length) return salah('Ubah isi atau tulis ketentuan tambahan sesuai usulan yang diterima.');
+        rpc('ks_owner_nego', { p_id: id, p_putusan: putusan, p_balasan: bl || null, p_syarat: u })
+          .then(function (x) { ST.owner = x; tutup(); renderOwner(); }).catch(function (er) { salah(er.message); });
+        return;
+      }
       if (e.target.closest('[data-ks-setujui]')) tindak = rpc('ks_owner_putus', { p_id: id, p_setuju: true, p_catatan: null });
       else if (e.target.closest('[data-ks-revisi]')) { var c = window.prompt('Catatan revisi untuk staf:'); if (!c) return; tindak = rpc('ks_owner_putus', { p_id: id, p_setuju: false, p_catatan: c }); }
       else if (e.target.closest('[data-ks-batal]')) { if (!window.confirm('Batalkan kesepakatan ini?')) return; tindak = rpc('ks_owner_batal', { p_id: id }); }
@@ -512,6 +662,7 @@
     if (host) host.appendChild(w); else hal.parentNode.insertBefore(w, hal.nextSibling);
     w.addEventListener('click', function (e) {
       var b;
+      if ((b = e.target.closest('[data-ks-nego]'))) return bukaNego(Number(b.getAttribute('data-ks-nego')));
       if ((b = e.target.closest('[data-ks-buka]'))) return bukaStaf(Number(b.getAttribute('data-ks-buka')));
       if ((b = e.target.closest('[data-ks-tawar]'))) return bukaTawar(b.getAttribute('data-ks-tawar'));
       if ((b = e.target.closest('[data-ks-lihat]'))) return bukaOwner(Number(b.getAttribute('data-ks-lihat')), b.getAttribute('data-ks-email'));

@@ -9,15 +9,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/switch-global.css?v=20261217a">
-<link rel="stylesheet" href="css/switch-akun.css?v=20261217b">
-<link rel="stylesheet" href="css/keuangan.css?v=20261229a">
+<link rel="stylesheet" href="css/switch-akun.css?v=20261229b">
+<link rel="stylesheet" href="css/keuangan.css?v=20261229h">
 <link rel="stylesheet" href="css/push.css?v=20261214a">
 <link rel="manifest" href="/manifest-keuangan.webmanifest">
 <link rel="apple-touch-icon" href="/img/ikon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#7A5A10">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
-<script src="js/mode-trial.js?v=20261229a"></script>
+<script src="js/mode-trial.js?v=20261230o"></script>
+<link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
 <body>
 <header class="kg-top">
@@ -30,10 +31,9 @@
     <h1>Payroll &amp; Penyaluran</h1>
     <p class="kg-sub">Rekap gaji, rekening tujuan, dan centang transfer. Data ini rahasia; jangan dibagikan ke luar.</p>
     <div class="kg-tabs" role="tablist">
-      <button type="button" role="tab" data-t="mk" aria-selected="true">Pengajar</button>
+      <button type="button" role="tab" data-t="mk" aria-selected="true">Pengajar <span class="kg-lencana" id="kgLencanaMk" hidden>0</span></button>
       <button type="button" role="tab" data-t="kr" aria-selected="false">Koreksi <span class="kg-lencana" id="kgLencanaKr" hidden>0</span></button>
-      <button type="button" role="tab" data-t="rp" aria-selected="false">Rapat <span class="kg-lencana" id="kgLencanaRp" hidden>0</span></button>
-      <button type="button" role="tab" data-t="gj" aria-selected="false">Gaji Tim</button>
+      <button type="button" role="tab" data-t="gj" aria-selected="false">Tim <span class="kg-lencana" id="kgLencanaGj" hidden>0</span></button>
       <button type="button" role="tab" data-t="nt" aria-selected="false">Notifikasi <span class="kg-lencana" id="kgLencana" hidden>0</span></button>
     </div>
     <div id="kgMk">
@@ -42,7 +42,7 @@
       <div id="kgRekap" class="kg-rekap kg-tiga"></div>
       <p class="kg-saring" id="kgSaringMk" role="status" hidden></p>
       <div class="kg-wrap"><table class="kg-tabel"><thead><tr><th>No</th><th>Nama pengajar</th><th>Kategori</th><th>Skema</th><th class="k-n">Peserta</th><th class="k-n">Total gaji (Rp)</th><th>Bank</th><th>No. rekening</th><th>Status penyaluran</th><th>Tanggal</th></tr></thead><tbody id="kgMkBody"></tbody></table></div>
-      <p class="kg-cat">Angka dihitung dari ketentuan Payroll MTO v2 (tarif per peserta per periode). Bonus rapat dibayar di tab "Rapat"; testimoni belum termasuk. Tekan "Tandai sudah ditransfer" setelah transfer; tanggal terisi otomatis hari ini.</p>
+      <p class="kg-cat">Angka dihitung dari ketentuan Payroll MTO v2 (tarif per peserta per periode). Bonus rapat tertulis di bawah nama guru (daftar hadir diisi HRD, disetujui Pembina); testimoni belum termasuk. Tekan "Tandai sudah ditransfer" setelah transfer; tanggal terisi otomatis hari ini.</p>
     </div>
     <div id="kgKr" hidden>
       <div class="kg-bar"><button type="button" class="kg-sek" id="kgKrCatat">+ Catat koreksi (dari WhatsApp)</button></div>
@@ -51,22 +51,16 @@
       <div id="kgKbBagian" hidden><h2 class="kg-sub">Pengembalian dana dari pengajar</h2><div id="kgKbDaftar"></div></div>
       <p class="kg-cat">Koreksi diajukan pengajar dari menu Mukafaah di akunnya. "Sudah ditransfer" baru bisa dicatat setelah bukti transfer diunggah.</p>
     </div>
-    <div id="kgRp" hidden>
-      <div id="kgRpRingkas" class="kg-rekap"></div>
-      <div id="kgRpDaftar"><p class="kg-sub">Memuat…</p></div>
-      <p class="kg-cat">Daftar hadir diisi HRD di halaman Rapat dan baru bisa dibayar setelah disetujui Pembina. Tekan "Tandai sudah ditransfer" setelah transfer ke orang itu.</p>
-    </div>
     <div id="kgNt" class="kg-nt" hidden>
       <div id="kgNtKartu"></div>
       <div class="kg-bar"><span id="kgNtRingkas">Memuat…</span><button type="button" class="kg-sek" id="kgNtSemua" disabled>Tandai semua dibaca</button></div>
       <div id="kgNtDaftar"></div>
     </div>
     <div id="kgGj" hidden>
-      <div class="kg-bar"><label>Bulan <input type="month" id="kgBulan"></label></div>
+      <div class="kg-bar"><label>Gaji bulan <input type="month" id="kgBulan"></label></div>
       <div id="kgGjRekap" class="kg-rekap"></div>
-      <p class="kg-saring" id="kgSaringGj" role="status" hidden></p>
-      <div class="kg-wrap"><table class="kg-tabel"><thead><tr><th>No</th><th>Nama</th><th>Peran</th><th class="k-n">Gaji bulanan (Rp)</th><th>Bank</th><th>No. rekening</th><th>Status penyaluran</th><th>Tanggal</th></tr></thead><tbody id="kgGjBody"></tbody></table></div>
-      <p class="kg-cat">Gaji bulanan ditetapkan Pembina. Yang belum diatur tampil "Belum diatur".</p>
+      <div id="kgTimDaftar"><p class="kg-sub">Memuat…</p></div>
+      <p class="kg-cat">Gaji bulanan ditetapkan Pembina. Bonus 1% khusus After Sales: cair kalau omset siklus (tanggal 10 sampai 9) melewati batas. Transfer dulu, lalu unggah buktinya.</p>
     </div>
   </section>
 </main>
@@ -100,9 +94,20 @@
   <p class="kg-cat" id="kgKrInfo" role="status"></p>
   <div class="kg-dlg-aksi"><button type="button" id="kgKrBatal" class="kg-sek">Batal</button><button type="submit" class="kg-pri">Simpan</button></div>
 </form></dialog>
-<script src="js/switch-global.js?v=20261220c"></script>
+<dialog id="kgBnDlg" class="kg-dlg"><form method="dialog" id="kgBnForm">
+  <h2>Transfer bonus</h2>
+  <div id="kgBnRingkas"></div>
+  <label>Tanggal transfer<input type="date" name="tgl"></label>
+  <label class="kg-unggah">Bukti transfer
+    <span class="kg-unggah-kotak"><img id="kgBnPratinjau" alt="Pratinjau bukti" hidden><b id="kgBnNama">Ketuk untuk pilih foto atau PDF</b><small>maksimal 6 MB</small>
+    <input type="file" name="berkas" accept="image/jpeg,image/png,image/webp,application/pdf" aria-describedby="kgBnInfo"></span></label>
+  <p class="kg-cat" id="kgBnInfo" role="status"></p>
+  <div class="kg-dlg-aksi"><button type="button" id="kgBnBatal" class="kg-sek">Batal</button><button type="submit" class="kg-pri" id="kgBnKirim">Sudah saya transfer</button></div>
+</form></dialog>
+<script src="js/switch-global.js?v=20261230s"></script>
 <script src="js/push.js?v=20261228f"></script>
-<script src="js/keuangan.js?v=20261229a"></script>
-<script src="js/segarkan.js?v=20261222g" defer></script>
+<script src="js/keuangan.js?v=20261230a"></script>
+<script src="js/segarkan.js?v=20261230a" defer></script>
+<script src="js/lapor-bug.js?v=1" defer></script>
 </body>
 </html>

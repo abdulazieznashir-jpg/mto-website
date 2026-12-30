@@ -468,6 +468,168 @@
         e(6, 'Allah memerintah Nabi Muhammad ﷺ untuk berdakwah kepada …', ['seluruh manusia', 'keluarganya saja', 'kaum muslimin saja', 'kaum Quraisy saja'], 'A', 'Allah memerintah Nabi Muhammad ﷺ untuk berdakwah kepada seluruh manusia.')
         ]
       }
+      ,
+      {
+        /* Fikih Kelas 2, Semester 2: Pelajaran 7-11 + praktik shalat (buku halaman 54-86; halaman 80-81 belum diterima).
+           Disalin dari foto halaman buku. Salah ketik buku dirapikan (istiftah, Rabbighfir, Ibrahim). Harakat Arab perlu diperiksa guru. */
+        id: 'p5',
+        judul: 'Tata Cara Shalat: Rakaat Kedua sampai Salam',
+        seri: 'Fikih Kelas 2 · Semester 2',
+        video: '',
+        durasi: '',
+        gambar: '/img/bimbel100-fikih.jpg',
+        klip: [],
+        mulaiBagian: [],
+        bagian: ['Rakaat Kedua dan Tasyahhud Awal', 'Tasyahhud Akhir dan Salam', 'Doa dan Zikir dalam Shalat', 'Bacaan Tasyahhud', 'Doa Perlindungan Sebelum Salam', 'Praktik Shalat'],
+        ingat: {
+          1: ['Urutannya: berdiri, rakaat ketiga dan keempat, duduk tasyahhud akhir, lalu salam. Salam ke kanan dulu, baru ke kiri.'],
+          2: ['Rukuk: al-\'Azhim (Maha Agung). Sujud: al-A\'la (Maha Tinggi).'],
+          3: ['Tasyahhud akhir = tasyahhud awal + shalawat.'],
+          4: ['Hitung dengan 4 jari: Jahannam, kubur, hidup dan mati, Dajjal.']
+        },
+        game: {
+          0: { jenis: 'kata', judul: 'Kata yang Hilang', level: [0.2, 0.4],
+               kalimat: ['Aku berdiri untuk mengerjakan rakaat kedua seraya mengucapkan Allahu Akbar.',
+                         'Pada rakaat kedua tidak ada takbiratul ihram.',
+                         'Aku duduk setelah rakaat kedua untuk membaca tasyahhud awal.'] },
+          1: { jenis: 'urut', judul: 'Susun Cerita', level: 2,
+               kartu: [
+                 { ikon: '🧍', teks: 'Setelah tasyahhud awal, aku berdiri untuk rakaat berikutnya.' },
+                 { ikon: '📖', teks: 'Pada rakaat ketiga dan keempat aku cukup membaca al-Fatihah.' },
+                 { ikon: '🧎', teks: 'Pada akhir shalat aku duduk dan membaca tasyahhud akhir.' },
+                 { ikon: '➡️', teks: 'Aku mengucapkan salam ke kanan.' },
+                 { ikon: '⬅️', teks: 'Aku mengucapkan salam ke kiri.' }
+               ] },
+          2: { jenis: 'pasang', judul: 'Pasangkan Bacaan',
+               pasangan: [
+                 { a: 'Ketika rukuk', b: 'Subhana rabbiyal \'azhim' },
+                 { a: 'Bangkit dari rukuk', b: 'Sami\'allahu liman hamidah' },
+                 { a: 'Setelah bangkit dari rukuk', b: 'Rabbana wa lakal-hamd' },
+                 { a: 'Ketika sujud', b: 'Subhana rabbiyal a\'la' },
+                 { a: 'Di antara dua sujud', b: 'Rabbighfir li' }
+               ] },
+          3: { jenis: 'pasang', judul: 'Kartu Tasyahhud',
+               pasangan: [
+                 { a: 'Tasyahhud awal', b: 'Duduk pada rakaat kedua' },
+                 { a: 'Tasyahhud akhir', b: 'Duduk pada rakaat terakhir' },
+                 { a: 'Tambahan di tasyahhud akhir', b: 'Shalawat kepada Nabi ﷺ' },
+                 { a: 'Doa istiftah', b: 'Dibaca pada rakaat pertama' }
+               ] },
+          4: { jenis: 'urut', judul: 'Susun Doa', level: 2,
+               kartu: [
+                 { ikon: '🔥', teks: 'Dari azab neraka Jahannam' },
+                 { ikon: '🪦', teks: 'Dari azab kubur' },
+                 { ikon: '🌱', teks: 'Dari fitnah kehidupan dan kematian' },
+                 { ikon: '⚠️', teks: 'Dari kejelekan fitnah al-Masih ad-Dajjal' }
+               ] },
+          5: { jenis: 'urut', judul: 'Susun Gerakan Shalat', level: 2,
+               kartu: [
+                 { ikon: '🙌', teks: 'Takbiratul ihram' },
+                 { ikon: '🧍', teks: 'Berdiri membaca al-Fatihah' },
+                 { ikon: '🙇', teks: 'Rukuk' },
+                 { ikon: '⬆️', teks: 'I\'tidal (bangkit dari rukuk)' },
+                 { ikon: '🤲', teks: 'Sujud' },
+                 { ikon: '🧎', teks: 'Duduk di antara dua sujud' }
+               ] }
+        },
+        /* Gambar potongan dari buku, per bagian. 'setelah' = nomor paragraf materi (mulai 0) yang diikuti gambar. */
+        foto: {
+          0: [{ setelah: 2, f: 'tasyahhud-awal', ket: 'Duduk tasyahhud awal. Perhatikan telapak kaki kiri.' }],
+          1: [{ setelah: 1, f: 'sedekap', ket: 'Berdiri di rakaat ketiga dan keempat, membaca al-Fatihah.' },
+              { setelah: 2, f: 'duduk-akhir', ket: 'Duduk tasyahhud akhir. Lihat jari tangan kanan.' },
+              { setelah: 3, f: 'salam', ket: 'Salam ke kanan, lalu ke kiri.' }],
+          2: [{ setelah: 6, f: 'rukuk', ket: 'Rukuk: punggung lurus, mata melihat tempat sujud.' }],
+          3: [{ setelah: 2, f: 'tasyahhud', ket: 'Duduk tasyahhud: dilihat dari belakang dan dari depan.' }],
+          4: [{ setelah: 0, f: 'sebelum-salam', ket: 'Doa ini dibaca ketika masih duduk, sebelum salam.' }],
+          5: [{ setelah: 0, f: 'takbir', ket: 'Takbiratul ihram: angkat kedua tangan.' },
+              { setelah: 1, f: 'sedekap', ket: 'Tangan kanan di atas tangan kiri.' },
+              { setelah: 2, f: 'rukuk', ket: 'Rukuk dengan punggung lurus.' },
+              { setelah: 6, f: 'salam', ket: 'Salam ke kanan dan ke kiri.' }]
+        },
+        materi: [
+          ['Setelah aku bangkit dari sujud yang kedua, aku berdiri untuk mengerjakan rakaat kedua seraya mengucapkan, “Allahu Akbar.”',
+           'Aku melakukan pada rakaat kedua seperti yang aku lakukan pada rakaat pertama, kecuali takbiratul ihram.',
+           'Aku duduk setelah rakaat kedua untuk membaca tasyahhud awal.'],
+          ['Setelah aku membaca tasyahhud awal, aku berdiri untuk mengerjakan rakaat yang berikutnya.',
+           'Aku melakukan shalat pada rakaat ketiga dan keempat sebagaimana yang aku lakukan pada dua rakaat sebelumnya. Hanya saja aku cukup membaca surah al-Fatihah.',
+           'Pada akhir shalatku, aku duduk, lalu membaca tasyahhud akhir dan bershalawat kepada Nabi ﷺ serta berdoa dengan doa-doa yang diajarkan oleh Nabi ﷺ.',
+           'Aku mengucapkan salam ke kanan: “Assalamu \'alaikum wa rahmatullah.” Lalu ke kiri: “Assalamu \'alaikum wa rahmatullah.”',
+           'Aku tidak bermain-main saat shalat. Aku tidak lalai saat shalat. Aku akan berusaha khusyuk dan tenang dalam shalatku.'],
+          ['1. Doa istiftah (setelah takbiratul ihram, di rakaat pertama saja):', 'سُبْحَانَكَ اللّٰهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلَا إِلٰهَ غَيْرُكَ', 'Subhanakallahumma wa bihamdika, wa tabarakasmuka, wa ta\'ala jadduka, wa la ilaha ghairuk.', '“Maha Suci Engkau, ya Allah, dan dengan memuji-Mu, Maha Agung nama-Mu, Maha Tinggi keagungan-Mu, dan tidak ada sesembahan yang benar selain Engkau.”',
+           '2. Bacaan dalam rukuk:', 'سُبْحَانَ رَبِّيَ العَظِيمِ', 'Subhana rabbiyal \'azhim. “Maha Suci Rabbku Yang Maha Agung.”',
+           '3. Bacaan ketika bangkit dari rukuk:', 'سَمِعَ اللهُ لِمَنْ حَمِدَهُ', 'Sami\'allahu liman hamidah. “Allah mendengar hamba yang memuji-Nya.”',
+           '4. Bacaan setelah bangkit dari rukuk:', 'رَبَّنَا وَلَكَ الْحَمْدُ', 'Rabbana wa lakal-hamd. “Wahai Rabb kami, dan untuk-Mulah segala pujian.”',
+           '5. Bacaan dalam sujud:', 'سُبْحَانَ رَبِّيَ الْأَعْلَى', 'Subhana rabbiyal a\'la. “Maha Suci Rabbku Yang Maha Tinggi.”',
+           '6. Bacaan di antara dua sujud:', 'رَبِّ اغْفِرْ لِي، رَبِّ اغْفِرْ لِي', 'Rabbighfir li, rabbighfir li. “Wahai Rabbku, ampunilah aku; wahai Rabbku, ampunilah aku.”'],
+          ['Tasyahhud awal:', 'التَّحِيَّاتُ لِلّٰهِ، وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللهِ الصَّالِحِينَ؛ أَشْهَدُ أَن لَّا إِلٰهَ إِلَّا اللهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ.',
+           'At-tahiyyatu lillahi wash-shalawatu wath-thayyibat, assalamu \'alaika ayyuhan-nabiyyu wa rahmatullahi wa barakatuh, assalamu \'alaina wa \'ala \'ibadillahish-shalihin. Asyhadu alla ilaha illallah, wa asyhadu anna Muhammadan \'abduhu wa rasuluh.',
+           'Aku membaca tasyahhud awal ketika duduk pada rakaat kedua dalam shalat Zuhur, Asar, Magrib, dan Isya.',
+           'Tasyahhud akhir = tasyahhud awal ditambah shalawat kepada Nabi ﷺ:',
+           'اللّٰهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ؛ وَبَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ.',
+           'Allahumma shalli \'ala Muhammad, wa \'ala ali Muhammad, kama shallaita \'ala Ibrahima wa \'ala ali Ibrahim, innaka hamidun majid. Wa barik \'ala Muhammad wa \'ala ali Muhammad, kama barakta \'ala Ibrahima wa \'ala ali Ibrahim, innaka hamidun majid.',
+           'Aku membaca tasyahhud akhir ketika duduk pada rakaat terakhir.'],
+          ['Setelah membaca tasyahhud akhir, Nabi Muhammad ﷺ menganjurkan kita membaca doa perlindungan dari empat perkara:',
+           'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ جَهَنَّمَ، وَمِنْ عَذَابِ القَبْرِ، وَمِنْ فِتْنَةِ المَحْيَا وَالمَمَاتِ، وَمِنْ شَرِّ فِتْنَةِ المَسِيحِ الدَّجَّالِ',
+           'Allahumma inni a\'udzu bika min \'adzabi jahannam, wa min \'adzabil qabri, wa min fitnatil mahya wal mamati, wa min syarri fitnatil masihid-dajjal.',
+           '“Ya Allah, sesungguhnya aku berlindung kepada-Mu dari azab neraka Jahannam, dari azab kubur, dari fitnah kehidupan dan kematian, dan dari kejelekan fitnah al-Masih ad-Dajjal.” (HR. Muslim, no. 588)',
+           'Nabi ﷺ bersabda:', 'صَلُّوا كَمَا رَأَيْتُمُونِي أُصَلِّي', '“Shalatlah sebagaimana kalian melihat aku shalat.” (HR. al-Bukhari, no. 631)'],
+          ['Takbiratul ihram: mengangkat tangan dan mengucapkan “Allahu Akbar”.',
+           'Berdiri dengan tenang: tangan kanan di atas tangan kiri.',
+           'Rukuk: punggung lurus, membaca “Subhana rabbiyal \'azhim”.',
+           'I\'tidal: berdiri tegak, membaca “Sami\'allahu liman hamidah, Rabbana wa lakal-hamd”.',
+           'Sujud: menempelkan tujuh anggota sujud, membaca “Subhana rabbiyal a\'la”.',
+           'Duduk di antara dua sujud: membaca “Rabbighfir li”.',
+           'Lalu duduk tasyahhud dengan benar, dan mengucapkan salam ke kanan dan ke kiri.',
+           'Shalat dengan khusyuk (tidak main-main), tenang (tidak terburu-buru), dan urutannya benar.']
+        ],
+        soal: [
+        e(0, 'Saat berdiri untuk rakaat kedua, aku mengucapkan …', ['Allahu Akbar', 'Sami\'allahu liman hamidah', 'Subhanallah', 'Assalamu \'alaikum'], 'A', 'Aku berdiri untuk rakaat kedua seraya mengucapkan Allahu Akbar.'),
+        e(0, 'Yang TIDAK dilakukan lagi pada rakaat kedua adalah …', ['rukuk', 'sujud', 'takbiratul ihram', 'membaca al-Fatihah'], 'C', 'Rakaat kedua sama seperti rakaat pertama, kecuali takbiratul ihram.'),
+        e(0, 'Setelah rakaat kedua, aku duduk untuk membaca …', ['doa istiftah', 'tasyahhud awal', 'surah pendek', 'doa bangun tidur'], 'B', 'Aku duduk setelah rakaat kedua untuk membaca tasyahhud awal.'),
+        e(0, 'Aku melakukan rakaat kedua seperti rakaat …', ['pertama', 'ketiga', 'keempat', 'terakhir'], 'A', 'Rakaat kedua dilakukan seperti rakaat pertama.'),
+        e(0, 'Kapan engkau duduk untuk tasyahhud awal?', ['Setelah takbiratul ihram', 'Setelah rukuk', 'Setelah rakaat kedua', 'Setelah salam'], 'C', 'Tasyahhud awal dibaca ketika duduk setelah rakaat kedua.'),
+
+        e(1, 'Aku berdiri untuk rakaat ketiga setelah …', ['membaca tasyahhud awal', 'sujud kedua dari rakaat pertama', 'salam', 'takbiratul ihram'], 'A', 'Setelah tasyahhud awal, aku berdiri untuk rakaat berikutnya.'),
+        e(1, 'Seorang yang shalat hanya membaca surah al-Fatihah pada …', ['rakaat pertama', 'rakaat kedua', 'rakaat ketiga dan keempat', 'rakaat pertama dan kedua'], 'C', 'Pada rakaat ketiga dan keempat cukup membaca al-Fatihah.'),
+        e(1, 'Surah yang wajib dibaca di setiap rakaat shalat adalah …', ['An-Nashr', 'An-Nas', 'Al-Fatihah', 'Al-Ikhlash'], 'C', 'Al-Fatihah wajib dibaca di setiap rakaat.'),
+        e(1, 'Pada akhir shalat, aku duduk membaca tasyahhud akhir dan … kepada Nabi ﷺ.', ['bershalawat', 'bertakbir', 'bersujud', 'bersin'], 'A', 'Tasyahhud akhir, lalu bershalawat kepada Nabi ﷺ, lalu berdoa.'),
+        e(1, 'Ketika salam, aku menoleh ke … dulu.', ['kiri', 'kanan', 'atas', 'belakang'], 'B', 'Salam ke kanan dulu, lalu ke kiri.'),
+        e(1, 'Ucapan salam dalam shalat adalah …', ['Assalamu \'alaikum wa rahmatullah', 'Allahu Akbar', 'Alhamdulillah', 'Rabbana wa lakal-hamd'], 'A', 'Ke kanan dan ke kiri mengucapkan: Assalamu \'alaikum wa rahmatullah.'),
+        e(1, 'Manakah adab yang benar saat shalat?', ['Bermain-main', 'Terburu-buru', 'Khusyuk dan tenang', 'Bercanda'], 'C', 'Aku berusaha khusyuk dan tenang dalam shalatku.'),
+
+        e(2, 'Kapan doa istiftah dibaca?', ['Setelah takbiratul ihram', 'Setelah membaca al-Fatihah', 'Ketika rukuk', 'Sebelum salam'], 'A', 'Doa istiftah dibaca setelah takbiratul ihram di rakaat pertama.'),
+        e(2, 'Aku membaca doa istiftah pada …', ['setiap rakaat', 'rakaat pertama saja', 'rakaat kedua saja', 'rakaat terakhir'], 'B', 'Doa istiftah hanya dibaca di rakaat pertama.'),
+        e(2, 'Mengapa dinamakan doa istiftah?', ['Karena dibaca saat membuka dan memulai shalat', 'Karena dibaca di akhir shalat', 'Karena dibaca ketika sujud', 'Karena dibaca setelah salam'], 'A', 'Istiftah dibaca saat membuka dan memulai shalat.'),
+        e(2, 'Apa bacaan dalam rukuk?', ['Subhana rabbiyal a\'la', 'Subhana rabbiyal \'azhim', 'Rabbighfir li', 'Sami\'allahu liman hamidah'], 'B', 'Rukuk: Subhana rabbiyal \'azhim.'),
+        e(2, 'Apa bacaan dalam sujud?', ['Subhana rabbiyal a\'la', 'Subhana rabbiyal \'azhim', 'Rabbana wa lakal-hamd', 'Rabbighfir li'], 'A', 'Sujud: Subhana rabbiyal a\'la.'),
+        e(2, 'Apa bacaan di antara dua sujud?', ['Rabbana wa lakal-hamd', 'Allahu Akbar', 'Rabbighfir li', 'Sami\'allahu liman hamidah'], 'C', 'Di antara dua sujud: Rabbighfir li, rabbighfir li.'),
+        e(2, 'Kapan aku mengucapkan “Sami\'allahu liman hamidah”?', ['Ketika bangkit dari rukuk', 'Setelah takbiratul ihram', 'Ketika sujud', 'Ketika salam'], 'A', 'Sami\'allahu liman hamidah dibaca ketika bangkit dari rukuk.'),
+        e(2, 'Lengkapi:\nسَمِعَ اللهُ لِمَنْ …', ['حَمِدَهُ', 'الْحَمْدُ', 'اسْمُكَ', 'جَدُّكَ'], 'A', 'سَمِعَ اللهُ لِمَنْ حَمِدَهُ'),
+        e(2, 'Lengkapi:\nرَبَّنَا وَلَكَ …', ['حَمِدَهُ', 'الْحَمْدُ', 'بِحَمْدِكَ', 'غَيْرُكَ'], 'B', 'رَبَّنَا وَلَكَ الْحَمْدُ'),
+        e(2, 'Lengkapi doa istiftah:\nوَتَبَارَكَ …', ['جَدُّكَ', 'بِحَمْدِكَ', 'اسْمُكَ', 'غَيْرُكَ'], 'C', 'وَتَبَارَكَ اسْمُكَ'),
+
+        e(3, 'Tasyahhud awal dibaca ketika duduk pada rakaat …', ['pertama', 'kedua', 'ketiga', 'keempat'], 'B', 'Tasyahhud awal dibaca ketika duduk pada rakaat kedua shalat Zuhur, Asar, Magrib, dan Isya.'),
+        e(3, 'Tasyahhud akhir dibaca ketika duduk pada rakaat …', ['pertama', 'kedua saja', 'terakhir', 'ketiga saja'], 'C', 'Tasyahhud akhir dibaca ketika duduk pada rakaat terakhir.'),
+        e(3, 'Apa yang ditambah dalam tasyahhud akhir?', ['Doa istiftah', 'Shalawat kepada Nabi ﷺ', 'Surah pendek', 'Takbiratul ihram'], 'B', 'Tasyahhud akhir = tasyahhud awal + shalawat kepada Nabi ﷺ.'),
+        e(3, 'Lengkapi:\nالتَّحِيَّاتُ …', ['لِلّٰهِ', 'عَلَيْنَا', 'النَّبِيُّ', 'أَشْهَدُ'], 'A', 'التَّحِيَّاتُ لِلّٰهِ'),
+        e(3, 'Lengkapi:\nالسَّلَامُ عَلَيْكَ أَيُّهَا …', ['عَبْدُهُ', 'النَّبِيُّ', 'عَلَيْنَا', 'أَشْهَدُ'], 'B', 'أَيُّهَا النَّبِيُّ'),
+        e(3, 'Lengkapi:\nالسَّلَامُ … وَعَلَى عِبَادِ اللهِ الصَّالِحِينَ', ['لِلّٰهِ', 'عَبْدُهُ', 'عَلَيْنَا', 'النَّبِيُّ'], 'C', 'السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللهِ الصَّالِحِينَ'),
+        e(3, 'Lengkapi:\nوَأَشْهَدُ أَنَّ مُحَمَّدًا … وَرَسُولُهُ', ['عَبْدُهُ', 'أَشْهَدُ', 'النَّبِيُّ', 'لِلّٰهِ'], 'A', 'وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ'),
+
+        e(4, 'Doa perlindungan sebelum salam meminta perlindungan dari … perkara.', ['dua', 'tiga', 'empat', 'lima'], 'C', 'Ada empat perkara.'),
+        e(4, 'Kapan doa perlindungan ini dibaca?', ['Setelah tasyahhud akhir, sebelum salam', 'Setelah takbiratul ihram', 'Ketika rukuk', 'Setelah salam'], 'A', 'Dibaca setelah tasyahhud akhir dan shalawat, sebelum salam.'),
+        e(4, 'Manakah yang termasuk empat perkara itu?', ['Azab kubur', 'Lapar', 'Sakit gigi', 'Hujan'], 'A', 'Empat perkara: azab Jahannam, azab kubur, fitnah hidup dan mati, fitnah al-Masih ad-Dajjal.'),
+        e(4, 'Manakah yang BUKAN termasuk empat perkara itu?', ['Azab neraka Jahannam', 'Azab kubur', 'Fitnah ad-Dajjal', 'Pelajaran yang sulit'], 'D', 'Empat perkara: azab Jahannam, azab kubur, fitnah hidup dan mati, fitnah al-Masih ad-Dajjal.'),
+        e(4, 'Lengkapi:\nمِنْ عَذَابِ …', ['جَهَنَّمَ', 'الدَّجَّالِ', 'المَمَاتِ', 'المَحْيَا'], 'A', 'مِنْ عَذَابِ جَهَنَّمَ'),
+        e(4, 'Nabi ﷺ bersabda: “Shalatlah sebagaimana kalian melihat …”', ['teman kalian shalat', 'aku shalat', 'guru kalian shalat', 'orang banyak shalat'], 'B', 'صَلُّوا كَمَا رَأَيْتُمُونِي أُصَلِّي (HR. al-Bukhari, no. 631)'),
+
+        e(5, 'Saat takbiratul ihram, aku … sambil mengucapkan Allahu Akbar.', ['mengangkat tangan', 'duduk', 'sujud', 'menoleh'], 'A', 'Takbiratul ihram: mengangkat tangan dan mengucapkan Allahu Akbar.'),
+        e(5, 'Saat berdiri dalam shalat, tangan diletakkan …', ['kiri di atas kanan', 'kanan di atas kiri', 'di belakang', 'di atas kepala'], 'B', 'Tangan kanan di atas tangan kiri.'),
+        e(5, 'Saat rukuk, punggung harus …', ['bengkok', 'miring', 'lurus', 'bersandar'], 'C', 'Rukuk: punggung lurus.'),
+        e(5, 'Berapa anggota yang ditempelkan saat sujud?', ['tiga', 'lima', 'tujuh', 'sembilan'], 'C', 'Sujud: menempelkan tujuh anggota sujud.'),
+        e(5, 'Berdiri tegak setelah rukuk disebut …', ['i\'tidal', 'tasyahhud', 'istiftah', 'salam'], 'A', 'I\'tidal: berdiri tegak setelah rukuk.')
+        ]
+      }
     ]
   };
 })();
