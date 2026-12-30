@@ -1,10 +1,12 @@
 /* Testimoni peserta.
  * - [data-testi-dinding] : dinding lengkap dari data/testimoni.json, dengan filter program, filter tema yang sering disebut,
  *                           pencarian, dan "tampilkan lebih banyak"
+ * - data/testimoni-video.json : testimoni video (v = alamat video, b = gambar sampul, j = kutipan pendek, t = isi ucapan untuk pencarian).
+ *   Hosting menolak berkas .mp4, jadi v harus alamat jsDelivr (lihat contoh Afaf).
  * Semua teks dimasukkan dengan textContent. Bila data gagal dimuat, isi statis di halaman tetap tampil.
  */
 (function () {
-  var LABEL = { tahsin: 'Tahsin', ziyadah: 'Ziyadah', "muroja'ah": "Muroja'ah", doa: 'Doa & harapan', umum: 'Kesan umum' };
+  var LABEL = { video: 'Video', tahsin: 'Tahsin', ziyadah: 'Ziyadah', "muroja'ah": "Muroja'ah", doa: 'Doa & harapan', umum: 'Kesan umum' };
 
   /* Tema yang paling sering disebut peserta. Pola disusun dari analisis frekuensi kata di ribuan testimoni.
      "Doa untuk program" menampilkan siapa saja yang menulis doa (doa digabung dengan kesan dari orang yang sama). Setiap tema memuat variasi ejaan yang dipakai peserta. */
@@ -20,7 +22,7 @@
     { id: 'teman',     label: 'Teman baru & ukhuwah',    re: /teman|sahabat|saudara|silaturahmi|keluarga baru|komunitas|ukhuwah|persaudaraan/i },
     { id: 'nyaman',    label: 'Mudah & nyaman',          re: /nyaman|\bmudah\b|memudahkan|praktis|enak|dari rumah|di rumah|tanpa beban|tidak malu|gak malu|ga malu/i },
     { id: 'bimbing',   label: 'Dibimbing & dikoreksi',   re: /dibimbing|membimbing|bimbingan|dikoreksi|koreksi|disimak|menyimak|diarahkan|arahan|mengarahkan/i },
-    { id: 'fleksibel', label: 'Waktu fleksibel',         re: /fleksib|flexib|fleksi|waktu\w*\W+(\w+\W+){0,3}(sesuai|bebas|diatur|mengatur|disesuaikan|cocok|nyaman|longgar)|mengatur\W+waktu|(kapan|dimana|di mana|di mna)\W+(saja|pun)|tidak terikat|tanpa terikat|menyesuaikan\W+(waktu|jadwal)|jadwal\W+(\w+\W+){0,2}(sesuai|menyesuaikan|bebas|nyaman)|bisa nego/i }
+    { id: 'fleksibel', label: 'Waktu fleksibel',         re: /fleksib|flexib|fleksi|waktu\w*\W+(\w+\W+){0,4}(sesuai|bebas|diatur|mengatur|disesuaikan|cocok|nyaman|longgar)|mengatur\W+waktu|(kapan|dimana|di mana|di mna)\W+(saja|pun)|tidak terikat|tanpa terikat|menyesuaikan\W+(waktu|jadwal)|jadwal\W+(\w+\W+){0,2}(sesuai|menyesuaikan|bebas|nyaman)|bisa nego/i }
   ];
 
   function el(tag, cls, teks) {
@@ -42,7 +44,24 @@
     } else p.appendChild(document.createTextNode(teks));
     p.appendChild(document.createTextNode('"'));
   }
+  function kartuVideo(x) {
+    var k = el('div', 'testi-single testi-single-video');
+    var v = el('video');
+    v.controls = true; v.preload = 'none'; v.width = 720; v.height = 1280;
+    v.setAttribute('playsinline', '');
+    v.setAttribute('aria-label', 'Video testimoni ' + x.n + (x.k ? ', ' + x.k : ''));
+    if (x.b) v.poster = x.b;
+    v.src = x.v;
+    k.appendChild(v);
+    var q = el('p', 'testi-quote');
+    isiKutipan(q, x.j || x.t, null);
+    k.appendChild(q);
+    k.appendChild(el('div', 'testi-name', x.n));
+    if (x.k) k.appendChild(el('div', 'testi-city', x.k));
+    return k;
+  }
   function kartu(x, sorot) {
+    if (x.v) return kartuVideo(x);
     var k = el('div', 'testi-single');
     var q = el('p', 'testi-quote');
     isiKutipan(q, x.t || x.d, x.t ? sorot : null);
@@ -72,16 +91,20 @@
   function mulaiDinding(root) {
     var sumber = root.getAttribute('data-testi-dinding') || 'data/testimoni.json';
     var UKURAN = 24;
-    ambil(sumber, function (data) {
+    // video dimuat lebih dulu; bila gagal, dinding tetap tampil tanpa video
+    ambil('data/testimoni-video.json', function (v) { muat(Array.isArray(v) ? v : []); }, function () { muat([]); });
+    function muat(video) { ambil(sumber, function (data) {
+      // video diselipkan di antara testimoni tulisan: urutan ke-4, lalu tiap 5 kartu
+      video.forEach(function (x, i) { data.splice(Math.min(3 + i * 5, data.length), 0, x); });
       var grid = root.querySelector('.dinding-grid');
       var info = root.querySelector('.dinding-info');
       var lebih = root.querySelector('.dinding-lebih button');
       var cari = root.querySelector('.dinding-cari');
       var chip = root.querySelector('.dinding-chip');
       var cadangan = root.parentNode.querySelector('.testi-fallback');
-      var urutan = ['semua', 'tahsin', 'ziyadah', "muroja'ah", 'umum'];
+      var urutan = ['semua', 'video', 'tahsin', 'ziyadah', "muroja'ah", 'umum'];
       var cacah = { semua: data.length };
-      data.forEach(function (x) { cacah[x.p] = (cacah[x.p] || 0) + 1; });
+      data.forEach(function (x) { cacah[x.p] = (cacah[x.p] || 0) + 1; if (x.v) cacah.video = (cacah.video || 0) + 1; });
       var filter = 'semua', temaAktif = '', kata = '', tampil = 0, hasil = [];
       var alat = root.querySelector('.dinding-alat');
       var kotakTema = el('div', 'dinding-tema');
@@ -97,12 +120,13 @@
         tombolTema[t.id] = { el: b, bit: 1 << i };
         kotakTema.appendChild(b);
       });
+      function cocokProgram(x) { return filter === 'semua' || (filter === 'video' ? !!x.v : x.p === filter); }
       function cocokKata(x, q) { return !q || ((x.t || '') + ' ' + (x.d || '') + ' ' + x.n + ' ' + x.k).toLowerCase().indexOf(q) >= 0; }
       function hitungTema() {
         var q = kata.trim().toLowerCase(), cacahT = {};
         TEMA.forEach(function (t) { cacahT[t.id] = 0; });
         data.forEach(function (x) {
-          if (!x.m || (filter !== 'semua' && x.p !== filter) || !cocokKata(x, q)) return;
+          if (!x.m || !cocokProgram(x) || !cocokKata(x, q)) return;
           TEMA.forEach(function (t, i) { if (x.m & (1 << i)) cacahT[t.id]++; });
         });
         var urut = TEMA.slice().sort(function (a, b) { return cacahT[b.id] - cacahT[a.id]; });
@@ -126,7 +150,7 @@
         var q = kata.trim().toLowerCase();
         var bit = temaAktif ? tombolTema[temaAktif].bit : 0;
         hasil = data.filter(function (x) {
-          if (filter !== 'semua' && x.p !== filter) return false;
+          if (!cocokProgram(x)) return false;
           if (bit && !(x.m & bit)) return false;
           return cocokKata(x, q);
         });
@@ -171,7 +195,7 @@
       if (cadangan) cadangan.hidden = true;
       root.hidden = false;
       saring();
-    }, function () { var c = root.parentNode.querySelector('.testi-fallback'); if (c) c.hidden = false; root.hidden = true; });
+    }, function () { var c = root.parentNode.querySelector('.testi-fallback'); if (c) c.hidden = false; root.hidden = true; }); }
   }
 
   /* ---------- mulai ---------- */

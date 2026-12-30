@@ -10,6 +10,11 @@
 .dinding-grid .testi-name { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
 .dinding-grid .testi-city { font-size: 14px; color: var(--text-tertiary, #6A6A6F); }
 .dinding-grid .testimonial-stars { color: #E0A526; letter-spacing: 2px; margin-top: 12px; font-size: 14px; }
+/* kartu video: tinggi, jadi memakai 2 baris di layar lebar supaya kartu di sebelahnya tidak menyisakan ruang kosong */
+.dinding-grid .testi-single-video { padding: 14px 14px 24px; }
+.testi-single-video video { display: block; width: 100%; max-width: 320px; height: auto; aspect-ratio: 9 / 16; margin: 0 auto 18px; border-radius: 14px; background: #000; }
+.dinding-grid .testi-single-video .testi-quote { font-size: 16px; margin-bottom: 14px; }
+@media (min-width: 641px) { .dinding-grid .testi-single-video { grid-row: span 3; } }
 .testi-doa { font-size: 16px; line-height: 1.5; color: var(--text-secondary, #515154); margin: -10px 0 22px; overflow-wrap: anywhere; }
 .testi-doa-judul { font-weight: 600; color: #8A6427; }
 
