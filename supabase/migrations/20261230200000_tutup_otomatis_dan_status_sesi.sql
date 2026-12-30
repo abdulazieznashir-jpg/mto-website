@@ -10,6 +10,7 @@ begin
      where s.email = a.email and s.jadwal_fleksibel and a.tanggal >= date '2026-12-30'
        and a.masuk_at is not null and a.pulang_at is null and a.jadwal_pulang is not null
        and now() >= (a.tanggal + a.jadwal_pulang) at time zone 'Asia/Jakarta'
+       and public.absen_mulai_terakhir(a) < (a.tanggal + a.jadwal_pulang) at time zone 'Asia/Jakarta'  -- jangan tutup sesi yang baru dimulai sesudah jam itu
     returning a.email, a.pulang_at
   loop
     n := n + 1;
