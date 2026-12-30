@@ -30,7 +30,7 @@ begin
   return public._dm_omset(p_mulai, p_akhir, me);
 end $$;
 
--- Siapa yang dihitung sama dengan _bonus_dm_siklus: punya gaji pokok pada siklus itu, atau tahap magang.
+-- Siapa yang dihitung sama dengan _bonus_dm_siklus: punya gaji pokok pada siklus itu, atau tahap magang/trial.
 create or replace function public._bonus_dm_baris(p_email text) returns jsonb
 language plpgsql stable security definer set search_path to 'public' as $$
 declare em text := lower(p_email); hari date := (now() at time zone 'Asia/Jakarta')::date; m date; a date; b public.bonus_dm_bayar; o jsonb; k jsonb; hasil jsonb := '[]'::jsonb;
@@ -41,7 +41,7 @@ begin
     if found then
       hasil := hasil || (coalesce(b.rincian, '{}'::jsonb) || jsonb_build_object('jenis', 'dm', 'mulai', m, 'akhir', a, 'berjalan', false, 'omset', b.omset,
         'jumlah', b.jumlah, 'dibayar_tgl', b.dibayar_tgl, 'path', b.path));
-    elsif m >= date '2026-12-10' and (exists (select 1 from gaji_riwayat g where g.email = em and g.mulai <= m and g.jumlah > 0) or public._dm_tahap(em, m) = 'magang') then
+    elsif m >= date '2026-12-10' and (exists (select 1 from gaji_riwayat g where g.email = em and g.mulai <= m and g.jumlah > 0) or public._dm_tahap(em, m) in ('magang', 'trial')) then
       o := public._dm_omset(m, a, em)::jsonb;
       k := public._dm_kompensasi(o, em, m, a);
       hasil := hasil || (k || jsonb_build_object('jenis', 'dm', 'mulai', m, 'akhir', a, 'berjalan', a >= hari, 'baru', o #> '{baru,nominal}', 'ulang', o #> '{ulang,nominal}',
@@ -112,6 +112,10 @@ grant execute on function public.keu_bonus_dm_daftar(), public.keu_bonus_dm_baya
 do $do$
 declare d text; a text;
 begin
+  d := pg_get_functiondef('public._bonus_dm_siklus(date,date)'::regprocedure);
+  a := 'public._dm_tahap(st.email, p_mulai) = ''magang''';
+  if position(a in d) = 0 then raise exception '_bonus_dm_siklus: tahap tidak ketemu'; end if;
+  execute replace(d, a, 'public._dm_tahap(st.email, p_mulai) in (''magang'', ''trial'')');
   d := pg_get_functiondef('public.staf_gaji_saya(text)'::regprocedure);
   a := '''bonus_dm'', bonus_dm,';
   if position(a in d) = 0 then raise exception 'staf_gaji_saya: tempat bonus tidak ketemu'; end if;

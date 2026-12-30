@@ -25,6 +25,8 @@
       if (lama) r.ketBonus = rp(lama) + ' siklus lalu belum ditransfer';
       if (b.tahap !== 'tetap') r.namaBonus = 'Fee closing';
     }
+    else if (lama) { r.bonus = lama; r.ketBonus = rp(lama) + ' siklus lalu belum ditransfer'; }
+    else if ((d.bonus_dm_siklus || {}).gagal) { r.bonus = null; r.ketBonus = 'Gagal dihitung, hubungi Pembina'; }
     else if (jalan) {
       r.bonus = jalan.jumlah + tunda;
       r.ketBonus = tunda ? rp(tunda) + ' siklus lalu belum ditransfer' : tgl(jalan.mulai) + '–' + tgl(jalan.akhir) + (jalan.omset > jalan.batas ? ' · batas sudah lewat' : ' · kurang ' + rp(jalan.batas - jalan.omset) + ' agar cair');

@@ -459,11 +459,16 @@
   var BN = [], BN_URL = {}, BN_PILIH = null, BN_KIRIM = false;
   function siklusTeks(b) { return tgl(b.mulai) + ' – ' + tgl(b.akhir); }
   function namaBulan(s) { return new Date(s + '-01T00:00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }); }
+  /* Dua sumber terpisah: satu gagal, yang lain tetap tampil (dengan peringatan). */
+  function muatBonus() {
+    var gagal = false, ambil = function (n) { return rpc(n).then(function (r) { return Array.isArray(r) ? r : []; }, function () { gagal = true; return []; }); };
+    return Promise.all([ambil('keu_bonus_daftar'), ambil('keu_bonus_dm_daftar')]).then(function (r) { BN_GAGAL = gagal; return r[0].concat(r[1]); });
+  }
   function muatGj() {
     if (!BULAN) return;
     var bulan = BULAN;
     if (bulan !== BULAN_DATA) $('kgTimDaftar').innerHTML = '<p class="kg-sub">Memuat…</p>';
-    return Promise.all([rpc('keu_gaji_daftar', { p_bulan: bulan }), rpc('keu_rekening_daftar'), Promise.all([rpc('keu_bonus_daftar'), rpc('keu_bonus_dm_daftar')]).then(function (r) { BN_GAGAL = false; return (r[0] || []).concat(r[1] || []); }, function () { BN_GAGAL = true; return []; })]).then(function (x) {
+    return Promise.all([rpc('keu_gaji_daftar', { p_bulan: bulan }), rpc('keu_rekening_daftar'), muatBonus()]).then(function (x) {
       if (bulan !== BULAN) return; /* bulan sudah diganti; jawaban lama dibuang */
       BULAN_DATA = bulan; GJ = x[0] || []; REK = x[1] || {}; BN = x[2] || [];
       var paths = [].concat.apply([], BN.map(function (s) { return s.bonus.map(function (b) { return b.path; }).filter(Boolean); }));
@@ -502,7 +507,7 @@
     orang.sort(function (a, b) { return (b.tunggu > 0) - (a.tunggu > 0) || !!b.s.gaji - !!a.s.gaji; });
     var l = $('kgLencanaGj'); l.hidden = !jmlTunda; l.textContent = String(jmlTunda);
     $('kgGjRekap').innerHTML = '<div class="belum"><small>Belum ditransfer (gaji bulan ini + semua bonus)</small><b>Rp' + rp(belum) + '</b></div><div class="ok"><small>Gaji bulan ini sudah ditransfer</small><b>Rp' + rp(sudah) + '</b></div>' +
-      (BN_GAGAL ? '<p class="kg-rapat-total" role="alert"><b>Bonus gagal dimuat.</b> Muat ulang sebelum transfer.</p>' : '');
+      (BN_GAGAL ? '<p class="kg-rapat-total" role="alert"><b>Sebagian bonus gagal dimuat.</b> Muat ulang sebelum transfer.</p>' : '');
     $('kgTimDaftar').innerHTML = orang.map(function (o) {
       var s = o.s, isi = '', lama = '', catatan = '', tg = o.ok && s.bayar.dibayar_tgl ? ' ' + tgl(s.bayar.dibayar_tgl) : '';
       var atur = OWNER ? ' <button type="button" class="kg-mini" data-gaji="' + esc(s.email) + '">' + (s.gaji == null ? 'Atur gaji' : 'Ubah gaji') + '</button>' : '';
