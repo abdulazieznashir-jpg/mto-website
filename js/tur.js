@@ -9,7 +9,7 @@
 
   function menu(h) { return '.adm-nav a[href="#' + h + '"], .adm-bottomnav a[href="#' + h + '"], .adm-bottomnav a.nb-lebih[href="#' + h + '"] ~ #btnLainnya'; }
   var LAPOR = { sel: '#mtoLapor', judul: 'Ada yang salah? Lapor di sini', teks: 'Tekan di halaman yang bermasalah: gambar layar diambil otomatis, lingkari bagiannya, tulis catatan, lalu kirim. Tidak perlu lewat WhatsApp. Tombolnya bisa digeser naik-turun.' };
-  var TUTUP = { judul: 'Panduan lengkap', teks: 'Tombol ini membuka panduan dan latihan kapan saja.', sel: '#mtoPanduan' };
+  var TUTUP = { judul: 'Panduan lengkap', teks: 'Tombol ini membuka pelajaran, latihan, dan soal kasus kapan saja.', sel: '#mtoPanduan' };
 
   /* Misi: selesai bila salah satu fungsi di "aksi" dipanggil saat latihan. "ada" = hanya ditawarkan bila unsur itu ada. */
   var MISI = {
@@ -34,8 +34,13 @@
   function misiSelesai(h, m) { try { return !!localStorage.getItem(kunciMisi(h, m)); } catch (e) { return false; } }
 
   /* Guru memakai pusat panduan berfolder (js/panduan-guru.js); "bebas" = latihan bebas dan hasilnya. */
-  function bukaMisi(h, bebas) {
+  function bukaMisi(h, bebas, dasar) {
     if (document.querySelector('dialog.tur')) return;
+    /* After Sales, Deal Maker, dan Owner: pusat panduan di js/latihan-admin.js; misi lama tetap bisa dibuka dari sana. */
+    if (h.kunci !== 'guru' && !bebas && !dasar && !(trial() && trial().latihan()) && window.MTO_AKADEMI && window.MTO_AKADEMI.ada()) {
+      window.MTO_AKADEMI.buka({ misi: function () { bukaMisi(h, false, true); }, tur: function () { mulai(h); } });
+      return;
+    }
     if (h.kunci === 'guru' && !bebas && window.MTO_PANDUAN) {
       window.MTO_PANDUAN.buka({
         bebas: function () { bukaMisi(h, true); },
@@ -84,7 +89,7 @@
 
   function cekMisi() {
     var h = halaman(), t = trial();
-    if (!h || !t || !t.latihan() || (contoh() && h.kunci === 'guru')) return; /* misi guru dinilai oleh contoh soal */
+    if (!h || !t || !t.latihan() || (contoh() && (h.kunci === 'guru' || (contoh().aktif && contoh().aktif())))) return; /* misi guru dinilai oleh contoh soal */
     var sudahAksi = t.daftar().map(function (x) { return x.f; });
     daftarMisi(h).forEach(function (m) {
       if (misiSelesai(h, m) || !m.aksi.some(function (f) { return sudahAksi.indexOf(f) >= 0; })) return;
@@ -160,7 +165,7 @@
       siap: cari(menu('tugas') + ', ' + menu('dealmaker') + ', ' + menu('dashboard'))
     };
   }
-  function kunciSimpan(h) { return 'mto_tur:' + h.kunci + ':' + VERSI; }
+  function kunciSimpan(h) { return 'mto_tur:' + h.kunci + ':' + (h.kunci === 'guru' ? VERSI : '3'); }
   function sudah(h) { try { return !!localStorage.getItem(kunciSimpan(h)); } catch (e) { return true; } }
   function tandai(h) { try { localStorage.setItem(kunciSimpan(h), '1'); } catch (e) { /* abaikan */ } }
 

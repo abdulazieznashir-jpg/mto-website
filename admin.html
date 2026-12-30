@@ -2225,10 +2225,11 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <link rel="stylesheet" href="css/tur.css?v=9">
 <script src="js/mode-trial.js?v=20261230b"></script>
+<script src="js/latihan-admin.js?v=1"></script>
 <script src="js/gaji-saya.js?v=3"></script>
-<script src="js/tur.js?v=11" defer></script>
+<script src="js/tur.js?v=12" defer></script>
 <link rel="stylesheet" href="css/saldo-kas.css?v=1">
-<script src="js/saldo-kas.js?v=2"></script>
+<script src="js/saldo-kas.js?v=3"></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
 <body>
@@ -9406,8 +9407,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     var closing = daftar.filter(function (l) { return l.status === 'diterima' && dalamPeriodeDm(l.tanggal_closing || l.dibuat_at); });
     DM_HITUNG = { verif: verif, fu: fu, closing: closing };
     /* Tab awal: kalau belum ada yang perlu diverifikasi, buka tab yang punya isi (sampai pengguna memilih sendiri) */
-    if (!DM_ANTRE_DIPILIH && verif.length === 0) {
-      DM_ANTRE = fu.length ? 'followup' : 'closing';
+    if (!DM_ANTRE_DIPILIH) {
+      DM_ANTRE = verif.length ? 'verifikasi' : (fu.length ? 'followup' : 'closing');
       document.querySelectorAll('[data-dm-antre]').forEach(function (x) {
         var aktif = x.getAttribute('data-dm-antre') === DM_ANTRE;
         x.classList.toggle('dmv-tab-aktif', aktif);

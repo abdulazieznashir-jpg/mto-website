@@ -4,6 +4,11 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'latihan-admin', tanggal: '30 Des 2026', judul: 'Panduan & latihan After Sales dan Deal Maker', letak: 'Tombol Panduan di kanan atas', sasaran: '#mtoPanduan', langkah: [
+      'Tekan tombol Panduan, pilih After Sales atau Deal Maker: ada Pelajaran, Latihan di layar, dan Soal kasus.',
+      'Latihan di layar: pindah dulu ke tampilan After Sales atau Deal Maker lewat Switch. Data contoh, tidak ada yang disimpan.',
+      'Mengubah isi pelajaran atau soal: minta ke Claude, berkasnya js/latihan-admin.js.',
+      'Nilai latihan tersimpan di HP masing-masing, jadi belum bisa dilihat dari akun Pembina.'] },
     { id: 'saldo-kas', tanggal: '29 Des 2026', judul: 'Saldo kas per rekening', letak: 'Beranda → kartu Kas', sasaran: '#obSaldo', langkah: [
       'Buka aplikasi bank atau e-wallet, lihat saldonya.',
       'Di kartu Kas, tekan "Isi saldo" pada rekening itu, ketik angkanya, lalu Simpan. Untuk mengubah, tekan "Ubah".',
