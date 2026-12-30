@@ -4,6 +4,11 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'du-ikut-periode', tanggal: '30 Des 2026', judul: 'Daftar ulang otomatis masuk periode berikutnya', letak: 'Halaqoh → pilih periode → Murid', langkah: [
+      'Murid yang sudah daftar ulang tampil di setiap periode yang dibayar. Contoh: bayar 3 bulan, namanya ada di 3 periode berikutnya.',
+      'Pilih periode di atas (misalnya P78), lalu cari namanya di kotak pencarian.',
+      'Bukti transfer dihitung untuk periode yang tanggal mulainya paling dekat dengan tanggal transfer.',
+      'Belum muncul? Buka Detail murid itu, lalu tekan "Daftar ulang" untuk mencatatnya.'] },
     { id: 'saldo-kas', tanggal: '29 Des 2026', judul: 'Saldo kas per rekening', letak: 'Beranda → kartu Kas', sasaran: '#obSaldo', langkah: [
       'Buka aplikasi bank atau e-wallet, lihat saldonya.',
       'Di kartu Kas, tekan "Isi saldo" pada rekening itu, ketik angkanya, lalu Simpan. Untuk mengubah, tekan "Ubah".',

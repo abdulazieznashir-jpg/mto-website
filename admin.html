@@ -2228,7 +2228,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <script src="js/gaji-saya.js?v=3"></script>
 <script src="js/tur.js?v=11" defer></script>
 <link rel="stylesheet" href="css/saldo-kas.css?v=1">
-<script src="js/saldo-kas.js?v=2"></script>
+<script src="js/saldo-kas.js?v=3"></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
 <body>
@@ -5621,7 +5621,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       var hasil = [];
       h.slice(1).forEach(function (daftar) {
         (daftar || []).forEach(function (d) {
-          if (ada[orang(d)] || !(Number(d.akhir_n) < x) || hqvKelompok(d) !== 'perlu') return;
+          if (ada[orang(d)] || !(hqvAkhir(d) < x) || hqvKelompok(d) !== 'perlu') return;
           ada[orang(d)] = true;
           hasil.push(d);
         });
@@ -5660,10 +5660,12 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     { k: '30', label: '15–30 hari', cek: function (n) { return n >= 15 && n <= 30; } },
     { k: 'lama', label: 'Lebih dari 30 hari', cek: function (n) { return n > 30; } }
   ];
-  function hqvTambahDu(d) { return (d.du_status === 'sudah' && Number(d.du_durasi) > 0) ? Number(d.du_durasi) : 0; }
+  /* du_durasi = jumlah periode tambahan yang sudah dibayar; akhir_n + du_durasi = periode terakhir murid ini */
+  function hqvTambahDu(d) { return Number(d.du_durasi) > 0 ? Number(d.du_durasi) : 0; }
+  function hqvAkhir(d) { return Number(d.akhir_n) ? Number(d.akhir_n) + hqvTambahDu(d) : 0; }
   /* Sudah daftar ulang, tetapi masa belajar (termasuk daftar ulang itu) tinggal <= 25 hari: perlu daftar ulang lagi */
   function hqvButuhDuLagi(d) {
-    if (d.du_status !== 'sudah' || !(Number(d.du_durasi) > 0)) return false;
+    if (d.du_status !== 'sudah') return false;
     var n = hqvSisa(d);
     return n !== null && n <= 25;
   }
@@ -5673,7 +5675,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     if (d.du_status === 'sudah') return hqvButuhDuLagi(d) ? 'perlu' : 'sudah';
     if (d.du_status === 'menunggu') return 'menunggu';
     var n = hqvSisa(d), x = nomorPeriode(HQ_PILIH);
-    if ((n !== null && n <= 30) || (Number(d.akhir_n) && Number(d.akhir_n) <= x && n === null)) return 'perlu';
+    if ((n !== null && n <= 30) || (hqvAkhir(d) && hqvAkhir(d) <= x && n === null)) return 'perlu';
     return 'lama';
   }
   function hqvTanggalBerakhir(d) {
@@ -5703,7 +5705,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   }
   function hqvTeksPeriode(g) { return 'Periode ' + nomorPeriode(g.periode) + ' (' + hqvTanggal(g.mulai) + ' – ' + hqvTanggal(g.berakhir) + ')'; }
   function hqvInfoPeriode(d) {
-    var akhir = Number(d.akhir_n) ? Number(d.akhir_n) + hqvTambahDu(d) : 0, hari = hqHariIni(), baris = [];
+    var akhir = hqvAkhir(d), hari = hqHariIni(), baris = [];
     var segel = HQ_JADWAL.filter(function (g) { return g.kode === d.gelombang; });
     var ini = segel.filter(function (g) { return nomorPeriode(g.periode) === akhir; })[0];
     if (ini) {
@@ -5772,8 +5774,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     atas.appendChild(pkEl('span', 'hqv-murid-nama', rapikanNama(d.nama)));
     atas.appendChild(pkEl('span', 'hqv-paket hqv-paket-' + hqvKelasPaket(d.kelas), KELAS_NAMA[d.kelas] || d.kelas || '—'));
     isi.appendChild(atas);
-    var dariLalu = Number(d.akhir_n) && Number(d.akhir_n) < nomorPeriode(HQ_PILIH) && hqvPeriodeJalan(HQ_PILIH);
-    isi.appendChild(pkEl('span', 'hqv-murid-guru', (d.guru || 'Belum ada ustadz') + (dariLalu ? ' · dari ' + d.periode_akhir : '')));
+    var dariLalu = hqvAkhir(d) && hqvAkhir(d) < nomorPeriode(HQ_PILIH) && hqvPeriodeJalan(HQ_PILIH);
+    isi.appendChild(pkEl('span', 'hqv-murid-guru', (d.guru || 'Belum ada ustadz') + (dariLalu ? ' · dari P' + hqvAkhir(d) : '')));
     art.appendChild(isi);
     var jadwal = pkEl('div', 'hqv-murid-jadwal');
     var warna = hqvWarna(d);
@@ -5968,7 +5970,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     wadah.textContent = '';
     if (!baris || !x) { wadah.appendChild(pkEl('p', 'hqv-info', 'Memuat data retensi…')); return; }
     [3, 6].forEach(function (n) {
-      var jumlah = baris.filter(function (d) { return d.akhir_n >= x + n; }).length;
+      var jumlah = baris.filter(function (d) { return hqvAkhir(d) >= x + n; }).length;
       var kartu = pkEl('div', 'hqv-retensi-kartu');
       kartu.appendChild(pkEl('span', '', 'Masih aktif sampai P' + (x + n)));
       kartu.appendChild(pkEl('b', '', String(jumlah)));
