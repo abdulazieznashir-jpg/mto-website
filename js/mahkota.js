@@ -75,7 +75,7 @@
     var BACA_SAJA = emailSaya !== OWNER;
     if ((emailSaya !== OWNER && emailSaya !== 'mahkota.to15@gmail.com') || t !== 'guru' || !g) return;
     LIHAT_GURU = g; LIHAT_BACA = BACA_SAJA;
-    if (BACA_SAJA) document.body.classList.add('gk-baca');
+    if (BACA_SAJA && !(window.MTO_TRIAL && window.MTO_TRIAL.aktif())) document.body.classList.add('gk-baca'); /* saat trial, tombol dan isian tampil penuh */
     document.body.classList.add('lihat-guru');
     var pane = document.querySelector('.pf-pane[data-pane="saya"]');
     if (pane) {

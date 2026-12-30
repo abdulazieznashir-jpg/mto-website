@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   var OWNER = 'abdulaziez.nashir@gmail.com';
+  var RAHADI = 'mahkota.to15@gmail.com';
   var UMUR = 5 * 60 * 1000;
   var SB = 'bvltmjurkgnzmwtgdaic.supabase.co';
   var BACA = ('kas_ringkas keu_kembali_daftar staf_gaji_saya keu_bonus_daftar tugas_saya absen_status_saya absensi_bulan admin_daftar_belum_guru admin_daftar_guru_murid admin_daftar_isu admin_daftar_jadwal admin_daftar_lunas admin_daftar_menunggu_masuk_grup admin_daftar_murid_baru admin_daftar_notifikasi admin_daftar_pengajar admin_daftar_pertemuan admin_daftar_peserta_grup admin_daftar_sampah_after_sales admin_daftar_ulang_terbuka admin_detail_after_sales admin_detail_guru admin_jadwal_gelombang admin_kapasitas_halaqoh admin_log_jadwal admin_mukafaah admin_murid_periode admin_peserta_daftar_ulang admin_ringkasan admin_riwayat_bayar admin_riwayat_pendaftaran admin_statistik_daftar_ulang admin_tahap_peserta akses_saya bimbel_riwayat daftar_deal_maker daftar_ganti_admin daftar_keluar_admin data_diri_saya dm_beranda dm_bukti_path dm_daftar_aktivitas dm_daftar_lead dm_daftar_sampah dm_detail_pendaftaran dm_kelengkapan_sheet dm_omset_rincian dm_transkrip gelombang_admin grup_besar_saya guru_gaji_tambahan guru_jadwal_mingguan guru_kelas_detail guru_klaim_daftar guru_mukafaah guru_nama_daftar guru_waktu_murid hrd_daftar_lamaran jadwal_murid_saya jadwal_saya keu_bukti_daftar keu_gaji_daftar keu_koreksi_daftar keu_notifikasi_saya keu_periode_daftar keu_rekening_daftar keu_saya ks_owner_daftar ks_saya murid_saya notifikasi_guru_lihat notifikasi_saya owner_admin_online owner_beranda owner_budget_iklan owner_daftar_rotasi owner_du_ragu_butir owner_kewajiban owner_omset_rincian_hal owner_periode pendaftaran_admin pendaftaran_saya pendaftaran_saya_lengkap pengajuan_daftar pengajuan_saya permintaan_saya pertemuan_saya profil_pengajar_saya profil_peserta_saya progres_juz_saya push_kunci_publik rekap_sesi_bulan rekap_tim ringkasan_mahkota sinkron_status staf_daftar staf_online_riwayat statistik_lamaran tim_anggota tim_undang_cek ustadz_cocok ustadz_terdekat owner_lihat_sebagai sesi_hari_ini rekap_sesi guru_kelas_saya absen_status_saya absensi_bulan admin_daftar_usulan_transkrip admin_ringkasan_lengkap status_pendaftaran status_pendaftaran_token rapat_akses rapat_data guru_rapat keu_rapat_daftar').split(' ');
@@ -33,7 +34,16 @@
   function emailSesi() {
     try { var s = JSON.parse(localStorage.getItem('sb-' + SB.split('.')[0] + '-auth-token')); return String((s && s.user && s.user.email) || '').toLowerCase(); } catch (e) { return ''; }
   }
-  function aktifUntuk(email) { if (latihan()) return true; var v = tampilan(); return email === OWNER && !!v && baca('mto_trial_mati') !== v; }
+  /* Rahadi: trial HANYA saat melihat tampilan pengajar di halaman profil. Di halaman lain ia bekerja dengan data asli. */
+  function rahadiLihatGuru(email) {
+    return email === RAHADI && /\/profil(\.html)?$/.test(location.pathname) && baca('mto_tampilan') === 'guru' && !!baca('mto_guru');
+  }
+  function aktifUntuk(email) {
+    if (latihan()) return true;
+    var v = tampilan();
+    if (rahadiLihatGuru(email)) return true; /* selalu trial, tidak bisa dimatikan */
+    return email === OWNER && !!v && baca('mto_trial_mati') !== v;
+  }
 
   /* ---------- Catatan uji coba (kedaluwarsa 5 menit) ---------- */
   function catatan() {
@@ -187,7 +197,7 @@
     };
   }
   /* Halaman yang dipulihkan tombol Back memuat ulang, supaya status trial sesuai tampilan sekarang. */
-  window.addEventListener('pageshow', function (e) { if (e.persisted && (latihan() || emailSesi() === OWNER)) location.reload(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted && (latihan() || emailSesi() === OWNER || emailSesi() === RAHADI)) location.reload(); });
 
   /* ---------- Tanda mode: pil kecil di pojok, ditekan = membesar ----------
    * Aturan yang dipakai:
@@ -266,7 +276,7 @@
     isi(judul, o.judul); isi(teks, o.teks);
     isi(kabar, baru ? 'Percobaan: tidak dikirim ke database.' : '');
     tombolHapus.hidden = !o.kiri; if (o.kiri) isi(tombolHapus, o.kiri);
-    isi(tombolMati, o.kanan);
+    tombolMati.hidden = !o.kanan; isi(tombolMati, o.kanan || '');
     var kenal = 'mto_trial_kenal_' + (o.asli ? 'asli' : 'coba');
     if (!baca(kenal) && !document.querySelector('dialog[open]')) { tulis(kenal, '1'); aturBuka(true); }
   }
@@ -284,7 +294,7 @@
       });
       return;
     }
-    var v = tampilan(), owner = emailSesi() === OWNER;
+    var v = tampilan(), owner = emailSesi() === OWNER, rahadi = rahadiLihatGuru(emailSesi()), boleh = owner || rahadi;
     var a = catatan();
     /* Pindah tampilan di halaman yang sama: muat ulang supaya hasil uji coba tidak tertinggal di layar. */
     if (owner && tampilanLalu !== null && tampilanLalu !== v && a.length) {
@@ -292,16 +302,16 @@
       location.reload(); return;
     }
     tampilanLalu = v;
-    if (!v || !owner) { if (a.length) simpanCatatan([]); a = []; jumlahLalu = null; }
+    if (!v || !boleh) { if (a.length) simpanCatatan([]); a = []; jumlahLalu = null; }
     /* Ada uji coba yang habis umurnya: buang lalu muat ulang supaya layar kembali ke data asli. */
     if (jumlahLalu !== null && a.length < jumlahLalu) { jumlahLalu = a.length; simpanCatatan(a); location.reload(); return; }
     jumlahLalu = a.length;
     document.body.classList.toggle('mto-trial', aktifUntuk(emailSesi()));
-    if (!(owner && v)) { tampilkan({ sembunyi: true }); return; }
-    var on = aktifUntuk(OWNER), sisa = a.length ? Math.ceil((a[0].w + UMUR - Date.now()) / 1000) : 0;
+    if (!(boleh && v)) { tampilkan({ sembunyi: true }); return; }
+    var on = aktifUntuk(emailSesi()), sisa = a.length ? Math.ceil((a[0].w + UMUR - Date.now()) / 1000) : 0;
     var jam = Math.floor(sisa / 60) + ':' + ('0' + sisa % 60).slice(-2);
     tampilkan(on
-      ? { pil: a.length ? '⚗ Trial ' + jam : '⚗ Trial', judul: '⚗ Mode trial', teks: 'Tombol boleh dicoba, tidak ada yang disimpan.' + (a.length ? ' Hasil coba hilang dalam ' + jam + '.' : ''), kiri: a.length ? 'Hapus hasil coba' : '', kanan: 'Pakai data asli' }
+      ? { pil: a.length ? '⚗ Trial ' + jam : '⚗ Trial', judul: '⚗ Mode trial', teks: 'Tombol boleh dicoba, tidak ada yang disimpan.' + (a.length ? ' Hasil coba hilang dalam ' + jam + '.' : ''), kiri: a.length ? 'Hapus hasil coba' : '', kanan: owner ? 'Pakai data asli' : '' }
       : { asli: true, pil: '⚠ Data asli', judul: '⚠ Data asli', teks: 'Mode trial mati. Tombol yang ditekan mengubah data sungguhan.', kanan: 'Nyalakan trial' });
   }
   window.MTO_TRIAL = {
