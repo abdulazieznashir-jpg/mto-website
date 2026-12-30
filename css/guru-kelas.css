@@ -353,9 +353,9 @@ body.mto-trial .gk-toast { bottom: 140px; }
 .gk-trial summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--gk-ink2); margin-bottom: 8px; min-height: 36px; display: flex; align-items: center; }
 
 /* Mode hanya-baca (admin Deal Maker yang melihat tampilan guru): semua tombol yang mengubah data disembunyikan */
-body.gk-baca [data-aksi="absen"], body.gk-baca [data-aksi="lapor"], body.gk-baca [data-aksi="edit"], body.gk-baca [data-aksi="hubungi"],
+/* Tombol kartu murid tetap tampil (ditahan di js/guru-kelas.js); isian di dalam lembar detail tetap disembunyikan. */
 body.gk-baca [data-t="edit"], body.gk-baca .gk-form-sesi, body.gk-baca [data-ubah], body.gk-baca [data-hapus], body.gk-baca .gk-impor,
-body.gk-baca .gk-tulis, body.gk-baca .gk-meet, body.gk-baca .gk-bahaya, body.gk-baca .gk-form-edit { display: none !important; }
+body.gk-baca dialog .gk-tulis, body.gk-baca .gk-meet, body.gk-baca .gk-bahaya, body.gk-baca .gk-form-edit { display: none !important; }
 
 /* ---- Tata letak adaptif ----
    HP (<700 px): satu kolom, panel dari bawah. Tablet (>=700 px): dua kolom. PC (>=1100 px): tiga kolom dan halaman dilebarkan. */

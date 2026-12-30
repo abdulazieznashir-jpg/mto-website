@@ -9,6 +9,14 @@
       'Pilih periode di atas (misalnya P78), lalu cari namanya di kotak pencarian.',
       'Bukti transfer dihitung untuk periode yang tanggal mulainya paling dekat dengan tanggal transfer.',
       'Belum muncul? Buka Detail murid itu, lalu tekan "Daftar ulang" untuk mencatatnya.'] },
+    { id: 'siapa-online', tanggal: '30 Des 2026', judul: 'Halaman Siapa Online', letak: 'Menu bawah, tombol Online', sasaran: 'a[href="#online"]', langkah: [
+      'Lihat admin dan pengajar yang sedang membuka aplikasi.',
+      'Rekap tersedia untuk hari ini, 7 hari, dan 30 hari. Tombol Masalah sekarang ada di Lainnya.'] },
+    { id: 'latihan-admin', tanggal: '30 Des 2026', judul: 'Latihan praktik After Sales dan Deal Maker', letak: 'Tombol Panduan di kanan atas', sasaran: '#mtoPanduan', langkah: [
+      'Pindah ke tampilan After Sales atau Deal Maker lewat Switch, lalu tekan Panduan. Di tampilan Pembina sendiri tidak ada latihan.',
+      'Praktik dipandu tombol demi tombol, lalu coba sendiri. Data contoh, tidak ada yang disimpan.',
+      'Mengubah isi latihan: minta ke Claude, berkasnya js/latihan-admin.js.',
+      'Nilai latihan tersimpan di HP masing-masing, jadi belum bisa dilihat dari akun Pembina.'] },
     { id: 'saldo-kas', tanggal: '29 Des 2026', judul: 'Saldo kas per rekening', letak: 'Beranda → kartu Kas', sasaran: '#obSaldo', langkah: [
       'Buka aplikasi bank atau e-wallet, lihat saldonya.',
       'Di kartu Kas, tekan "Isi saldo" pada rekening itu, ketik angkanya, lalu Simpan. Untuk mengubah, tekan "Ubah".',

@@ -98,9 +98,8 @@ begin
            else ((m4.mulai_paket + (m4.durasi || ' months')::interval)::date - current_date)::int end,
          case when m4.asli then m4.gelombang else coalesce(kx.kode, m4.gelombang) end, m4.wa,
          case
-           when ch.lid is not null and exists (select 1 from public.pendaftaran u where u.daftar_ulang_dari = ch.lid and u.dihapus_at is null and u.status = 'menunggu_bayar') then 'menunggu'
+           when exists (select 1 from public.pendaftaran u where u.daftar_ulang_dari = coalesce(ch.lid, m4.id) and u.dihapus_at is null and u.status = 'menunggu_bayar') then 'menunggu'
            when m4.bayar_n > m4.akhir_n or bk.tgl is not null or m4.daftar_ulang_dari is not null then 'sudah'
-           when exists (select 1 from public.pendaftaran u where u.daftar_ulang_dari = m4.id and u.dihapus_at is null and u.status = 'menunggu_bayar') then 'menunggu'
            else null
          end,
          bk.tgl,

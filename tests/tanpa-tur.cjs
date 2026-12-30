@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const siap = () => {
   try {
-    ['admin-owner', 'admin-aftersales', 'admin-dealmaker', 'admin-staf', 'guru'].forEach((k) => localStorage.setItem('mto_tur:' + k + ':1', '1'));
+    ['admin-owner', 'admin-aftersales', 'admin-dealmaker', 'admin-staf', 'guru'].forEach((k) => ['1', 'praktik'].forEach((v) => localStorage.setItem('mto_tur:' + k + ':' + v, '1')));
     localStorage.setItem('mto_notif_tunda', String(Date.now() + 7 * 864e5));
   } catch (e) { /* halaman tanpa penyimpanan */ }
 };

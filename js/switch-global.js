@@ -24,6 +24,8 @@
   var BIMBEL_EMAIL = ['azieznashir1@gmail.com'];
   var BIMBEL_URL = 'bimbel100.html';
   function bolehBimbel(email) { email = String(email || '').toLowerCase(); return email === OWNER || BIMBEL_EMAIL.indexOf(email) !== -1; }
+  /* Tim admin yang juga memakai panel lain: selalu diberi jalan kembali ke halaman admin. */
+  var TIM_ADMIN = ['mahkota.to15@gmail.com', 'muhidris632@gmail.com'];
   var SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg>';
 
   function simpan(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* abaikan */ } }
@@ -133,6 +135,7 @@
       var gp = grup('Panel saya');
       var selesai = function (daftarAkses) {
         var daftar = daftarAkses.slice();
+        if (TIM_ADMIN.indexOf(opsi.email) !== -1) daftar.unshift({ kunci: 'admin', label: 'Admin', sub: 'Halaman admin', url: 'admin.html' });
         if (opsi.bimbel) {
           /* Pastikan selalu ada jalan kembali ke profil (murid biasa tidak punya panel lain) */
           if (!daftar.some(function (d) { return String(d.url || '').replace(/\.html$/, '') === 'profil'; })) daftar.unshift({ kunci: 'peserta', label: 'Akun saya', sub: 'Profil dan paket belajar', url: 'profil.html' });
@@ -169,6 +172,7 @@
       var email = ((s && s.user && s.user.email) || '').toLowerCase();
       var o = {}; for (var k in (opsi || {})) o[k] = opsi[k];
       o.owner = email === OWNER;
+      o.email = email;
       o.bimbel = bolehBimbel(email);
       bangun(sb, o);
     }, function () { /* tanpa sesi: tanpa menu */ });
