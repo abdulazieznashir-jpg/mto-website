@@ -8315,6 +8315,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
         if (status === 'online') { n++; label = 'Daring'; ket = 'Daring sejak ' + jamWib(st.sesi_mulai || st.masuk_at) + ' WIB · ' + lamaOnline(st.sesi_mulai || st.masuk_at) + (st.selisih_masuk_menit > 0 ? ' · masuk terlambat ' + st.selisih_masuk_menit + ' menit' : ''); }
         else if (status === 'jeda') { n++; label = 'Istirahat'; ket = 'Masuk ' + jamWib(st.masuk_at) + ' WIB · istirahat sejak ' + jamWib(st.jeda_sejak) + ' WIB'; }
         else if (status === 'offline') { label = 'Luring'; ket = 'Absen masuk ' + jamWib(st.masuk_at) + ' WIB · halaman ditutup atau tanpa internet' + (st.terakhir_at && new Date(st.terakhir_at).getFullYear() > 2000 ? ' · terakhir terlihat ' + jamWib(st.terakhir_at) + ' WIB' : '') + ' · belum mengakhiri jam kerja'; }
+        else if (status === 'luar_sesi') { label = 'Di luar sesi'; ket = 'Sesi sudah selesai · daring lagi setelah absen sesi berikutnya'; }
         else if (status === 'pulang') { label = 'Selesai bekerja'; ket = 'Masuk ' + jamWib(st.masuk_at) + ' WIB · pulang ' + jamWib(st.pulang_at) + ' WIB'; }
         else if (status === 'izin') { label = 'Tidak masuk'; ket = 'Tercatat ' + (st.kode || 'izin') + ' hari ini'; }
         else { label = 'Belum presensi'; ket = 'Belum ada presensi masuk hari ini'; }
