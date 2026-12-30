@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261207f">
+<link rel="stylesheet" href="css/style.css?v=20261229a">
 
 <!-- Meta Pixel: ganti PIXEL_ID dengan ID dari Meta Events Manager -->
 <script>
@@ -40,7 +40,7 @@
   .artikel-page .deal-band { padding: 140px 0 100px; }
   .deal-wrap { max-width: 720px; margin: 0 auto; }
   .deal-head { margin-bottom: 28px; }
-  .deal-head h1 { font-size: clamp(30px, 5vw, 42px); letter-spacing: -0.02em; margin: 8px 0 10px; }
+  .deal-head h1 { text-wrap: balance; font-size: clamp(30px, 5vw, 42px); letter-spacing: -0.02em; margin: 8px 0 10px; }
   .deal-head p { color: var(--text-secondary); font-size: 16px; line-height: 1.6; margin: 0; }
   .deal-card { background: #fff; border-radius: 20px; overflow: hidden; margin-bottom: 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
   .deal-top { background: #C62828; color: #fff; padding: 16px 20px; }
@@ -48,18 +48,23 @@
   .deal-top h2 { font-size: 22px; margin: 4px 0 0; color: #fff; }
   .deal-body { padding: 18px 20px 22px; }
   .deal-body p { font-size: 15px; line-height: 1.6; color: var(--text-secondary); margin: 0 0 14px; }
+  .deal-body p.deal-syarat { margin: 16px 0; font-size: 13px; }
+  .deal-tbl + .deal-cta { margin-top: 20px; }
   .deal-tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
   .deal-tbl th, .deal-tbl td { padding: 12px 6px; text-align: left; border-bottom: 1px solid #ececf0; }
   .deal-tbl th { font-size: 13px; color: var(--text-tertiary); font-weight: 600; }
-  .deal-tbl td.num { text-align: right; white-space: nowrap; }
+  .deal-tbl .num { text-align: right; }
+  .deal-tbl td.num, .deal-tbl .coret { white-space: nowrap; }
   .deal-tbl .coret { color: var(--text-tertiary); text-decoration: line-through; font-size: 14px; }
   .deal-tbl .baru { color: #C62828; font-weight: 700; }
-  .deal-syarat { font-size: 13px; color: var(--text-tertiary); margin: 14px 0 16px; line-height: 1.5; }
   .deal-cta { display: inline-block; background: #C62828; color: #fff; border-radius: 999px; padding: 12px 22px; font-weight: 600; font-size: 15px; text-decoration: none; }
+  /* HP sempit: kolom harga tidak boleh menembus kartu */
+  @media (max-width: 380px) { .deal-body { padding: 16px 14px 20px; } .deal-tbl { font-size: 14px; } .deal-tbl th, .deal-tbl td { padding: 11px 4px; } .deal-tbl .coret { font-size: 13px; } }
   .deal-soon { margin-top: 28px; font-size: 14px; color: var(--text-tertiary); text-align: center; }
 </style>
-  <link rel="stylesheet" href="css/premium-ui.css?v=20261207f">
+  <link rel="stylesheet" href="css/premium-ui.css?v=20261229a">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
+<link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
 <body class="artikel-page">
 <a href="#konten" class="skip-link">Lewati ke konten utama</a>
@@ -111,13 +116,13 @@
 <main id="konten" class="artikel-page">
 <section class="deal-band">
   <div class="container"><div class="deal-wrap">
-    <div class="deal-head">
+    <div class="deal-head" data-promo="aktif">
       <div class="eyebrow">Deals</div>
       <h1>Promo yang berlaku sekarang</h1>
       <p>Dua promo ini bisa dipakai bersama saat mendaftar. Harga per bulan, untuk satu peserta.</p>
     </div>
 
-    <article class="deal-card">
+    <article class="deal-card" data-promo="aktif">
       <div class="deal-top">
         <div class="tag">Promo Pendaftaran</div>
         <h2>Hemat 40–43% untuk pendaftaran ini</h2>
@@ -137,7 +142,7 @@
       </div>
     </article>
 
-    <article class="deal-card">
+    <article class="deal-card" data-promo="aktif">
       <div class="deal-top">
         <div class="tag">Paket 3 Bulan</div>
         <h2>Potongan tambahan 12% per bulan</h2>
@@ -157,6 +162,25 @@
       </div>
     </article>
 
+    <div class="deal-head" data-promo="habis" hidden>
+      <div class="eyebrow">Deals</div>
+      <h1>Belum ada promo saat ini</h1>
+      <p>Pendaftaran tetap dibuka dengan harga normal. Harga per bulan, untuk satu peserta.</p>
+    </div>
+    <article class="deal-card" data-promo="habis" hidden>
+      <div class="deal-body">
+        <table aria-label="Harga paket per bulan" class="deal-tbl">
+          <thead><tr><th>Paket</th><th class="num">Harga / bulan</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Silver</strong> (10 menit)</td><td class="num"><strong>Rp350.000</strong></td></tr>
+            <tr><td><strong>Gold</strong> (20 menit)</td><td class="num"><strong>Rp580.000</strong></td></tr>
+            <tr><td><strong>Platinum</strong> (30 menit)</td><td class="num"><strong>Rp875.000</strong></td></tr>
+          </tbody>
+        </table>
+        <a class="deal-cta" href="index.html#daftar">Daftar sekarang</a>
+      </div>
+    </article>
+
     <p class="deal-soon">Promo lain akan ditampilkan di halaman ini.</p>
   </div></div>
 </section>
@@ -170,10 +194,7 @@
         <p>Private Tahsin dan Tahfizh Al-Qur'an 1-on-1 bersama pengajar hafizh 30 Juz.</p>
         <p style="margin-top:-8px;">Jl. Panggeran XII No. 06/43, Triharjo, Kec. Sleman, Kab. Sleman, Daerah Istimewa Yogyakarta 55514</p>
         <div class="footer-social">
-          <a href="index.html#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37zM17.5 6.5h.01"/></svg></a>
-          <a href="index.html#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></a>
-          <a href="index.html#" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22.54 6.42a2.78 2.78 0 00-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 00-1.94 2A29 29 0 001 11.75a29 29 0 00.46 5.33A2.78 2.78 0 003.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 001.94-2 29 29 0 00.46-5.25 29 29 0 00-.46-5.33z"/><path d="M9.75 15.02l5.75-3.27-5.75-3.27v6.54z"/></svg></a>
-          <a href="index.html#" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005.8 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1.84-.1z"/></svg></a>
+          <a href="https://www.instagram.com/mahkota.to" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37zM17.5 6.5h.01"/></svg></a>
         </div>
       </div>
       <div class="footer-col">
@@ -209,7 +230,8 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=20261119"></script>
+<script src="js/batas-promo.js?v=20261229a"></script>
+<script src="js/main.js?v=20261229a"></script>
 <script src="js/segarkan.js?v=20261230a" defer></script>
 </body>
 </html>

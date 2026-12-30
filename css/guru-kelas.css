@@ -5,7 +5,7 @@
  */
 :root {
   --gk-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, system-ui, "Segoe UI", Roboto, sans-serif;
-  --gk-ink: #1D1D1F; --gk-ink2: #6E6E73; --gk-ink3: #8E8E93;
+  --gk-ink: #1D1D1F; --gk-ink2: #6E6E73; --gk-ink3: #66666B;
   --gk-bg: #F2F2F7; --gk-card: #FFFFFF; --gk-fill: #F2F2F7; --gk-fill2: #E9E9EE; --gk-line: rgba(60, 60, 67, .12);
   --gk-green: #1E7B34; --gk-green-bg: #E8F5EC;
   --gk-amber: #A15C07; --gk-amber-bg: #FFF1DB;
@@ -75,7 +75,7 @@ html { -webkit-text-size-adjust: 100%; -moz-text-size-adjust: 100%; text-size-ad
 .k-platinum .gk-ava { background: #E9ECFB; color: #3F4FC1; }
 .k-silver .gk-ava { background: #EDEEF0; color: #5C6168; }
 .gk-nama { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 1px; }
-.gk-nama b { font-size: 17px; font-weight: 650; letter-spacing: -.01em; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gk-nama b { font-size: 17px; font-weight: 650; letter-spacing: -.01em; line-height: 1.25; overflow-wrap: anywhere; }
 .gk-nama span { font-size: 13px; color: var(--gk-ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gk-lama .gk-nama b, .gk-panel .gk-nama b { white-space: normal; }
 .gk-kls { flex: none; align-self: flex-start; font-size: 11.5px; font-weight: 650; padding: 4px 10px; border-radius: 999px; background: #EDEEF0; color: #5C6168; }
@@ -353,9 +353,9 @@ body.mto-trial .gk-toast { bottom: 140px; }
 .gk-trial summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--gk-ink2); margin-bottom: 8px; min-height: 36px; display: flex; align-items: center; }
 
 /* Mode hanya-baca (admin Deal Maker yang melihat tampilan guru): semua tombol yang mengubah data disembunyikan */
-body.gk-baca [data-aksi="absen"], body.gk-baca [data-aksi="lapor"], body.gk-baca [data-aksi="edit"], body.gk-baca [data-aksi="hubungi"],
+/* Tombol kartu murid tetap tampil (ditahan di js/guru-kelas.js); isian di dalam lembar detail tetap disembunyikan. */
 body.gk-baca [data-t="edit"], body.gk-baca .gk-form-sesi, body.gk-baca [data-ubah], body.gk-baca [data-hapus], body.gk-baca .gk-impor,
-body.gk-baca .gk-tulis, body.gk-baca .gk-meet, body.gk-baca .gk-bahaya, body.gk-baca .gk-form-edit { display: none !important; }
+body.gk-baca dialog .gk-tulis, body.gk-baca .gk-meet, body.gk-baca .gk-bahaya, body.gk-baca .gk-form-edit { display: none !important; }
 
 /* ---- Tata letak adaptif ----
    HP (<700 px): satu kolom, panel dari bawah. Tablet (>=700 px): dua kolom. PC (>=1100 px): tiga kolom dan halaman dilebarkan. */
@@ -381,7 +381,7 @@ body.gk-baca .gk-tulis, body.gk-baca .gk-meet, body.gk-baca .gk-bahaya, body.gk-
 }
 
 /* Mukafaah: satu sorotan, periode dikelompokkan menurut status */
-.gk-mk-wadah { display: flex; flex-direction: column; gap: 6px; }
+.gk-mk-wadah { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
 .gk-mk-hero { margin: 0 0 8px; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 32px; }
 .gk-mk-hero > div { display: flex; flex-direction: column; gap: 4px; }
 .gk-mk-sisa { align-items: flex-start; border-left: 1px solid rgba(255, 255, 255, .22); padding-left: 24px; }
@@ -445,3 +445,12 @@ body.gk-baca .gk-tulis, body.gk-baca .gk-meet, body.gk-baca .gk-bahaya, body.gk-
 .gk-pilih span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: #F2F2F7; font-size: 14.5px; font-weight: 550; cursor: pointer; }
 .gk-pilih input:checked + span { background: #1D1D1F; color: #fff; }
 .gk-pilih input:focus-visible + span { outline: 3px solid rgba(10, 95, 196, .45); outline-offset: 2px; }
+
+/* Kehadiran punya 5 pilihan: 3 di baris atas, 2 di baris bawah, semua mengisi lebar (tidak ada yang tersisa sendirian) */
+.gk-kh { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.gk-kh label { grid-column: span 2; }
+.gk-kh label:nth-child(n+4) { grid-column: span 3; }
+@media (min-width: 560px) { .gk-kh { grid-template-columns: repeat(5, minmax(0, 1fr)); } .gk-kh label, .gk-kh label:nth-child(n+4) { grid-column: auto; } }
+.gk-kh input[value="S"]:checked + span { background: #946014; }
+.gk-hari-kepala span { white-space: nowrap; }
+.gk-panel-kepala .gk-nama span { white-space: normal; }

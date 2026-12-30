@@ -604,7 +604,8 @@
       if (x.izin_sesi || x.izin_telat) ket += (ket ? ' · ' : '') + esc((x.izin_sesi ? 'Izin tidak hadir ' : 'Izin terlambat ') + ((x.izin_sesi || x.izin_telat) === 'disetujui' ? 'disetujui' : 'menunggu persetujuan'));
       var label = d.punya_paten ? (x.paten ? ' <span class="ts-chip ts-chip-jalan">Jam paten</span>' : ' <span class="ts-chip ts-chip-kosong">Tambahan, bukan lembur</span>') : '';
       return '<li class="ts-sesi-item ts-sesi-' + k + '"><div><b>' + esc(x.nama) + '</b> <span class="ts-waktu">' + esc(rentang) + '</span>' + label + '<small>' + ket + '</small></div>' + kanan + '</li>';
-    }).join('') + '</ul>' + ATURAN_SESI + '</section>';
+    }).join('') + '</ul>' + (d.sholat ? '<p class="ts-catatan-kecil">Jam sesi Siang dan Ba\'da Maghrib menyesuaikan waktu sholat setiap hari. Hari ini (Sleman): Ashar ' +
+      esc(jamTitik(d.sholat.ashar)) + ', Maghrib ' + esc(jamTitik(d.sholat.maghrib)) + ', Isya ' + esc(jamTitik(d.sholat.isya)) + '.</p>' : '') + ATURAN_SESI + '</section>';
     return h;
   }
   function stripSesi(el) {

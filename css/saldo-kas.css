@@ -1,0 +1,21 @@
+#obSaldo { margin-bottom: 14px; border-bottom: 1px solid var(--ob-line); padding-bottom: 14px; scroll-margin-top: 80px; }
+#obAmbil { scroll-margin-top: 80px; }
+#obSaldo .ob-sub { margin: 14px 0 4px; }
+.sk-baris { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--ob-line); font-size: 15px; }
+.sk-k { flex: 1; min-width: 0; overflow-wrap: anywhere; } .sk-k small { display: block; font-size: 13px; color: var(--ob-ink2); }
+.sk-baris b { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
+.sk-hasil b { font-size: 20px; } .sk-kurang b { color: #B3261E; }
+.sk-kecil { min-height: 40px; min-width: 64px; border: 0; background: none; color: var(--ob-accent-ink); font: 600 14px inherit; font-family: inherit; cursor: pointer; padding: 0 6px; }
+#obSaldo .ob-tombol { padding: 0 18px; }
+.sk-form { display: flex; flex-direction: column; gap: 10px; padding: 10px 0; }
+.sk-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ob-ink2); }
+.sk-form input, .sk-form select { min-height: 44px; border: 1px solid #DCD3C3; border-radius: 12px; padding: 0 12px; font-size: 16px; font-family: inherit; background: #FFF; color: #1D1D1F; width: 100%; box-sizing: border-box; }
+.sk-aksi { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sk-pesan:empty { display: none; } .sk-pesan { font-size: 13px; color: #B3261E; margin: 0; } .sk-ket { font-size: 14px; color: var(--ob-ink2); margin: 4px 0; }
+#obBaru { margin: 0 0 14px; }
+.sk-baru { border: 1px solid var(--ob-line); border-radius: 14px; background: #FFF; padding: 0 14px; }
+.sk-baru.sk-ada { border-color: var(--ob-accent); }
+.sk-baru > summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 700; font-size: 15px; color: var(--ob-accent-ink); }
+.sk-item { border-top: 1px solid var(--ob-line); padding: 12px 0; font-size: 15px; } .sk-item small { display: block; color: var(--ob-ink2); font-size: 13px; }
+.sk-item ol { margin: 8px 0; padding-left: 20px; line-height: 1.5; }
+.sk-sorot { outline: 3px solid var(--ob-accent); outline-offset: 6px; border-radius: 8px; }

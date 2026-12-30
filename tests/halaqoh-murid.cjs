@@ -1,12 +1,14 @@
 /* Uji tampilan Halaqoh > Murid (masa belajar, daftar ulang, WA). Pakai: NODE_PATH=$(npm root -g) node tests/halaqoh-murid.cjs <folder> */
-const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
+const { chromium } = require('./tanpa-tur.cjs'); const path = require('path'); const fs = require('fs');
 const KELUAR = process.argv[2] || '/tmp/hq'; fs.mkdirSync(KELUAR, { recursive: true });
 const ROOT = path.resolve(__dirname, '..');
 const OWNER = (fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8').match(/var OWNER = '([^']+)'/) || [])[1];
 const NAMA = ['ABU IBRAHIM ZAIN', 'MUHAMMAD KHALIL QARDHAWY', 'SITI AISYAH', 'HASTO HARSONO', 'CHRISNA AMELIA', 'DAFFA FAEYZA', 'ADY SETYAWAN', 'UMAR AL QARNI', 'NAUFAL AUDI', 'AFAF', 'YOLLA INDRIA', 'AFLA BIANCA'];
 const SISA = [-5, -1, 0, 3, 6, 10, 13, 20, 28, 45, 70, 100];
 const DU = [null, null, 'menunggu', null, 'sudah', null, null, null, 'sudah', null, null, null];
-const murid = NAMA.map((n, i) => ({ id: i + 1, nama: n, kelas: ['silver', 'gold', 'platinum'][i % 3], durasi: i % 2 ? 3 : 1, awal_n: 77, akhir_n: i % 2 ? 79 : 77, guru: 'Abu Sahil', hari: [6, 7], jam: '19:20', menit: 30, sisa_hari: SISA[i], gelombang: i % 2 ? 'gelombang_2' : 'gelombang_1', wa: i === 3 ? null : '0812345678' + i, du_status: DU[i] }));
+const murid = NAMA.map((n, i) => ({ id: i + 1, nama: n, kelas: ['silver', 'gold', 'platinum'][i % 3], durasi: i % 2 ? 3 : 1, awal_n: 77, akhir_n: i % 2 ? 79 : 77, guru: 'Abu Sahil', hari: [6, 7], jam: '19:20', menit: 30, sisa_hari: SISA[i], gelombang: i % 2 ? 'gelombang_2' : 'gelombang_1', wa: i === 3 ? null : '0812345678' + i, du_status: DU[i], du_durasi: 0 }));
+/* Kasus daftar ulang lewat bukti transfer: formulir P77 1 bulan, sudah bayar P78 */
+murid.push({ id: 99, nama: 'MURID LANJUT', kelas: 'platinum', durasi: 1, awal_n: 77, akhir_n: 77, periode_akhir: 'P77', guru: 'Abu Sahil', hari: null, jam: null, menit: null, sisa_hari: -4, gelombang: 'gelombang_2', wa: '081234567899', du_status: 'sudah', du_tanggal: '2026-12-27', du_durasi: 1 });
 const jad = [{ periode: 'P77', kode: 'gelombang_1', mulai: '2026-11-12', berakhir: '2026-12-11' }, { periode: 'P77', kode: 'gelombang_2', mulai: '2026-11-27', berakhir: '2026-12-26' }, { periode: 'P78', kode: 'gelombang_1', mulai: '2026-12-12', berakhir: '2027-01-11' }];
 const STUB = (OWNER) => `window.supabase = { createClient: function () {
   var D = { admin_jadwal_gelombang: ${JSON.stringify(jad)}, admin_murid_periode: ${JSON.stringify(murid)} };

@@ -75,7 +75,7 @@
     var BACA_SAJA = emailSaya !== OWNER;
     if ((emailSaya !== OWNER && emailSaya !== 'mahkota.to15@gmail.com') || t !== 'guru' || !g) return;
     LIHAT_GURU = g; LIHAT_BACA = BACA_SAJA;
-    if (BACA_SAJA) document.body.classList.add('gk-baca');
+    if (BACA_SAJA && !(window.MTO_TRIAL && window.MTO_TRIAL.aktif())) document.body.classList.add('gk-baca'); /* saat trial, tombol dan isian tampil penuh */
     document.body.classList.add('lihat-guru');
     var pane = document.querySelector('.pf-pane[data-pane="saya"]');
     if (pane) {
@@ -507,7 +507,7 @@
   function tglLahir(iso) {
     return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
   }
-  function rupiahAdm(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+  function rupiahAdm(n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); }
   function teksWa(p) {
     var b = ['Nama: ' + p.nama];
     if (p.jenis_kelamin) b.push('Jenis kelamin: ' + p.jenis_kelamin);
@@ -641,6 +641,8 @@
           '<div class="cocok" data-terdekat="' + p.id + '"></div>' : '') +
         '</div>';
     }).join('');
+    /* Kotak ini disembunyikan di profil.html: jangan cari ustadz untuk ratusan peserta sekaligus (pernah memacetkan database, 30 Des 2026) */
+    if (window.getComputedStyle(box).display === 'none') return;
     list.forEach(function (p) {
       if (p.status !== 'diterima' || !sb) return;
       var terdekat = box.querySelector('[data-terdekat="' + p.id + '"]');
@@ -1050,7 +1052,7 @@
   var MENIT_SESI = { silver: 10, gold: 20, platinum: 30 };
   function hariIniJakarta() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }); }
   var grupBesar = null, linkHalaqah = '', sudahBayar = false, hitungTimer = null;
-  var IKON_WA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.2-4.1A8.5 8.5 0 1112 20.5a8.4 8.4 0 01-4.1-1.1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.2-1.8-.9-.8.8c-1-.4-2-1.4-2.4-2.4l.8-.8-.9-1.8z"/></svg>';
+  var IKON_WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
   var IKON_ORANG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3 3-4.8 6-4.8s5.4 1.8 6 4.8"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.4c2.4.2 4 1.8 4.5 4.6"/></svg>';
   var IKON_CEK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function tglSingkat(iso) {
@@ -1345,6 +1347,7 @@
     var ts = teksSesiMurid(d);
     $('pkJadwalHari').textContent = ts.length ? ts.map(function (x) { return x.hari; }).join(' / ') : labelHariJm(d.hari);
     $('pkJadwalJam').textContent = ts.length ? ts.map(function (x) { return x.jam; }).join(' / ') : (d.jam || '-').replace(':', '.') + ' WIB';
+    ['pkJadwalHari', 'pkJadwalJam'].forEach(function (id) { $(id).classList.toggle('panjang', $(id).textContent.length > 14); });
     var tombol = $('pkEditWaktu');
     tombol.disabled = !bisa;
     tombol.innerHTML = IKON_PENSIL + '<span>Edit Waktu</span><i class="pk-edit-garis" aria-hidden="true"></i>' +

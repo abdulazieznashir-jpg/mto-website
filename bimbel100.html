@@ -10,10 +10,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/switch-global.css?v=20261217a">
 <link rel="stylesheet" href="css/switch-akun.css?v=20261229b">
-<link rel="stylesheet" href="css/bimbel100.css?v=20261228b">
+<link rel="stylesheet" href="css/bimbel100.css?v=20261229b">
 <link rel="icon" href="/img/ikon-192.png">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
-<script src="js/mode-trial.js?v=20261230a"></script>
+<script src="js/mode-trial.js?v=20261230o"></script>
+<link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
 <body>
 
@@ -36,8 +37,8 @@
     <article class="bb-kartu bb-pad bb-cara">
       <h2 class="bb-h3">Cara belajar</h2>
       <ol class="bb-langkah" aria-label="Cara belajar">
-        <li><span class="bb-no" aria-hidden="true">1</span><div><b>Tonton atau baca materi</b><small>Perhatikan videonya atau bacaannya sampai selesai.</small></div></li>
-        <li><span class="bb-no" aria-hidden="true">2</span><div><b>Kerjakan kuis</b><small>Jawab soal satu per satu, nilainya muncul di akhir.</small></div></li>
+        <li><span class="bb-no" aria-hidden="true">1</span><div><b>Pelajari materinya</b><small>Tonton videonya, baca bacaannya, atau coba dengan gambar.</small></div></li>
+        <li><span class="bb-no" aria-hidden="true">2</span><div><b>Kejar nilai 100</b><small>Kalau belum 100, perbaiki soal yang salah. Jangan menyerah!</small></div></li>
       </ol>
     </article>
 
@@ -95,6 +96,15 @@
     <p class="bb-simpan" id="bbGameSimpan" role="status" aria-live="polite" hidden></p>
   </section>
 
+  <!-- 2e. MATEMATIKA: coba dengan gambar, lalu latihan papan angka (js/bimbel100-mtk.js) -->
+  <section class="bb-view" id="vMtk" hidden>
+    <button type="button" class="bb-balik" id="btnMtkKembali">‹ Pilih bagian</button>
+    <p class="bb-kecil" id="bbMtkInfo"></p>
+    <h1 class="bb-judul bb-judul-s" id="bbMtkJudul"></h1>
+    <div id="bbMtkIsi"></div>
+    <p class="bb-simpan" id="bbMtkSimpan" role="status" aria-live="polite" hidden></p>
+  </section>
+
   <!-- 3. KUIS (satu bagian) -->
   <section class="bb-view" id="vKuis" hidden>
     <div class="bb-kuis-atas">
@@ -103,6 +113,7 @@
     </div>
     <div class="bb-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bbBar"><i id="bbBarIsi"></i></div>
     <p class="bb-bagian" id="bbBagianNama"></p>
+    <p class="mtk-semangat" id="bbSemangat" hidden></p>
     <h2 class="bb-soal" id="bbSoal" tabindex="-1"></h2>
     <button type="button" class="bb-dengar" id="btnDengar" hidden><span aria-hidden="true">🔊</span> <span id="bbDengarTeks">Dengarkan soal</span></button>
     <div class="bb-opsi" id="bbOpsi" role="group" aria-labelledby="bbSoal"></div>
@@ -120,12 +131,14 @@
   <section class="bb-view" id="vHasil" hidden>
     <p class="bb-kecil" id="bbHasilBagian">Hasil</p>
     <div class="bb-skor">
+      <p class="bb-nilai" id="bbNilaiBox"><small>Nilaimu</small><b id="bbNilai"></b></p>
       <div class="bb-bintang" id="bbBintang" role="img"></div>
       <h1 class="bb-judul bb-judul-s" id="bbSkorPesan"></h1>
       <p class="bb-sapa" id="bbSkorRinci"></p>
       <p class="bb-simpan" id="bbSimpanInfo" role="status" aria-live="polite" hidden></p>
     </div>
     <div class="bb-aksi">
+      <button type="button" class="bb-tombol" id="btnPerbaiki" hidden>Perbaiki yang salah</button>
       <button type="button" class="bb-tombol" id="btnBerikut">Bagian berikutnya</button>
       <button type="button" class="bb-tombol bb-tombol-abu" id="btnUlang">Ulangi bagian ini</button>
       <button type="button" class="bb-tombol bb-tombol-abu" id="btnDaftar">Kembali ke daftar bagian</button>
@@ -137,10 +150,13 @@
   </section>
 </main>
 
-<script src="js/switch-global.js?v=20261220c"></script>
+<script src="js/switch-global.js?v=20261230s"></script>
 <script src="js/bimbel100-data.js?v=20261228b"></script>
-<script src="js/bimbel100-game.js?v=20261226l"></script>
-<script src="js/bimbel100-kuis.js?v=20261228b"></script>
+<script src="js/bimbel100-motivasi.js?v=20261229b"></script>
+<script src="js/bimbel100-mtk.js?v=20261229b"></script>
+<script src="js/bimbel100-game.js?v=20261229b"></script>
+<script src="js/bimbel100-kuis.js?v=20261229b"></script>
 <script src="js/bimbel100.js?v=20261226f"></script>
+<script src="js/lapor-bug.js?v=1" defer></script>
 </body>
 </html>

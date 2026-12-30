@@ -20,28 +20,30 @@
     var u = b.path && url[b.path];
     return u ? '<a class="gj-bukti" href="' + esc(u) + '" target="_blank" rel="noopener">' + (/\.pdf$/i.test(b.path) ? '<span>Buka bukti transfer (PDF)</span>' : '<img src="' + esc(u) + '" alt="Bukti transfer bonus">') + '</a>' : '';
   }
-  function hitungDm(b, tanpaTarget) {
-    return '<p class="gj-ket gj-hitung">' + (b.rate || 1) + '% omset baru dan daftar ulang: ' + rp(b.persen) + '<br>Bonus target: ' + (b.target ? rp(b.target) : tanpaTarget) + '</p>';
+  function hitungDm(b) {
+    return '<p class="gj-ket gj-hitung">' + (b.tahap === 'tetap'
+      ? 'Bonus omzet peserta baru: ' + (b.target ? rp(b.target) : 'belum tercapai') + '<br>1% dari daftar ulang: ' + rp(b.persen)
+      : 'Fee closing: ' + b.silver + ' Silver, ' + b.gold + ' Gold, ' + b.platinum + ' Platinum') + '</p>';
   }
   function gambar(d, url) {
     var bonus = d.bonus || [], riwayat = d.riwayat_gaji || [], kini = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7);
-    var lalu = d.bonus_dm_lalu || [];
-    var tunggu = bonus.concat(lalu).filter(function (b) { return !b.berjalan && !b.dibayar_tgl; }).reduce(function (a, b) { return a + b.jumlah; }, 0);
+    var tunggu = bonus.filter(function (b) { return !b.berjalan && !b.dibayar_tgl; }).reduce(function (a, b) { return a + b.jumlah; }, 0);
+    var sk = d.bonus_dm_siklus || {}, lalu = (sk.bonus || []).filter(function (b) { return !b.berjalan; });
+    tunggu += lalu.filter(function (b) { return !b.dibayar_tgl; }).reduce(function (a, b) { return a + b.jumlah; }, 0);
     var ini = riwayat.filter(function (g) { return g.bulan === kini; })[0];
     if (d.gaji && !ini) riwayat = [{ bulan: kini, jumlah: d.gaji }].concat(riwayat);
     tunggu += riwayat.filter(function (g) { return g.status !== 'lunas'; }).reduce(function (a, g) { return a + (g.jumlah || d.gaji || 0); }, 0);
     $('gjNama').textContent = d.nama;
-    /* Deal Maker: perkiraan bonus periode berjalan, atau keterangan masa trial */
+    /* Deal Maker: perkiraan bonus (tetap) atau fee closing (magang/trial) periode berjalan */
     var bd = d.bonus_dm, tr = d.trial;
-    $('gjDm').hidden = d.peran !== 'dealmaker' || (!bd && !tr && !lalu.length && !d.bonus_gagal);
-    var dm = '';
-    if (d.bonus_gagal) dm = '<p class="gj-ket" role="alert">Bonus belum bisa dihitung. Hubungi Pembina.</p>';
-    if (tr) dm += kartu('Masa trial', tr.selesai ? 'Sampai ' + tgl(tr.selesai) : 'Tanggal selesai belum diisi', 'Belum berlaku', lencana('nanti', 'Bonus mulai berlaku setelah lulus trial'));
-    else if (bd) dm += kartu(tgl(bd.awal || bd.mulai) + ' sampai ' + tgl(bd.akhir), 'Omset peserta baru ' + rp(bd.baru) + ' · daftar ulang ' + rp(bd.ulang), rp(bd.jumlah),
-      hitungDm(bd, 'belum, kurang ' + rp(bd.batas - bd.baru)) + lencana('nanti', 'Perkiraan, periode masih berjalan'));
+    var ada = bd && bd.tahap, tetap = ada && bd.tahap === 'tetap';
+    $('gjDm').hidden = d.peran !== 'dealmaker' || (!ada && !lalu.length && !sk.gagal);
+    var dm = sk.gagal ? '<p class="gj-ket" role="alert">Riwayat bonus belum bisa dihitung. Hubungi Pembina.</p>' : '';
+    if (ada) dm += kartu(tgl(bd.mulai) + ' sampai ' + tgl(bd.akhir), 'Omzet peserta baru ' + rp(bd.baru) + ' · daftar ulang ' + rp(bd.ulang), rp(bd.jumlah),
+      hitungDm(bd) + (tetap && bd.berikut ? '<p class="gj-ket">Kurang ' + rp(bd.berikut - bd.baru) + ' ke tingkat ' + rp(bd.berikut) + '</p>' : '') + lencana('nanti', 'Perkiraan, periode masih berjalan'));
     $('gjDmIsi').innerHTML = dm + lalu.map(function (b) {
-      return kartu(tgl(b.awal || b.mulai) + ' sampai ' + tgl(b.akhir), 'Omset peserta baru ' + rp(b.baru) + ' · daftar ulang ' + rp(b.ulang), rp(b.jumlah),
-        hitungDm(b, 'tidak tercapai') + (b.dibayar_tgl ? lencana('lunas', '✓ Sudah ditransfer ' + tgl(b.dibayar_tgl)) : b.jumlah > 0 ? lencana('belum', 'Belum ditransfer') : lencana('nanti', 'Tidak ada omset')), buktiTf(b, url));
+      return kartu(tgl(b.mulai) + ' sampai ' + tgl(b.akhir), 'Omzet peserta baru ' + rp(b.omset) + (b.tahap ? ' · daftar ulang ' + rp(b.ulang) : ''), rp(b.jumlah),
+        (b.tahap ? hitungDm(b) : '') + (b.dibayar_tgl ? lencana('lunas', '✓ Sudah ditransfer ' + tgl(b.dibayar_tgl)) : b.jumlah > 0 ? lencana('belum', 'Belum ditransfer') : lencana('nanti', 'Tidak ada yang cair')), buktiTf(b, url));
     }).join('');
     $('gjHero').innerHTML = '<small>Menunggu ditransfer</small><b>' + rp(tunggu) + '</b><small>' + (tunggu ? 'Angkanya sudah tercatat, belum dicentang Finance.' : 'Tidak ada yang tertunda.') + '</small>';
     $('gjBonus').hidden = !bonus.length;
@@ -52,7 +54,7 @@
     }).join('');
     $('gjGajiDaftar').innerHTML = riwayat.map(function (g) {
       var ok = g.status === 'lunas';
-      return kartu(bulan(g.bulan), 'Gaji bulanan', rp(g.jumlah != null ? g.jumlah : d.gaji), ok ? lencana('lunas', '✓ Sudah ditransfer' + (g.dibayar_tgl ? ' ' + tgl(g.dibayar_tgl) : '')) : lencana('belum', 'Belum ditransfer'));
+      return kartu(bulan(g.bulan), 'Gaji bulanan', rp(g.jumlah != null ? g.jumlah : d.gaji), ok ? lencana('lunas', '✓ Sudah ditransfer' + (g.dibayar_tgl ? ' ' + tgl(g.dibayar_tgl) : '')) : g.dibayar_tgl ? lencana('nanti', 'Jadwal transfer ' + tgl(g.dibayar_tgl)) : lencana('belum', 'Belum ditransfer'));
     }).join('') || (tr ? kartu('Masa trial', tr.disahkan ? 'Sesuai kesepakatan' : 'Menunggu pengesahan Pembina', rp(tr.gaji), lencana('nanti', 'Per bulan')) : '<p class="gj-ket">Gaji bulanan belum diatur.</p>');
     pesan(''); $('gjIsi').hidden = false;
   }
@@ -61,7 +63,7 @@
       if (!(r.data && r.data.session)) { location.replace('login'); return; }
       return sb.rpc('staf_gaji_saya', { p_lihat: new URLSearchParams(location.search).get('lihat') }).then(function (x) {
         if (x.error) throw new Error(x.error.message);
-        var d = x.data, paths = (d.bonus || []).concat(d.bonus_dm_lalu || []).map(function (b) { return b.path; }).filter(Boolean);
+        var d = x.data, paths = (d.bonus || []).concat((d.bonus_dm_siklus || {}).bonus || []).map(function (b) { return b.path; }).filter(Boolean);
         var tautan = paths.length ? sb.storage.from('bukti-gaji').createSignedUrls(paths, 3600) : Promise.resolve({});
         return tautan.then(function (t) { var m = {}; (t.data || []).forEach(function (y) { if (y.signedUrl) m[y.path] = y.signedUrl; }); gambar(d, m); });
       });

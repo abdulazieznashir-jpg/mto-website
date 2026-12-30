@@ -14,7 +14,8 @@
   var D = window.BIMBEL100_DATA;
   var $ = function (id) { return document.getElementById(id); };
   var HURUF = ['A', 'B', 'C', 'D'];
-  var PUJI = ['Benar! Hebat!', 'Pintar sekali!', 'Keren, tepat sekali!', 'Betul! Kamu hebat!'];
+  var S = window.MTO_SEMANGAT;   /* js/bimbel100-motivasi.js */
+  var penuh = 0, perbaikan = false, beruntun = 0;   /* penuh = jumlah soal bagian ini; nilai dihitung terhadap penuh */
   var P = null;                 /* pelajaran yang sedang dibuka */
   var bi = 0;                   /* indeks bagian yang sedang dikerjakan */
   var daftar = [], idx = 0, benar = 0, salah = [], terkunci = false, urut = [], kunciPos = 0, percobaan = 1;
@@ -26,8 +27,9 @@
   function arab(t) { return /[\u0621-\u064A]/.test(t) && !/[A-Za-z]/.test(t); }
   function tandaArab(e, t) { if (arab(t)) { e.classList.add('bb-arab'); e.lang = 'ar'; e.dir = 'rtl'; } return e; }
   function tampil(nama) {
+    document.body.setAttribute('data-bbview', nama); /* dipakai CSS untuk tata letak layar lebar */
     berhenti(); hapusKlip();   /* suara dan klip tidak boleh lanjut berbunyi di layar lain */
-    ['Beranda', 'Materi', 'Baca', 'Game', 'Kuis', 'Hasil', 'Riwayat'].forEach(function (n) { var v = $('v' + n); if (v) v.hidden = (n.toLowerCase() !== nama); });
+    ['Beranda', 'Materi', 'Baca', 'Game', 'Mtk', 'Kuis', 'Hasil', 'Riwayat'].forEach(function (n) { var v = $('v' + n); if (v) v.hidden = (n.toLowerCase() !== nama); });
     window.scrollTo(0, 0);
   }
 
@@ -120,7 +122,9 @@
     berhenti(); hapusKlip();
     var s = daftar[i]; idx = i; terkunci = false; percobaan = 1;
     urut = acak(s); kunciPos = urut.indexOf(s.k);
-    $('bbHitung').textContent = (i + 1) + ' dari ' + daftar.length;
+    $('bbHitung').textContent = (perbaikan ? 'Perbaikan ' : '') + (i + 1) + ' dari ' + daftar.length;
+    var sapa = perbaikan && i === 0 ? S.pilih('perbaikan') : S.diSoal(i, daftar.length);
+    $('bbSemangat').textContent = sapa; $('bbSemangat').hidden = !sapa;
     var p = Math.round(i / daftar.length * 100);
     $('bbBarIsi').style.width = p + '%'; $('bbBar').setAttribute('aria-valuenow', String(p));
     $('bbBagianNama').textContent = 'Bagian ' + (bi + 1) + ' · ' + P.bagian[bi];
@@ -155,25 +159,26 @@
     berhenti();
     var s = daftar[idx], tombol = $('bbOpsi').children, u = $('bbUmpan'), klip = petaKlip(P)[s.no] || null;
     if (n === kunciPos) {
-      if (percobaan === 1) benar++;
+      if (percobaan === 1) { benar++; beruntun++; } else beruntun = 0;
       tombol[n].classList.add('benar');
-      u.textContent = percobaan === 1 ? PUJI[Math.floor(Math.random() * PUJI.length)] : 'Betul! Sekarang kamu sudah tahu jawabannya.';
+      u.textContent = S.pilih(percobaan === 2 ? 'bangkit' : beruntun >= 3 ? 'beruntun' : 'benar');
       u.className = 'bb-umpan benar';
       if (percobaan === 2) tampilPenjelasan(s);   /* benar di percobaan kedua (setelah klip): tetap beri penjelasan */
       tampilKlip(klip, 'Mau lihat lagi di video?');
       selesaiSoal(); return;
     }
     tombol[n].classList.add('salah'); tombol[n].disabled = true;
+    beruntun = 0;
     if (percobaan === 1) salah.push({ s: s, jawab: s.o[urut[n]] });
     if (percobaan === 1 && klip) {
       /* Ada klip: jangan buka jawabannya dulu. Tonton klip, lalu coba lagi. */
       percobaan = 2;
-      u.textContent = 'Belum tepat. Tonton klipnya, lalu coba lagi.'; u.className = 'bb-umpan salah';
+      u.textContent = S.pilih('salahPertama') + ' Tonton klipnya dulu.'; u.className = 'bb-umpan salah';
       tampilKlip(klip, 'Yuk lihat jawabannya di video');
       return;
     }
     tombol[kunciPos].classList.add('benar');
-    u.textContent = 'Belum tepat. Jawaban yang benar sudah ditandai hijau.'; u.className = 'bb-umpan salah';
+    u.textContent = S.pilih('salahKedua') + ' Jawaban yang benar ditandai hijau.'; u.className = 'bb-umpan salah';
     tampilPenjelasan(s);
     tampilKlip(klip, 'Yuk lihat jawabannya di video');
     selesaiSoal();
@@ -184,13 +189,15 @@
   function bintangUntuk(persen) { return persen >= 90 ? 3 : persen >= 60 ? 2 : 1; }
 
   /* ---------- Riwayat ---------- */
+  /* 'kuis' = percobaan penuh; 'perbaikan' = mengulang yang salah. terbaik = nilai 0-100 tertinggi. */
   function statBagian(id, i) {
     var kali = 0, terbaik = 0, terakhir = null;
-    rw.forEach(function (r) { if (r.pelajaran === id && r.bagian === i && r.jenis === 'kuis') { kali++; if (r.bintang > terbaik) terbaik = r.bintang; if (!terakhir) terakhir = r.dibuat; } });
+    rw.forEach(function (r) { if (r.pelajaran === id && r.bagian === i && (r.jenis === 'kuis' || r.jenis === 'perbaikan')) { kali++; var v = S.nilai(r.benar, r.total); if (v > terbaik) terbaik = v; if (!terakhir) terakhir = r.dibuat; } });
     return { kali: kali, terbaik: terbaik, terakhir: terakhir };
   }
+  function jumlah100(pel) { var n = 0; pel.bagian.forEach(function (_, i) { if (statBagian(pel.id, i).terbaik === 100) n++; }); return n; }
   var noSimpan = 0, noMuat = 0, noBuka = 0, emailSaya = '', lihatLain = false;
-  function pesanSimpan(teks) { ['bbSimpanInfo', 'bbGameSimpan'].forEach(function (id) { $(id).textContent = teks; $(id).hidden = false; }); }
+  function pesanSimpan(teks) { ['bbSimpanInfo', 'bbGameSimpan', 'bbMtkSimpan'].forEach(function (id) { $(id).textContent = teks; $(id).hidden = false; }); }
   /* Kirim satu percobaan ke server. Yang gagal tetap di memori (_blm) dan dicoba lagi nanti. */
   function kirim(r, tampilkan) {
     if (!sb || r._kirim) return;
@@ -205,11 +212,10 @@
       .then(function (x) { selesai(!(x && x.error)); }, function () { selesai(false); });
   }
   function kirimUlang() { rw.forEach(function (r) { if (r._blm && r._gagal) kirim(r, false); }); }
-  function catatHasil(n, total) { catatRiwayat('kuis', benar, total, n); }
   function catatRiwayat(jenis, b, total, n) {
     var r = { pelajaran: P.id, bagian: bi, jenis: jenis, benar: b, total: total, bintang: n, dibuat: new Date().toISOString(), _blm: !!sb };
     rw.unshift(r);
-    $('bbSimpanInfo').hidden = true; $('bbGameSimpan').hidden = true;
+    $('bbSimpanInfo').hidden = true; $('bbGameSimpan').hidden = true; $('bbMtkSimpan').hidden = true;
     if (!sb) return;
     pesanSimpan('Menyimpan riwayat…');
     kirim(r, true); kirimUlang();
@@ -220,6 +226,7 @@
   function segarkanLayar() {
     if (!$('vRiwayat').hidden && !lihatLain) isiRiwayat(rw);
     if (P && !$('vMateri').hidden) isiBagian();
+    if (!$('vBeranda').hidden) isiBeranda();
     if (P && !$('vBaca').hidden) aturKunci(bi);
   }
   function segarkan(sesudah) {
@@ -256,12 +263,12 @@
       var li = el('li', 'bb-rw-baris');
       li.appendChild(el('b', '', (pel ? pel.judul + ' · ' : '') + (pel && adaBacaPel(pel) ? 'Materi ' : 'Bagian ') + (r.bagian + 1) + ' · ' + nama));
       var game = String(r.jenis).indexOf('game:') === 0;
-      var k = el('small', '', (JENIS_NAMA[r.jenis] || r.jenis) + ' · percobaan ke-' + ke.get(r) + ' · ' + (game ? (r.jenis === 'game:pasang' ? r.benar + ' pasangan ketemu' : r.benar + ' ketukan benar, ' + (r.total - r.benar) + ' salah ketuk') : r.benar + ' dari ' + r.total + ' benar') + ' · ');
+      var k = el('small', '', (JENIS_NAMA[r.jenis] || r.jenis) + ' · percobaan ke-' + ke.get(r) + ' · ' + 'nilai ' + S.nilai(r.benar, r.total) + ' · ' + (game ? (r.jenis === 'game:pasang' ? r.benar + ' pasangan ketemu' : r.benar + ' ketukan benar, ' + (r.total - r.benar) + ' salah ketuk') : r.benar + ' dari ' + r.total + ' benar') + ' · ');
       k.appendChild(bintangEl(r.bintang)); k.appendChild(document.createTextNode(' · pukul ' + jam(r.dibuat) + (r._blm ? ' · belum tersimpan' : '')));
       li.appendChild(k); ul.appendChild(li);
     });
   }
-  var JENIS_NAMA = { kuis: 'Kuis', 'game:cari': 'Game Cari Nama', 'game:urut': 'Game Susun Cerita', 'game:kata': 'Game Kata yang Hilang', 'game:tebak': 'Game Siapa Aku?', 'game:pasang': 'Game Kartu Pasangan' };
+  var JENIS_NAMA = { kuis: 'Kuis', perbaikan: 'Perbaikan kuis', 'game:cari': 'Game Cari Nama', 'game:urut': 'Game Susun Cerita', 'game:kata': 'Game Kata yang Hilang', 'game:tebak': 'Game Siapa Aku?', 'game:pasang': 'Game Kartu Pasangan' };
   function adaBacaPel(pel) { return !pel.video && !!(pel.materi && pel.materi.some(function (t) { return t && t.length; })); }
   function bukaRiwayat() {
     $('bbRwRingkas').textContent = 'Memuat…'; kosongkan($('bbRwDaftar')); $('bbRwAkunBox').hidden = true;
@@ -282,14 +289,17 @@
   }
 
   function hasil() {
-    var total = daftar.length, persen = Math.round(benar / total * 100), n = bintangUntuk(persen);
-    catatHasil(n, total);
+    var total = penuh, beres = penuh - salah.length, poin = S.nilai(beres, total), n = bintangUntuk(poin);
+    catatRiwayat(perbaikan ? 'perbaikan' : 'kuis', beres, total, n);
+    $('bbNilai').textContent = poin; $('bbNilaiBox').classList.toggle('penuh', poin === 100);
     $('bbBarIsi').style.width = '100%';
     $('bbHasilBagian').textContent = 'Bagian ' + (bi + 1) + ' · ' + P.bagian[bi];
     var b = $('bbBintang'); kosongkan(b); b.setAttribute('aria-label', n + ' dari 3 bintang');
     for (var i = 1; i <= 3; i++) b.appendChild(el('span', i <= n ? 'on' : '', '★'));
-    $('bbSkorPesan').textContent = n === 3 ? 'Luar biasa!' : n === 2 ? 'Bagus sekali!' : 'Kamu sudah berusaha!';
-    $('bbSkorRinci').textContent = benar + ' dari ' + total + ' soal benar di percobaan pertama. ' + (n === 3 ? 'Kamu hebat!' : n === 2 ? 'Sedikit lagi sempurna.' : (P.video ? 'Tonton videonya sekali lagi, lalu coba lagi. Pasti bisa!' : 'Baca materinya sekali lagi, lalu coba lagi. Pasti bisa!'));
+    $('bbSkorPesan').textContent = perbaikan && poin < 100 && salah.length < daftar.length ? S.pilih('naik') : S.pilih(S.kelompokNilai(poin));
+    $('bbSkorRinci').textContent = beres + ' dari ' + total + ' soal beres.' + (poin < 100 ? ' Perbaiki ' + salah.length + ' soal lagi untuk dapat 100.' + (n === 1 ? (P.video ? ' Tonton videonya sekali lagi juga boleh.' : ' Baca materinya sekali lagi juga boleh.') : '') : '');
+    var bp = $('btnPerbaiki'); bp.hidden = poin === 100; bp.textContent = 'Perbaiki ' + salah.length + ' soal · kejar 100';
+    ulangSoal = salah.map(function (x) { return x.s; });
     var ul = $('bbSalah'); kosongkan(ul);
     salah.forEach(function (x) {
       var li = el('li'); li.appendChild(el('b', '', x.s.q));
@@ -303,37 +313,47 @@
     for (var j = bi + 1; j < P.bagian.length; j++) if (soalBagian(P, j).length || (adaBaca(P) && teksBagian(j).length)) { next = j; break; }
     var bt = $('btnBerikut'); bt.hidden = next < 0; bt.dataset.ke = String(next);
     bt.textContent = (next >= 0 && adaBaca(P) && teksBagian(next).length) ? 'Materi berikutnya' : 'Bagian berikutnya';
-    $('btnUlang').className = next < 0 ? 'bb-tombol' : 'bb-tombol bb-tombol-abu';
+    /* tombol utama: perbaiki dulu kalau belum 100 */
+    bt.className = poin === 100 ? 'bb-tombol' : 'bb-tombol bb-tombol-abu';
+    $('btnUlang').className = next < 0 && poin === 100 ? 'bb-tombol' : 'bb-tombol bb-tombol-abu';
     tampil('hasil');
   }
 
   function mulaiBagian(i) {
     if (gameBagian(i) && !gameSelesai(P.id, i)) { bukaGame(i); return; }   /* kuis baru terbuka setelah latihan */
-    bi = i; daftar = soalBagian(P, i); benar = 0; salah = [];
+    bi = i; daftar = soalBagian(P, i); benar = 0; salah = []; penuh = daftar.length; perbaikan = false; beruntun = 0;
     if (!daftar.length) return;
+    hentikanVideo(); tampil('kuis'); soalKe(0);
+  }
+
+  var ulangSoal = [];
+  function mulaiPerbaikan() {
+    if (!ulangSoal.length) return;
+    daftar = ulangSoal.slice(); benar = 0; salah = []; perbaikan = true; beruntun = 0;
     hentikanVideo(); tampil('kuis'); soalKe(0);
   }
 
   /* ---------- Halaman pelajaran dan beranda ---------- */
   function isiBagian() {
     var ul = $('bbBagian'); kosongkan(ul);
+    ul.classList.toggle('mtk-daftar', !!P.mtk); /* dua kolom di layar lebar */
     var mulai = P.mulaiBagian || [];
     P.bagian.forEach(function (nama, i) {
-      var jml = soalBagian(P, i).length, li = el('li', 'bb-bg');
+      var jml = P.mtk ? 1 : soalBagian(P, i).length, li = el('li', 'bb-bg');
       var punyaTeks = adaBaca(P) && teksBagian(i).length > 0;
       var b = el('button', 'bb-bg-main'); b.type = 'button'; b.disabled = !jml && !punyaTeks;
       b.appendChild(el('span', 'bb-bg-no', String(i + 1)));
       var t = el('span', 'bb-bg-t'); t.appendChild(el('b', '', nama));
       var st = statBagian(P.id, i);
-      var kecil = el('small', '', jml ? jml + ' soal' : punyaTeks ? 'Baca materi' : 'Segera hadir');
+      var kecil = el('small', '', P.mtk ? 'Coba, lalu latihan' : jml ? jml + ' soal' : punyaTeks ? 'Baca materi' : 'Segera hadir');
       if (st.kali) {
-        kecil.appendChild(document.createTextNode(' · terbaik '));
-        kecil.appendChild(bintangEl(st.terbaik));
         kecil.appendChild(document.createTextNode(' · sudah ' + st.kali + ' kali coba' + (st.terakhir ? ', terakhir ' + tglPendek(st.terakhir) : '')));
       }
       if (gameBagian(i)) kecil.appendChild(document.createTextNode(' · latihan ' + (gameSelesai(P.id, i) ? '✓' : 'belum')));
-      t.appendChild(kecil); b.appendChild(t); b.appendChild(el('span', 'bb-panah', '›'));
-      b.addEventListener('click', function () { if (punyaTeks) bukaBaca(i); else mulaiBagian(i); });
+      t.appendChild(kecil);
+      if (st.kali) t.appendChild(el('span', 'bb-capai' + (st.terbaik === 100 ? ' penuh' : ''), st.terbaik === 100 ? 'Nilai 100 ✓' : 'Nilai ' + st.terbaik + ' · ayo kejar 100'));
+      b.appendChild(t); b.appendChild(el('span', 'bb-panah', '›'));
+      b.addEventListener('click', function () { if (P.mtk) bukaMtk(i); else if (punyaTeks) bukaBaca(i); else mulaiBagian(i); });
       li.appendChild(b);
       var a = P.video ? detik(mulai[i]) : null;   /* tombol tonton hanya untuk pelajaran berVideo */
       if (a != null) {
@@ -359,6 +379,19 @@
     var sudah = 0, titik = 1;
     for (var i = 0; i < unit.length - 1; i++) { sudah += unit[i].length; titik = i + 1; if (sudah >= jumlah / 2) break; }
     return [unit.slice(0, titik), unit.slice(titik)];
+  }
+  /* ---------- Matematika ---------- */
+  function bukaMtk(i) {
+    if (!window.MTO_MTK) return;
+    bi = i; hentikanVideo(); tampil('mtk');
+    $('bbMtkJudul').textContent = P.bagian[i];
+    var st = statBagian(P.id, i);
+    window.MTO_MTK.buka(P.mtk[i], {
+      terbaik: st.kali ? st.terbaik : null,
+      selesai: function (b, total, n, ulang) { catatRiwayat(ulang ? 'perbaikan' : 'kuis', b, total, n); },
+      kembali: bukaDaftar,
+      berikut: i + 1 < P.bagian.length ? function () { bukaMtk(i + 1); } : null
+    });
   }
   /* ---------- Game latihan ---------- */
   function gameBagian(i) { return (P.game && P.game[i]) || null; }
@@ -414,7 +447,10 @@
     $('bbVideo').hidden = !adaVideo;
     if (adaVideo) pasangVideo();
     $('bbSeksiBagian').textContent = baca ? 'Pilih materi' : 'Kuis per bagian';
-    $('bbCatatan').textContent = adaVideo
+    if (P.mtk) $('bbSeksiBagian').textContent = 'Pilih bagian';
+    $('bbCatatan').textContent = P.mtk
+      ? 'Pilih satu bagian. Coba dulu dengan gambar, lalu kerjakan 8 soal latihan. Setiap diulang, latihannya dibuat lagi.'
+      : adaVideo
       ? 'Tonton videonya dulu. Lalu pilih satu bagian di bawah untuk mengerjakan kuisnya. Videonya boleh ditonton lagi kapan saja.'
       : baca
         ? 'Pilih satu materi. Baca dulu, lalu kerjakan kuisnya. Materinya boleh dibaca lagi kapan saja.'
@@ -428,13 +464,15 @@
     var nomor = 0;
     D.pelajaran.forEach(function (pel) {
       var jml = soalAktif(pel).length;
-      if (!jml) return; /* pelajaran tanpa soal siap belum ditampilkan */
+      if (!jml && !pel.mtk) return; /* pelajaran tanpa soal siap belum ditampilkan */
       var n = nomor++;
       var li = el('li'), b = el('button'); b.type = 'button';
       var isi = el('div', 'bb-isi'), teks = el('div', 'bb-teks');
       teks.appendChild(el('p', 'bb-label', 'Pelajaran ' + (n + 1) + ' · ' + pel.seri));
       teks.appendChild(el('h3', '', pel.judul));
-      teks.appendChild(el('p', 'bb-meta', (pel.video ? 'Video ' + pel.durasi : 'Materi bacaan') + ' · ' + pel.bagian.length + ' bagian · ' + jml + ' soal'));
+      teks.appendChild(el('p', 'bb-meta', pel.mtk ? 'Praktik angka · ' + pel.bagian.length + ' bagian · soal selalu baru' : (pel.video ? 'Video ' + pel.durasi : 'Materi bacaan') + ' · ' + pel.bagian.length + ' bagian · ' + jml + ' soal'));
+      var tuntas = jumlah100(pel);
+      if (tuntas) teks.appendChild(el('span', 'bb-capai' + (tuntas === pel.bagian.length ? ' penuh' : ''), tuntas + ' dari ' + pel.bagian.length + ' bagian sudah 100'));
       isi.appendChild(teks); isi.appendChild(el('span', 'bb-panah', '›'));
       if (pel.gambar) {
         var img = document.createElement('img'); img.className = 'bb-thumb'; img.src = pel.gambar; img.alt = pel.seri + ': ' + pel.judul; img.width = 828; img.height = 443; img.decoding = 'async'; if (n > 0) img.loading = 'lazy';
@@ -461,7 +499,8 @@
     $('btnLanjut').addEventListener('click', lanjut);
     $('btnKlip').addEventListener('click', putarKlip);
     $('btnDengar').addEventListener('click', bacakan);
-    $('btnKeluar').addEventListener('click', function () { if (confirm('Keluar dari kuis? Bintang bagian ini belum didapat.')) bukaDaftar(); });
+    $('btnKeluar').addEventListener('click', function () { if (confirm(S.pilih('keluar') + '\n\nKeluar dari kuis? Nilai putaran ini belum disimpan.')) bukaDaftar(); });
+    $('btnPerbaiki').addEventListener('click', mulaiPerbaikan);
     $('btnUlang').addEventListener('click', function () { mulaiBagian(bi); });
     $('btnBerikut').addEventListener('click', function () {
       var k = Number($('btnBerikut').dataset.ke);
@@ -471,6 +510,10 @@
     $('btnBacaGame').addEventListener('click', function () { bukaGame(bi); });
     $('btnGameKembali').addEventListener('click', function () { bukaBaca(bi); });
     $('btnBacaKembali').addEventListener('click', bukaDaftar);
+    $('btnMtkKembali').addEventListener('click', function () {
+      if (window.MTO_MTK.sedangLatihan() && !confirm(S.pilih('keluar') + '\n\nKeluar dari latihan? Nilai putaran ini belum disimpan.')) return;
+      bukaDaftar();
+    });
     $('btnDaftar').addEventListener('click', bukaDaftar);
     if (tts) { segarkanDengar(); if (tts.addEventListener) tts.addEventListener('voiceschanged', segarkanDengar); }
     tampil('beranda');
