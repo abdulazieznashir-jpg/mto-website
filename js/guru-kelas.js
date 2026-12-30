@@ -1277,6 +1277,8 @@
         (tunggu.length ? '<div class="gk-mk-sisa"><small>Menunggu pembayaran</small><b>' + rp(sisa) + '</b><small>' + tunggu.length + ' periode sudah selesai</small></div>' : '');
     } else if (tunggu.length) {
       hero.innerHTML = '<div><span class="gk-mk-skema">' + esc(skemaTeks) + '</span><small>Menunggu pembayaran</small><b>' + rp(sisa) + '</b><small>' + tunggu.length + ' periode sudah selesai</small></div>';
+    } else if (riwayat.length) {
+      hero.innerHTML = '<div><span class="gk-mk-skema">' + esc(skemaTeks) + '</span><small>Tidak ada periode berjalan. Semua periode sebelumnya sudah dibayar.</small></div>';
     } else {
       hero.innerHTML = '<div><span class="gk-mk-skema">' + esc(skemaTeks) + '</span><small>Belum ada murid yang tercatat, jadi belum ada mukafaah yang dihitung.</small></div>';
     }

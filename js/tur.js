@@ -22,7 +22,7 @@
   };
   function trial() { return window.MTO_TRIAL; }
   function contoh() { return window.MTO_CONTOH; }
-  if (contoh()) MISI.guru = contoh().daftar.map(function (m) { return { id: m.id, judul: m.judul, cara: m.ket, aksi: [m.aksi] }; });
+  if (contoh()) MISI.guru = contoh().daftar.map(function (m) { return { id: m.id, judul: m.judul, cara: m.ket, aksi: [].concat(m.aksi) }; });
   function daftarMisi(h) { return MISI[h.kunci === 'guru' ? 'guru' : 'admin'].filter(function (m) { return h.kunci === 'guru' || cari(m.ada); }); }
   function kunciMisi(h, m) { return 'mto_misi:' + h.kunci + ':' + m.id; }
   function misiSelesai(h, m) { try { return !!localStorage.getItem(kunciMisi(h, m)); } catch (e) { return false; } }
