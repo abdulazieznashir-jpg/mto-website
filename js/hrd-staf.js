@@ -81,14 +81,22 @@
     var k = $('hpAbsen'); k.textContent = '';
     var s = ST.status, a = s.absen, r = s.rencana, now = sekarang();
     ST.tickFn = null;
-    if (a && a.masuk_at && a.pulang_at) {
+    /* Jam kerja baru yang dibuat sesudah pulang = sesi berikutnya di hari yang sama. */
+    var lagi = !!(a && a.masuk_at && a.pulang_at && r && new Date(r.buka_at) >= new Date(Math.floor(Date.parse(a.pulang_at) / 60000) * 60000) && now <= new Date(r.tutup_at));
+    if (a && a.masuk_at && a.pulang_at && !lagi) {
       var st = el('div', 'hp-status'); st.appendChild(el('span', 'hp-titik')); st.appendChild(el('span', '', 'Kerja hari ini selesai'));
       k.appendChild(st);
-      k.appendChild(el('p', 'hp-ket', 'Masuk ' + hhmm(new Date(a.masuk_at)) + ' · Pulang ' + hhmm(new Date(a.pulang_at)) + ' WIB'));
+      var menit = Math.max(0, Math.round((Date.parse(a.pulang_at) - Date.parse(a.masuk_at)) / 60000) - ((a.jeda && a.jeda.menit) || 0));
+      k.appendChild(el('p', 'hp-ket', 'Masuk pertama ' + hhmm(new Date(a.masuk_at)) + ' · pulang terakhir ' + hhmm(new Date(a.pulang_at)) + ' WIB · total kerja ' + Math.floor(menit / 60) + ' jam ' + (menit % 60) + ' menit'));
+      if (!hanyaLihat()) {
+        var bl = el('button', 'hp-btn besar', 'Kerja lagi hari ini'); bl.type = 'button';
+        bl.addEventListener('click', function () { k.textContent = ''; formRencana(k, 'Sesi berikutnya', 'Tentukan jam mulai dan selesai sesi ini. Absen bisa ditekan sejak jam mulai.'); });
+        k.appendChild(bl);
+      }
       blokRiwayat(k);
       return;
     }
-    if (a && a.masuk_at) {
+    if (a && a.masuk_at && !lagi) {
       var st2 = el('div', 'hp-status'); st2.appendChild(el('span', 'hp-titik on')); st2.appendChild(el('span', '', 'Sedang bekerja'));
       k.appendChild(st2);
       var ket = 'Absen masuk ' + hhmm(new Date(a.masuk_at)) + ' WIB' + (a.jadwal_pulang ? ' · rencana selesai ' + a.jadwal_pulang.replace(':', '.') : '');
