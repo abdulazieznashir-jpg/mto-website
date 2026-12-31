@@ -1268,3 +1268,9 @@ html.registration-active .flow-step[data-step="data"] .cek-form { margin-top: 20
 #cek .flow-option:focus-visible, #cek .journey-day:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--isi), inset 0 0 0 3.2px rgba(201, 147, 34, .7), 0 0 0 4px rgba(214, 160, 40, .35); }
 .flow-brand .flow-brand-logo { display: block; width: auto; height: 34px; flex: none; }
 #cek .flow-brand .flow-brand-logo { height: clamp(26px, 7.4vw, 36px); }
+
+/* Halaman artikel di HP: tombol ajakan selebar kotak, tidak keluar layar di HP kecil */
+@media (max-width: 480px) {
+  .artikel .cta .btn { width: 100%; padding-inline: 16px; white-space: normal; }
+  .artikel .cta .btn + .btn { margin-left: 0; margin-top: 10px; }
+}

@@ -17,7 +17,8 @@ Pemilik proyek berbahasa Indonesia dan masih belajar memakai AI. Jawab dalam bah
 - Jangan simpan rahasia (kunci API, token) di repo.
 
 ## Arsitektur
-- Website statis HTML/CSS/JS di akar repo. Tidak ada build. Deploy: push ke `main` -> GitHub Actions (`.github/workflows/deploy.yml`) -> FTP ke hosting.
+- Website statis HTML/CSS/JS di akar repo; edit dan uji langsung di sana. Deploy: push ke `main` -> GitHub Actions (`.github/workflows/deploy.yml`) -> FTP ke hosting.
+- Saat deploy, `.github/bangun.cjs` memberi nama CSS/JS dengan sidik jari isinya (`main.h-xxxxxxxxxx.js`) dan memindah CSS/JS dalam `admin.html` ke berkas sendiri, supaya boleh disimpan browser setahun (`.htaccess`). Rujukan CSS/JS harus tertulis utuh dalam tanda kutip (`"js/nama.js?v=1"`), jangan dirangkai dari potongan teks. Uji lokal: `node .github/bangun.cjs . /tmp/aset /tmp/html`.
 - Backend: Supabase project `bvltmjurkgnzmwtgdaic` (fungsi RPC, RLS, edge functions di `supabase/functions`: `meta-capi`, `admin-lunas`, `midtrans-notif`, `midtrans-buat`, `staf-akun`).
 - Migrasi: `supabase/migrations/*.sql`. Edge function TIDAK ikut deploy FTP; harus di-deploy terpisah ke Supabase.
 - Setelah mengubah `js/*.js` atau `css/*.css` yang dipakai `admin.html`, naikkan angka `?v=` di tag-nya agar cache browser tidak memakai versi lama.

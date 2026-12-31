@@ -20,16 +20,19 @@ document.querySelectorAll('.faq-question').forEach(btn => {
   });
 });
 
-// Reveal on scroll
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
-document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+// Muncul halus saat digulir: hanya bagian yang masih di bawah layar; yang sudah terlihat dibiarkan apa adanya
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting || entry.boundingClientRect.bottom < 0) {
+        entry.target.classList.remove('tunggu');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '0px 0px 80px 0px' });
+  const bawah = [...document.querySelectorAll('.reveal')].filter(el => el.getBoundingClientRect().top > window.innerHeight);
+  bawah.forEach(el => { el.classList.add('tunggu'); observer.observe(el); });
+}
 
 // Nav background on scroll
 const nav = document.getElementById('nav');

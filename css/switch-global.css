@@ -8,3 +8,6 @@
 .adm-switch-menu button { text-align: left; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: #1D1D1F; font: inherit; font-size: 14px; cursor: pointer; }
 /* Di HP tombol tampil sebagai ikon, di layar lebar dengan nama panel (aturan ada di switch-akun.css) */
 .sw-pojok { position: fixed; top: 10px; right: 12px; z-index: 1000; }
+/* Tombol "Panduan" guru (js/tur.js) memberi tempat untuk tombol pojok ini, supaya tidak tertutup */
+body:has(> .sw-pojok:not([hidden])) .pf-top .tur-panduan { margin-right: 44px; }
+@media (min-width: 900px) { body:has(> .sw-pojok:not([hidden])) .pf-top .tur-panduan { margin-right: max(0px, calc(236px - (100vw - 948px) / 2)); } }

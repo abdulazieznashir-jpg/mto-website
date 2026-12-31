@@ -5,10 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Masuk · Mahkota Tahfizh Online</title>
 <meta name="description" content="Daftar atau masuk ke akun peserta Mahkota Tahfizh Online dengan email dan password.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261229a">
+<link rel="stylesheet" href="css/font.css?v=1">
+<link rel="stylesheet" href="css/style.css?v=20261231a">
 <style>
   body { background: var(--bg-off-white, #FBFBFD); color: var(--text-primary, #1D1D1F); margin: 0; }
   .lg-top { padding: 18px 0; }
@@ -20,7 +18,8 @@
   .hidden { display: none !important; }
 
   /* Tab */
-  .tabs { display: grid; grid-template-columns: 1fr 1fr; background: #F5F5F7; border-radius: 12px; padding: 4px; margin-bottom: 22px; }
+  .tabs { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); background: #F5F5F7; border-radius: 12px; padding: 4px; margin-bottom: 22px; }
+  @media (max-width: 400px) { .tabs button { padding-inline: 4px; font-size: 14px; } }
   .tabs button { border: 0; background: transparent; padding: 10px; border-radius: 9px; font-size: 15px; font-weight: 600; font-family: inherit; color: var(--text-secondary, #6E6E73); cursor: pointer; }
   .tabs button[aria-selected="true"] { background: #fff; color: var(--text-primary, #1D1D1F); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 
@@ -67,7 +66,7 @@
   .fld input[type="date"]::-webkit-date-and-time-value { text-align: left; }
   .fld input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: pointer; }
 </style>
-  <link rel="stylesheet" href="css/premium-ui.css?v=20261229a">
+  <link rel="stylesheet" href="css/premium-ui.css?v=20261231a">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>

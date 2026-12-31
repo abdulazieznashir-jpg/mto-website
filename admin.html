@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Admin · Mahkota Tahfizh Online</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/font.css?v=1">
 <style>
 /* Token desain admin (disalin dari css/adm/tokens.css agar halaman tidak bergantung pada berkas eksternal) */
 /* Token desain admin MTO (langkah 2). Sumber: referensi 01–08 di /home/claude/referensi-ui.
@@ -416,6 +414,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   }
   .adm-dash-judul { margin: 0; font-size: var(--adm-xl, 26px); line-height: 1.2; }
   .adm-dash-sub { margin: 0; color: var(--adm-muted, #6E6E73); }
+  .pk-wrap > .adm-dash-sub { margin: 8px 0; }
   .adm-dash-kartu { display: grid; grid-template-columns: 1fr; gap: 12px; }
   .adm-bd-hero { display: flex; align-items: stretch; gap: 14px; background: #FFFBF4; border: 1px solid #F1E6D2; border-radius: 20px; padding: 16px; margin: 0 0 14px; }
   .adm-bd-hero-kiri { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; padding-right: 14px; border-right: 1px solid #E4DED2; }
@@ -1847,6 +1846,9 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .ob-omset-baris{cursor:pointer;position:relative;padding-right:36px!important}
   .ob-omset-baris .ob-on-panah{position:absolute;right:16px;top:50%;transform:translateY(-50%) rotate(0);transition:transform .15s}
   .ob-omset-baris[aria-expanded="true"] .ob-on-panah{transform:translateY(-50%) rotate(90deg)}
+  /* Baris tanpa panah: angkanya tetap lurus dengan dua baris di atasnya */
+  .ob-baris-rata{padding-right:36px!important}
+  .ob-baris-rata .ob-on-panah{display:none}
   .ob-beranda .ob-hero-rinci > .ob-omset-detail{display:block;padding:0 0 0 16px;min-height:0;gap:0;background:none}
   .ob-beranda .ob-hero-rinci > .ob-omset-detail::before{display:none}
   .ob-beranda .ob-hero-rinci > .ob-omset-detail[hidden]{display:none}
@@ -2187,12 +2189,12 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   @media (max-width: 480px) {
     .ob-beranda .ob-tabel { font-size: 14px; }
     .ob-beranda .ob-tabel th { font-size: 13px; padding-right: 6px; }
-    .ob-beranda .ob-tabel td { padding-right: 7px; }
+    .ob-beranda .ob-tabel td { padding-right: 6px; }
     .ob-beranda .ob-tabel td:first-child { white-space: normal; }
     .ob-beranda .ob-stat3 > div { padding: 10px 8px; min-width: 0; }
     .ob-beranda .ob-stat3 small { font-size: 13px; }
     .ob-beranda .ob-stat3 .ob-label { font-size: 13.5px; }
-    .ob-beranda .ob-dm-bar { width: 52px; }
+    .ob-beranda .ob-dm-bar { width: 46px; }
   }
   /* "5 angka penting": keterangan tetap abu, tanda "Belum lengkap" yang berwarna */
   #obAngkaDaftar small.ob-merah { color: var(--ob-ink2); font-weight: 400; }
@@ -2237,7 +2239,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <script src="js/latihan-admin.js?v=4"></script>
 <script src="js/gaji-saya.js?v=4"></script>
 <script src="js/tur.js?v=15" defer></script>
-<link rel="stylesheet" href="css/saldo-kas.css?v=1">
+<link rel="stylesheet" href="css/saldo-kas.css?v=2">
 <script src="js/saldo-kas.js?v=20261231e"></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
@@ -3872,7 +3874,9 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     ]).then(function (h) {
       SARAN[p.id] = {
         cocok: (!h[0].error && Array.isArray(h[0].data)) ? h[0].data : [],
-        terdekat: (!h[1].error && Array.isArray(h[1].data)) ? h[1].data : []
+        terdekat: (!h[1].error && Array.isArray(h[1].data)) ? h[1].data : [],
+        /* rpc tidak melempar galat: tanpa ini server yang gagal menjawab terbaca "tidak ada pengajar". "terdekat" hanya dipakai bila "cocok" kosong. */
+        gagal: !!h[0].error || (!!h[1].error && !(h[0].data || []).length)
       };
       if (PK_AKTIF && PK_AKTIF.id === p.id) pkTahap('detail');
     }).catch(function () {
@@ -4052,8 +4056,9 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
         sb.rpc('ustadz_cocok', { p_pendaftaran: p.id }).then(function (r) {
           pilih.disabled = false;
           if (!r.error && Array.isArray(r.data)) {
-            SARAN[p.id] = Object.assign({}, SARAN[p.id] || { terdekat: [] }, { cocok: r.data });
-          }
+            var lama = SARAN[p.id] || { terdekat: [] };
+            SARAN[p.id] = Object.assign({}, lama, { cocok: r.data, gagal: !!lama.gagal && !r.data.length });
+          } else bdToast('Saran pengajar belum bisa dimuat. Daftar semua pengajar tetap bisa dipilih.', false);
           pkTahap('pilih');
         }).catch(function () { pilih.disabled = false; pkTahap('pilih'); });
       });
@@ -10540,6 +10545,6 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <script src="js/denyut.js?v=20261219a" defer></script>
 <link rel="stylesheet" href="css/online.css?v=20261230a">
 <script src="js/online.js?v=20261230a"></script>
-<script src="js/lapor-bug.js?v=1" defer></script>
+<script src="js/lapor-bug.js?v=2" defer></script>
 </body>
 </html>

@@ -310,7 +310,8 @@
     var rumah = buka_.length ? buka_[buka_.length - 1] : document.body;
     if (buka_.length > 1) rumah = buka_.filter(function (d) { var r = d.getBoundingClientRect(); return d.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })[0] || rumah;
     if (tombol.parentNode !== rumah) rumah.appendChild(tombol);
-    if (!sudahCek && Date.now() >= cekLagi) {
+    /* Token yang sudah lewat waktu pasti ditolak (401): tunggu Supabase menyegarkannya, jangan bertanya dulu. */
+    if (!sudahCek && Date.now() >= cekLagi && !(s.expires_at && s.expires_at * 1000 < Date.now() + 5000)) {
       sudahCek = true;
       rpc('lapor_bug_daftar').then(function (d) {
         var lihat = ''; try { lihat = localStorage.getItem(kunciLihat()) || ''; } catch (e) { /* abaikan */ }

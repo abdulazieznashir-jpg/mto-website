@@ -25,10 +25,8 @@
 <meta name="twitter:description" content="Private Tahsin & Tahfizh 1-on-1 bersama pengajar hafizh 30 Juz.">
 
 <link rel="canonical" href="https://mahkotatahfizh.com/bimbingan-hafalan-30-juz">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261229a">
+<link rel="stylesheet" href="css/font.css?v=1">
+<link rel="stylesheet" href="css/style.css?v=20261231a">
 
 <!-- Schema Markup: EducationalOrganization -->
 <script type="application/ld+json">
@@ -900,7 +898,7 @@
   .target-catatan strong { color: var(--text-primary); }
   @media (max-width: 640px) { .target-grid { grid-template-columns: 1fr; gap: 10px; } .target-item { padding: 16px; } .target-angka { font-size: 26px; } }
 </style>
-  <link rel="stylesheet" href="css/premium-ui.css?v=20261229a">
+  <link rel="stylesheet" href="css/premium-ui.css?v=20261231a">
 <link rel="stylesheet" href="css/testimoni.css?v=20261229a">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <script src="js/mode-trial.js?v=20261231a"></script>
@@ -1296,17 +1294,17 @@
       <figure class="wa-kartu">
         <p class="wa-kartu-judul">&ldquo;Hampir 1 tahun, ustadzahnya telaten dan sabar.&rdquo;</p>
         <p class="wa-kartu-siapa"><img class="tb-wa" src="/img/logo-whatsapp.png" alt="" width="17" height="17" loading="lazy" decoding="async">Peserta program hafalan</p>
-        <img src="images/testimoni/wa-peserta-hafalan.jpg" width="720" height="548" loading="lazy" decoding="async" alt="Chat WhatsApp peserta: bersyukur dipertemukan dengan MTO hampir 1 tahun, ustadzah telaten, sabar, dan detail mencatat perkembangan, meski belum pernah bertemu ikatan itu terasa hingga sekarang.">
+        <img src="images/testimoni/wa-peserta-hafalan.webp" width="720" height="548" loading="lazy" decoding="async" alt="Chat WhatsApp peserta: bersyukur dipertemukan dengan MTO hampir 1 tahun, ustadzah telaten, sabar, dan detail mencatat perkembangan, meski belum pernah bertemu ikatan itu terasa hingga sekarang.">
       </figure>
       <figure class="wa-kartu">
         <p class="wa-kartu-judul">&ldquo;Ditawari berhenti, anaknya nggak mau.&rdquo;</p>
         <p class="wa-kartu-siapa"><img class="tb-wa" src="/img/logo-whatsapp.png" alt="" width="17" height="17" loading="lazy" decoding="async">Wali murid</p>
-        <img src="images/testimoni/wa-wali-murid.jpg" width="720" height="423" loading="lazy" decoding="async" alt="Chat WhatsApp wali murid: ananda nyaman dengan ustadznya yang ngemong dan sabar, ditawari ganti pengajar atau berhenti tidak mau, semangat lanjut les.">
+        <img src="images/testimoni/wa-wali-murid.webp" width="720" height="423" loading="lazy" decoding="async" alt="Chat WhatsApp wali murid: ananda nyaman dengan ustadznya yang ngemong dan sabar, ditawari ganti pengajar atau berhenti tidak mau, semangat lanjut les.">
       </figure>
       <figure class="wa-kartu">
         <p class="wa-kartu-judul">&ldquo;Beliau sabar dan sering memberi motivasi.&rdquo;</p>
         <p class="wa-kartu-siapa"><img class="tb-wa" src="/img/logo-whatsapp.png" alt="" width="17" height="17" loading="lazy" decoding="async">Peserta program hafalan</p>
-        <img src="images/testimoni/wa-peserta-murojaah.jpg" width="720" height="323" loading="lazy" decoding="async" alt="Chat WhatsApp peserta: nyaman belajar dengan ustadzah, beliau sabar membimbing dan sering memberi motivasi untuk semangat menghafal dan murojaah.">
+        <img src="images/testimoni/wa-peserta-murojaah.webp" width="720" height="323" loading="lazy" decoding="async" alt="Chat WhatsApp peserta: nyaman belajar dengan ustadzah, beliau sabar membimbing dan sering memberi motivasi untuk semangat menghafal dan murojaah.">
       </figure>
     </div>
     <p class="wa-catatan">Screenshot chat WhatsApp asli dari peserta. Nama pengajar disamarkan untuk menjaga privasi.</p>
@@ -2637,6 +2635,14 @@
     if (w && !S.wa) { S.kodeNeg = w.iso; S.wa = w.nas; S.wa2 = w.nas; S.confirm = true; }
   }
   function muatMember() {
+    // Belum masuk akun: tidak ada data yang perlu diambil. Pustaka disiapkan saat pengunjung mulai menyentuh halaman, jadi pendaftaran tetap langsung tersimpan.
+    var adaSesi = true;
+    try { adaSesi = !!localStorage.getItem('sb-bvltmjurkgnzmwtgdaic-auth-token') || /[?#&](access_token|code)=/.test(location.href); } catch (e) { /* penyimpanan diblokir: periksa seperti biasa */ }
+    if (!adaSesi) {
+      if (/[?&](daftar|embed)=1/.test(location.search)) return sbSiap(function () {}); // halaman isian: siapkan sekarang
+      ['pointerdown', 'keydown'].forEach(function (j) { document.addEventListener(j, function () { if (!sbKlien && !window.supabase) sbSiap(function () {}); }, { once: true, passive: true }); });
+      return;
+    }
     sbSiap(function (sb) {
       sb.auth.getSession().then(function (r) {
         var u = r && r.data && r.data.session && r.data.session.user;
@@ -2945,8 +2951,8 @@
   ubah.forEach(function (x) { x[0].nodeValue = x[1]; });
 })();
 </script>
-<script src="js/main.js?v=20261229a"></script>
-<script src="js/notifikasi.js?v=20261227a"></script>
+<script src="js/main.js?v=20261231a"></script>
+<script src="js/notifikasi.js?v=20261231a"></script>
 <script>
 /* Tombol Tanya Admin paling bawah di setiap langkah pilihan pendaftaran.
    Memakai data-ask, jadi membuka modal yang sama dengan tombol admin di beranda. */
@@ -3127,6 +3133,8 @@
   var SUPABASE_URL = 'https://bvltmjurkgnzmwtgdaic.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g';
   var SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';
+  /* Tombol "Masuk" hanya diganti nama bila ada sesi tersimpan; pengunjung lain tidak perlu mengunduh pustakanya. */
+  try { if (!localStorage.getItem('sb-bvltmjurkgnzmwtgdaic-auth-token') && !/[?#&](access_token|code)=/.test(location.href)) return; } catch (e) { /* penyimpanan diblokir: periksa seperti biasa */ }
   var s = document.createElement('script');
   s.src = SUPABASE_JS;
   s.onload = function () {
