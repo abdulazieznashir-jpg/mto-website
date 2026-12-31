@@ -288,7 +288,7 @@
           if (s && s.staf) {
             $('hpNama').textContent = s.staf.nama; $('hpAvatar').textContent = awalNama(s.staf.nama);
             var med = s.staf.peran === 'medsos';
-            if (med) { $('hpTab').hidden = true; $('hpTabPelamar').hidden = true; $('hpPanePelamar').hidden = true; }   // daftar pelamar khusus HRD
+            if (med) { $('hpTab').hidden = true; $('hpTabPelamar').hidden = true; $('hpPanePelamar').hidden = true; window.MTO_TAHNIAH && window.MTO_TAHNIAH.pasang(sb, $('hpPaneTugas'), $('hpTugas')); }   // daftar pelamar khusus HRD
             $('hpPeran').textContent = (med ? 'Admin Medsos' : 'HRD') + ' · MTO'; document.title = s.staf.nama + (med ? ' — Panel Admin Medsos' : ' — Panel HRD');
           }
           if (ST.lihat) { var m = el('div', 'hp-lihat', 'Mode lihat: Anda melihat panel ' + (s && s.staf ? s.staf.nama : 'HRD') + '. Tombol hanya bisa ditekan oleh orangnya sendiri.'); $('hpHariIni').insertBefore(m, $('hpTab')); }

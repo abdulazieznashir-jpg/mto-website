@@ -4,6 +4,11 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'tahniah-medsos', tanggal: '31 Des 2026', judul: 'Daftar tahniah hafalan untuk Admin Medsos', letak: 'Ganti akun → Harits (Admin Medsos) → Tahniah hafalan', halaman: '#tugas', langkah: [
+      'Buka panel Admin Medsos. Di bagian "Tahniah hafalan", tab "Belum diposting" berisi murid yang juz dan predikatnya tercatat.',
+      'Tekan "Salin ucapan", tempel di Instagram, lalu setelah tayang tekan "Tandai sudah diposting".',
+      'Tab "Perlu dicek" jangan diposting dulu: tanyakan pengajarnya.',
+      'Menambah atau membetulkan data: minta lewat Claude.'] },
     { id: 'peringkat-guru', tanggal: '1 Jan 2027', judul: 'Peringkat keaktifan pengajar', letak: 'Menu bawah, tombol Online → Keaktifan pengajar', halaman: '#online', langkah: [
       'Buka halaman Online, geser ke bagian "Keaktifan pengajar". Semua pengajar urut dari paling aktif sampai yang belum aktif sama sekali.',
       'XP bertambah sendiri: lapor sesi 10 sampai 20, murid daftar ulang lunas 40, lulus latihan 25, buka website 5 per hari, hubungi murid lama 5.',
