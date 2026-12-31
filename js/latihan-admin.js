@@ -166,6 +166,12 @@
   var ANI = antre(-41, 'Ani (contoh)', 'gold', 'P', 1);
   function hilang(f) { return hanya(catatan, f).length > 0; }
   var LAYAR_AS = [
+    { id: 's1', peran: 'aftersales', judul: 'Batalkan sertifikat yang salah', hash: '#murid', cerita: 'Ustadz Fulan salah memilih juz. Citra (contoh) lulus Juz 29, tetapi sertifikatnya terbit Juz 30. Batalkan sertifikat Citra supaya guru bisa membuat ulang.',
+      data: { sertifikat_daftar: function () { var b = hilang('sertifikat_batal'); return [
+        { id: -91, nomor: 'MTO/TFZ/30/CONTOH/002', nama: 'Citra (contoh)', juz: 30, predikat: 'Mumtaz', guru: 'Ustadz Fulan', tanggal: tgl(0), status: b ? 'batal' : 'terbit', batal_alasan: b ? 'Salah juz' : null },
+        { id: -92, nomor: 'MTO/TFZ/30/CONTOH/001', nama: 'Dewi (contoh)', juz: 30, predikat: 'Jayyid', guru: 'Ustadzah Fulanah', tanggal: tgl(-1), status: 'terbit' }]; } },
+      langkah: [Tk('Tekan **Sertifikat murid**.', '#srtBuka'), Tk('Di baris Citra, tekan **Batalkan**.', di('.srt-baris', 'Citra', '.srt-batal')), I('Ketik alasannya: **Salah juz**.', '.srt [name="alasan"]', 'Salah juz', true), Tk('Tekan **Ya, batalkan**.', '.srt-ya')],
+      periksa: function (rec) { var k = hanya(rec, 'sertifikat_batal'); if (!k.length) return 'Belum ada yang dibatalkan.'; return k.every(function (x) { return Number(x.a.p_id) === -91; }) ? null : 'Yang harus dibatalkan hanya milik Citra.'; } },
     { id: 'e1', peran: 'aftersales', judul: 'Perbaiki data peserta', hash: '#dashboard', cerita: 'Ani (contoh) baru bilang ia hanya bisa belajar akhir pekan, padahal tercatat Senin sampai Jumat. Perbaiki datanya.',
       data: { admin_daftar_menunggu_masuk_grup: [ANI], admin_detail_after_sales: detailAS(-41, 'Ani (contoh)'), admin_update_after_sales: {} },
       langkah: [Tk('Di kartu Ani, tekan **Edit**.', di('.bd-peserta', 'Ani', '.bd-edit-data', 'Edit')), I('Di **Hari belajar**, pilih **Weekend**.', '.bd-detail-dialog [name="hari_diminta"]', 'weekend'), Tk('Tekan **Simpan perubahan**.', '.bd-detail-dialog .bd-edit-save')],
@@ -247,7 +253,7 @@
 
   /* Langkah yang menyimpan sesuatu baru lanjut bila panggilannya benar-benar terjadi (nomor langkah, atau dari belakang bila negatif). */
   var BUTUH = { g1: { '-1': 'admin_konfirmasi_masuk_grup' }, g2: { '-1': 'admin_konfirmasi_masuk_grup' }, e1: { '-1': 'admin_update_after_sales' }, r1: { '-1': 'admin_kembalikan_ke_dm' },
-    h1: { 0: 'admin_hapus_after_sales', '-1': 'admin_pulihkan_after_sales' }, p1: { 3: 'admin_tempatkan_jadwal' }, u1: { 2: 'admin_buat_daftar_ulang', 4: 'admin_verifikasi_daftar_ulang' },
+    s1: { '-1': 'sertifikat_batal' }, h1: { 0: 'admin_hapus_after_sales', '-1': 'admin_pulihkan_after_sales' }, p1: { 3: 'admin_tempatkan_jadwal' }, u1: { 2: 'admin_buat_daftar_ulang', 4: 'admin_verifikasi_daftar_ulang' },
     m1: { '-1': 'admin_buat_isu' }, m2: { '-1': 'admin_buat_isu' }, t1: { '-2': 'buat_draf_peserta' }, t2: { '-2': 'buat_draf_peserta' }, t3: { '-2': 'buat_draf_peserta' },
     v1: { '-1': 'dm_verifikasi_bukti' }, v2: { '-1': 'dm_minta_bukti_ulang' }, v3: { '-1': 'dm_edit_pendaftaran' }, f1: { '-1': 'dm_catat_aktivitas' }, f2: { '-1': 'dm_catat_aktivitas' }, f3: { '-1': 'dm_catat_aktivitas' },
     c1: { '-1': 'dm_tandai_closing_v5' }, x1: { 0: 'dm_pindahkan_ke_sampah' } };
@@ -257,7 +263,7 @@
 
   /* Urutan belajar mengikuti alur kerja. */
   LAYAR = LAYAR.concat(LAYAR_AS, LAYAR_DM);
-  var URUT = ['g1', 'g2', 'g3', 'e1', 'p1', 'u1', 'r1', 'h1', 'm1', 'm2', 't1', 't2', 't3', 'v1', 'v2', 'v3', 'f1', 'f2', 'f3', 'c1', 'x1'];
+  var URUT = ['g1', 'g2', 'g3', 'e1', 'p1', 'u1', 's1', 'r1', 'h1', 'm1', 'm2', 't1', 't2', 't3', 'v1', 'v2', 'v3', 'f1', 'f2', 'f3', 'c1', 'x1'];
   LAYAR.sort(function (a, b) { return URUT.indexOf(a.id) - URUT.indexOf(b.id); });
   pasangButuh();
 

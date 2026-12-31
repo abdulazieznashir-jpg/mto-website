@@ -67,6 +67,11 @@ function tulis(akar, r, isi) {
   fs.writeFileSync(t, isi);
 }
 
+/* Kode yang mencari nama berkas .js sendiri lewat pola (mis. /js\/nama\.js/) akan gagal setelah namanya diberi sidik jari. */
+for (const r of berkas.filter(n => n.endsWith('.js') || n.endsWith('.html'))) {
+  const m = baca(r).match(/js\\\/[\w-]+\\\.js/);
+  if (m) throw new Error(r + ': pola ' + m[0] + ' tidak cocok dengan nama bersidik jari. Pakai js\\/nama[^\\/]*$');
+}
 for (const d of [keAset, keHtml]) { if (fs.existsSync(d) && fs.readdirSync(d).length) throw new Error('Folder tujuan harus kosong: ' + d); fs.mkdirSync(d, { recursive: true }); }
 let jumlahHtml = 0;
 for (const r of berkas) {
