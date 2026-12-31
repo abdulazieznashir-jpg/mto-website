@@ -1065,6 +1065,124 @@
 .testi-baru .testi-hitung{margin-top:44px}
 }
 </style>
+<style id="sisa-baru">/* Uji A/B: gaya ini hanya berlaku bila <html> punya kelas "sb" (versi baru). */
+/* ===== dasar ===== */
+.sb main>section.sb-terang,.sb footer.sb-terang{--ink:#2A2116;--mut:#6B6050;--gold:#8A6427;--big:#A9772A;--line:#E0D3BB;--card:#FFFDF9;--btn:#8A6427;--btni:#fff;color:var(--ink);background:#F8F1E5}
+.sb main>section.sb-gelap,.sb footer.sb-gelap{--ink:#FFF9EE;--mut:#D3C2A2;--gold:#EDC67E;--big:#EDC67E;--line:rgba(240,208,145,.24);--card:rgba(255,255,255,.07);--btn:#EDC67E;--btni:#2A1B0D;color:var(--ink);background:radial-gradient(85% 420px at 50% 300px,#6d4a20 0%,rgba(90,60,26,.35) 50%,rgba(60,38,16,0) 100%),linear-gradient(180deg,#2A1B0D 0%,#38250F 50%,#24170B 100%)}
+.sb main>section:not(#home):not(.testi-band){padding:52px 0}
+.sb main>section:not(.testi-band) .section-header{margin-bottom:26px}
+.sb main>section:not(#home):not(.testi-band) .eyebrow{color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.13em}
+.sb main>section:not(#home):not(.testi-band) h2{color:var(--ink);font-size:clamp(29px,8vw,34px);line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
+.sb main>section:not(#home):not(.testi-band) .lead{color:var(--mut);font-size:16.5px;line-height:1.5;text-wrap:balance}
+.sb main>section:not(#home):not(.testi-band) .btn{min-height:54px;border-radius:99px;font-size:17px;font-weight:600}
+.sb main>section:not(#home):not(.testi-band) .btn-primary{background:var(--btn);border-color:var(--btn);color:var(--btni);box-shadow:none}
+.sb main>section:not(#home):not(.testi-band) .btn-secondary{background:transparent;border:1.5px solid var(--gold);color:var(--gold)}
+.sb main>section:not(.testi-band),.sb footer{border:0!important}
+.sb .cta-section:before,.sb .cta-section:after{display:none!important}
+.sb .testi-baru .wa-kartu-siapa{position:relative;margin-top:-1px;padding-top:6px}
+.sb .target-item{border-radius:0}
+.sb .alasan-kepala .eyebrow{margin-top:24px}
+/* kepercayaan */
+.sb .trust-card{background:none;border:0;box-shadow:none;padding:0;max-width:920px}
+.sb .trust-header .trust-highlight{color:var(--big);background:none;-webkit-text-fill-color:currentColor;font-size:clamp(64px,19vw,84px);letter-spacing:-.06em;margin:2px 0 4px}
+.sb .trust-metrics{border-block:1px solid var(--line);padding:18px 0;margin:22px 0;gap:0}
+.sb .trust-metric{border:0;background:none;padding:0 6px}.sb .trust-metric+.trust-metric{border-left:1px solid var(--line)}
+.sb .trust-stat-value{color:var(--ink);background:none;-webkit-text-fill-color:currentColor;font-size:25px;letter-spacing:-.03em}.sb .trust-metric-label{color:var(--mut)}
+.sb .trust-countries{border:0;padding:0;margin:0}.sb .trust-countries h3{color:var(--ink);font-size:17px}.sb .trust-negara-ringkas,.sb .trust-caption{color:var(--mut)}.sb .trust-negara-ringkas span{font-size:27px;letter-spacing:5px}
+/* cara */
+.sb .cara-list{gap:0}@media(min-width:769px){.sb .cara-list{column-gap:40px}}
+.sb .cara-item{background:none;border:0;box-shadow:none;border-radius:0;padding:0 0 26px;position:relative;gap:16px}
+.sb .cara-no{position:relative;z-index:1;width:42px;height:42px;flex:none;background:var(--btn);color:var(--btni);font-size:18px;font-weight:700}
+.sb .cara-item h3{color:var(--ink);font-size:19px;letter-spacing:-.02em;margin:8px 0 6px}.sb .cara-item p{color:var(--mut);font-size:15.5px;line-height:1.5}
+.sb .kelas-video-judul{color:var(--ink);font-size:22px;letter-spacing:-.03em}.sb .kelas-video-ket,.sb .kelas-video figcaption,.sb .kelas-video-catatan{color:var(--mut)}
+.sb .kelas-video-wrap{margin-top:14px}
+/* target */
+.sb .target-catatan{color:var(--mut);font-size:15px;line-height:1.55;text-align:left}.sb .target-catatan strong{color:var(--ink)}
+.sb .target-item{background:none;border:0;box-shadow:none}.sb .target-angka{color:var(--big);font-weight:700;letter-spacing:-.05em}.sb .target-ket{color:var(--mut)}
+/* paket */
+.sb .promo-batas{color:#A92A20}.sb .sb-gelap .promo-batas{color:#FFC3AE}
+.sb .pricing-card{background:var(--card);border:1px solid var(--line);box-shadow:none;border-radius:24px;padding:20px;color:var(--ink)}
+.sb .pricing-card .pricing-tier{color:var(--gold)}.sb .pricing-card .pricing-name,.sb .pricing-card .pricing-amount,.sb .pricing-card .pricing-currency,.sb .pricing-card .rb,.sb .pricing-card strong{color:inherit}
+.sb .pricing-card .pricing-duration,.sb .pricing-card .pricing-period,.sb .pricing-card .pricing-features,.sb .pricing-card .pricing-features li{color:var(--mut)}.sb .pricing-card .pricing-features strong,.sb .pricing-period strong{color:var(--ink)!important}
+.sb .pricing-card .pricing-was{color:var(--mut)}.sb .pricing-card .pricing-features svg{color:var(--gold)}.sb .pricing-note{color:var(--mut)}
+.sb .pricing-card.featured{--ink:#FFF9EE;--mut:#D3C2A2;--gold:#EDC67E;--line:rgba(240,208,145,.24);--btn:#EDC67E;--btni:#2A1B0D;background:linear-gradient(165deg,#5a3d18,#2A1B0D 70%);border-color:transparent;color:#FFF9EE}
+.sb .pricing-badge{background:#EDC67E;color:#2A1B0D;border:0}
+@media(max-width:899px){.sb .pricing-grid{grid-template-columns:minmax(0,1fr);max-width:560px;gap:14px}
+.sb .pricing-card{display:grid;grid-template-columns:1fr auto;column-gap:10px}
+.sb .pricing-card>*{grid-column:1/-1;margin-block:0}.sb .pricing-card .pricing-tier{grid-column:1;grid-row:1;align-self:center}.sb .pricing-card .pricing-was{grid-column:2;grid-row:1;text-align:right;font-size:14.5px}
+.sb .pricing-card .pricing-name{grid-column:1;grid-row:2;align-self:center;font-size:25px}.sb .pricing-card .pricing-price{grid-column:2;grid-row:2;justify-content:flex-end;margin:0}.sb .pricing-card .pricing-amount{font-size:42px}
+.sb .pricing-card .pricing-duration{grid-column:1;grid-row:3;font-size:13.5px;line-height:1.35;margin-top:2px;max-width:16ch}.sb .pricing-card .pricing-period{grid-column:2;grid-row:3;font-size:13px;text-align:right;line-height:1.45;margin-top:2px}
+.sb .pricing-card .pricing-features{margin:15px 0 16px;padding-top:15px;border-top:1px solid var(--line);gap:9px}.sb .pricing-card .pricing-features li{margin:0;font-size:14.5px;padding-block:0}}
+.sb .pricing-period strong{white-space:nowrap}
+@media(max-width:899px){.sb .pricing-card{grid-template-columns:minmax(0,1fr) auto}.sb .pricing-card .pricing-name,.sb .pricing-badge{white-space:nowrap}}
+@media(max-width:400px){.sb .pricing-card{padding:18px 16px}.sb .pricing-card .pricing-name{font-size:21px}.sb .pricing-card .pricing-amount{font-size:35px}.sb .pricing-price .rb{font-size:18px}.sb .pricing-card .pricing-currency{font-size:16px}.sb .pricing-card .harga-pct{font-size:12px;padding:3px 7px;margin-left:2px}
+.sb .pricing-card .pricing-duration{grid-column:1/-1;grid-row:3;max-width:none}.sb .pricing-card .pricing-period{grid-column:1/-1;grid-row:4;text-align:left}}
+@media(max-width:345px){.sb .pricing-card .pricing-name{font-size:19px}.sb .pricing-card .pricing-amount{font-size:30px}.sb .target-angka{font-size:38px!important}}
+/* garansi */
+.sb .garansi{background:linear-gradient(160deg,#F1D69D,#E3BB6C);border:0;box-shadow:none;border-radius:26px;color:#2A1B0D;padding:22px;margin-top:26px}
+.sb .garansi h3,.sb .garansi strong{color:#2A1B0D}.sb .garansi h3{font-size:23px;line-height:1.2;letter-spacing:-.03em}.sb .garansi-eyebrow{color:#6d470f}.sb .garansi-ikon{background:#2A1B0D;color:#EDC67E}
+.sb .garansi-item{background:none;border:0;border-top:1px solid rgba(74,45,10,.25);border-radius:0;padding:15px 0 0}.sb .garansi-item p{color:#54390f}
+/* ajakan */
+.sb #cta-harga{padding-top:4px!important}.sb #cta-harga .btn{width:100%;max-width:420px}
+/* alasan */
+.sb .alasan-kepala{display:block;text-align:center}.sb .alasan-kepala .alasan-gambar{display:block;width:230px;height:auto;margin:0 auto 14px;aspect-ratio:876/782}.sb .alasan-gambar img{object-fit:cover;width:100%;height:100%;transform:scale(1.09)}
+.sb .alasan-kepala .section-header{text-align:center}
+.sb .alasan-item{background:none;border:0;box-shadow:none;border-radius:0;padding:18px 0;border-top:1px solid var(--line)}
+.sb .alasan-item .alasan-masalah{color:var(--mut);font-size:15px}.sb .alasan-item h3{color:var(--gold);font-size:19px;letter-spacing:-.02em;line-height:1.25}.sb .alasan-item p:not(.alasan-masalah){color:var(--mut);font-size:15px}.sb .alasan-item a{color:var(--gold)}
+/* program */
+.sb .program-ringkas-item{background:var(--card);border:1px solid var(--line);box-shadow:none;border-radius:24px;padding:22px}.sb .program-ringkas-item h3{color:var(--ink);font-size:24px;letter-spacing:-.03em}.sb .program-ringkas-item p{color:var(--mut)}.sb .program-ringkas-item strong{color:var(--ink)}
+/* faq */
+.sb .faq-container{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:4px 18px}
+.sb .faq-item{border-color:var(--line)}.sb .faq-item:first-child{border-top:0}.sb .faq-item:last-child{border-bottom:0}
+.sb .faq-question{color:var(--ink);font-size:16px;font-weight:600;line-height:1.35;padding-block:15px}.sb .faq-icon{color:var(--gold)}.sb .faq-answer-inner{color:var(--mut)}
+/* daftar */
+.sb .cta-section .cta-content{max-width:620px}.sb .cta-section .wave,.sb .cta-section .wave *{color:var(--ink)}.sb .cta-section .wave-label{color:var(--mut)}.sb .cta-section .wave-colon{display:none}
+.sb .cta-section .wave-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:400px;margin-inline:auto}.sb .cta-section .wave-unit{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 0 9px;min-width:0}.sb .cta-section .wave-unit span{color:var(--gold);font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.sb .cta-section .btn{width:100%;max-width:420px}
+/* footer */
+.sb footer{border:0}.sb footer h4,.sb footer h5{color:var(--ink)}.sb footer p,.sb footer a,.sb footer li,.sb .footer-bottom{color:var(--mut)}.sb .footer-bottom{border-color:var(--line)}
+@media(max-width:640px){.sb .footer-top{display:grid;grid-template-columns:1fr 1fr;gap:24px 18px}.sb .footer-brand{grid-column:1/-1}}
+@media(min-width:900px){
+.sb main>section:not(#home):not(.testi-band){padding:84px 0}.sb main>section:not(#home):not(.testi-band) h2{font-size:46px}.sb main>section:not(.testi-band) .section-header{margin-bottom:44px}
+.sb #cta-harga .btn{width:auto}.sb #cta-harga{padding-top:0!important}
+.sb .alasan-kepala .alasan-gambar{width:320px}.sb .alasan-grid{column-gap:48px}
+.sb .target-catatan{text-align:center}.sb .cara-list{column-gap:40px}
+}
+
+@media(max-width:768px){.sb .cara-item:not(:last-child):before{content:"";position:absolute;left:20px;top:42px;bottom:0;width:2px;background:var(--line)}}
+@media(max-width:899px){.sb .target-grid{grid-template-columns:1fr;gap:0;margin-bottom:22px}.sb .target-item{display:grid;grid-template-columns:128px 1fr;align-items:center;text-align:left;padding:15px 0;border-bottom:1px solid var(--line)}.sb .target-angka{font-size:46px}.sb .target-ket{margin:0;font-size:16px;color:var(--ink)}}
+@media(min-width:900px){.sb .target-angka{font-size:72px}.sb .target-item+.target-item{border-left:1px solid var(--line);border-radius:0}}
+.sb .program-ringkas-item:last-child{--ink:#FFF9EE;--mut:#D3C2A2;--btn:#EDC67E;--btni:#2A1B0D;background:linear-gradient(165deg,#5a3d18,#2A1B0D 70%);border-color:transparent}
+
+.sb main>section.sb-terang.sb-krem{background:#EFE3CE;--mut:#5C5140;--gold:#7A5620;--line:#D9C7A6}
+.sb #kenapa .alasan-item h3{color:var(--ink)}.sb #kenapa .alasan-item .alasan-masalah{color:var(--gold)}
+@media(max-width:345px){.sb .pricing-card .pricing-name{font-size:17px}.sb .pricing-card .pricing-amount{font-size:28px}}
+</style>
+<script>
+  // Uji A/B halaman (mulai 31 Des 2026): separuh pengunjung melihat versi baru (kelas "sb"), separuh versi lama.
+  // Pilihan diingat di perangkat supaya orang yang sama selalu melihat versi yang sama.
+  // Untuk melihat sendiri: tambahkan ?tampil=baru atau ?tampil=lama (tidak dicatat sebagai peserta uji selama tab itu terbuka).
+  // Tautan langsung ke formulir (daftar=1 atau embed=1) tidak menambah peserta uji baru, karena desain halamannya tidak terlihat.
+  (function () {
+    var q = location.search, paksa = (/[?&]tampil=(baru|lama)(?:&|$)/.exec(q) || [])[1], v;
+    try {
+      if (paksa) sessionStorage.setItem('mtoUjiPaksa', paksa); else paksa = sessionStorage.getItem('mtoUjiPaksa');
+      v = localStorage.getItem('mtoUji1');
+    } catch (e) {}
+    if (paksa) v = paksa;
+    else {
+      if (v !== 'baru' && v !== 'lama') {
+        v = '';
+        if (!/[?&](daftar|embed)=1(?:&|$)/.test(q)) {
+          v = Math.random() < 0.5 ? 'baru' : 'lama';
+          try { localStorage.setItem('mtoUji1', v); } catch (e) {}
+        }
+      }
+      if (v && window.mtoCatat) window.mtoCatat('uji1-' + v);
+    }
+    if (v === 'baru') document.documentElement.classList.add('sb');
+  })();
+</script>
 </head>
 <body>
 <a href="/bimbingan-hafalan-30-juz/#konten" class="skip-link">Lewati ke konten utama</a>
@@ -1136,7 +1254,7 @@
 </section>
 
 <!-- BUKTI KEPERCAYAAN -->
-<section class="trust-section" aria-labelledby="trust-title">
+<section class="trust-section sb-terang" aria-labelledby="trust-title">
   <div class="container">
     <div class="trust-card">
       <header class="trust-header reveal">
@@ -1282,7 +1400,7 @@
 </section>
 
 <!-- CARA BELAJAR -->
-<section class="section cara-section" id="cara-belajar">
+<section class="section cara-section sb-terang" id="cara-belajar">
   <div class="container">
     <div class="section-header reveal">
       <div class="eyebrow">Cara Belajar</div>
@@ -1331,7 +1449,7 @@
 </section>
 
 <!-- TARGET 30 JUZ: melanjutkan janji iklan "cukup 2 tahun" -->
-<section class="section" id="target">
+<section class="section sb-gelap" id="target">
   <div class="container">
     <div class="section-header reveal">
       <div class="eyebrow">Target 30 Juz</div>
@@ -1348,7 +1466,7 @@
 </section>
 
 <!-- PAKET -->
-<section class="section section-alt">
+<section class="section section-alt paket-section sb-terang">
   <div class="container">
     <div class="section-header reveal">
       <div class="eyebrow">Paket Belajar</div>
@@ -1440,7 +1558,7 @@
 </section>
 
 <!-- CTA SETELAH HARGA -->
-<section class="section section-alt" id="cta-harga">
+<section class="section section-alt sb-terang" id="cta-harga">
   <div class="container">
     <div class="section-header reveal">
       <div class="eyebrow">Langkah berikutnya</div>
@@ -1455,7 +1573,7 @@
 </section>
 
 <!-- KENAPA MAHKOTA: masalah calon peserta langsung dijawab -->
-<section class="section alasan-section" id="kenapa">
+<section class="section alasan-section sb-terang sb-krem" id="kenapa">
   <div class="container">
     <div class="alasan-kepala reveal">
       <picture class="art-frame alasan-gambar"><img src="bimbingan-tanya-960.webp" alt="Ilustrasi muslimah dengan tanda tanya di sekitar kepalanya, duduk di meja belajar dengan Al-Qur'an dan laptop" width="960" height="960" loading="lazy" decoding="async"></picture>
@@ -1500,8 +1618,16 @@
   </div>
 </section>
 
+<script>
+  // Versi baru: harga, ajakan, dan "Kenapa Mahkota" tampil tepat setelah testimoni (sebelum "Cara Belajar").
+  if (document.documentElement.classList.contains('sb')) {
+    var caraBelajar = document.getElementById('cara-belajar');
+    [document.querySelector('.paket-section'), document.getElementById('cta-harga'), document.getElementById('kenapa')].forEach(function (s) { caraBelajar.before(s); });
+  }
+</script>
+
 <!-- PILIH PROGRAM -->
-<section class="section section-alt" id="program">
+<section class="section section-alt sb-terang" id="program">
   <div class="container">
     <div class="section-header reveal">
       <div class="eyebrow">2 Program</div>
@@ -1523,7 +1649,7 @@
 </section>
 
 <!-- FAQ -->
-<section class="section" id="faq">
+<section class="section sb-terang" id="faq">
   <div class="container">
     <div class="section-header reveal">
       <div class="eyebrow">FAQ</div>
@@ -1599,7 +1725,7 @@
 </section>
 
 <!-- SEGERA DAFTAR -->
-<section class="cta-section" id="daftar">
+<section class="cta-section sb-gelap" id="daftar">
   <div class="container">
     <div class="cta-content">
       <h2>Daftar untuk periode berikutnya.</h2>
@@ -1631,7 +1757,7 @@
   </div>
 </div>
 <!-- FOOTER -->
-<footer class="footer">
+<footer class="footer sb-terang">
   <div class="container">
     <div class="footer-top">
       <div class="footer-brand">
