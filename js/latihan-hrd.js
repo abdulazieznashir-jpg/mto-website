@@ -30,6 +30,11 @@
       proses: [{ lamaran_id: 6, tahap: 'trial', tahap_sejak: lalu(9), nilai: {}, pj: null, catatan: null, alasan: null }],
       stok: { target: 15, bisa_ubah_target: false, aktif: 12, belum_isi_jadwal: 4, malam_ikhwan: 3, malam_akhwat: 5,
         tanpa_murid: [{ nama: 'Ustadz Hasan (contoh)', jk: 'L', slot_malam: true, isi_jadwal: true }, { nama: 'Ustadzah Nur (contoh)', jk: 'P', slot_malam: false, isi_jadwal: true }, { nama: 'Ustadzah Sari (contoh)', jk: 'P', slot_malam: false, isi_jadwal: false }] },
+      guru: [
+        { email: 'hasan@contoh.invalid', nama: 'Ustadz Hasan (contoh)', jk: 'L', aktif: true, murid: 0, isi_jadwal: true, slot_malam: true, wa: '628120000101' },
+        { email: 'nur@contoh.invalid', nama: 'Ustadzah Nur (contoh)', jk: 'P', aktif: true, murid: 0, isi_jadwal: true, slot_malam: false, wa: null },
+        { email: 'sari@contoh.invalid', nama: 'Ustadzah Sari (contoh)', jk: 'P', aktif: true, murid: 0, isi_jadwal: false, slot_malam: false, wa: null }
+      ],
       absen: null, rencana: null,
       tugas: [
         { id: 1, siklus: 'harian', nama: 'Balas pelamar yang menunggu (contoh)', keterangan: 'Lihat daftar Perlu tindakan.', status: null },
@@ -62,6 +67,11 @@
       return { proses: salin(p), status: x.status };
     }
     if (fn === 'hrd_ubah_status') { var y = satu(d.lamaran, a.p_id); y.status = a.p_status; y.status_diubah_at = new Date().toISOString(); return { id: y.id, status: y.status }; }
+    if (fn === 'hrd_guru_daftar') return salin(d.guru);
+    var gr = d.guru.filter(function (x) { return x.email === a.p_email; })[0];
+    if (fn === 'hrd_guru_detail') { var r = salin(gr); r.murid = []; r.jadwal = []; r.kosong = []; r.gelombang = []; r.selesai = 0; r.kapasitas_menit = null; r.owner = false; return r; }
+    if (fn === 'hrd_guru_simpan') { gr.wa = a.p_wa || null; gr.jk = a.p_jk; gr.catatan = a.p_catatan; return {}; }
+    if (fn === 'hrd_guru_aktif') { gr.aktif = a.p_aktif; gr.alasan_nonaktif = a.p_alasan; d.stok.tanpa_murid = d.stok.tanpa_murid.filter(function (x) { return a.p_aktif || x.nama !== gr.nama; }); return {}; }
     if (fn === 'absen_status_saya') return status();
     if (fn === 'absen_rencana_set') {
       var b = Date.parse(tanggal + 'T' + a.p_mulai + ':00+07:00');
@@ -107,6 +117,16 @@
     { id: 'stok', bab: CARI, judul: 'Berapa guru yang kurang?', tampilJika: adaPelamar, cerita: 'Lihat kartu paling atas di tab Pelamar. Buka "Rincian dan tindakan", lalu salin tautan lowongan untuk disebarkan.',
       langkah: [kePelamar, langkah('Baca angkanya: **3 dari target 15**, jadi kurang 12 dan iklan harus jalan. Tekan **Rincian dan tindakan**.', di('#hrdStok summary'), { sudah: function () { return !!cari('#hrdStok details[open]'); } }), langkah('Tekan **Salin tautan lowongan**.', di('#hrdStok button', 'Salin tautan'))],
       periksa: function () { return cari('#hrdStok details[open]') ? null : 'Rinciannya belum dibuka.'; } },
+    { id: 'guru', bab: CARI, judul: 'Lihat guru akhwat yang siap', tampilJika: adaPelamar, cerita: 'Ada murid akhwat baru. Cari tahu siapa guru akhwat yang siap, lalu buka rincian Ustadzah Nur.',
+      langkah: [kePelamar, langkah('Tekan kotak **Akhwat siap**.', di('#hrdStok .stok-buka', 'Akhwat siap'), { sudah: function () { var s = $('hrdGuru'); return !!s && !s.hidden; } }),
+        langkah('Tekan nama **Ustadzah Nur**.', di('#guruBody .buka', 'Nur'), { balik: false, sudah: function () { var x = $('guruDetail'); return !!x && x.open && $('guruJudul').textContent.indexOf('Nur') >= 0; } })],
+      periksa: function (rec) { return akhir(rec.filter(function (x) { return x.a.p_email === 'nur@contoh.invalid'; }), 'hrd_guru_detail') ? null : 'Rincian Ustadzah Nur belum dibuka.'; } },
+    { id: 'guru-off', bab: CARI, judul: 'Nonaktifkan guru yang batal ikut', tampilJika: adaPelamar, cerita: 'Ustadzah Sari memberi kabar tidak jadi ikut. Nonaktifkan dengan alasan yang benar.',
+      langkah: [kePelamar, langkah('Tekan **Lihat semua guru**.', di('#hrdStok .stok-semua'), { sudah: function () { var s = $('hrdGuru'); return !!s && !s.hidden; } }),
+        langkah('Tekan nama **Ustadzah Sari**.', di('#guruBody .buka', 'Sari'), { balik: true, sudah: function () { var x = $('guruDetail'); return !!x && x.open && $('guruJudul').textContent.indexOf('Sari') >= 0; } }),
+        langkah('Gulir ke bawah, tekan **Nonaktifkan pengajar**.', di('#guruIsi .guru-off'), { sudah: function () { return !!cari('#guruIsi .form-alasan'); } }),
+        langkah('Alasan "Tidak jadi ikut" sudah terpilih. Tekan **Ya, nonaktifkan**, lalu **OK**.', di('#guruIsi button', 'Ya, nonaktifkan'), { butuh: 'hrd_guru_aktif', boleh: '.form-alasan' })],
+      periksa: function (rec) { var k = akhir(rec, 'hrd_guru_aktif'); if (!k || k.a.p_aktif || k.a.p_email !== 'sari@contoh.invalid') return 'Ustadzah Sari belum dinonaktifkan.'; return String(k.a.p_alasan).indexOf('Tidak jadi ikut') === 0 ? null : 'Alasannya seharusnya "Tidak jadi ikut".'; } },
     { id: 'wa', bab: SELEKSI, judul: 'Hubungi pelamar yang sudah lama menunggu', tampilJika: adaPelamar, cerita: 'Ahmad sudah 10 hari menunggu di tahap seleksi, batasnya 3 hari. Hubungi lewat WhatsApp dari panel.',
       langkah: [kePelamar, lihat('Perlu tindakan'), langkah('Tekan tombol **WA** di sebelah Ahmad. Pesannya sudah disiapkan. (Di latihan WhatsApp tidak dibuka.)', function () { var li = cari('#hrdBody li', 'Ahmad'); return li && li.querySelector('.wa-bulat'); })],
       periksa: function (rec) { var k = akhir(rec, 'wa'); return k && k.a.href.indexOf('628120000001') >= 0 ? null : 'Belum menekan WhatsApp milik Ahmad.'; } },
@@ -131,7 +151,7 @@
     { id: 'evaluasi', bab: SELEKSI, judul: 'Trial selesai: lanjut ke mana?', tampilJika: adaPelamar, cerita: 'Masa trial Fajar sudah selesai satu pekan. Keputusan lulus belum dibuat. Pindahkan Fajar ke tahap yang benar.',
       langkah: [kePelamar, lihat('Proses'), bukaCalon('Fajar'), langkah('Belum boleh langsung lulus. Tekan **Lanjut ke: Evaluasi trial**, lalu **OK**.', diDetail('Lanjut ke'), { butuh: 'hrd_proses_simpan' })],
       periksa: pindah(6, 'evaluasi', 'Fajar seharusnya ada di tahap Evaluasi trial.') },
-    { id: 'guru', bab: SELEKSI, judul: 'Sudah lulus dan sudah didaftarkan', tampilJika: adaPelamar, cerita: 'Dewi sudah lulus, dan hari ini sudah Anda daftarkan sebagai guru lewat link guru. Catat, supaya Dewi tidak terhitung dua kali.',
+    { id: 'daftar-guru', bab: SELEKSI, judul: 'Sudah lulus dan sudah didaftarkan', tampilJika: adaPelamar, cerita: 'Dewi sudah lulus, dan hari ini sudah Anda daftarkan sebagai guru lewat link guru. Catat, supaya Dewi tidak terhitung dua kali.',
       langkah: [kePelamar, lihat('Lulus'), bukaCalon('Dewi'), langkah('Tekan **Sudah masuk daftar guru**, lalu **OK**.', diDetail('Sudah masuk daftar guru'), { butuh: 'hrd_proses_simpan' })],
       periksa: pindah(4, 'guru', 'Dewi belum ditandai sudah masuk daftar guru.') },
     { id: 'koor', bab: SELEKSI, judul: 'Ubah status pelamar koordinator', tampilJika: adaPelamar, cerita: 'Lowongan koordinator sudah terisi. Ubah status Euis menjadi "Belum lolos".',

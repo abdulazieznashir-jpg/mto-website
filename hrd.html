@@ -45,6 +45,19 @@
   .hrd .stok-kotak div { background: #F5F5F7; border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column; }
   .hrd .stok-kotak b { font-size: 20px; line-height: 1.2; }
   .hrd .stok-kotak span { font-size: 12.5px; color: #6e6e73; }
+  .hrd .stok-kotak .stok-buka { font: inherit; text-align: left; border: 1.5px solid #d9d9de; background: #F5F5F7; border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column; color: inherit; cursor: pointer; }
+  .hrd .stok-semua { display: block; width: 100%; margin-top: 10px; }
+  .hrd .guru-kepala { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .hrd .guru-kepala h2 { margin: 0; font-size: 20px; }
+  #hrdGuru { scroll-margin-top: 68px; }
+  .hrd .blok dl { padding: 0; }
+  .hrd .guru-ubah summary { font-weight: 600; font-size: 16px; cursor: pointer; min-height: 28px; }
+  .hrd .guru-gel { display: flex; gap: 18px; margin-top: 12px; font-size: 15px; }
+  .hrd .guru-gel label { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+  .hrd .guru-gel input { width: 20px; height: 20px; }
+  .hrd .guru-status .tbl { display: block; width: 100%; margin-top: 0; }
+  .hrd .guru-status .tbl[hidden] { display: none; }
+  .hrd .guru-status .form-alasan .tbl { margin-top: 0; }
   .hrd .stok-rinci summary { padding: 12px 0 0; min-height: 32px; font-size: 14px; font-weight: 600; color: var(--primary-text); cursor: pointer; }
   .hrd .stok-rinci ul { margin: 8px 0; padding-left: 18px; font-size: 14px; }
   /* Pilihan tampilan daftar */
@@ -129,9 +142,9 @@
   }
 </style>
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
-<script src="js/mode-trial.js?v=20261231i"></script>
+<script src="js/mode-trial.js?v=20261231j"></script>
 <script src="js/latihan.js?v=1"></script>
-<script src="js/latihan-hrd.js?v=1"></script>
+<script src="js/latihan-hrd.js?v=2"></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
 <body>
@@ -202,6 +215,21 @@
       </div>
     </dialog>
   </div>
+  <section id="hrdGuru" hidden aria-label="Daftar guru">
+    <div class="guru-kepala"><button type="button" class="tutup" id="guruKembali">‹ Kembali</button><h2>Guru</h2></div>
+    <div class="pesan" id="guruPesan" role="alert"></div>
+    <input type="search" id="guruCari" placeholder="Cari nama guru" aria-label="Cari guru">
+    <div class="bar"><select id="guruJk" aria-label="Filter ikhwan atau akhwat"><option value="">Ikhwan & akhwat</option><option value="L">Ikhwan</option><option value="P">Akhwat</option></select></div>
+    <div class="lihat" id="guruLihat" role="group" aria-label="Status guru" style="grid-template-columns:repeat(4,1fr)"></div>
+    <ul class="daftar" id="guruBody"></ul>
+    <dialog id="guruDetail" aria-labelledby="guruJudul">
+      <div class="lembar-kepala">
+        <div><h2 id="guruJudul"></h2><p id="guruSub"></p></div>
+        <button type="button" class="tutup" id="guruTutup">Tutup</button>
+      </div>
+      <div class="lembar-isi" id="guruIsi"></div>
+    </dialog>
+  </section>
   </div>
 </main>
 
@@ -211,7 +239,8 @@
 <link rel="stylesheet" href="css/tugas-staf.css?v=20261230b">
 <link rel="stylesheet" href="css/kesepakatan.css?v=20261230n">
 <script src="js/switch-global.js?v=20261230s"></script>
-<script src="js/hrd.js?v=20261231b"></script>
+<script src="js/hrd.js?v=20261231c"></script>
+<script src="js/hrd-guru.js?v=1"></script>
 <script src="js/rapat-tautan.js?v=1"></script>
 <script src="js/riwayat-online.js?v=20261220a"></script>
 <script src="js/hrd-staf.js?v=20261231b"></script>
