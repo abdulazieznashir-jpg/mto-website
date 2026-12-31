@@ -16,11 +16,11 @@
     function p(n) { return ('0' + n).slice(-2); }
     return (j ? j + ':' : '') + p(m) + ':' + p(s);
   }
-  function pesan(t, buruk) {
+  function pesan(t, buruk, diam) {
     var p = $('hpPesan'); clearTimeout(ST.pesanT);
     p.textContent = t || ''; p.hidden = !t; p.className = 'hp-pesan' + (buruk ? ' bad' : '');
     if (t && !buruk) ST.pesanT = setTimeout(function () { p.hidden = true; }, 4500);
-    if (t && buruk) p.scrollIntoView({ block: 'center', behavior: 'smooth' });   // galat harus kelihatan walau halaman sedang digulir
+    if (t && buruk && !diam) p.scrollIntoView({ block: 'center', behavior: 'smooth' });   // galat harus kelihatan walau halaman sedang digulir
   }
   function hanyaLihat() { return !!ST.lihat && !(window.MTO_TRIAL && window.MTO_TRIAL.aktif()); }
   function rpc(nama, args) {
@@ -139,14 +139,18 @@
       if (n > tutup) { renderAbsen(); return; }
       var tunggu = n < buka;
       kotak.className = 'hp-konfirmasi' + (tunggu ? '' : ' buka');
-      judul.textContent = tunggu ? '✓ Jam kerja tersimpan (' + r.mulai.replace(':', '.') + ' – ' + r.selesai.replace(':', '.') + ')' : 'Sekarang tekan Absen masuk';
-      isi.textContent = tunggu ? 'Tombol Absen masuk baru bisa ditekan pukul ' + jamBuka + ', paling lambat ' + jamTutup + ' WIB.' : 'Paling lambat pukul ' + jamTutup + ' WIB.';
+      var tulisan = judul.textContent;
+      var judulBaru = tunggu ? '✓ Jam kerja tersimpan (' + r.mulai.replace(':', '.') + ' – ' + r.selesai.replace(':', '.') + ')' : 'Sekarang tekan Absen masuk';
+      var isiBaru = tunggu ? 'Tombol Absen masuk baru bisa ditekan pukul ' + jamBuka + ', paling lambat ' + jamTutup + ' WIB.' : 'Paling lambat pukul ' + jamTutup + ' WIB.';
+      if (tulisan !== judulBaru) judul.textContent = judulBaru;   // jangan ditulis ulang tiap detik (pembaca layar)
+      if (isi.textContent !== isiBaru) isi.textContent = isiBaru;
       var sisa = Math.max(0, Math.round(((tunggu ? buka : tutup) - n) / 1000)), j = Math.floor(sisa / 3600), m = Math.floor(sisa % 3600 / 60);
       cnt2.textContent = (tunggu ? 'Aktif dalam ' : 'Sisa waktu ') + (j ? j + ' jam ' : '') + (m ? m + ' menit ' : '') + (j ? '' : (sisa % 60) + ' detik');
       b.textContent = tunggu ? 'Absen masuk · aktif pukul ' + jamBuka : 'Absen masuk';
       b.disabled = tunggu || hanyaLihat();
     };
     ST.tickFn();
+    if (!kotak.isConnected) return;   // batas waktu lewat saat digambar: kartu sudah diganti
     b.addEventListener('click', function () {
       b.disabled = true;
       rpc('absen_masuk').then(function () { pesan('Absen masuk tercatat. Selamat bekerja.'); return segarkan(); }).catch(function (e) { pesan(e.message, true); b.disabled = false; segarkan(); });
@@ -243,7 +247,7 @@
     return rpc('absen_status_saya').then(function (s) {
       ST.status = s; if (s && s.sekarang) ST.offset = new Date(s.sekarang) - Date.now();
       renderAbsen(); return segarkanTugas();
-    }).catch(function (e) { pesan(e.message, true); });
+    }).catch(function (e) { pesan(e.message, true, true); });
   }
 
   function pasangTab() {

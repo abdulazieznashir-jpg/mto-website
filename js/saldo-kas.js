@@ -8,7 +8,8 @@
       'Lihat kartu paling atas: jumlah guru yang belum punya murid dibanding target. Kurang dari target = iklan harus jalan.',
       'Mengubah target: buka "Rincian dan tindakan", tekan "Ubah target".',
       '"Perlu tindakan" berisi calon yang melewati batas waktu SOP. Tekan namanya, hubungi lewat WA, lalu tekan "Lanjut ke" tahap berikutnya.',
-      'Salah pindah tahap? Buka calon itu, pilih "Koreksi tahap".'] },
+      'Salah pindah tahap? Buka calon itu, pilih "Koreksi tahap".',
+      'Staf HRD berlatih lewat tombol "Panduan" di kepala halaman: 12 contoh soal dengan pelamar karangan. Isinya diubah di js/latihan-hrd.js.'] },
     { id: 'closing-wajib-bukti', tanggal: '31 Des 2026', judul: 'Tandai Closing wajib unggah bukti transfer', letak: 'Deal Maker → Follow Up → Tandai Closing', langkah: [
       'Buka tampilan Deal Maker, tekan "Tandai Closing" di kartu peserta.',
       'Tekan "Unggah bukti transfer", pilih foto atau PDF, lalu "Simpan Closing & After Sales".',

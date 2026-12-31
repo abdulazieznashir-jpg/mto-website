@@ -72,7 +72,7 @@
           var bk = Date.parse(d.tanggal + 'T' + String(a.p_mulai).slice(0, 5) + ':00+07:00');
           d.rencana = { mulai: String(a.p_mulai).slice(0, 5), selesai: String(a.p_selesai).slice(0, 5), buka_at: iso(bk), tutup_at: iso(bk + 5 * 60000) };
         }
-        if (x.f === 'absen_masuk' || x.f === 'sesi_masuk') { if (!d.absen || !d.absen.masuk_at) d.absen = { tanggal: d.tanggal, masuk_at: t }; }
+        if (x.f === 'absen_masuk' || x.f === 'sesi_masuk') { if (!d.absen || !d.absen.masuk_at || d.absen.pulang_at) d.absen = { tanggal: d.tanggal, masuk_at: t }; }
         if (d.absen) {
           if (x.f === 'absen_pulang') d.absen.pulang_at = t;
           if (x.f === 'jeda_mulai') d.absen.jeda = { menit: (d.absen.jeda && d.absen.jeda.menit) || 0, aktif: { alasan: a.p_alasan, mulai_at: t } };
