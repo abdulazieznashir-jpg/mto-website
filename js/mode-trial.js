@@ -80,6 +80,11 @@
         }
       }
       if (fn === 'guru_jadwal_mingguan' && d.sesi && d.kosong) tempelJadwal(d, x);
+      if (fn === 'guru_konfirmasi_status' && d.bulan) {
+        if (x.f === 'guru_atur_jadwal') d.belum_jam = (d.belum_jam || []).filter(function (e) { return e !== String(a.p_peserta || '').toLowerCase(); });
+        if (x.f === 'guru_set_jam_kosong' || x.f === 'guru_atur_jadwal') delete d.kosong_menit; /* dihitung ulang di layar */
+        if (x.f === 'guru_konfirmasi_jadwal') d.sudah = t;
+      }
       if (fn === 'sesi_hari_ini' && d.sesi) d.sesi.forEach(function (s) {
         if (x.f === 'sesi_masuk' && s.no === a.p_no) { s.masuk_at = t; s.keluar_at = null; }
         if (x.f === 'sesi_keluar' && s.no === a.p_no) s.keluar_at = t;
@@ -163,7 +168,7 @@
       if (cth !== null && cth !== undefined) return Promise.resolve(jawab(tempel(efektif, cth)));
       if (BACA.indexOf(fn) !== -1 && BACA.indexOf(efektif) !== -1) {
         return asli(input, init).then(function (r) {
-          if (!r.ok || !/^(absen_status_saya|sesi_hari_ini|pengajuan_saya|tugas_saya|ks_saya|ks_owner_daftar|guru_jadwal_mingguan)$/.test(efektif)) return r;
+          if (!r.ok || !/^(absen_status_saya|sesi_hari_ini|pengajuan_saya|tugas_saya|ks_saya|ks_owner_daftar|guru_jadwal_mingguan|guru_konfirmasi_status)$/.test(efektif)) return r;
           return r.clone().json().then(function (d) {
             (cache[tampilan()] = cache[tampilan()] || {})[efektif] = d;
             return jawab(tempel(efektif, d), r.status);

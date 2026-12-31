@@ -8,13 +8,13 @@
   function baris(p) {
     var li = el('li', p.posisi && p.posisi <= 3 ? 'pr-tiga' : ''), t = el('span', 'pr-nama'), r = p.rinci || {};
     var isi = Object.keys(NAMA).filter(function (j) { return r[j]; }).map(function (j) { return r[j].kali + ' ' + NAMA[j]; }).join(' · ');
-    t.append(el('b', '', p.nama), el('small', '', (isi || (p.akun ? 'Punya akun, belum ada kegiatan' : 'Belum punya akun login')) + ' · ' + p.murid + ' murid'), el('small', p.jadwal ? 'pr-dapat' : '', jadwalTeks(p)));
+    t.append(el('b', '', p.nama), el('small', '', (isi || (p.akun ? 'Punya akun, belum ada kegiatan' : 'Belum punya akun login')) + ' · ' + p.murid + ' murid'), el('small', p.jadwal && !p.belum_jam ? 'pr-dapat' : '', jadwalTeks(p)));
     li.append(el('span', 'pr-no', p.posisi ? String(p.posisi) : '–'), t, el('span', 'pr-xp' + (p.xp ? '' : ' pr-mati'), p.xp.toLocaleString('id-ID') + ' XP')); return li;
   }
   /* Status jadwal selalu untuk bulan berjalan, apa pun rentang XP yang dipilih. */
   function jadwalTeks(p) {
     var j = (p.kosong_menit / 60).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jam kosong per minggu';
-    return p.jadwal ? 'Jadwal cocok ✓ · ' + (p.kosong_menit ? j : 'sedang penuh') : 'Jadwal belum dikonfirmasi · ' + (p.belum_jam ? p.belum_jam + ' murid tanpa jam · ' : '') + (p.kosong_menit ? j : 'jam kosong belum diisi');
+    return p.jadwal ? (p.belum_jam ? 'Sudah dikonfirmasi, tetapi kini ' + p.belum_jam + ' murid tanpa jam · ' : 'Jadwal cocok ✓ · ') + (p.kosong_menit ? j : 'sedang penuh') : 'Jadwal belum dikonfirmasi · ' + (p.belum_jam ? p.belum_jam + ' murid tanpa jam · ' : '') + (p.kosong_menit ? j : 'jam kosong belum diisi');
   }
   function kartuJadwal() {
     var belum = DATA.filter(function (p) { return !p.jadwal; }), k = el('div', 'pr-jadwal'), b = el('button', '', 'Salin pengingat untuk grup WhatsApp'); b.type = 'button';

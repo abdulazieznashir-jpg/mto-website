@@ -37,7 +37,7 @@ declare e text := public._email_lihat(p_lihat); b date := date_trunc('month', pu
 begin
   if not exists (select 1 from public.pengajar where lower(email) = e and aktif) then raise exception 'Khusus pengajar.'; end if;
   if b < date '2027-01-01' then return null; end if;
-  return jsonb_build_object('bulan', b, 'sudah', (select dikonfirmasi_at from public.guru_konfirmasi where email = e and bulan = b), 'belum_jam', to_jsonb(public._guru_belum_jam(e)));
+  return jsonb_build_object('bulan', b, 'sudah', (select dikonfirmasi_at from public.guru_konfirmasi where email = e and bulan = b), 'belum_jam', to_jsonb(public._guru_belum_jam(e)), 'kosong_menit', public._guru_kosong_menit(e));
 end $$;
 
 -- Hanya untuk akun guru sendiri: Pembina tidak bisa mengonfirmasi atas nama guru.
