@@ -10000,6 +10000,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     return {
       el: kotak,
       file: function () { return file; },
+      kunci: function (v) { pilih.disabled = v; },
       kurang: function () {
         if (file || sudahAda) return '';
         kotak.classList.add('dmv-bukti-salah'); return 'Unggah bukti transfer dulu.';
@@ -10085,20 +10086,23 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       if (mode === 'followup') args = {p_sumber:String(l.sumber),p_id:String(l.id),p_tahap:Number(f.get('tahap')),p_metode:f.get('metode'),p_hasil:f.get('hasil'),p_catatan:f.get('catatan') || null,p_tanggal_follow_up_berikutnya:f.get('berikutnya') || null};
       else args = {p_sumber:String(l.sumber),p_id:String(l.id),p_wa:String(f.get('wa') || '').trim(),p_email:String(f.get('email') || '').trim(),p_tanggal_lahir:f.get('tgl') || null,p_peserta:Number(f.get('peserta')),p_program:f.get('program'),p_kelas:f.get('kelas'),p_jenis_kelamin:f.get('gender'),p_durasi:Number(f.get('durasi')),p_hari_diminta:f.get('hari'),p_jam_diminta:f.get('jam'),p_kota:f.get('kota') || null,p_tipe_pendaftar:f.get('tipe'),p_tanggal_closing:f.get('tanggal'),p_nominal:Number(f.get('nominal')),p_bank:f.get('bank'),p_referensi:f.get('referensi') || null,p_catatan:f.get('catatan') || null};
       if (bukti && bukti.kurang()) { status.textContent = bukti.kurang(); bukti.el.scrollIntoView({ block: 'center' }); return; }
-      function gagal(teks) { save.disabled = false; status.textContent = teks; }
-      save.disabled = true; status.textContent = bukti && bukti.file() ? 'Mengunggah bukti…' : 'Menyimpan…';
+      function kunci(v) { save.disabled = v; if (bukti) bukti.kunci(v); }
+      function gagal(teks) { kunci(false); status.textContent = teks; }
+      kunci(true); status.textContent = bukti && bukti.file() ? 'Mengunggah bukti…' : 'Menyimpan…';
       (bukti ? bukti.unggah(sb) : Promise.resolve(null)).then(function (b) {
+        if (!dlg.isConnected) return null; /* ditutup atau dibatalkan saat mengunggah: jangan simpan closing */
         if (bukti) { args.p_bukti_path = b ? b.path : null; args.p_bukti_nama = b ? b.nama : null; }
         status.textContent = 'Menyimpan…';
         return sb.rpc(mode === 'closing' ? 'dm_tandai_closing_v5' : 'dm_catat_aktivitas', args);
       }).then(function (r) {
+        if (!r) return;
         if (r.error) { gagal(r.error.message || 'Gagal menyimpan.'); return; }
         if (mode === 'closing') kirimPurchaseMeta(r.data && r.data.pendaftaran_id).then(function (s) { bdToast(pesanSinyalMeta(s), s !== 'gagal'); });
         status.textContent = mode === 'closing' ? 'Closing dan bukti tersimpan. Peserta masuk ke After Sales.' : 'Follow-up tersimpan.';
         setTimeout(function () { dlg.close(); dlg.remove(); if (typeof muatDaftarDm === 'function') muatDaftarDm(); if (typeof muatFollowUp === 'function') muatFollowUp(); if (typeof muatDealMaker === 'function') muatDealMaker(); }, 650);
       }).catch(function (e) { gagal((e && e.pesan) || 'Belum tersimpan. Periksa internet, lalu coba lagi.'); });
     });
-    dlg.appendChild(form); document.body.appendChild(dlg); dlg.addEventListener('click', function(e){if(e.target===dlg){dlg.close();dlg.remove();}}); dlg.showModal();
+    dlg.appendChild(form); document.body.appendChild(dlg); dlg.addEventListener('click', function(e){if(e.target===dlg){dlg.close();dlg.remove();}}); dlg.addEventListener('close', function () { dlg.remove(); }); dlg.showModal();
   }
 
   function buatBarisLeadDm(l) {

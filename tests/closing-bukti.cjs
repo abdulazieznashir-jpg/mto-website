@@ -8,7 +8,7 @@ const STUB = (bukti) => `window.__log=[];window.supabase={createClient:function(
 return{auth:{getSession:function(){return ok({session:{user:{email:'${OWNER}'}}})},getUser:function(){return ok({user:{email:'${OWNER}'}})},onAuthStateChange:function(){return{data:{subscription:{unsubscribe:function(){}}}}},signOut:function(){return ok(null)}},
 rpc:function(n,a){if(/closing/.test(n)){window.__log.push(['rpc',n,a]);if(window.__gagal){window.__gagal=0;return Promise.resolve({data:null,error:{message:'Sengaja gagal'}})}return ok({berhasil:true,pendaftaran_id:9})}return ok(n==='dm_daftar_lead'?{jumlah:1,hitung:{semua:1,belum:1,belum_closing:1},daftar:[${JSON.stringify(LEAD(bukti))}]}:[])},
 functions:{invoke:function(n,o){window.__log.push(['fn',n,o.body]);return ok({ok:true,purchase:'terkirim'})}},from:function(){return q},
-storage:{from:function(b){return{upload:function(p,f,o){window.__log.push(['upload',b,p,f.size,o.contentType]);return ok({path:p})},createSignedUrl:function(){return ok({signedUrl:''})}}}},channel:function(){var c={on:function(){return c},subscribe:function(){return c}};return c},removeChannel:function(){}}}};`;
+storage:{from:function(b){return{upload:function(p,f,o){window.__log.push(['upload',b,p,f.size,o.contentType]);return new Promise(function(j){setTimeout(function(){j({data:{path:p},error:null})},window.__lambat||0)})},createSignedUrl:function(){return ok({signedUrl:''})}}}},channel:function(){var c={on:function(){return c},subscribe:function(){return c}};return c},removeChannel:function(){}}}};`;
 const sel = '.dmv-closing:visible'; const cek = (n, v) => console.log(v ? 'OK   ' : 'GAGAL', n);
 (async () => {
   const br = await chromium.launch(); const jpg = path.join(KELUAR, 'bukti.png');
@@ -31,6 +31,11 @@ const sel = '.dmv-closing:visible'; const cek = (n, v) => console.log(v ? 'OK   
       cek(nm + ' jenis file salah ditolak', /harus foto/.test(await p.textContent('.dmv-bukti p')));
       await p.setInputFiles('.dmv-bukti input', jpg); await p.waitForTimeout(200);
       await p.locator('.dmv-bukti').scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(KELUAR, nm + '-terisi.png') });
+      await p.evaluate(() => { window.__lambat = 400; }); await p.click('.dmv-form-footer .dmv-primary'); await p.waitForTimeout(100);
+      cek(nm + ' ganti file terkunci saat unggah', await p.isDisabled('.dmv-bukti-pilih'));
+      await p.click('.dmv-form-footer .dmv-secondary'); await p.waitForTimeout(700);
+      cek(nm + ' batal saat unggah = closing tidak tersimpan', !(await p.evaluate(() => window.__log.some((x) => x[0] !== 'upload'))));
+      await p.evaluate(() => { window.__log = []; window.__lambat = 0; }); await p.locator(sel).first().click(); await p.selectOption('.dmv-dialog [name=bank]', 'BSI'); await p.setInputFiles('.dmv-bukti input', jpg);
       await p.evaluate(() => { window.__gagal = 1; });
       await p.click('.dmv-form-footer .dmv-primary'); await p.waitForTimeout(300); cek(nm + ' galat server tampil', /Sengaja gagal/.test(await p.textContent('.dmv-form-status')));
     }
