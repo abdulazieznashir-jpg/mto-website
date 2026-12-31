@@ -13,7 +13,7 @@ Angka di bagian A berasal dari cuplikan hasil pencarian, jadi keyakinannya sedan
 | Tidak menambah formulir di halaman; langsung ke formulir order yang ada | Jumlah kolom isian memengaruhi kemudahan lebih dari jumlah langkah | https://baymard.com/blog/checkout-flow-average-form-fields |
 | Gambar kecil, tanpa pustaka tambahan | Batas baik: LCP 2,5 detik, INP 200 ms, CLS 0,1 | https://web.dev/articles/defining-core-web-vitals-thresholds |
 | Emas #D4AF37 dipasangkan dengan biru tua dan krem | Palet "Regal Harbor": biru tua, #D4AF37, krem #F3E7C5; emas dan biru tua juga lazim di mushaf klasik (Blue Qur'an) | https://www.media.io/color-palette/gold-navy-blue-color-palette.html dan https://asia.si.edu/religion/quran/ |
-| Tulisan tombol biru tua, bukan putih | Batas kontras teks 4,5:1. Dihitung: biru tua di atas #D4AF37 = 4,98; putih = 2,10 | https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum |
+| Tulisan tombol emas hitam, bukan putih (pilihan pemilik) | Batas kontras teks 4,5:1. Dihitung di atas #D4AF37: hitam = 9,99; biru tua = 4,98; putih = 2,10 | https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum |
 
 Penilaian sendiri, tanpa sumber: contoh "beda satu huruf" di layar pertama, saran memilih paket di bawah harga, urutan bagian setelah testimoni.
 
