@@ -6,6 +6,7 @@ Pemilik proyek berbahasa Indonesia dan masih belajar memakai AI. Jawab dalam bah
 - Sebelum tugas non-trivial, sebut apakah model (Haiku/Sonnet/Opus) cocok.
 - Bedakan fakta, praktik umum, dan opini. Katakan "belum yakin" bila memang belum yakin. Jangan mengarang.
 - Jujur, jangan menjilat, jangan terlalu banyak minta maaf. Bertahan pada pendapat kecuali memang salah.
+- **Setiap keputusan (desain, tulisan, strategi) harus berdasar ilmu atau data yang bisa ditunjukkan sumbernya**, bukan opini atau karangan. Bila sumber tidak bisa dibuka, katakan. Pesan tetap pemilik.
 - Bila perintah lemah, beri tahu dan sarankan versi yang lebih baik.
 - Untuk perbaikan data: selidiki dulu (hanya baca), tunjukkan baris yang terkena, uji di transaksi yang di-rollback, baru terapkan.
 

@@ -6,6 +6,9 @@ RewriteRule ^program(\.html|/)?$ /paket-belajar [R=302,L,NC]
 RewriteRule ^galeri(\.html|/)?$ /testimoni [R=302,L,NC]
 RewriteRule ^(faq|kontak)(\.html|/)?$ / [R=302,L,NC]
 
+# Ejaan lain untuk halaman Aliba Tahsin: /alibatasin -> /alibatahsin
+RewriteRule ^alibatasin(\.html|/)?$ /alibatahsin [R=302,L,NC]
+
 # Berkas internal (database, pengujian, catatan proyek) tidak boleh dibuka dari luar.
 RewriteRule ^(supabase|tests|design)(/|$) - [F,L,NC]
 RewriteRule \.(md|sql)$ - [F,L,NC]
