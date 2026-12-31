@@ -196,8 +196,8 @@
   var LAYAR_DM = [
     { id: 'c1', peran: 'dealmaker', judul: 'Closing: kirim ke After Sales', hash: '#followup', cerita: 'Rahma (contoh) sudah transfer ' + rp(HARGA.gold) + ' ke BSI dan uangnya sudah masuk. Tandai closing.',
       data: dataLead({ status: 'belum_closing', kota: 'Bandung', tanggal_lahir: '2000-01-01' }),
-      langkah: [Tk('Di kartu Rahma, tekan **Tandai Closing**.', '.dmv-closing', 'Tandai Closing'), I('Di **Rekening tujuan transfer**, pilih **BSI**.', '.dmv-dialog [name="bank"]', 'BSI'), Tk('Data lain sudah terisi. Periksa, lalu tekan **Simpan Closing & After Sales**.', '.dmv-form-footer .dmv-primary')],
-      periksa: function (rec) { var k = hanya(rec, 'dm_tandai_closing_v4').pop(); if (!k) return 'Belum closing.'; return /BSI/.test(JSON.stringify(k.a)) ? null : 'Rekening tujuan seharusnya BSI.'; } },
+      langkah: [Tk('Di kartu Rahma, tekan **Tandai Closing**.', '.dmv-closing', 'Tandai Closing'), I('Di **Rekening tujuan transfer**, pilih **BSI**.', '.dmv-dialog [name="bank"]', 'BSI'), Tk('Closing wajib ada buktinya. Tekan **Pakai bukti contoh**. (Kerja asli: tekan **Unggah bukti transfer**, pilih tangkapan layar dari peserta.)', '.dmv-bukti-contoh'), Tk('Data lain sudah terisi. Periksa, lalu tekan **Simpan Closing & After Sales**.', '.dmv-form-footer .dmv-primary')],
+      periksa: function (rec) { var k = hanya(rec, 'dm_tandai_closing_v5').pop(); if (!k) return 'Belum closing.'; if (!k.a.p_bukti_path) return 'Bukti transfer belum diunggah.'; return /BSI/.test(JSON.stringify(k.a)) ? null : 'Rekening tujuan seharusnya BSI.'; } },
     { id: 'x1', peran: 'dealmaker', judul: 'Buang lead dobel', hash: '#followup', cerita: 'Rahma (contoh) tercatat dua kali. Yang ini dobel. Buang ke Tempat Sampah.',
       data: (function () { var d = dataLead({ status: 'belum_closing' }), asli = d.dm_daftar_lead; d.dm_daftar_lead = function (args) { return hilang('dm_pindahkan_ke_sampah') ? { jumlah: 0, hitung: {}, daftar: [] } : asli(args); }; d.dm_pindahkan_ke_sampah = { berhasil: true }; return d; })(),
       langkah: [Tk('Di kartu Rahma, tekan **Hapus**, lalu **OK**.', '#fuDaftar .dmv-hapus')],
@@ -250,7 +250,7 @@
     h1: { 0: 'admin_hapus_after_sales', '-1': 'admin_pulihkan_after_sales' }, p1: { 3: 'admin_tempatkan_jadwal' }, u1: { 2: 'admin_buat_daftar_ulang', 4: 'admin_verifikasi_daftar_ulang' },
     m1: { '-1': 'admin_buat_isu' }, m2: { '-1': 'admin_buat_isu' }, t1: { '-2': 'buat_draf_peserta' }, t2: { '-2': 'buat_draf_peserta' }, t3: { '-2': 'buat_draf_peserta' },
     v1: { '-1': 'dm_verifikasi_bukti' }, v2: { '-1': 'dm_minta_bukti_ulang' }, v3: { '-1': 'dm_edit_pendaftaran' }, f1: { '-1': 'dm_catat_aktivitas' }, f2: { '-1': 'dm_catat_aktivitas' }, f3: { '-1': 'dm_catat_aktivitas' },
-    c1: { '-1': 'dm_tandai_closing_v4' }, x1: { 0: 'dm_pindahkan_ke_sampah' } };
+    c1: { '-1': 'dm_tandai_closing_v5' }, x1: { 0: 'dm_pindahkan_ke_sampah' } };
   function pasangButuh() {
     LAYAR.forEach(function (s) { var b = BUTUH[s.id]; if (b && s.langkah) Object.keys(b).forEach(function (i) { s.langkah[(Number(i) + s.langkah.length) % s.langkah.length].butuh = b[i]; }); });
   }

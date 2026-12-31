@@ -1777,9 +1777,9 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .dmv-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .dmv-closing,.dmv-catat,.dmv-primary,.dmv-secondary,.dmv-dialog-x{border:1px solid #D9C49A;border-radius:999px;padding:9px 14px;background:#fff;color:#76541F;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
   .dmv-closing,.dmv-primary{background:#8C6526;color:#fff}
-  .dmv-dialog{width:min(620px,calc(100vw - 28px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:18px;box-shadow:0 20px 70px #0004}
+  .dmv-dialog{width:min(620px,calc(100vw - 28px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:18px;box-shadow:0 20px 70px #0004;overflow:hidden}
   .dmv-dialog::backdrop{background:#17171788}
-  .dmv-form{padding:20px;overflow:auto;max-height:calc(100dvh - 32px)}
+  .dmv-form{box-sizing:border-box;padding:20px;overflow:auto;overscroll-behavior:contain;max-height:calc(100dvh - 32px)}
   .dmv-dialog-head,.dmv-form-footer{display:flex;justify-content:space-between;align-items:center;gap:10px}
   .dmv-dialog-head h2{margin:0;font-size:20px}
   .dmv-dialog-x{border-color:#e5e2dc;color:#333}
@@ -1788,13 +1788,19 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .dmv-field{display:grid;gap:6px;font-size:13px;font-weight:600;color:#48443d}
   .dmv-field input,.dmv-field select,.dmv-field textarea{width:100%;box-sizing:border-box;border:1px solid #d8d5ce;border-radius:10px;padding:11px;font:inherit;font-weight:400;background:#fff;color:#222}
   .dmv-form-status{min-height:22px;color:#76541F}
-  .dmv-form-footer{justify-content:flex-end}
+  .dmv-form-footer{justify-content:flex-end;position:sticky;bottom:-20px;margin:0 -20px -20px;padding:12px 20px;background:#fff;border-top:1px solid #eee}
+  .dmv-bukti{grid-column:1/-1;border:1px dashed #C9B78F;border-radius:12px;padding:14px;color:#48443d;font-size:14px;background:#FCFAF5}
+  .dmv-bukti p{margin:4px 0 10px;color:#66666B;overflow-wrap:anywhere}
+  .dmv-bukti img{display:block;max-width:100%;max-height:180px;border-radius:8px;margin-bottom:10px}
+  .dmv-bukti img[hidden]{display:none}
+  .dmv-bukti button{min-height:44px;margin:0 8px 0 0}
+  .dmv-bukti-salah{border:2px solid #B3261E}.dmv-bukti-salah p{color:#B3261E}
   .dmv-riwayat{grid-column:1/-1;border-top:1px solid #e5e2dc;margin-top:12px;padding-top:8px}
   .dmv-riwayat h4{margin:0 0 8px}
   .dmv-riwayat-item{padding:9px 0;border-bottom:1px solid #eee}
   .dmv-riwayat-item span{display:block;color:#777;font-size:12px;margin-top:4px}
   .dmv-riwayat-item p{margin:5px 0}
-  @media(max-width:600px){.dmv-form-grid{grid-template-columns:1fr}.dmv-form{padding:16px}.dmv-form-footer{position:sticky;bottom:-1px;background:#fff;padding-top:10px}}
+  @media(max-width:600px){.dmv-form-grid{grid-template-columns:1fr}.dmv-form{padding:16px}.dmv-form-footer{bottom:-16px;margin:0 -16px -16px;padding:12px 16px}.dmv-form-footer button{min-height:44px}.dmv-field input,.dmv-field select,.dmv-field textarea{font-size:16px}}
 
   .bd-lihat-detail,.adm-detail-view,.bd-detail-close{border:1px solid #d9c49a;border-radius:999px;padding:9px 14px;background:#fff;color:#76541f;font:inherit;font-weight:600;cursor:pointer}
   .adm-detail-view{padding:7px 12px;font-size:13px}
@@ -2228,11 +2234,11 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <link rel="stylesheet" href="css/tur.css?v=9">
 <script src="js/mode-trial.js?v=20261231a"></script>
-<script src="js/latihan-admin.js?v=3"></script>
+<script src="js/latihan-admin.js?v=4"></script>
 <script src="js/gaji-saya.js?v=4"></script>
 <script src="js/tur.js?v=15" defer></script>
 <link rel="stylesheet" href="css/saldo-kas.css?v=1">
-<script src="js/saldo-kas.js?v=20261231c"></script>
+<script src="js/saldo-kas.js?v=20261231d"></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
 <body>
@@ -3812,9 +3818,33 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     try {
       var klien = (window.MTO_ADMIN && window.MTO_ADMIN.sb) || (typeof sb !== 'undefined' ? sb : null);
       id = Number(id);
-      if (!klien || !id) return;
-      klien.functions.invoke('meta-purchase', { body: { id: id } }).catch(function () {});
-    } catch (e) {}
+      if (!klien || !id) return Promise.resolve('gagal');
+      return klien.functions.invoke('meta-purchase', { body: { id: id } }).then(function (res) {
+        var d = res && res.data;
+        return res.error || !d || !d.ok ? 'gagal' : String(d.purchase || 'gagal');
+      }).catch(function () { return 'gagal'; });
+    } catch (e) { return Promise.resolve('gagal'); }
+  }
+  function pesanSinyalMeta(s) {
+    if (s === 'trial') return 'Uji coba: tidak disimpan dan tidak ada sinyal ke Meta.';
+    if (s === 'terkirim') return 'Closing tersimpan. Sinyal Purchase sudah dikirim ke Meta.';
+    if (s === 'gagal') return 'Closing tersimpan, tetapi sinyal Purchase ke Meta belum terkirim. Beri tahu Pembina.';
+    return 'Closing tersimpan. Sinyal Purchase sudah pernah dikirim.';
+  }
+  /* Foto bukti dikecilkan agar hemat penyimpanan; PDF dan foto kecil dibiarkan. */
+  function kecilkanBukti(f) {
+    return new Promise(function (ok) {
+      if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 600 * 1024) return ok(f);
+      var img = new Image(), u = URL.createObjectURL(f);
+      img.onload = function () {
+        var s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+        c.toBlob(function (b) { ok(b && b.size < f.size ? b : f); }, 'image/jpeg', 0.82);
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); ok(f); };
+      img.src = u;
+    });
   }
   function pkEl(tag, kelas, teks) {
     var el = document.createElement(tag);
@@ -5040,25 +5070,11 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       var fileIn = document.createElement('input'); fileIn.type = 'file'; fileIn.accept = 'image/jpeg,image/png,image/webp,application/pdf'; fileIn.hidden = true;
       var up = pkEl('button', 'du-tombol', d.bukti_at ? 'Ganti bukti transfer' : 'Unggah bukti transfer'); up.type = 'button';
       up.addEventListener('click', function () { fileIn.click(); });
-      function kecilkan(f) {
-        return new Promise(function (ok) {
-          if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 600 * 1024) return ok(f);
-          var img = new Image(), u = URL.createObjectURL(f);
-          img.onload = function () {
-            var s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
-            c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
-            c.toBlob(function (b) { ok(b && b.size < f.size ? b : f); }, 'image/jpeg', 0.82);
-          };
-          img.onerror = function () { URL.revokeObjectURL(u); ok(f); };
-          img.src = u;
-        });
-      }
       fileIn.addEventListener('change', function () {
         var f = fileIn.files[0]; if (!f) return;
         if (f.size > 20 * 1024 * 1024) { status.textContent = 'File terlalu besar. Pilih foto atau PDF yang lebih kecil.'; return; }
         up.disabled = true; status.textContent = 'Mengunggah bukti…';
-        kecilkan(f).then(function (b) {
+        kecilkanBukti(f).then(function (b) {
           if (b.size > 5 * 1024 * 1024) throw new Error('Ukuran file maksimal 5 MB.');
           var jpg = b !== f; var nama = jpg ? f.name.replace(/\.[^.]+$/, '') + '.jpg' : f.name;
           var path = d.id + '/' + Date.now() + '-' + String(nama).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
@@ -9858,6 +9874,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       tombol.disabled = false;
       if (r.error) { bdToast(r.error.message || 'Gagal mengirim ke After Sales.', false); return; }
       bdToast('Data dikirim ke After Sales.', true);
+      if (r.data && r.data.pendaftaran_id) kirimPurchaseMeta(r.data.pendaftaran_id);
       muatDaftarDm();
     }).catch(function () { tombol.disabled = false; bdToast('Gagal mengirim ke After Sales. Coba lagi.', false); });
   }
@@ -9948,6 +9965,64 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     }
     return box;
   }
+  /* Kolom bukti transfer di Konfirmasi Closing. sudahAda = peserta sudah mengunggah sendiri, jadi unggahan baru hanya pengganti. */
+  function dmKolomBukti(sudahAda) {
+    var JENIS = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+    var file = null, terunggah = null, url = '';
+    var kotak = document.createElement('div'); kotak.className = 'dmv-bukti';
+    kotak.appendChild(sel('b', sudahAda ? 'Bukti transfer' : 'Bukti transfer (wajib)'));
+    var info = sel('p', sudahAda ? 'Bukti dari peserta sudah ada. Unggah lagi hanya kalau mau mengganti.' : 'Foto atau tangkapan layar, bisa juga PDF.');
+    info.setAttribute('role', 'status'); kotak.appendChild(info);
+    var gambar = document.createElement('img'); gambar.alt = 'Bukti transfer yang dipilih'; gambar.hidden = true; kotak.appendChild(gambar);
+    var masuk = document.createElement('input'); masuk.type = 'file'; masuk.accept = JENIS.join(','); masuk.hidden = true; masuk.setAttribute('aria-label', 'File bukti transfer');
+    var pilih = pkEl('button', 'dmv-secondary dmv-bukti-pilih', sudahAda ? 'Ganti bukti' : 'Unggah bukti transfer'); pilih.type = 'button';
+    pilih.addEventListener('click', function () { masuk.click(); });
+    function pakai(f) {
+      if (JENIS.indexOf(f.type) < 0) { info.textContent = 'File harus foto (JPG, PNG, WEBP) atau PDF.'; return; }
+      if (f.size > (f.type === 'application/pdf' ? 5 : 20) * 1024 * 1024) { info.textContent = 'File terlalu besar. PDF maksimal 5 MB, foto maksimal 20 MB.'; return; }
+      file = f; terunggah = null; kotak.classList.remove('dmv-bukti-salah');
+      if (url) URL.revokeObjectURL(url);
+      url = f.type === 'application/pdf' ? '' : URL.createObjectURL(f);
+      gambar.hidden = !url; if (url) gambar.src = url; else gambar.removeAttribute('src');
+      info.textContent = 'Siap diunggah: ' + f.name; pilih.textContent = 'Ganti file';
+    }
+    masuk.addEventListener('change', function () { if (masuk.files[0]) pakai(masuk.files[0]); masuk.value = ''; });
+    kotak.appendChild(pilih); kotak.appendChild(masuk);
+    if (window.MTO_CONTOH && window.MTO_CONTOH.aktif()) {
+      var contoh = pkEl('button', 'dmv-secondary dmv-bukti-contoh', 'Pakai bukti contoh'); contoh.type = 'button';
+      contoh.addEventListener('click', function () {
+        var c = document.createElement('canvas'); c.width = 320; c.height = 180;
+        var g = c.getContext('2d'); g.fillStyle = '#F6EEDC'; g.fillRect(0, 0, 320, 180); g.fillStyle = '#48443d'; g.font = '600 20px sans-serif'; g.fillText('CONTOH BUKTI TRANSFER', 30, 95);
+        c.toBlob(function (b) { pakai(new File([b], 'bukti-contoh.png', { type: 'image/png' })); });
+      });
+      kotak.appendChild(contoh);
+    }
+    return {
+      el: kotak,
+      file: function () { return file; },
+      kurang: function () {
+        if (file || sudahAda) return '';
+        kotak.classList.add('dmv-bukti-salah'); return 'Unggah bukti transfer dulu.';
+      },
+      /* Percobaan ulang memakai unggahan yang sudah berhasil, jadi tidak ada file dobel. */
+      unggah: function (sb) {
+        if (!file) return Promise.resolve(null);
+        if (terunggah) return Promise.resolve(terunggah);
+        var f = file;
+        return kecilkanBukti(f).then(function (b) {
+          if (b.size > 5 * 1024 * 1024) throw { pesan: 'Ukuran bukti maksimal 5 MB. Pilih foto yang lebih kecil.' };
+          var jpg = b !== f, nama = jpg ? f.name.replace(/\.[^.]+$/, '') + '.jpg' : f.name;
+          var path = 'closing/' + Date.now() + '-' + Math.random().toString(36).slice(2, 10) + '-' + nama.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80);
+          return sb.storage.from('bukti-transfer').upload(path, b, { upsert: false, contentType: jpg ? 'image/jpeg' : f.type }).then(function (u) {
+            if (u.error) throw { pesan: 'Bukti belum terunggah, closing belum disimpan. Coba lagi.' };
+            var hasil = { path: path, nama: nama };
+            if (file === f) terunggah = hasil;
+            return hasil;
+          });
+        });
+      }
+    };
+  }
   function dmBukaFormLead(l, mode) {
     var sb = window.MTO_ADMIN && window.MTO_ADMIN.sb; if (!sb) return;
     var dlg = document.createElement('dialog'); dlg.className = 'dmv-dialog';
@@ -9958,6 +10033,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     var note = sel('p', mode === 'closing' ? (l.sumber === 'pendaftaran' ? 'Data pendaftaran yang sama akan diubah menjadi Closing dan masuk ke After Sales.' : 'Closing akan membuat satu catatan peserta pada data After Sales.') : 'Catatan ini tersimpan pada riwayat lead di website.');
     note.className = 'dmv-dialog-note'; form.appendChild(note);
     var fields = document.createElement('div'); fields.className = 'dmv-form-grid';
+    var bukti = null;
     function field(label, name, type, value, required, options) {
       var wrap = document.createElement('label'); wrap.className = 'dmv-field'; wrap.appendChild(sel('span', label));
       var el;
@@ -9994,6 +10070,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       field('Tanggal Closing', 'tanggal', 'date', new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10), true);
       field('Total pembayaran (Rp)', 'nominal', 'number', l.total || l.harga || '', true);
       field('Rekening tujuan transfer', 'bank', 'select', '', true, [['','Pilih rekening'],['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508'],['GoPay','GoPay · 085722366003'],['OVO','OVO · 085722366003'],['ShopeePay','ShopeePay · 085722366003'],['Dana','Dana · 085722366003'],['LinkAja','LinkAja · 085722366003']]);
+      bukti = dmKolomBukti(!!l.bukti_at); fields.appendChild(bukti.el);
       field('Referensi pembayaran (opsional)', 'referensi', 'text', '', false);
       field('Catatan (opsional)', 'catatan', 'textarea', '', false);
     }
@@ -10007,13 +10084,19 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       var f = new FormData(form), args;
       if (mode === 'followup') args = {p_sumber:String(l.sumber),p_id:String(l.id),p_tahap:Number(f.get('tahap')),p_metode:f.get('metode'),p_hasil:f.get('hasil'),p_catatan:f.get('catatan') || null,p_tanggal_follow_up_berikutnya:f.get('berikutnya') || null};
       else args = {p_sumber:String(l.sumber),p_id:String(l.id),p_wa:String(f.get('wa') || '').trim(),p_email:String(f.get('email') || '').trim(),p_tanggal_lahir:f.get('tgl') || null,p_peserta:Number(f.get('peserta')),p_program:f.get('program'),p_kelas:f.get('kelas'),p_jenis_kelamin:f.get('gender'),p_durasi:Number(f.get('durasi')),p_hari_diminta:f.get('hari'),p_jam_diminta:f.get('jam'),p_kota:f.get('kota') || null,p_tipe_pendaftar:f.get('tipe'),p_tanggal_closing:f.get('tanggal'),p_nominal:Number(f.get('nominal')),p_bank:f.get('bank'),p_referensi:f.get('referensi') || null,p_catatan:f.get('catatan') || null};
-      save.disabled = true; status.textContent = 'Menyimpan…';
-      sb.rpc(mode === 'closing' ? 'dm_tandai_closing_v4' : 'dm_catat_aktivitas', args).then(function (r) {
-        if (r.error) { save.disabled = false; status.textContent = r.error.message || 'Gagal menyimpan.'; return; }
-        if (mode === 'closing') kirimPurchaseMeta(r.data && r.data.pendaftaran_id);
-        status.textContent = mode === 'closing' ? 'Closing tersimpan dan peserta masuk ke After Sales.' : 'Follow-up tersimpan.';
+      if (bukti && bukti.kurang()) { status.textContent = bukti.kurang(); bukti.el.scrollIntoView({ block: 'center' }); return; }
+      function gagal(teks) { save.disabled = false; status.textContent = teks; }
+      save.disabled = true; status.textContent = bukti && bukti.file() ? 'Mengunggah bukti…' : 'Menyimpan…';
+      (bukti ? bukti.unggah(sb) : Promise.resolve(null)).then(function (b) {
+        if (bukti) { args.p_bukti_path = b ? b.path : null; args.p_bukti_nama = b ? b.nama : null; }
+        status.textContent = 'Menyimpan…';
+        return sb.rpc(mode === 'closing' ? 'dm_tandai_closing_v5' : 'dm_catat_aktivitas', args);
+      }).then(function (r) {
+        if (r.error) { gagal(r.error.message || 'Gagal menyimpan.'); return; }
+        if (mode === 'closing') kirimPurchaseMeta(r.data && r.data.pendaftaran_id).then(function (s) { bdToast(pesanSinyalMeta(s), s !== 'gagal'); });
+        status.textContent = mode === 'closing' ? 'Closing dan bukti tersimpan. Peserta masuk ke After Sales.' : 'Follow-up tersimpan.';
         setTimeout(function () { dlg.close(); dlg.remove(); if (typeof muatDaftarDm === 'function') muatDaftarDm(); if (typeof muatFollowUp === 'function') muatFollowUp(); if (typeof muatDealMaker === 'function') muatDealMaker(); }, 650);
-      });
+      }).catch(function (e) { gagal((e && e.pesan) || 'Belum tersimpan. Periksa internet, lalu coba lagi.'); });
     });
     dlg.appendChild(form); document.body.appendChild(dlg); dlg.addEventListener('click', function(e){if(e.target===dlg){dlg.close();dlg.remove();}}); dlg.showModal();
   }

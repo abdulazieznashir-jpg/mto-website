@@ -4,6 +4,11 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'closing-wajib-bukti', tanggal: '31 Des 2026', judul: 'Tandai Closing wajib unggah bukti transfer', letak: 'Deal Maker → Follow Up → Tandai Closing', langkah: [
+      'Buka tampilan Deal Maker, tekan "Tandai Closing" di kartu peserta.',
+      'Tekan "Unggah bukti transfer", pilih foto atau PDF, lalu "Simpan Closing & After Sales".',
+      'Sesudah tersimpan muncul keterangan apakah sinyal Purchase sudah sampai ke Meta (Pixel).',
+      'Salah file sebelum disimpan? Tekan "Ganti file". Deal Maker bisa berlatih di soal "Closing: kirim ke After Sales".'] },
     { id: 'kelas-lanjut-otomatis', tanggal: '30 Des 2026', judul: 'Bayar tercatat, honor guru ikut terhitung', letak: 'Halaqoh → pilih periode → Murid', langkah: [
       'Catat daftar ulang murid seperti biasa. Paling lama 5 menit kemudian murid masuk kelas gurunya dan honor guru bertambah sendiri.',
       'Gurunya mengikuti guru terakhir murid itu. Kelas periode berikutnya dibuka 7 hari sebelum mulai.',
