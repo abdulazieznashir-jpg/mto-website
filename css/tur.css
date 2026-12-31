@@ -69,7 +69,7 @@ body.mto-contoh :is(#gkApp, .gk-panel) .ct-target, body.mto-contoh :is(#gkApp, .
 /* Tutorial notifikasi (js/notif-tutorial.js) */
 .nf .nf-teks { margin: 0; font-size: 17px; line-height: 1.5; }
 .nf button { min-height: 48px; }
-body.notif-aktif .gk-push { display: none !important; }
+body.notif-aktif .gk-push[data-notif] { display: none !important; }
 .nf-pilih { display: flex; gap: 6px; } .tur-misi .nf-pilih button { flex: 1; background: #F2F2F7; color: #1D1D1F; }
 .tur-misi .nf-pilih button[aria-pressed="true"] { background: #1D1D1F; color: #fff; }
 .nf-pesan { margin: 0; padding: 10px 12px; border-radius: 12px; background: #FDF3DC; } .nf .nf-pesan .nf-teks { font-size: 14.5px; }

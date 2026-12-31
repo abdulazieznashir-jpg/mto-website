@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   var JENIS = {
+    jadwal: { nama: 'Konfirmasi jadwal bulanan', xp: '100', ket: 'Sekali sebulan. Cocokkan jam semua murid dan jam kosong Anda di menu Saya.' },
     sesi: { nama: 'Lapor sesi', xp: '10–20', ket: '10 XP per sesi, hadir atau izin sama. Tambah 5 bila dilaporkan paling lambat besoknya, tambah 5 bila capaiannya diisi.' },
     daftar_ulang: { nama: 'Murid daftar ulang', xp: '40', ket: 'Lewat website atau bukti transfer ke admin, setelah pembayarannya tercatat lunas.' },
     latihan: { nama: 'Lulus latihan', xp: '25', ket: 'Sekali untuk tiap misi di Panduan.' },
@@ -110,6 +111,7 @@
   });
   window.MTO_PERINGKAT = {
     init: function (client, lihat) { sb = client; LIHAT = lihat || ''; kirimLulus().then(muat); },
+    muat: function () { muat(); },
     awal: function () { TAB = 'papan'; RENTANG = 'bulan'; muat(); }
   };
 })();

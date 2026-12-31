@@ -17,7 +17,7 @@ let gagal = 0; const cek = (n, ok, k) => { if (!ok) gagal++; console.log((ok ? '
     const ctx = await br.newContext({ viewport: hp === false ? { width: 1280, height: 900 } : { width: 390, height: 844 }, acceptDownloads: true, hasTouch: hp !== false }); const log = [], galat = [];
     const exp = Math.floor(Date.now() / 1000) + 36000, user = { id: '00000000-0000-0000-0000-000000000001', email, aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} };
     const ses = { access_token: b64({ alg: 'HS256' }) + '.' + b64({ email, exp, sub: user.id, role: 'authenticated' }) + '.x', refresh_token: 'r', expires_at: exp, expires_in: 36000, token_type: 'bearer', user };
-    await ctx.addInitScript((s) => { localStorage.setItem('sb-bvltmjurkgnzmwtgdaic-auth-token', s); ['guru', 'admin-aftersales', 'admin-staf'].forEach((k) => localStorage.setItem('mto_tur:' + k + ':praktik', '1')); }, JSON.stringify(ses));
+    await ctx.addInitScript((s) => { localStorage.setItem('sb-bvltmjurkgnzmwtgdaic-auth-token', s); localStorage.setItem('mto_notif_tunda', String(Date.now())); ['guru', 'admin-aftersales', 'admin-staf'].forEach((k) => localStorage.setItem('mto_tur:' + k + ':praktik', '1')); }, JSON.stringify(ses));
     await ctx.route((u) => u.hostname !== 'localhost', (r) => {
       const u = new URL(r.request().url());
       if (/jsdelivr/.test(u.host) && /supabase-js/.test(u.pathname)) return r.fulfill({ contentType: 'application/javascript', body: SBJS });
