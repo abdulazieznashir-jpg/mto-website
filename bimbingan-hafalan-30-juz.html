@@ -1013,6 +1013,58 @@
 .hero .hero-garansi{font-size:13px}
 }
 </style>
+<style id="testi-baru">
+.testi-baru{padding:44px 0 46px;color:#FFF9EE;background:radial-gradient(85% 420px at 50% 330px,#7A5325 0%,rgba(90,60,26,.4) 50%,rgba(60,38,16,0) 100%),linear-gradient(180deg,#2A1B0D 0%,#38250F 50%,#24170B 100%)}
+.testi-baru .section-header{margin-bottom:26px!important}
+.testi-baru .section-header .eyebrow{font-size:13px;letter-spacing:.13em;color:#F2BE4A;text-shadow:none}
+.testi-baru .section-header h2{font-size:clamp(30px,8.3vw,34px);line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
+.testi-baru .tb-geser{display:flex;align-items:stretch;gap:12px;max-width:none;margin:0 calc(50% - 50vw);padding:0 22px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:22px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.testi-baru .tb-geser::-webkit-scrollbar{display:none}
+.testi-baru .tb-geser:focus-visible{outline:3px solid rgba(237,198,126,.7);outline-offset:4px}
+.testi-baru .tb-geser>*{flex:none;scroll-snap-align:start;margin:0}
+.testi-baru .wa-kartu{width:min(340px,83vw);padding:0;border-radius:22px;overflow:hidden;background:#0B1014;color:#2A2116}
+.testi-baru .wa-kartu-judul{margin:0;padding:15px 18px 0;background:#FFFDF9;letter-spacing:-.02em;line-height:1.3}
+.testi-baru .wa-kartu-siapa{margin:0;padding:5px 18px 13px;background:#FFFDF9;font-size:13.5px;color:#6B645A}
+.testi-baru .wa-kartu>img{border-radius:0}
+.testi-baru .wa-kartu .tb-wa{display:inline-block;width:17px;height:17px;border-radius:50%}
+.testi-baru .tb-titik{display:flex;justify-content:center;gap:7px;margin-top:15px}
+.testi-baru .tb-titik i{width:7px;height:7px;border-radius:9px;background:#EDC67E;opacity:.3;transition:width .2s,opacity .2s}
+.testi-baru .tb-titik i.aktif{width:20px;opacity:1}
+.testi-baru .wa-catatan{margin:14px 0 34px;line-height:1.45;color:#C6B391}
+.testi-baru .testi-grid .testi-single{display:flex;flex-direction:column;width:min(300px,76vw);margin:0;padding:19px 20px;border-radius:22px;text-align:left;background:#FFFDF9;color:#2A2116;box-shadow:none}
+.testi-baru .testimonial-stars{order:-1;margin:0;color:#D9982B}
+.testi-baru .testi-grid .testi-quote{margin:9px 0 16px;font-size:16.5px;line-height:1.46}
+.testi-baru .testi-name{margin-top:auto;font-size:15.5px}.testi-baru .testi-city{font-size:13.5px;color:#6B645A}
+.testi-baru .tb-video{display:grid;grid-template-columns:minmax(0,158fr) minmax(0,186fr);gap:18px;align-items:center;margin:34px auto 0;padding:12px;border-radius:24px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(240,208,145,.22);text-align:left}
+.testi-baru .tb-layar{position:relative;border-radius:16px;overflow:hidden;background:#000}
+.testi-baru .tb-layar video{display:block;width:100%;height:auto;aspect-ratio:9/16}
+.testi-baru .tb-putar{position:absolute;inset:0;width:100%;display:grid;place-items:center;border:0;padding:0;background:none;color:#fff;cursor:pointer}
+.testi-baru .tb-putar[hidden]{display:none}
+.testi-baru .tb-putar svg{box-sizing:border-box;width:56px;height:56px;padding:12px;border:2px solid #fff;border-radius:50%;background:rgba(0,0,0,.55)}
+.testi-baru .tb-putar:focus-visible{outline:3px solid #EDC67E;outline-offset:-5px;border-radius:16px}
+.testi-baru .tb-video figcaption p{margin:0 0 14px;font-size:17.5px;line-height:1.38;font-weight:600;letter-spacing:-.02em;color:#FFF9EE}
+.testi-baru .tb-video figcaption strong{display:block;font-size:15.5px;font-weight:600}
+.testi-baru .tb-video figcaption span{font-size:13.5px;color:#C6B391}
+.testi-baru .testi-hitung{margin-top:32px;color:#E2D2B5}.testi-baru .testi-hitung strong{color:#EDC67E;letter-spacing:-.05em}
+.testi-baru .testi-cta-utama{background:#EDC67E;border-color:#EDC67E;color:#2A1B0D}.testi-baru .testi-cta-lain{color:#EDC67E;border-color:rgba(237,198,126,.55)}
+@media(max-width:640px){
+.testi-baru .testi-hitung{display:block}.testi-baru .testi-hitung strong{display:block;font-size:46px;line-height:1.05}
+.testi-baru .tb-video.putar{grid-template-columns:1fr}.testi-baru .tb-video.putar figcaption{padding:0 8px 8px}
+}
+@media(max-width:360px){.testi-baru .tb-video{gap:13px}.testi-baru .tb-video figcaption p{font-size:15.5px}}
+@media(min-width:900px){
+.testi-baru{padding:76px 0 80px}
+.testi-baru .section-header{margin-bottom:40px!important}.testi-baru .section-header h2{font-size:48px;max-width:none}
+.testi-baru .tb-geser{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:0;padding:0;overflow:visible}
+.testi-baru .wa-kartu,.testi-baru .testi-grid .testi-single{width:auto}
+.testi-baru .tb-titik{display:none}.testi-baru .wa-catatan{margin:18px 0 44px}
+.testi-baru .testi-grid .testi-single{padding:24px}
+.testi-baru .tb-video{grid-template-columns:240px 1fr;gap:36px;max-width:760px;margin-top:44px;padding:18px}
+.testi-baru .tb-video figcaption{padding-right:22px}.testi-baru .tb-video figcaption p{font-size:25px;line-height:1.35;margin-bottom:20px}
+.testi-baru .tb-video.putar{grid-template-columns:320px 1fr}
+.testi-baru .testi-hitung{margin-top:44px}
+}
+</style>
 </head>
 <body>
 <a href="/bimbingan-hafalan-30-juz/#konten" class="skip-link">Lewati ke konten utama</a>
@@ -1116,73 +1168,79 @@
 </section>
 
 <!-- TESTIMONI -->
-<section class="stats testi-band">
+<section class="stats testi-band testi-baru">
   <div class="container">
     <div class="section-header reveal" style="margin-bottom: 40px;">
       <div class="eyebrow">Kesan Peserta</div>
       <h2 style="color: white;">Ini kata mereka yang sudah bergabung.</h2>
     </div>
-    <div class="wa-bukti">
-      <figure class="wa-kartu reveal">
+    <div class="wa-bukti tb-geser reveal" tabindex="0" role="region" aria-label="Screenshot chat WhatsApp peserta, bisa digeser">
+      <figure class="wa-kartu">
         <p class="wa-kartu-judul">&ldquo;Hampir 1 tahun, ustadzahnya telaten dan sabar.&rdquo;</p>
-        <p class="wa-kartu-siapa"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>Peserta program hafalan</p>
+        <p class="wa-kartu-siapa"><img class="tb-wa" src="/img/logo-whatsapp.png" alt="" width="17" height="17" loading="lazy" decoding="async">Peserta program hafalan</p>
         <img src="images/testimoni/wa-peserta-hafalan.jpg" width="720" height="548" loading="lazy" decoding="async" alt="Chat WhatsApp peserta: bersyukur dipertemukan dengan MTO hampir 1 tahun, ustadzah telaten, sabar, dan detail mencatat perkembangan, meski belum pernah bertemu ikatan itu terasa hingga sekarang.">
       </figure>
-      <figure class="wa-kartu reveal">
+      <figure class="wa-kartu">
         <p class="wa-kartu-judul">&ldquo;Ditawari berhenti, anaknya nggak mau.&rdquo;</p>
-        <p class="wa-kartu-siapa"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>Wali murid</p>
+        <p class="wa-kartu-siapa"><img class="tb-wa" src="/img/logo-whatsapp.png" alt="" width="17" height="17" loading="lazy" decoding="async">Wali murid</p>
         <img src="images/testimoni/wa-wali-murid.jpg" width="720" height="423" loading="lazy" decoding="async" alt="Chat WhatsApp wali murid: ananda nyaman dengan ustadznya yang ngemong dan sabar, ditawari ganti pengajar atau berhenti tidak mau, semangat lanjut les.">
       </figure>
-      <figure class="wa-kartu reveal">
+      <figure class="wa-kartu">
         <p class="wa-kartu-judul">&ldquo;Beliau sabar dan sering memberi motivasi.&rdquo;</p>
-        <p class="wa-kartu-siapa"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>Peserta program hafalan</p>
+        <p class="wa-kartu-siapa"><img class="tb-wa" src="/img/logo-whatsapp.png" alt="" width="17" height="17" loading="lazy" decoding="async">Peserta program hafalan</p>
         <img src="images/testimoni/wa-peserta-murojaah.jpg" width="720" height="323" loading="lazy" decoding="async" alt="Chat WhatsApp peserta: nyaman belajar dengan ustadzah, beliau sabar membimbing dan sering memberi motivasi untuk semangat menghafal dan murojaah.">
       </figure>
     </div>
     <p class="wa-catatan">Screenshot chat WhatsApp asli dari peserta. Nama pengajar disamarkan untuk menjaga privasi.</p>
-    <div class="testi-grid testi-grid-enam">
+    <div class="testi-grid testi-grid-enam tb-geser" tabindex="0" role="region" aria-label="Testimoni peserta, bisa digeser">
       <div class="testi-single">
-        <p class="testi-quote">"Awalnya saya ragu karena kebnyakan kelas online itu tidak efektif tetapi setelah sy daftar dan mengikuti kelas nya slama 1 bulan maa syaa Allaah sangat efektif sekali dn alhamdulillaah sy sudah hafal 1 juz🥰🙏🏻"</p>
+        <p class="testi-quote">“Awalnya saya ragu karena kebnyakan kelas online itu tidak efektif tetapi setelah sy daftar dan mengikuti kelas nya slama 1 bulan maa syaa Allaah sangat efektif sekali dn alhamdulillaah sy sudah hafal 1 juz🥰🙏🏻”</p>
         <div class="testi-name">Nur Millenia</div>
         <div class="testi-city">Jakarta Timur</div>
         <div class="testimonial-stars">★★★★★</div>
       </div>
       <div class="testi-single">
-        <p class="testi-quote">"Alhamdulillah setelah aq mengikuti MTO, bisa menghafal 1 juz dalam 1 bulan, mendapat sahabat baru dari luar kota"</p>
+        <p class="testi-quote">“Alhamdulillah setelah aq mengikuti MTO, bisa menghafal 1 juz dalam 1 bulan, mendapat sahabat baru dari luar kota”</p>
         <div class="testi-name">Arika Al Fadiyah</div>
         <div class="testi-city">Jawa Timur</div>
         <div class="testimonial-stars">★★★★★</div>
       </div>
       <div class="testi-single">
-        <p class="testi-quote">"Alhamdulillah sangat membantu untuk ibu rumah tangga seperti saya yg tidak bisa keluar rumah karna punya bayi"</p>
+        <p class="testi-quote">“Alhamdulillah sangat membantu untuk ibu rumah tangga seperti saya yg tidak bisa keluar rumah karna punya bayi”</p>
         <div class="testi-name">Reykha Rizki Nadila</div>
         <div class="testi-city">Cileunyi, Bandung</div>
         <div class="testimonial-stars">★★★★★</div>
       </div>
       <div class="testi-single">
-        <p class="testi-quote">"Alhamdulillah setelah 2bln mengikuti program tahsin MTO saya jadi lebih pede saat mengajar TPA anak-anak."</p>
+        <p class="testi-quote">“Alhamdulillah setelah 2bln mengikuti program tahsin MTO saya jadi lebih pede saat mengajar TPA anak-anak.”</p>
         <div class="testi-name">Kharisma Haifa</div>
         <div class="testi-city">Wonogiri</div>
         <div class="testimonial-stars">★★★★★</div>
       </div>
       <div class="testi-single">
-        <p class="testi-quote">"Alhamdulillah program ini membantu saya istiqomah murojaah dan berusaha menambah hafalan baru, ustadzahnya ramah dan baik dan sangat fleksibel dengan waktu setoran. Program yang fleksibel untuk ibu yg bekerja full time seperti saya."</p>
+        <p class="testi-quote">“Alhamdulillah program ini membantu saya istiqomah murojaah dan berusaha menambah hafalan baru, ustadzahnya ramah dan baik dan sangat fleksibel dengan waktu setoran. Program yang fleksibel untuk ibu yg bekerja full time seperti saya.”</p>
         <div class="testi-name">Evy Mukriani</div>
         <div class="testi-city">Tolitoli, Sulawesi Tengah</div>
         <div class="testimonial-stars">★★★★★</div>
       </div>
       <div class="testi-single">
-        <p class="testi-quote">"Alhamdulillah saya merasa hafalan saya lebih lancar dari sebelumnya karena harus setoran halaman yang sama dua kali dengan teman dan dengan musyrifah"</p>
+        <p class="testi-quote">“Alhamdulillah saya merasa hafalan saya lebih lancar dari sebelumnya karena harus setoran halaman yang sama dua kali dengan teman dan dengan musyrifah”</p>
         <div class="testi-name">Annur Rahmah</div>
         <div class="testi-city">Pangkalpinang</div>
         <div class="testimonial-stars">★★★★★</div>
       </div>
     </div>
-    <figure class="testi-video reveal" style="max-width:300px;margin:36px auto 30px;text-align:center;">
-      <video controls playsinline preload="none" width="720" height="1280" poster="/video/testimoni-afaf.jpg" aria-label="Video testimoni Afaf, pelajar dari Bekasi" style="display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:18px;background:#000;">
-        <source src="https://cdn.jsdelivr.net/gh/abdulazieznashir-jpg/mto-website@8c39eab/video/testimoni-afaf.mp4" type="video/mp4">
-      </video>
-      <figcaption style="margin-top:10px;font-size:14px;color:#fff;">Afaf, 19 tahun, pelajar dari Bekasi</figcaption>
+    <figure class="tb-video reveal">
+      <div class="tb-layar">
+        <video controls playsinline preload="none" width="720" height="1280" poster="/video/testimoni-afaf.jpg" aria-label="Video testimoni Afaf, pelajar dari Bekasi">
+          <source src="https://cdn.jsdelivr.net/gh/abdulazieznashir-jpg/mto-website@8c39eab/video/testimoni-afaf.mp4" type="video/mp4">
+        </video>
+        <button type="button" class="tb-putar" aria-label="Putar video testimoni Afaf" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+      </div>
+      <figcaption>
+        <p>“Sudah berkali-kali mengikuti Tahfidz Online, tapi yang cocok dengan saya itu Mahkota Tahfidz Online ini.”</p>
+        <strong>Afaf</strong><span>19 tahun, pelajar dari Bekasi</span>
+      </figcaption>
     </figure>
       <div class="testi-hitung"><strong>2.500+</strong><span>testimoni dari peserta di seluruh Indonesia</span></div>
       <div class="testi-cta">
@@ -1190,6 +1248,37 @@
         <a href="testimoni" class="testi-cta-lain">Lihat semua testimoni</a>
       </div>
   </div>
+  <script>
+  (function () {
+    var akar = document.querySelector('.testi-baru');
+    /* titik penunjuk kartu yang sedang tampil */
+    akar.querySelectorAll('.tb-geser').forEach(function (g) {
+      var kartu = g.children, titik = document.createElement('div'), tunggu = false;
+      titik.className = 'tb-titik'; titik.setAttribute('aria-hidden', 'true');
+      for (var i = 0; i < kartu.length; i++) titik.appendChild(document.createElement('i'));
+      g.parentNode.insertBefore(titik, g.nextSibling);
+      function tandai() {
+        tunggu = false;
+        var sisa = g.scrollWidth - g.clientWidth, pilih = 0, jarak = Infinity;
+        if (sisa > 2 && g.scrollLeft >= sisa - 2) pilih = kartu.length - 1;
+        else for (var i = 0; i < kartu.length; i++) {
+          var d = Math.abs(kartu[i].offsetLeft - kartu[0].offsetLeft - g.scrollLeft);
+          if (d < jarak) { jarak = d; pilih = i; }
+        }
+        for (var k = 0; k < titik.children.length; k++) titik.children[k].className = k === pilih ? 'aktif' : '';
+      }
+      g.addEventListener('scroll', function () { if (!tunggu) { tunggu = true; requestAnimationFrame(tandai); } }, { passive: true });
+      tandai();
+    });
+    /* video membesar saat diputar; tanpa JavaScript, tombol bawaan browser tetap dipakai */
+    var kotak = akar.querySelector('.tb-video'), video = kotak.querySelector('video'), tombol = kotak.querySelector('.tb-putar');
+    video.controls = false; tombol.hidden = false;
+    tombol.addEventListener('click', function () {
+      tombol.hidden = true; kotak.classList.add('putar'); video.controls = true; video.focus();
+      var m = video.play(); if (m && m.catch) m.catch(function () {});
+    });
+  })();
+  </script>
 </section>
 
 <!-- CARA BELAJAR -->
