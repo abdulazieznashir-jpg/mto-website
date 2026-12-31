@@ -4,6 +4,12 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'peringkat-guru', tanggal: '1 Jan 2027', judul: 'Peringkat keaktifan pengajar', letak: 'Menu bawah, tombol Online → Keaktifan pengajar', halaman: '#online', langkah: [
+      'Buka halaman Online, geser ke bagian "Keaktifan pengajar". Semua pengajar urut dari paling aktif sampai yang belum aktif sama sekali.',
+      'XP bertambah sendiri: lapor sesi 10 sampai 20, murid daftar ulang lunas 40, lulus latihan 25, buka website 5 per hari, hubungi murid lama 5.',
+      'Peringkat "Bulan ini" mulai dari nol setiap tanggal 1. Total tetap ada di "Semua waktu".',
+      'Guru melihat 10 teratas dan posisinya sendiri di menu Peringkat. Nama yang belum aktif tidak tampil ke guru lain.',
+      'Mengubah besar XP atau aturannya: minta lewat Claude.'] },
     { id: 'sertifikat-juz', tanggal: '31 Des 2026', judul: 'Sertifikat juz langsung jadi', letak: 'Peserta → Sertifikat murid', halaman: '#murid', langkah: [
       'Guru membuatnya sendiri: kartu murid → "Sertifikat juz" → pilih juz dan predikat (minimal Jayyid) → "Buat sertifikat" → unduh atau kirim WhatsApp.',
       'Tanda tangan Bapak tercetak otomatis. Pencapaian murid untuk juz itu ikut terisi 20 halaman.',
