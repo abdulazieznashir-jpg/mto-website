@@ -12,12 +12,14 @@ Angka di bagian A berasal dari cuplikan hasil pencarian, jadi keyakinannya sedan
 | Enam testimoni, tidak lebih | Manfaat terbesar datang dari sekitar 5 ulasan pertama; ulasan yang terlalu sempurna dicurigai | https://spiegel.medill.northwestern.edu/star-ratings-and-review-content/ |
 | Tidak menambah formulir di halaman; langsung ke formulir order yang ada | Jumlah kolom isian memengaruhi kemudahan lebih dari jumlah langkah | https://baymard.com/blog/checkout-flow-average-form-fields |
 | Gambar kecil, tanpa pustaka tambahan | Batas baik: LCP 2,5 detik, INP 200 ms, CLS 0,1 | https://web.dev/articles/defining-core-web-vitals-thresholds |
+| Emas #D4AF37 dipasangkan dengan biru tua dan krem | Palet "Regal Harbor": biru tua, #D4AF37, krem #F3E7C5; emas dan biru tua juga lazim di mushaf klasik (Blue Qur'an) | https://www.media.io/color-palette/gold-navy-blue-color-palette.html dan https://asia.si.edu/religion/quran/ |
+| Tulisan tombol biru tua, bukan putih | Batas kontras teks 4,5:1. Dihitung: biru tua di atas #D4AF37 = 4,98; putih = 2,10 | https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum |
 
 Penilaian sendiri, tanpa sumber: contoh "beda satu huruf" di layar pertama, saran memilih paket di bawah harga, urutan bagian setelah testimoni.
 
 ## B. Asal isi halaman (dibaca langsung)
 
-- Warna dan logo: ALIBA Brand Identity (Google Drive). Huruf: SF Pro/Inter seperti website Mahkota, atas permintaan pemilik (bukan Poppins/Nunito Sans dari panduan).
+- Logo dan biru tua #004369: ALIBA Brand Identity (Google Drive). Oranye #FFA10B diganti emas atas permintaan pemilik. Huruf: SF Pro/Inter seperti website Mahkota, atas permintaan pemilik (bukan Poppins/Nunito Sans dari panduan).
 - Harga dan 7 alamat order: sheet "New Pricing Aliba", dicocokkan dengan formulir `alibaindonesia.orderonline.id` pada 31 Des 2026. Semua cocok.
 - Garansi ganti guru, jam 08.00-22.00, e-sertifikat, nomor WhatsApp admin: formulir OrderOnline.
 - Tanggal buka 12 dan 27, aturan absen dan tukar jadwal, pemisahan grup: skrip deskripsi grup halaqah.
