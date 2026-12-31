@@ -11,3 +11,5 @@
 /* Tombol "Panduan" guru (js/tur.js) memberi tempat untuk tombol pojok ini, supaya tidak tertutup */
 body:has(> .sw-pojok:not([hidden])) .pf-top .tur-panduan { margin-right: 44px; }
 @media (min-width: 900px) { body:has(> .sw-pojok:not([hidden])) .pf-top .tur-panduan { margin-right: max(0px, calc(236px - (100vw - 948px) / 2)); } }
+/* Mode guru memakai kepala 1160px (css/guru-kelas.css) */
+@media (min-width: 1100px) { body.mode-guru:has(> .sw-pojok:not([hidden])) .pf-top .tur-panduan { margin-right: max(0px, calc(236px - (100vw - 1128px) / 2)); } }

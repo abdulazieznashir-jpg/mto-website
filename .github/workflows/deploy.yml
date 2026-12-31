@@ -5,6 +5,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Dua deploy tidak boleh berjalan bersamaan: yang satu bisa menghapus berkas yang dirujuk halaman milik yang lain.
+concurrency:
+  group: deploy-hosting
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest

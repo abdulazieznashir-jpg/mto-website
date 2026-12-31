@@ -31,6 +31,7 @@ function catat(r, isi) {
   const sidik = crypto.createHash('sha256').update(isi).digest('hex').slice(0, 10);
   const nama = r.replace(/\.(js|css)$/, '.h-' + sidik + '.$1');
   baru.set(nama, isi);
+  if (!ada.has(r)) baru.set(r, isi); // berkas hasil pindahan dari admin.html: nama polosnya juga harus ada sebagai cadangan .htaccess
   return nama;
 }
 /* Nama bersidik jari untuk satu aset. Rujukan di dalamnya diganti dulu, supaya perubahan anak ikut mengubah nama induk. */
