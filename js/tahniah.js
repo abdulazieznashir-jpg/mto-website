@@ -12,7 +12,7 @@
   function kelompok(baris) {
     var peta = {}, urut = [];
     baris.forEach(function (r) {
-      var k = r.nama.toLowerCase();
+      var k = r.nama.toLowerCase() + '|' + r.status;
       if (!peta[k]) { peta[k] = { nama: r.nama, baris: [] }; urut.push(peta[k]); }
       peta[k].baris.push(r);
     });
