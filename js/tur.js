@@ -16,7 +16,7 @@
   };
   var NAMA_AKSI = {
     guru_set_jam_kosong: 'Jam kosong disimpan', guru_sesi_lengkap: 'Lapor sesi', guru_sesi_simpan: 'Lapor sesi', guru_absen_massal: 'Absen murid',
-    guru_kelas_ubah: 'Catatan murid diubah', guru_sertifikat_buat: 'Sertifikat dibuat', sertifikat_batal: 'Sertifikat dibatalkan', guru_koreksi_sesi: 'Koreksi jam', guru_ubah_waktu: 'Waktu belajar diubah', guru_atur_jadwal: 'Waktu belajar murid disimpan', sesi_masuk: 'Absen masuk', absen_masuk: 'Absen masuk',
+    guru_kelas_ubah: 'Catatan murid diubah', guru_sertifikat_buat: 'Sertifikat dibuat', guru_xp_jawab: 'XP dijawab', sertifikat_batal: 'Sertifikat dibatalkan', guru_koreksi_sesi: 'Koreksi jam', guru_ubah_waktu: 'Waktu belajar diubah', guru_atur_jadwal: 'Waktu belajar murid disimpan', sesi_masuk: 'Absen masuk', absen_masuk: 'Absen masuk',
     tugas_set_status: 'Status tugas diubah', tambahan_status: 'Status tugas diubah', tambahan_buat: 'Tugas tambahan dibuat', buat_draf_peserta: 'Data peserta ditambah',
     dm_simpan_draf_sheet: 'Data peserta disimpan', admin_buat_isu: 'Masalah dicatat'
   };
