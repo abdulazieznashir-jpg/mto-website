@@ -4,6 +4,12 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'konfirmasi-jadwal', tanggal: '1 Jan 2027', judul: 'Konfirmasi jadwal pengajar tiap bulan', letak: 'Menu bawah, tombol Online → Keaktifan pengajar', halaman: '#online', langkah: [
+      'Buka halaman Online, geser ke "Keaktifan pengajar". Paling atas ada jumlah pengajar yang sudah mengonfirmasi jadwal bulan ini.',
+      'Di bawah nama tiap pengajar tertulis statusnya: sudah cocok atau belum, berapa murid tanpa jam, dan berapa jam kosongnya.',
+      'Tekan "Salin pengingat untuk grup WhatsApp", lalu tempel di grup. Isinya ajakan dan nama yang belum.',
+      'Pengajar mendapat 100 XP sekali sebulan. Syaratnya: semua murid yang sedang belajar punya jam, dan jam kosongnya terisi atau ia menyatakan sedang penuh.',
+      'Mengubah besar XP atau tanggal pengingat: minta lewat Claude.'] },
     { id: 'peringkat-guru', tanggal: '1 Jan 2027', judul: 'Peringkat keaktifan pengajar', letak: 'Menu bawah, tombol Online → Keaktifan pengajar', halaman: '#online', langkah: [
       'Buka halaman Online, geser ke bagian "Keaktifan pengajar". Semua pengajar urut dari paling aktif sampai yang belum aktif sama sekali.',
       'XP bertambah sendiri: lapor sesi 10 sampai 20, murid daftar ulang lunas 40, lulus latihan 25, buka website 5 per hari, hubungi murid lama 5.',

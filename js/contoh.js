@@ -132,8 +132,13 @@
   SOAL.peringkat = [['Hasan', 20], ['Aisyah', 15], ['Umar', 10], ['Khadijah', 20], ['Zaid', 15], ['Maryam', 20], ['Bilal', 10], ['Fatimah', 15], ['Ali', 20], ['Hafshah', 10]].map(function (v, i) {
     return { g: i % 2 ? FULANAH : FULAN, m: v[0], k: ['gold', 'silver', 'platinum'][i % 3], xp: v[1] };
   });
+  /* Jadwal murid sudah cocok; jam kosongnya belum tercatat: diisi dulu, lalu dikonfirmasi. [murid, kelas, hari, tombol cepat] */
+  SOAL.konfirmasi = [['Hasan', 'gold', 6, 1], ['Aisyah', 'silver', 5, 4], ['Umar', 'platinum', 2, 3], ['Khadijah', 'gold', 7, 1], ['Zaid', 'silver', 4, 0], ['Maryam', 'platinum', 1, 4], ['Bilal', 'gold', 6, 3], ['Fatimah', 'silver', 3, 2], ['Ali', 'platinum', 5, 0], ['Hafshah', 'gold', 7, 4]].map(function (v, i) {
+    return { g: i % 2 ? FULANAH : FULAN, m: v[0], k: v[1], hari: [v[2]], cepat: v[3], a: ['05:00', '08:00', '13:00', '16:00', '19:00'][v[3]], b: ['06:00', '10:00', '15:00', '18:00', '21:00'][v[3]] };
+  });
   var KATEGORI = { murid_kurang: 'Ada murid yang belum masuk hitungan', tarif_salah: 'Tarif atau jenis peserta keliru', pertemuan: 'Jumlah pertemuan / prorata', bonus: 'Bonus belum masuk', belum_masuk: 'Transfer belum masuk ke rekening', lainnya: 'Lainnya' };
   var MISI = [
+    { id: 'konfirmasi', judul: 'Konfirmasi jadwal bulanan', ket: 'Mencocokkan jam murid dan jam kosong, sekali sebulan, 100 XP.', aksi: ['guru_set_jam_kosong', 'guru_konfirmasi_jadwal'], siap: function () { return T().daftar().some(function (r) { return r.f === 'guru_konfirmasi_jadwal'; }); } },
     { id: 'peringkat', judul: 'Baca XP dan peringkat', ket: 'Melihat posisi Anda dan dari mana XP Anda berasal.', aksi: 'guru_xp_jawab' },
     { id: 'sertifikat', judul: 'Cetak sertifikat juz', ket: 'Murid lulus ujian 1 juz: buat sertifikatnya sampai terunduh. Di data asli, pertama kali Anda juga diminta tanda tangan (cukup sekali).', aksi: 'guru_sertifikat_buat', siap: function () { return !!(window.MTO_SERTIFIKAT && window.MTO_SERTIFIKAT.diunduh); } },
     { id: 'waktu', judul: 'Isi jam belajar murid', ket: 'Untuk murid yang belum punya jam.', aksi: 'guru_atur_jadwal' },
@@ -172,6 +177,7 @@
     if (id === 'absen') return x.g + ' baru selesai mengajar hari ini. ' + x.murid.map(function (v) { return v.m + (v.kh ? ': ' + KH[v.kh] + (v.cap ? ', capaian ' + v.cap : '') + (v.nil ? ', nilai ' + v.nil : '') : ': tidak ada jadwal hari ini, jangan diisi'); }).join('. ') + '. Absen mereka sekaligus.';
     if (id === 'pengganti') return x.g + ' pernah izin, jadi masih punya satu utang pertemuan dengan ' + x.m + '. Hari ini utang itu diganti: ' + x.m + ' menyetor surat ' + x.surat + ' ayat ' + x.dari + ' sampai ' + x.sampai + '. Laporkan sebagai sesi pengganti.';
     if (id === 'mukafaah') return x.cerita;
+    if (id === 'konfirmasi') return 'Awal bulan, ' + x.g + ' mencocokkan jadwalnya. Jam belajar ' + x.m + ' sudah benar. Tetapi jam kosongnya belum tercatat: ' + namaHari(x.hari) + ' jam ' + titik(x.a) + ' sampai ' + titik(x.b) + '. Isi jam kosongnya, lalu konfirmasi.';
     if (id === 'peringkat') return x.g + ' sudah melaporkan sesi ' + x.m + ' dan ingin tahu berapa XP yang didapat dari sesi itu. Cari jawabannya di Riwayat XP, lalu pilih angkanya.';
     if (id === 'sertifikat') return x.g + ' baru menguji hafalan ' + x.m + '. ' + x.m + ' lulus ujian Juz ' + x.juz + ' dengan predikat ' + x.pr + '. Nama lengkapnya ' + x.nl + '. Buat sertifikatnya, lalu unduh.';
     if (id === 'waktu') return x.g + ' punya murid baru bernama ' + x.m + '. ' + x.m + ' bisa belajar ' + waktuTeks(x) + '. Isi jam belajarnya.';
@@ -187,6 +193,7 @@
       if (x.bagian) return [['Murid', murid(x)], ['Bagian', x.bagian], ['Tulis', x.alasan]];
       return [['Periode', 'P76'], ['Bagian', KATEGORI[x.kat]], ['Kekurangan', x.selisih ? x.selisih : 'dikosongkan'], ['Penjelasan', x.alasan]];
     }
+    if (id === 'konfirmasi') return [['Jam kosong', namaHari(x.hari) + ' ' + titik(x.a) + ' sampai ' + titik(x.b)], ['Centang', 'jam murid dan jam kosong'], ['Terakhir', 'tekan Konfirmasi jadwal']];
     if (id === 'peringkat') return [['Buka', 'Peringkat, lalu Riwayat'], ['Cari', 'XP dari sesi ' + murid(x)]];
     if (id === 'sertifikat') return [['Murid', murid(x)], ['Juz', 'Juz ' + x.juz], ['Predikat', x.pr], ['Nama lengkap', x.nl], ['Terakhir', 'unduh sertifikatnya']];
     if (id === 'waktu' || id === 'ubah') return [['Murid', murid(x)]].concat(typeof x.jam === 'string' ? [['Hari', namaHari(x.hari)], ['Jam mulai', titik(x.jam)]] : x.hari.map(function (h) { return [HARI[h], titik(x.jam[h])]; }));
@@ -243,8 +250,10 @@
       var ok = sama(s.map(function (v) { return v.hari + '=' + v.jam; }), x.hari.slice().sort().map(function (h) { return h + '=' + jamDi(x, h); }));
       return ok ? null : 'Anda mengisi: ' + s.map(function (v) { return HARI[v.hari] + ' ' + titik(v.jam); }).join(', ') + '. Yang diminta: ' + x.hari.map(function (h) { return HARI[h] + ' ' + titik(jamDi(x, h)); }).join(', ') + '.';
     }
-    if (id === 'jam') {
-      var per = {}; rec.forEach(function (r) { per[r.a.p_hari] = (r.a.p_rentang || []).map(function (v) { return v.mulai + '-' + v.selesai; }).join(); });
+    if (id === 'jam' || id === 'konfirmasi') {
+      var per = {}; rec = rec.filter(function (r) { return r.f === 'guru_set_jam_kosong'; });
+      if (!rec.length) return 'Jam kosong belum diisi. Yang diminta: ' + namaHari(x.hari) + ' ' + titik(x.a) + '-' + titik(x.b) + '.';
+      rec.forEach(function (r) { per[r.a.p_hari] = (r.a.p_rentang || []).map(function (v) { return v.mulai + '-' + v.selesai; }).join(); });
       var benar = Object.keys(per).length === x.hari.length && x.hari.every(function (h) { return per[h] === x.a + '-' + x.b; });
       return benar ? null : 'Anda mengisi: ' + (Object.keys(per).map(function (h) { return HARI[h] + ' ' + (per[h].replace(/:/g, '.') || 'tanpa jam'); }).join('; ')) + '. Yang diminta: ' + namaHari(x.hari) + ' ' + titik(x.a) + '-' + titik(x.b) + '.';
     }
@@ -291,6 +300,7 @@
         rinci: { sesi: { kali: 2, xp: x.xp + lain }, buka: { kali: 1, xp: 5 } }, riwayat: [{ tanggal: hr, jenis: 'buka', xp: 5 }, { tanggal: hr, jenis: 'sesi', xp: x.xp, ket: murid(x) }, { tanggal: hr, jenis: 'sesi', xp: lain, ket: 'Salman (contoh)' }],
         soal: { tanya: 'Berapa XP dari sesi ' + murid(x) + '?', pilihan: [10, 15, 20] } };
     }
+    if (fn === 'guru_konfirmasi_status') return id === 'konfirmasi' ? { bulan: new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 8) + '01', sudah: null, belum_jam: [] } : {};
     if (id === 'sertifikat' && fn === 'guru_sertifikat_murid') return { ttd: true, guru: x.g, daftar: [] };
     var sesi = (ubah ? x.dari : [1, 3]).map(function (h) { return { hari: h, jam: ubah ? x.jamDari : '15:00' }; });
     var kelas = { kelas_id: ID_KELAS, status: 'aktif', periode: 'Contoh', program: x.p || 'Ziyadah', kelas: x.k, sesi: 0, h: 0, i: 0, s: 0, a: 0, g: 0, catatan_sesi: [] };
@@ -384,7 +394,17 @@
       { s: function () { return q('#prApp [data-pr-tab="riwayat"]'); }, t: 'Posisi dan XP Anda ada di atas. Untuk melihat asal XP, tekan **Riwayat**.', ok: function () { return terlihat(q('#prApp [data-pr-jawab]')); } },
       { s: function () { return q('#prApp [data-pr-jawab="' + x.xp + '"]'); }, t: 'Di daftar, sesi **' + murid(x) + '** tertulis **+' + x.xp + '**. Jadi tekan **' + x.xp + ' XP**.', ok: function () { return false; }, akhir: true }];
   }
+  function langkahKonfirmasi(x) {
+    var h = x.hari[0], brs = '.gk-rentang-baris:last-child label:nth-of-type(', adaBaris = function () { return !!panel('.gk-rentang-baris'); };
+    return [{ s: function () { return q('#gkApp [data-konfirmasi]'); }, t: 'Tekan **Cocokkan sekarang**.', ok: function () { return !!panel('.gk-kj-hari'); } },
+      { s: function () { return panel('.gk-kj-hari [data-h="' + h + '"] button'); }, t: 'Jam murid sudah cocok, tetapi jam kosong ' + HARI[h] + ' belum tercatat. Di baris **' + HARI[h] + '**, tekan **Isi**.', ok: function () { return !!panel('.gk-rentang'); } },
+      { s: function () { return panel('[data-cepat="' + x.cepat + '"]'); }, t: 'Tekan **+ ' + CEPAT[x.cepat] + '** (' + titik(x.a) + ' sampai ' + titik(x.b) + ').', ok: adaBaris },
+      { s: function () { return panel('form [type="submit"]'); }, t: 'Tekan **Simpan**.', ok: function () { return !panel('.gk-rentang') && !!panel('.gk-kj-hari [data-h="' + h + '"].ada'); } },
+      cek('kj_murid', 'Jam belajar murid sudah benar. Centang **Jam semua murid sudah cocok**.'), cek('kj_kosong', 'Jam kosong sekarang juga benar. Centang **Jam kosong di atas sudah cocok**.'),
+      { s: function () { return panel('[data-kj-kirim]'); }, t: 'Terakhir, tekan **Konfirmasi jadwal**.', ok: function () { return false; }, akhir: true }];
+  }
   function langkah(id, x) {
+    if (id === 'konfirmasi') return langkahKonfirmasi(x);
     if (id === 'peringkat') return langkahPeringkat(x);
     if (id === 'sertifikat') return langkahSertifikat(x);
     if (id === 'absen') return langkahAbsen(x);
