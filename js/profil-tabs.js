@@ -7,6 +7,7 @@
     pencapaian: 'pencapaian',
     notifikasi: 'notifikasi',
     saya: 'saya',
+    peringkat: 'peringkat',
     pengaturan: 'pengaturan',
     afiliasi: 'afiliasi',
     bantuan: 'bantuan'
@@ -18,8 +19,8 @@
 
   function tampilkan(nama) {
     if (!LAYAR[nama]) nama = 'pencapaian';
-    /* Mode lihat guru hanya punya Saya dan Notifikasi. Layar lain disembunyikan CSS, jadi tanpa ini halaman bisa kosong. */
-    if (document.body.classList.contains('lihat-guru') && nama !== 'notifikasi') nama = 'saya';
+    /* Mode lihat guru hanya punya Saya, Peringkat, dan Notifikasi. Layar lain disembunyikan CSS, jadi tanpa ini halaman bisa kosong. */
+    if (document.body.classList.contains('lihat-guru') && nama !== 'notifikasi' && nama !== 'peringkat') nama = 'saya';
     var tab = TAB_INDUK[nama] || nama;
     panes.forEach(function (p) {
       p.classList.toggle('is-on', p.getAttribute('data-pane') === nama);

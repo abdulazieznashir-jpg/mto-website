@@ -185,10 +185,12 @@
     k.appendChild(bar);
 
     var kotak = el('div', 'stok-kotak');
-    [['Ikhwan siap', hit('L')], ['Akhwat siap', hit('P')], ['Calon diproses', jalan], ['Lulus, belum didaftarkan', lulus.length]].forEach(function (d) {
-      var c = el('div'); c.appendChild(el('b', null, String(d[1]))); c.appendChild(el('span', null, d[0])); kotak.appendChild(c);
+    [['Ikhwan siap', hit('L'), 'L'], ['Akhwat siap', hit('P'), 'P'], ['Calon diproses', jalan], ['Lulus, belum didaftarkan', lulus.length]].forEach(function (d) {
+      var c = d[2] ? tombol('stok-buka', null, function () { window.MTO_GURU.buka({ status: 'siap', jk: d[2] }); }) : el('div');
+      c.appendChild(el('b', null, String(d[1]))); c.appendChild(el('span', null, d[0] + (d[2] ? ' ›' : ''))); kotak.appendChild(c);
     });
     k.appendChild(kotak);
+    k.appendChild(tombol('tbl abu stok-semua', 'Lihat semua guru ›', function () { window.MTO_GURU.buka({ status: 'semua' }); }));
 
     var d = el('details', 'stok-rinci'); d.open = terbuka;
     d.appendChild(el('summary', null, 'Rincian dan tindakan'));
@@ -496,5 +498,6 @@
       });
     });
   }
+  window.MTO_HRD_SEGARKAN = segarkan;
   mulai();
 })();

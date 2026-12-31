@@ -177,6 +177,8 @@
       var pc = document.querySelector('.pf-pane[data-pane="pencapaian"]');
       if (pc && pc.classList.contains('is-on')) window.MTO_TAMPILKAN_TAB('saya');
     }
+    if (isPengajar && window.MTO_PERINGKAT) window.MTO_PERINGKAT.init(sb, LIHAT_GURU);
+    else if (!isPengajar && location.hash === '#peringkat' && window.MTO_TAMPILKAN_TAB) window.MTO_TAMPILKAN_TAB('pencapaian'); /* peringkat hanya untuk pengajar */
     if (isPengajar) {
       $('pengajarNama').textContent = namaPengajar;
       if (window.MTO_GURU_KELAS) window.MTO_GURU_KELAS.init(sb, { lihat: LIHAT_GURU });

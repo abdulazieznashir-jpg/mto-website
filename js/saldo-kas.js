@@ -4,17 +4,29 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'peringkat-guru', tanggal: '1 Jan 2027', judul: 'Peringkat keaktifan pengajar', letak: 'Menu bawah, tombol Online → Keaktifan pengajar', halaman: '#online', langkah: [
+      'Buka halaman Online, geser ke bagian "Keaktifan pengajar". Semua pengajar urut dari paling aktif sampai yang belum aktif sama sekali.',
+      'XP bertambah sendiri: lapor sesi 10 sampai 20, murid daftar ulang lunas 40, lulus latihan 25, buka website 5 per hari, hubungi murid lama 5.',
+      'Peringkat "Bulan ini" mulai dari nol setiap tanggal 1. Total tetap ada di "Semua waktu".',
+      'Guru melihat 10 teratas dan posisinya sendiri di menu Peringkat. Nama yang belum aktif tidak tampil ke guru lain.',
+      'Mengubah besar XP atau aturannya: minta lewat Claude.'] },
     { id: 'sertifikat-juz', tanggal: '31 Des 2026', judul: 'Sertifikat juz langsung jadi', letak: 'Peserta → Sertifikat murid', halaman: '#murid', langkah: [
       'Guru membuatnya sendiri: kartu murid → "Sertifikat juz" → pilih juz dan predikat (minimal Jayyid) → "Buat sertifikat" → unduh atau kirim WhatsApp.',
       'Tanda tangan Bapak tercetak otomatis. Pencapaian murid untuk juz itu ikut terisi 20 halaman.',
       'Melihat semua sertifikat: menu Peserta, tekan "Sertifikat murid".',
       'Ada yang salah? Tekan "Batalkan" dan tulis alasannya. QR sertifikat itu langsung menampilkan "dibatalkan", lalu guru bisa membuat ulang.',
       'Mengubah desain atau aturan predikat: minta lewat Claude.'] },
+    { id: 'hrd-guru', tanggal: '31 Des 2026', judul: 'HRD: daftar guru, edit, dan nonaktifkan', letak: 'Halaman HRD → Pelamar → kartu stok guru', halaman: 'hrd.html', langkah: [
+      'Tekan "Ikhwan siap", "Akhwat siap", atau "Lihat semua guru".',
+      'Tekan nama guru untuk melihat murid, jadwal, jam kosong, dan catatan. "Edit data" untuk mengubah, lalu "Simpan perubahan".',
+      'Guru batal ikut: "Nonaktifkan pengajar", pilih alasan, "Ya, nonaktifkan". Salah tekan? Buka tab Nonaktif lalu "Aktifkan lagi".',
+      'Guru yang masih punya murid hanya bisa dinonaktifkan Owner. Nama dan email tidak bisa diubah dari halaman ini.'] },
     { id: 'hrd-seleksi', tanggal: '31 Des 2026', judul: 'Panel HRD: stok guru dan tahap seleksi', letak: 'Halaman HRD → Pelamar', halaman: 'hrd.html', langkah: [
       'Lihat kartu paling atas: jumlah guru yang belum punya murid dibanding target. Kurang dari target = iklan harus jalan.',
       'Mengubah target: buka "Rincian dan tindakan", tekan "Ubah target".',
       '"Perlu tindakan" berisi calon yang melewati batas waktu SOP. Tekan namanya, hubungi lewat WA, lalu tekan "Lanjut ke" tahap berikutnya.',
-      'Salah pindah tahap? Buka calon itu, pilih "Koreksi tahap".'] },
+      'Salah pindah tahap? Buka calon itu, pilih "Koreksi tahap".',
+      'Staf HRD berlatih lewat tombol "Panduan" di kepala halaman: 14 contoh soal dengan data karangan. Isinya diubah di js/latihan-hrd.js.'] },
     { id: 'closing-wajib-bukti', tanggal: '31 Des 2026', judul: 'Tandai Closing wajib unggah bukti transfer', letak: 'Deal Maker → Follow Up → Tandai Closing', langkah: [
       'Buka tampilan Deal Maker, tekan "Tandai Closing" di kartu peserta.',
       'Tekan "Unggah bukti transfer", pilih foto atau PDF, lalu "Simpan Closing & After Sales".',
