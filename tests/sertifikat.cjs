@@ -55,7 +55,7 @@ let gagal = 0; const cek = (n, ok, k) => { if (!ok) gagal++; console.log((ok ? '
         const teks = await p.locator('.ct-teks').first().innerText(), sudah = await t.evaluate((e) => e.tagName + '|' + (e.name || '') + '|' + (e.className || ''));
         if (/SELECT/.test(sudah)) await t.selectOption({ label: 'Juz ' + /Juz (\d+)\.$/.exec(teks)[1] });
         else if (/^INPUT/.test(sudah)) { await p.screenshot({ path: KELUAR + '/2-latihan.png' }); await p.click('.ct-ketik'); }
-        else { if (/srt-unduh/.test(sudah)) await p.screenshot({ path: KELUAR + '/3-latihan-jadi.png' }); await t.click({ timeout: 4000 }).catch((e) => console.log('klik', teks, e.message.slice(0, 200))); }
+        else { if (/srt-unduh/.test(sudah)) await p.waitForSelector('.srt-unduh:not(:disabled)').then(() => p.waitForTimeout(300)); if (/srt-unduh/.test(sudah)) await p.screenshot({ path: KELUAR + '/3-latihan-jadi.png' }); await t.click({ timeout: 4000 }).catch((e) => console.log('klik', teks, e.message.slice(0, 200))); }
         await p.waitForTimeout(500);
       }
       return unduhan;

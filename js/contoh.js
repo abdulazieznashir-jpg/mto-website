@@ -362,8 +362,8 @@
       nilai('[name="juz"]', String(x.juz), 'Tekan kotak **Juz yang lulus ujian**, lalu pilih **Juz ' + x.juz + '**.'),
       radio('predikat', x.pr, 'Tekan predikatnya: **' + x.pr + '**.'),
       nilai('[name="nama"]', x.nl, 'Nama ini yang tercetak. Hapus isinya, lalu ketik nama lengkap: **' + x.nl + '**', true),
-      { s: function () { return panel('[type="submit"]'); }, t: 'Tekan **Buat sertifikat**. Lalu akan muncul pertanyaan, tekan **OK**.', ok: function () { return !!hasilSrt('.srt-unduh:not(:disabled)'); } },
-      { s: function () { return hasilSrt('.srt-unduh'); }, t: 'Sertifikatnya sudah jadi. Terakhir, tekan **Unduh sertifikat**.', ok: function () { return false; }, akhir: true }];
+      { s: function () { return panel('[type="submit"]'); }, t: 'Tekan **Buat sertifikat**. Lalu akan muncul pertanyaan, tekan **OK**.', ok: function () { return !!hasilSrt('.srt-unduh'); } },
+      { s: function () { return hasilSrt('.srt-unduh'); }, t: 'Sertifikatnya muncul sebentar lagi. Setelah gambarnya tampil, tekan **Unduh sertifikat**.', ok: function () { return false; }, akhir: true }];
   }
   function langkah(id, x) {
     if (id === 'sertifikat') return langkahSertifikat(x);
