@@ -113,7 +113,11 @@
     var rataHadir = pctList.length ? Math.round(pctList.reduce(function (a, b) { return a + b; }, 0) / pctList.length) + '%' : '—';
     var petunjukPush = (!LIHAT) /* iPhone di Safari biasa tidak punya Notification: tetap diajak */
       ? '<button type="button" class="gk-push" data-notif><b>Nyalakan notifikasi</b><span>Dapat pengingat sesi dan kabar penting langsung di HP. Ketuk di sini.</span></button>' : '';
-    wadah.innerHTML = petunjukPush +
+    /* Fitur baru: ajakan berlatih tampil sampai guru lulus "coba sendiri" (tanda yang sama dengan daftar misi di Panduan). */
+    var belumLatih = false;
+    try { belumLatih = !LIHAT && !!window.MTO_CONTOH && !window.MTO_CONTOH.aktif() && !document.body.classList.contains('gk-baca') && !localStorage.getItem('mto_misi:guru:sertifikat'); } catch (er) { /* abaikan */ }
+    var ajakLatih = belumLatih ? '<button type="button" class="gk-push" data-latih-sertifikat><b>Baru: cetak sertifikat juz</b><span>Murid lulus ujian 1 juz? Sertifikatnya bisa langsung diunduh di sini. Ketuk untuk latihan dulu dengan murid contoh.</span></button>' : '';
+    wadah.innerHTML = petunjukPush + ajakLatih +
       '<div class="gk-stat">' +
         '<div><b>' + (aktif.length - habis.length) + '</b><span>Murid aktif</span></div>' +
         '<div><b>' + habis.length + '</b><span>Belum daftar ulang</span></div>' +
@@ -267,6 +271,7 @@
         '<button type="button" class="gk-tbl" data-aksi="detail">Detail</button>' +
         '<button type="button" class="gk-tbl gk-tulis" data-aksi="waktu">' + (m.jadwal_pasti ? 'Ubah waktu' : 'Isi jam') + '</button>' +
         '<button type="button" class="gk-tbl" data-aksi="edit">Catatan</button>' +
+        (adaHafalan(k) ? '<button type="button" class="gk-tbl gk-lebar" data-aksi="sertifikat">Sertifikat juz</button>' : '') +
       '</div>';
     c.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-aksi]');
@@ -275,6 +280,7 @@
       if (a === 'fee') laporFee(k, m);
       else if (a === 'lapor') bukaLapor(m);
       else if (a === 'waktu') bukaAturWaktu(m.email, muat);
+      else if (a === 'sertifikat') bukaSertifikat(m, k);
       else bukaDetail(m, a === 'edit' ? 'edit' : (a === 'sesi' ? 'sesi' : 'ringkas'));
     });
     return c;
@@ -372,6 +378,51 @@
     muatUlang();
   }
 
+  /* ---------- Sertifikat juz: guru memilih juz dan predikat ujian, sertifikat langsung jadi (js/sertifikat.js) ---------- */
+  function adaHafalan(k) { return !k.program || /ziyad|muroja|tahfi/i.test(k.program); } /* murid tahsin saja: tombolnya tetap ada di Detail */
+  function bukaSertifikat(m, k) {
+    var S = window.MTO_SERTIFIKAT;
+    if (!S) { toast('Sertifikat belum bisa dibuka. Muat ulang halaman.', true); return; }
+    S.siapkan().catch(function () { /* dicoba lagi saat menggambar */ });
+    rpc('guru_sertifikat_murid', arg({ p_kelas_id: k.kelas_id })).then(function (d) { formSertifikat(m, k, d || {}, S); }).catch(function (er) { toast(er.message, true); });
+  }
+  function formSertifikat(m, k, d, S) {
+    var punya = d.daftar || [], opsi = '', pad = null;
+    for (var n = 30; n >= 1; n--) if (!punya.some(function (s) { return s.juz === n; })) opsi += '<option value="' + n + '">Juz ' + n + '</option>';
+    var wa = function (teks) { return waLink(m.wa, teks); };
+    var dlg = lembar('Sertifikat juz', namaRapi(m.nama) + ' · ' + (k.periode || ''),
+      (punya.length ? '<p class="gk-judul-kecil">Sudah terbit</p><div class="gk-catat">' + punya.map(function (s) {
+        return '<div><span>Juz ' + s.juz + ' · ' + esc(s.predikat) + '</span>' + (s.milik ? '<button type="button" class="gk-tbl" data-buka="' + s.id + '">Unduh</button>' : '<b>' + esc(s.guru) + '</b>') + '</div>'; }).join('') + '</div>' : '') +
+      '<label>Juz yang lulus ujian<select name="juz"><option value="">Pilih juz</option>' + opsi + '</select></label>' +
+      '<p class="gk-judul-kecil">Predikat ujian</p><div class="gk-pilih">' + ['Mumtaz', 'Jayyid Jiddan', 'Jayyid'].map(function (p) { return '<label><input type="radio" name="predikat" value="' + p + '"><span>' + p + '</span></label>'; }).join('') + '</div>' +
+      '<p class="gk-ket">Maqbul atau Dho\'if belum bisa dicetak: murid mengulang ujian dulu.</p>' +
+      '<label>Nama lengkap di sertifikat<input name="nama" maxlength="60" autocomplete="off" value="' + esc(namaRapi(m.nama)) + '"></label>' +
+      (d.ttd ? '<button type="button" class="gk-tbl" data-ganti-ttd>Ganti tanda tangan saya</button>' : '') +
+      '<div class="gk-ttd"' + (d.ttd ? ' hidden' : '') + '><p class="gk-judul-kecil">Tanda tangan Anda (cukup sekali)</p><canvas width="900" height="360" aria-label="Kotak tanda tangan. Gambar dengan jari."></canvas><button type="button" class="gk-tbl" data-hapus-ttd>Hapus, ulangi</button></div>',
+      'Buat sertifikat', function (f) {
+        if (!bolehKirim()) throw new Error('Mode lihat: hanya pengajarnya sendiri yang bisa membuat sertifikat.');
+        var juz = Number(f.juz.value), pr = f.querySelector('[name="predikat"]:checked'), nama = f.nama.value.replace(/\s+/g, ' ').trim(), ttd = '';
+        if (!juz) throw new Error('Pilih juznya dulu.');
+        if (!pr) throw new Error('Pilih predikat ujiannya dulu.');
+        if (nama.length < 3) throw new Error('Isi nama lengkap murid.');
+        if (!f.querySelector('.gk-ttd').hidden) { ttd = pad.hasil(); if (!ttd) throw new Error('Tanda tangani dulu di kotak yang tersedia.'); }
+        if (!window.confirm('Buat sertifikat Juz ' + juz + ' untuk ' + nama + ' dengan predikat ' + pr.value + '? Pastikan sudah benar.')) throw new Error('Belum dibuat. Periksa lagi isinya.');
+        return rpc('guru_sertifikat_buat', { p_kelas_id: k.kelas_id, p_juz: juz, p_predikat: pr.value, p_nama: nama, p_ttd: ttd || null }).then(function (s) {
+          /* Latihan dan trial: tidak ada yang tersimpan, jadi yang digambar adalah contoh. */
+          if (!s || !s.nomor) s = { contoh: true, nomor: 'MTO/TFZ/' + ('0' + juz).slice(-2) + '/CONTOH', nama: nama, juz: juz, predikat: pr.value, guru: d.guru || (DATA.guru || {}).nama || '', tanggal: hariIni(), ttd_guru: ttd };
+          S.lihat(s, { wa: m.wa ? wa : null });
+        });
+      });
+    pad = S.kotakTtd(dlg.querySelector('.gk-ttd canvas'));
+    dlg.querySelector('[data-hapus-ttd]').addEventListener('click', pad.hapus);
+    var ganti = dlg.querySelector('[data-ganti-ttd]');
+    if (ganti) ganti.addEventListener('click', function () { var t = dlg.querySelector('.gk-ttd'); t.hidden = !t.hidden; ganti.textContent = t.hidden ? 'Ganti tanda tangan saya' : 'Pakai tanda tangan lama'; });
+    dlg.querySelectorAll('[data-buka]').forEach(function (b) { b.addEventListener('click', function () {
+      b.disabled = true;
+      S.ambil(sb, Number(b.getAttribute('data-buka'))).then(function (s) { S.lihat(s, { judul: 'Sertifikat Juz ' + s.juz, wa: m.wa ? wa : null }); }).catch(function (er) { toast(er.message, true); }).then(function () { b.disabled = false; });
+    }); });
+  }
+
   function kelasSekarang(D) {
     var r = D.riwayat || [];
     for (var i = 0; i < r.length; i++) if (r[i].status === 'aktif') return r[i];
@@ -407,6 +458,11 @@
     var aksi = el('div', 'gk-aksi');
     if (D.wa) aksi.appendChild(el('a', 'gk-tbl gk-wa', 'Chat WhatsApp')).href = waLink(D.wa);
     aksi.querySelectorAll('a').forEach(function (a) { a.target = '_blank'; a.rel = 'noopener'; });
+    if (k.kelas_id) {
+      var bs = el('button', 'gk-tbl', 'Sertifikat juz'); bs.type = 'button';
+      bs.addEventListener('click', function () { bukaSertifikat({ nama: D.nama, wa: D.wa }, k); });
+      aksi.appendChild(bs);
+    }
     badan.appendChild(aksi);
     if (k.status === 'aktif') {
       /* Link Google Meet + keluarkan murid (fitur lama tetap ada) */
@@ -1325,11 +1381,12 @@
       /* Akun lihat-saja: tombol tampil seperti milik pengajar, tetapi ditahan saat ditekan. */
       wadah.addEventListener('click', function (e) {
         if (!document.body.classList.contains('gk-baca') || (window.MTO_TRIAL && window.MTO_TRIAL.aktif())) return;
-        if (!e.target.closest('[data-aksi="absen"], [data-aksi="lapor"], [data-aksi="edit"], [data-aksi="waktu"], [data-aksi="hubungi"], [data-aksi="fee"], .gk-tulis')) return;
+        if (!e.target.closest('[data-aksi="absen"], [data-aksi="lapor"], [data-aksi="edit"], [data-aksi="waktu"], [data-aksi="hubungi"], [data-aksi="fee"], [data-aksi="sertifikat"], .gk-tulis')) return;
         e.stopPropagation(); e.preventDefault();
         toast('Mode lihat: tombol ini hanya bisa ditekan oleh pengajarnya sendiri.');
       }, true);
       wadah.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('[data-latih-sertifikat]')) { window.MTO_CONTOH.mulai('sertifikat'); return; }
         var t = e.target.closest && e.target.closest('[data-tab]');
         if (t) { TAB = t.getAttribute('data-tab'); render(); return; }
         var lm = e.target.closest && e.target.closest('[data-aksi="lama"]');

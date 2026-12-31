@@ -4,6 +4,12 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'sertifikat-juz', tanggal: '31 Des 2026', judul: 'Sertifikat juz langsung jadi', letak: 'Peserta → Sertifikat murid', halaman: '#murid', langkah: [
+      'Guru membuatnya sendiri: kartu murid → "Sertifikat juz" → pilih juz dan predikat (minimal Jayyid) → "Buat sertifikat" → unduh atau kirim WhatsApp.',
+      'Tanda tangan Bapak tercetak otomatis. Pencapaian murid untuk juz itu ikut terisi 20 halaman.',
+      'Melihat semua sertifikat: menu Peserta, tekan "Sertifikat murid".',
+      'Ada yang salah? Tekan "Batalkan" dan tulis alasannya. QR sertifikat itu langsung menampilkan "dibatalkan", lalu guru bisa membuat ulang.',
+      'Mengubah desain atau aturan predikat: minta lewat Claude.'] },
     { id: 'hrd-guru', tanggal: '31 Des 2026', judul: 'HRD: daftar guru, edit, dan nonaktifkan', letak: 'Halaman HRD → Pelamar → kartu stok guru', halaman: 'hrd.html', langkah: [
       'Tekan "Ikhwan siap", "Akhwat siap", atau "Lihat semua guru".',
       'Tekan nama guru untuk melihat murid, jadwal, jam kosong, dan catatan. "Edit data" untuk mengubah, lalu "Simpan perubahan".',
