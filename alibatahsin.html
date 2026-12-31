@@ -17,16 +17,19 @@
 <link rel="apple-touch-icon" href="img/aliba-ikon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700&family=Poppins:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@700&display=swap">
 <!-- Huruf Arab: hanya memuat huruf yang dipakai di halaman ini -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap&text=%D9%88%D9%8E%D9%85%D8%AB%D9%8F%D9%84%D8%A7%D9%91%D8%B0%D9%90%D9%8A%D9%92%D9%82%D8%B1%D8%A3%D8%A2%D9%86%D9%87%D8%AA%D8%B9%D8%AF%D8%B4%D9%8C%D9%81%D8%AC%D8%8C%20">
 <style>
-  /* Warna dan huruf mengikuti ALIBA Brand Identity */
-  :root { --biru: #004369; --toska: #00b9cc; --jingga: #FFA10B; --teks: #1b1b1b; --redup: #4b5b66; --muda: #ecf9fb; --garis: #cfe3e9; }
+  /* Warna dan huruf judul besar (Poppins) mengikuti ALIBA Brand Identity.
+     Huruf lainnya sama dengan website Mahkota: SF Pro di iPhone/Mac, Inter di perangkat lain. */
+  :root { --huruf: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+    --biru: #004369; --toska: #00b9cc; --jingga: #FFA10B; --teks: #1b1b1b; --redup: #4b5b66; --muda: #ecf9fb; --garis: #cfe3e9; }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
-  body { margin: 0; font: 400 17px/1.65 "Nunito Sans", system-ui, sans-serif; color: var(--teks); background: #fff; }
-  h1, h2, h3 { font-family: Poppins, system-ui, sans-serif; font-weight: 700; color: var(--biru); line-height: 1.22; margin: 0; text-wrap: balance; }
+  body { margin: 0; font: 400 17px/1.65 var(--huruf); color: var(--teks); background: #fff; }
+  h1, h2 { font-family: Poppins, var(--huruf); }
+  h1, h2, h3 { font-weight: 700; color: var(--biru); line-height: 1.22; margin: 0; text-wrap: balance; }
   h1 { font-size: clamp(31px, 5vw, 52px); letter-spacing: -.02em; }
   h2 { font-size: clamp(25px, 3.4vw, 36px); letter-spacing: -.01em; }
   h3 { font-size: 20px; }
@@ -40,7 +43,7 @@
   .arab { font-family: Amiri, "Noto Naskh Arabic", serif; line-height: 1.9; }
 
   .tombol { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 26px; border-radius: 12px; border: 0;
-    background: var(--jingga); color: var(--biru); font: 600 17px/1.3 Poppins, system-ui, sans-serif; text-decoration: none; text-align: center; cursor: pointer; }
+    background: var(--jingga); color: var(--biru); font: 600 17px/1.3 var(--huruf); text-decoration: none; text-align: center; cursor: pointer; }
   .tombol:hover { background: #ffb23a; }
   .tombol-wa { background: #fff; box-shadow: inset 0 0 0 2px var(--biru); }
   .tombol-wa:hover { background: var(--muda); }
@@ -50,7 +53,7 @@
   .kepala { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid var(--garis); }
   .kepala .wadah { display: flex; align-items: center; justify-content: space-between; height: 64px; }
   .kepala img { height: 42px; width: auto; display: block; }
-  .kepala a.menu { font: 600 16px Poppins, system-ui, sans-serif; text-decoration: none; padding: 12px 0; white-space: nowrap; }
+  .kepala a.menu { font: 600 16px var(--huruf); text-decoration: none; padding: 12px 0; white-space: nowrap; }
 
   .buka { padding: 46px 0 64px; }
   .buka .wadah { display: grid; gap: 44px; align-items: center; }
@@ -61,7 +64,7 @@
   .mulai strong, .utuh { white-space: nowrap; }
 
   .banding { background: var(--biru); color: #fff; border-radius: 22px; padding: 26px 24px 24px; }
-  .banding figcaption { font: 600 18px/1.4 Poppins, system-ui, sans-serif; }
+  .banding figcaption { font: 600 18px/1.4 var(--huruf); }
   .pasang { display: grid; grid-template-columns: 1fr 1fr; margin: 18px 0; }
   .pasang > div { text-align: center; padding: 4px 8px; }
   .pasang > div + div { border-left: 1px solid rgba(255,255,255,.28); }
@@ -79,7 +82,7 @@
 
   .langkah { counter-reset: n; list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 28px; }
   .langkah li { counter-increment: n; padding-left: 58px; position: relative; }
-  .langkah li::before { content: counter(n); position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--toska); color: var(--biru); display: grid; place-items: center; font: 700 18px Poppins, sans-serif; }
+  .langkah li::before { content: counter(n); position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--toska); color: var(--biru); display: grid; place-items: center; font: 700 18px var(--huruf); }
   .langkah p { margin-top: 6px; }
 
   .hadits { background: var(--biru); color: #fff; }
@@ -91,19 +94,19 @@
   .waktu { display: inline-flex; margin-top: 26px; padding: 5px; background: var(--muda); border-radius: 14px; border: 0; }
   .waktu label { cursor: pointer; }
   .waktu input { position: absolute; opacity: 0; }
-  .waktu span { display: block; padding: 11px 18px; border-radius: 10px; font: 600 16px/1.4 Poppins, sans-serif; color: var(--biru); }
+  .waktu span { display: block; padding: 11px 18px; border-radius: 10px; font: 600 16px/1.4 var(--huruf); color: var(--biru); }
   .waktu input:checked + span { background: var(--biru); color: #fff; }
   .waktu input:focus-visible + span { outline: 3px solid var(--toska); outline-offset: 2px; }
   .paket { display: grid; gap: 16px; margin-top: 22px; }
   .paket article { border: 1px solid var(--garis); border-radius: 18px; padding: 24px; display: flex; flex-direction: column; background: #fff; }
   .paket .durasi { font-weight: 700; color: var(--redup); }
-  .paket .harga { font: 700 30px/1.2 Poppins, sans-serif; color: var(--biru); margin-top: 14px; font-variant-numeric: tabular-nums; }
-  .paket .harga small { font: 400 16px "Nunito Sans", sans-serif; color: var(--redup); }
+  .paket .harga { font: 700 30px/1.2 var(--huruf); color: var(--biru); margin-top: 14px; font-variant-numeric: tabular-nums; }
+  .paket .harga small { font: 400 16px var(--huruf); color: var(--redup); }
   .paket .rinci { margin: 10px 0 20px; }
   .paket .tombol { margin-top: auto; }
 
   details { border-bottom: 1px solid var(--garis); }
-  summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; padding: 19px 0; font: 600 17px/1.45 Poppins, sans-serif; color: var(--biru); }
+  summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; padding: 19px 0; font: 600 17px/1.45 var(--huruf); color: var(--biru); }
   summary::-webkit-details-marker { display: none; }
   summary::after { content: "+"; font-size: 24px; line-height: 1; }
   details[open] summary::after { content: "\2212"; }
