@@ -17,7 +17,7 @@ Penilaian sendiri, tanpa sumber: contoh "beda satu huruf" di layar pertama, sara
 
 ## B. Asal isi halaman (dibaca langsung)
 
-- Warna, huruf, logo: ALIBA Brand Identity (Google Drive).
+- Warna dan logo: ALIBA Brand Identity (Google Drive). Huruf: SF Pro/Inter seperti website Mahkota, atas permintaan pemilik (bukan Poppins/Nunito Sans dari panduan).
 - Harga dan 7 alamat order: sheet "New Pricing Aliba", dicocokkan dengan formulir `alibaindonesia.orderonline.id` pada 31 Des 2026. Semua cocok.
 - Garansi ganti guru, jam 08.00-22.00, e-sertifikat, nomor WhatsApp admin: formulir OrderOnline.
 - Tanggal buka 12 dan 27, aturan absen dan tukar jadwal, pemisahan grup: skrip deskripsi grup halaqah.
