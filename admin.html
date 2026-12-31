@@ -4824,29 +4824,50 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       kepala('Daftar ulang'); box.appendChild(pkEl('p', 'du-status', 'Data belum bisa dimuat. Coba lagi.'));
     });
 
-    /* Periode berikutnya: setelah masa belajar sekarang selesai, gelombang yang sama */
-    function jadwalOtomatis(jadwal, durasi) {
+    /* Pilihan periode mulai: sesudah masa belajar sekarang selesai dan periodenya belum berakhir
+       (yang sedang berjalan ikut, untuk yang membayar telat). Gelombang yang sama didahulukan. */
+    var akhirBelajar = null;
+    function pilihanMulai(jadwal) {
       function tgl(t) { return new Date(String(t).slice(0, 10) + 'T00:00:00'); }
       function kunci(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
       var hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
       var akhir = x.periode_berakhir ? tgl(x.periode_berakhir) : null;
-      var m = String(x.periode_label || '').match(/-3BLN-P([0-9]+)$/) || String(x.periode_label || '').match(/^P([0-9]+)/);
-      if (!akhir && m) {
-        var baris = jadwal.filter(function (g) { return g.periode === 'P' + m[1] && (!x.gelombang || g.kode === x.gelombang); });
+      /* Periode terakhir yang sudah dibayar: angka penutup label (P77-3BLN-P79 = P79);
+         kalau label hanya berisi periode awal, dihitung dari lama belajarnya (P77, 2 bulan = P78). */
+      var label = String(x.periode_label || ''), ujung = label.match(/-\s*P([0-9]+)\s*$/), awal = label.match(/P([0-9]+)/);
+      var akhirN = ujung ? Number(ujung[1]) : awal ? Number(awal[1]) + Math.max(1, Number(x.durasi) || 1) - 1 : null;
+      if (!akhir && akhirN) {
+        var baris = jadwal.filter(function (g) { return g.periode === 'P' + akhirN && (!x.gelombang || g.kode === x.gelombang); });
         if (baris.length) akhir = new Date(Math.max.apply(null, baris.map(function (g) { return tgl(g.berakhir).getTime(); })));
       }
       if (!akhir && x.tanggal_halaqah) { akhir = tgl(x.tanggal_halaqah); akhir.setMonth(akhir.getMonth() + Math.max(1, Number(x.durasi) || 1)); akhir.setDate(akhir.getDate() - 1); }
-      var awal = new Date(Math.max(hariIni.getTime(), akhir ? akhir.getTime() + 86400000 : hariIni.getTime()));
+      akhirBelajar = akhir;
       function cari(pakaiGel) {
         return jadwal.filter(function (g) {
-          if (!g || !g.periode || !g.kode || String(g.mulai).slice(0, 10) < kunci(awal)) return false;
-          if (pakaiGel && x.gelombang && g.kode !== x.gelombang) return false;
-          var n = Number(String(g.periode).replace(/^P/i, ''));
-          return jadwal.some(function (t) { return t.periode === 'P' + (n + durasi - 1) && t.kode === g.kode; });
-        }).sort(function (a, b) { return String(a.mulai).localeCompare(String(b.mulai)); })[0];
+          if (!g || !g.periode || !g.kode || String(g.berakhir).slice(0, 10) < kunci(hariIni)) return false;
+          if (akhir && String(g.mulai).slice(0, 10) <= kunci(akhir)) return false;
+          if (akhirN && Number(String(g.periode).slice(1)) <= akhirN) return false;
+          return !(pakaiGel && x.gelombang && g.kode !== x.gelombang);
+        }).sort(function (a, b) { return String(a.mulai).localeCompare(String(b.mulai)); });
       }
-      var g = cari(true) || cari(false);
-      return g ? { periode: g.periode, kode: g.kode, mulai: g.mulai } : null;
+      var sama = cari(true);
+      return (sama.length ? sama : cari(false)).slice(0, 4);
+    }
+    /* Bawaan: kalau periode pertama di daftar menyambung langsung dari masa belajar terakhir
+       (jeda paling lama 7 hari), selalu itu: P77 lanjut ke P78, walau sudah berjalan.
+       Untuk yang sempat berhenti: periode pertama yang belum lewat 14 hari sejak mulai. */
+    function mulaiBawaan(daftar) {
+      var akhir = akhirBelajar;
+      if (akhir && daftar.length && new Date(String(daftar[0].mulai).slice(0, 10) + 'T00:00:00') - akhir <= 7 * 86400000) return 0;
+      var batas = Date.now() - 14 * 86400000;
+      for (var i = 0; i < daftar.length; i++) if (new Date(String(daftar[i].mulai).slice(0, 10) + 'T00:00:00').getTime() >= batas) return i;
+      return 0;
+    }
+    function jadwalUntuk(jadwal, g, durasi) {
+      if (!g) return null;
+      var n = Number(String(g.periode).replace(/^P/i, ''));
+      var ada = jadwal.some(function (t) { return t.periode === 'P' + (n + durasi - 1) && t.kode === g.kode; });
+      return ada ? { periode: g.periode, kode: g.kode, mulai: g.mulai } : null;
     }
 
     function pilihDurasi(jadwal) {
@@ -4882,20 +4903,38 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
         }
         box.appendChild(lf);
       }
+      var daftarMulai = pilihanMulai(jadwal), terpilih = mulaiBawaan(daftarMulai);
+      if (daftarMulai.length) {
+        var lm = document.createElement('label'); lm.style.cssText = 'display:grid;gap:4px;font-size:14px;color:#6b6b70;margin-top:12px'; lm.appendChild(document.createTextNode('Mulai periode'));
+        var sm = document.createElement('select'); sm.style.cssText = 'font-size:16px;padding:10px;border-radius:10px;border:1px solid #d8d2c0;background:#fff';
+        var kini = new Date(); var hariKini = kini.getFullYear() + '-' + String(kini.getMonth() + 1).padStart(2, '0') + '-' + String(kini.getDate()).padStart(2, '0');
+        daftarMulai.forEach(function (g, i) {
+          var o = document.createElement('option'); o.value = i;
+          o.textContent = g.periode + ' · ' + gelDU(g.kode) + ' · ' + tglPeriode(g.mulai) + (String(g.mulai).slice(0, 10) <= hariKini ? ' (sedang berjalan)' : '');
+          sm.appendChild(o);
+        });
+        sm.value = String(terpilih);
+        sm.addEventListener('change', function () { terpilih = Number(sm.value); gambarOpsi(); cekLengkap(); });
+        lm.appendChild(sm); box.appendChild(lm);
+      }
       box.appendChild(pkEl('p', 'du-tanya', 'Mau lanjut berapa bulan?'));
       var pilihan = document.createElement('div'); pilihan.className = 'du-pilihan';
-      [1, 3].forEach(function (durasi) {
-        var j = jadwalOtomatis(jadwal, durasi);
-        var harga = TARIF_DU[kelas] && TARIF_DU[kelas][durasi] ? TARIF_DU[kelas][durasi] * peserta : null;
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'du-opsi';
-        b.appendChild(pkEl('b', '', durasi + ' bulan'));
-        b.appendChild(pkEl('span', 'du-harga', harga ? rpDU(harga) : 'Harga belum dikenali'));
-        b.appendChild(pkEl('small', '', j ? (durasi === 1 ? j.periode : j.periode + ' – P' + (Number(j.periode.slice(1)) + 2)) + ' · ' + gelDU(j.kode) : 'Jadwal belum tersedia'));
-        b.disabled = !j;
-        opsiEls.push({ b: b, j: j });
-        b.addEventListener('click', function () { buat(durasi, j); });
-        pilihan.appendChild(b);
-      });
+      function gambarOpsi() {
+        pilihan.textContent = ''; opsiEls.length = 0;
+        [1, 3].forEach(function (durasi) {
+          var j = jadwalUntuk(jadwal, daftarMulai[terpilih], durasi);
+          var harga = TARIF_DU[kelas] && TARIF_DU[kelas][durasi] ? TARIF_DU[kelas][durasi] * peserta : null;
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'du-opsi';
+          b.appendChild(pkEl('b', '', durasi + ' bulan'));
+          b.appendChild(pkEl('span', 'du-harga', harga ? rpDU(harga) : 'Harga belum dikenali'));
+          b.appendChild(pkEl('small', '', j ? (durasi === 1 ? j.periode : j.periode + ' – P' + (Number(j.periode.slice(1)) + 2)) + ' · ' + gelDU(j.kode) : 'Jadwal belum tersedia'));
+          b.disabled = !j;
+          opsiEls.push({ b: b, j: j });
+          b.addEventListener('click', function () { buat(durasi, j); });
+          pilihan.appendChild(b);
+        });
+      }
+      gambarOpsi();
       box.appendChild(pilihan);
       segarkanOpsiDU = cekLengkap;
       cekLengkap();
@@ -5744,7 +5783,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       var selesai = String(ini.berakhir).slice(0, 10);
       var status = String(ini.mulai).slice(0, 10) > hari ? 'belum dimulai' : (selesai < hari ? 'sudah selesai' : (selesai === hari ? 'berakhir hari ini' : 'sedang berjalan'));
       baris.push('• Periode saat ini: ' + hqvTeksPeriode(ini) + ', ' + status + '.');
-      var lanjut = segel.filter(function (g) { return nomorPeriode(g.periode) > akhir && String(g.mulai).slice(0, 10) >= hari; })
+      var lanjut = segel.filter(function (g) { return nomorPeriode(g.periode) > akhir && String(g.berakhir).slice(0, 10) >= hari; })
         .sort(function (a, b) { return String(a.mulai) < String(b.mulai) ? -1 : 1; })[0];
       if (lanjut) baris.push('• Periode berikutnya: ' + hqvTeksPeriode(lanjut) + '.');
     } else {
