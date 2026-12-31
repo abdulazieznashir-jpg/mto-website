@@ -4,7 +4,7 @@
   'use strict';
   var JENIS = {
     sesi: { nama: 'Lapor sesi', xp: '10–20', ket: '10 XP per sesi, hadir atau izin sama. Tambah 5 bila dilaporkan paling lambat besoknya, tambah 5 bila capaiannya diisi.' },
-    daftar_ulang: { nama: 'Murid daftar ulang', xp: '40', ket: 'Dihitung setelah pembayarannya lunas.' },
+    daftar_ulang: { nama: 'Murid daftar ulang', xp: '40', ket: 'Lewat website atau bukti transfer ke admin, setelah pembayarannya tercatat lunas.' },
     latihan: { nama: 'Lulus latihan', xp: '25', ket: 'Sekali untuk tiap misi di Panduan.' },
     buka: { nama: 'Buka website', xp: '5', ket: 'Sekali sehari.' },
     hubungi: { nama: 'Hubungi murid lama', xp: '5', ket: 'Sekali per murid.' }
@@ -91,13 +91,14 @@
     }).catch(function () { if (n !== nomor) return; DATA = null; GALAT = 'Peringkat belum bisa dimuat. Periksa internet Anda.'; gambar(); });
   }
   function lulus(id) { try { return !!localStorage.getItem('mto_misi:guru:' + id); } catch (e) { return true; } }
-  /* Misi yang lulus tersimpan di HP; dikirim ke server setelah latihan ditutup (saat latihan semua kiriman ditahan). */
+  /* Misi yang lulus diantrekan per akun oleh js/contoh.js dan dikirim setelah latihan ditutup (saat latihan semua kiriman ditahan). */
   function kirimLulus() {
-    if (LIHAT || latihan() || !window.MTO_CONTOH) return Promise.resolve();
-    var m = window.MTO_CONTOH.daftar.map(function (x) { return x.id; }).filter(lulus), kunci = m.slice().sort().join(' '), lama = '';
-    try { lama = localStorage.getItem('mto_misi_terkirim') || ''; } catch (e) { /* abaikan */ }
-    if (!m.length || kunci === lama) return Promise.resolve();
-    return Promise.resolve(sb.rpc('guru_latihan_lulus', { p_misi: m })).then(function (r) { if (!r.error && r.data === true) try { localStorage.setItem('mto_misi_terkirim', kunci); } catch (e) { /* abaikan */ } }).catch(function () { /* dicoba lagi saat halaman dibuka berikutnya */ });
+    if (LIHAT || latihan()) return Promise.resolve();
+    return Promise.resolve(sb.auth.getSession()).then(function (r) {
+      var u = r.data && r.data.session && r.data.session.user, k = 'mto_lulus:' + String((u && u.email) || '').toLowerCase(), m = JSON.parse(localStorage.getItem(k) || '[]');
+      if (!m.length) return;
+      return sb.rpc('guru_latihan_lulus', { p_misi: m }).then(function (h) { if (!h.error && h.data === true) localStorage.removeItem(k); });
+    }).catch(function () { /* dicoba lagi saat halaman dibuka berikutnya */ });
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-pr-rentang], [data-pr-tab], [data-pr-latih], [data-pr-jawab], [data-tab="peringkat"]'); if (!b) return;

@@ -574,7 +574,15 @@
       if (s.sendiri) mulaiSendiri(s, x); else mulaiPandu(s, x);
     }, 150);
   }
-  function tandaSelesai(id) { try { localStorage.setItem('mto_misi:guru:' + id, '1'); } catch (e) { /* abaikan */ } }
+  function tandaSelesai(id) {
+    try {
+      localStorage.setItem('mto_misi:guru:' + id, '1');
+      /* Antrean XP per akun (satu HP bisa dipakai beberapa guru); dikirim js/peringkat.js setelah latihan ditutup. */
+      var u = JSON.parse(localStorage.getItem('sb-bvltmjurkgnzmwtgdaic-auth-token') || '{}').user, k = u && u.email && 'mto_lulus:' + u.email.toLowerCase();
+      if (!k) return;
+      var a = JSON.parse(localStorage.getItem(k) || '[]'); if (a.indexOf(id) < 0) a.push(id); localStorage.setItem(k, JSON.stringify(a));
+    } catch (e) { /* abaikan */ }
+  }
   function sudah(id) { try { return !!localStorage.getItem('mto_misi:guru:' + id); } catch (e) { return false; } }
   function lanjutKe(m, n, sendiri) { var s = { m: m, n: n }; if (sendiri) s.sendiri = 1; tulis(s); bukaSoal(s); }
 
@@ -617,7 +625,7 @@
 
   /* Halaman dimuat ulang di tengah latihan: tampilkan lagi soalnya. */
   setInterval(function () {
-    if (jalan || dlgAktif || menyiapkan || !T() || !T().latihan() || !baca() || q('dialog[open]') || !terlihat(q('#gkApp .gk-stat'))) return;
+    if (jalan || dlgAktif || menyiapkan || !T() || !T().latihan() || !baca() || q('dialog[open]') || !(terlihat(q('#gkApp .gk-stat')) || (q('#gkApp .gk-stat') && terlihat(q('#prApp .pr-saya'))))) return;
     bukaSoal(baca());
   }, 500);
 

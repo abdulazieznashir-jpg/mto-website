@@ -56,10 +56,11 @@ let gagal = 0; const cek = (n, ok, k) => { if (!ok) gagal++; console.log((ok ? '
     for (let i = 0; i < 25 && !(await p.locator('dialog.ct-layar h2', { hasText: /Benar|Belum sama/ }).count()); i++) { const t = p.locator('.ct-target').first(); if (await t.count()) { await p.screenshot({ path: KELUAR + '/5-latihan' + (i % 3) + '.png' }); await t.click({ timeout: 2500 }).catch((e) => console.log(e.message.slice(0, 160))); } await p.waitForTimeout(500); }
     cek('latihan terpandu', /Benar/.test(await judul()), await judul());
     await p.locator('dialog.ct-layar .tur-lanjut').click(); await p.waitForTimeout(400); await p.locator('dialog.ct-layar .tur-lanjut').click(); await p.waitForSelector('.ct-mandiri');
+    await p.click('.pf-tabbar [data-tab="peringkat"]'); await p.reload(); await p.waitForSelector('dialog.ct-layar .tur-lanjut'); cek('muat ulang di tengah latihan: soal kembali', true); await p.locator('dialog.ct-layar .tur-lanjut').click(); await p.waitForSelector('.ct-mandiri');
     const jawab = async (n) => { await p.click('.pf-tabbar [data-tab="peringkat"]'); await p.click('[data-pr-tab="riwayat"]'); await p.click('[data-pr-jawab="' + n + '"]'); await p.waitForSelector('dialog.ct-layar'); return judul(); };
     let h = await jawab(10); cek('jawaban salah ditolak', /Belum sama/.test(h), h); await p.click('text=Coba lagi sendiri'); await p.waitForTimeout(400); await p.locator('dialog.ct-layar .tur-lanjut').click(); await p.waitForSelector('.ct-mandiri');
     h = await jawab(15); cek('jawaban benar lulus', /Misi selesai/.test(h), h); cek('latihan tidak mengirim apa pun', !log.some((x) => /guru_xp_jawab|latihan_lulus/.test(x[0])));
-    await p.click('text=/kembali ke data asli/'); await p.waitForTimeout(2500); const k = log.filter((x) => x[0] === 'guru_latihan_lulus'); cek('lulus dikirim setelah keluar', k.length === 1 && k[0][1].p_misi.includes('peringkat'), JSON.stringify(k));
+    await p.click('text=/kembali ke data asli/'); await p.waitForTimeout(2500); const k = log.filter((x) => x[0] === 'guru_latihan_lulus'); cek('lulus dikirim setelah keluar', k.length === 1 && k[0][1].p_misi.join() === 'peringkat', JSON.stringify(k));
     await p.reload(); await p.waitForTimeout(1800); cek('tidak dikirim dua kali', log.filter((x) => x[0] === 'guru_latihan_lulus').length === 1); cek('tanpa galat JS (latihan)', !galat.length, galat.join('; '));
   };
   /* 3. Murid tidak melihat peringkat; server gagal tidak membuat layar kosong */

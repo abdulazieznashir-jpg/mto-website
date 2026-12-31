@@ -10,6 +10,21 @@
 alter table public.catatan_sesi add column dicatat_awal timestamptz;
 update public.catatan_sesi set dicatat_awal = dicatat_at;
 alter table public.catatan_sesi alter column dicatat_awal set default now();
+-- Pelapor pertama juga tetap: perbaikan oleh Pembina tidak menghapus XP guru, dan sebaliknya.
+alter table public.catatan_sesi add column pencatat_awal text;
+update public.catatan_sesi set pencatat_awal = lower(dicatat_oleh);
+alter table public.catatan_sesi alter column pencatat_awal set default lower(auth.jwt() ->> 'email');
+
+-- "Tandai lagi" memperbarui dihubungi_at; XP memakai tanggal pertama supaya tidak bisa diulang tiap bulan.
+alter table public.kelas_murid add column dihubungi_awal timestamptz;
+update public.kelas_murid set dihubungi_awal = dihubungi_at where dihubungi_at is not null;
+create or replace function public.guru_tandai_dihubungi(p_kelas_id bigint) returns json
+language plpgsql security definer set search_path to 'public' as $$
+declare k public.kelas_murid := public._kelas_boleh_ubah(p_kelas_id);
+begin
+  update public.kelas_murid set dihubungi_at = now(), dihubungi_awal = coalesce(dihubungi_awal, now()) where id = k.id;
+  return json_build_object('ok', true, 'dihubungi_at', now());
+end $$;
 
 create table public.guru_latihan (
   email text not null,
@@ -39,7 +54,21 @@ language sql stable security definer set search_path to 'public' as $$
     select lower(k.pengajar_email) e, lower(k.peserta_email) pe, c.tanggal tgl, (c.dicatat_awal at time zone 'Asia/Jakarta')::date d, c.kehadiran, c.capaian,
       row_number() over (partition by lower(k.pengajar_email), c.tanggal order by c.dicatat_awal, c.id) no
     from public.catatan_sesi c join public.kelas_murid k on k.id = c.kelas_id
-    where lower(c.dicatat_oleh) = lower(k.pengajar_email) and (c.dicatat_awal at time zone 'Asia/Jakarta')::date - c.tanggal <= 7
+    where lower(c.pencatat_awal) = lower(k.pengajar_email) and (c.dicatat_awal at time zone 'Asia/Jakarta')::date - c.tanggal <= 7
+  ), sumber_du as ( -- sumber yang sama dengan status "sudah daftar ulang" di Halaqoh: website, bukti transfer lewat admin, dan tanda manual
+    select lower(p.email) pe, substring(p.periode_label from 'P(\d+)')::int n, (p.lunas_at at time zone 'Asia/Jakarta')::date tgl, p.nama
+    from public.pendaftaran p where p.daftar_ulang_dari is not null and p.lunas_at is not null and p.dihapus_at is null and p.status = 'diterima'
+    union all
+    select lower(c.peserta_email), t.n, b.tanggal, b.nama
+    from public.owner_du_cocok c join public.owner_du_bukti b on b.id = c.bukti_id and b.kepastian = 'pasti'
+      cross join lateral (select substring(j.periode from 'P(\d+)')::int n from public.jadwal_gelombang j
+        where j.kode = coalesce((select replace(upper(k.gelombang), 'G', 'gelombang_') from public.kelas_murid k where lower(k.peserta_email) = lower(c.peserta_email) and k.gelombang is not null order by k.id desc limit 1), 'gelombang_1')
+        order by abs(j.mulai - b.tanggal), 1 desc limit 1) t
+    union all
+    select lower(p.email), substring(p.periode_label from 'P(\d+)')::int + coalesce(p.durasi, 1), (m.dibuat_at at time zone 'Asia/Jakarta')::date, p.nama
+    from public.halaqoh_du_manual m join public.pendaftaran p on p.id = m.pendaftaran_id
+  ), lanjut as ( -- satu murid satu kali per periode baru, walau tercatat di beberapa sumber
+    select distinct on (pe, n) pe, n, tgl, nama from sumber_du where pe is not null and n is not null order by pe, n, tgl
   ), semua as (
     select s.e, s.d, 'sesi'::text j, 10 + case when s.d - s.tgl <= 1 then 5 else 0 end + case when s.kehadiran <> 'H' or s.capaian is not null then 5 else 0 end x,
       coalesce((select p.nama from public.peserta p where lower(p.email) = s.pe limit 1), 'Murid') k
@@ -49,16 +78,15 @@ language sql stable security definer set search_path to 'public' as $$
     union all
     select l.email, (l.lulus_at at time zone 'Asia/Jakarta')::date, 'latihan', 25, l.misi from public.guru_latihan l
     union all
-    select lower(k.pengajar_email), (k.dihubungi_at at time zone 'Asia/Jakarta')::date, 'hubungi', 5, coalesce((select p.nama from public.peserta p where lower(p.email) = lower(k.peserta_email) limit 1), 'Murid')
-    from public.kelas_murid k where k.dihubungi_at is not null
+    select h.e, h.tgl, 'hubungi', 5, coalesce((select p.nama from public.peserta p where lower(p.email) = h.pe limit 1), 'Murid')
+    from (select lower(k.pengajar_email) e, lower(k.peserta_email) pe, min((k.dihubungi_awal at time zone 'Asia/Jakarta')::date) tgl
+      from public.kelas_murid k where k.dihubungi_awal is not null group by 1, 2) h
     union all
-    -- Daftar ulang dihitung untuk guru pada periode terakhir sebelum periode yang baru.
-    select g.e, (p.lunas_at at time zone 'Asia/Jakarta')::date, 'daftar_ulang', 40, p.nama
-    from public.pendaftaran p cross join lateral (
+    select g.e, u.tgl, 'daftar_ulang', 40, u.nama
+    from lanjut u cross join lateral (
       select lower(k.pengajar_email) e from public.kelas_murid k
-      where lower(k.peserta_email) = lower(p.email) and nullif(regexp_replace(k.periode, '\D', '', 'g'), '')::int < nullif(regexp_replace(p.periode_label, '\D', '', 'g'), '')::int
-      order by nullif(regexp_replace(k.periode, '\D', '', 'g'), '')::int desc, k.id desc limit 1) g
-    where p.daftar_ulang_dari is not null and p.lunas_at is not null and p.dihapus_at is null and p.status = 'diterima'
+      where lower(k.peserta_email) = u.pe and substring(k.periode from 'P(\d+)')::int < u.n
+      order by substring(k.periode from 'P(\d+)')::int desc, k.id desc limit 1) g -- guru pada periode terakhir sebelum periode yang baru
   )
   select e, d, j, x, k from semua where p_dari is null or d >= p_dari
 $$;
