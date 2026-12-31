@@ -18,7 +18,7 @@
   }
   function buktiTf(b, url) {
     var u = b.path && url[b.path];
-    return u ? '<a class="gj-bukti" href="' + esc(u) + '" target="_blank" rel="noopener">' + (/\.pdf$/i.test(b.path) ? '<span>Buka bukti transfer (PDF)</span>' : '<img src="' + esc(u) + '" alt="Bukti transfer bonus">') + '</a>' : '';
+    return u ? '<a class="gj-bukti" href="' + esc(u) + '" target="_blank" rel="noopener">' + (/\.pdf$/i.test(b.path) ? '<span>Buka bukti transfer (PDF)</span>' : '<img src="' + esc(u) + '" alt="Bukti transfer">') + '</a>' : '';
   }
   function hitungDm(b) {
     return '<p class="gj-ket gj-hitung">' + (b.tahap === 'tetap'
@@ -34,6 +34,7 @@
     if (d.gaji && !ini) riwayat = [{ bulan: kini, jumlah: d.gaji }].concat(riwayat);
     tunggu += riwayat.filter(function (g) { return g.status !== 'lunas'; }).reduce(function (a, g) { return a + (g.jumlah || d.gaji || 0); }, 0);
     $('gjNama').textContent = d.nama;
+    if (d.peran === 'hrd' || d.peran === 'medsos') { var k = document.querySelector('.gj-kembali'); k.href = 'hrd'; k.textContent = '‹ Panel'; } /* panel mereka bukan Admin */
     /* Deal Maker: perkiraan bonus (tetap) atau fee closing (magang/trial) periode berjalan */
     var bd = d.bonus_dm, tr = d.trial;
     var ada = bd && bd.tahap, tetap = ada && bd.tahap === 'tetap';
@@ -54,7 +55,7 @@
     }).join('');
     $('gjGajiDaftar').innerHTML = riwayat.map(function (g) {
       var ok = g.status === 'lunas';
-      return kartu(bulan(g.bulan), 'Gaji bulanan', rp(g.jumlah != null ? g.jumlah : d.gaji), ok ? lencana('lunas', '✓ Sudah ditransfer' + (g.dibayar_tgl ? ' ' + tgl(g.dibayar_tgl) : '')) : g.dibayar_tgl ? lencana('nanti', 'Jadwal transfer ' + tgl(g.dibayar_tgl)) : lencana('belum', 'Belum ditransfer'));
+      return kartu(bulan(g.bulan), 'Gaji bulanan', rp(g.jumlah != null ? g.jumlah : d.gaji), ok ? lencana('lunas', '✓ Sudah ditransfer' + (g.dibayar_tgl ? ' ' + tgl(g.dibayar_tgl) : '')) : g.dibayar_tgl ? lencana('nanti', 'Jadwal transfer ' + tgl(g.dibayar_tgl)) : lencana('belum', 'Belum ditransfer'), buktiTf(g, url));
     }).join('') || (tr ? kartu('Masa trial', tr.disahkan ? 'Sesuai kesepakatan' : 'Menunggu pengesahan Pembina', rp(tr.gaji), lencana('nanti', 'Per bulan')) : '<p class="gj-ket">Gaji bulanan belum diatur.</p>');
     pesan(''); $('gjIsi').hidden = false;
   }
@@ -63,7 +64,7 @@
       if (!(r.data && r.data.session)) { location.replace('login'); return; }
       return sb.rpc('staf_gaji_saya', { p_lihat: new URLSearchParams(location.search).get('lihat') }).then(function (x) {
         if (x.error) throw new Error(x.error.message);
-        var d = x.data, paths = (d.bonus || []).concat((d.bonus_dm_siklus || {}).bonus || []).map(function (b) { return b.path; }).filter(Boolean);
+        var d = x.data, paths = (d.bonus || []).concat((d.bonus_dm_siklus || {}).bonus || [], d.riwayat_gaji || []).map(function (b) { return b.path; }).filter(Boolean);
         var tautan = paths.length ? sb.storage.from('bukti-gaji').createSignedUrls(paths, 3600) : Promise.resolve({});
         return tautan.then(function (t) { var m = {}; (t.data || []).forEach(function (y) { if (y.signedUrl) m[y.path] = y.signedUrl; }); gambar(d, m); });
       });

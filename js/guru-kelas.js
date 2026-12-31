@@ -903,7 +903,7 @@
   }
 
   /* ---------- Konfirmasi jadwal bulanan: cocokkan jam murid dan jam kosong, sekali sebulan ----------
-   * Syaratnya diperiksa lagi di server (guru_konfirmasi_jadwal, migrasi 20270103090000). */
+   * Syaratnya diperiksa lagi di server (guru_konfirmasi_jadwal, migrasi 20270103110000). */
   var KJ = null;
   function namaBulan(iso) { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('id-ID', { month: 'long' }); }
   function muatKonfirmasi() {
