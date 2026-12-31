@@ -19,3 +19,4 @@
 .sk-item { border-top: 1px solid var(--ob-line); padding: 12px 0; font-size: 15px; } .sk-item small { display: block; color: var(--ob-ink2); font-size: 13px; }
 .sk-item ol { margin: 8px 0; padding-left: 20px; line-height: 1.5; }
 .sk-sorot { outline: 3px solid var(--ob-accent); outline-offset: 6px; border-radius: 8px; }
+.sk-mutasi > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; font-size: 15px; color: var(--ob-accent-ink); }

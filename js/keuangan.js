@@ -664,7 +664,7 @@
   document.querySelector('.kg-tabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-t]'); if (!b) return;
     document.querySelectorAll('.kg-tabs button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
-    var tt = b.getAttribute('data-t'); $('kgMk').hidden = tt !== 'mk'; $('kgKr').hidden = tt !== 'kr'; $('kgGj').hidden = tt !== 'gj'; $('kgNt').hidden = tt !== 'nt';
+    var tt = b.getAttribute('data-t'); $('kgMk').hidden = tt !== 'mk'; $('kgKr').hidden = tt !== 'kr'; $('kgGj').hidden = tt !== 'gj'; $('kgNt').hidden = tt !== 'nt'; $('kgKs').hidden = tt !== 'ks'; if (tt === 'ks') muatKs();
     if (tt === 'kr') muatKr();
     if (tt === 'gj') muatGj();
     if (tt === 'nt') muatNt();
@@ -685,6 +685,30 @@
     }
     return coba(0).catch(function () { return p[0] || null; });
   }
+
+  /* Rekening asal uang keluar, dipakai hitungan saldo kas Pembina. */
+  function muatKs() {
+    rpc('kas_asal_daftar').then(function (d) {
+      $('kgKsDaftar').innerHTML = d.keluar.map(function (x) {
+        var opsi = (d.rekening.some(function (r) { return r.id === x.rekening_id; }) ? '' : '<option value="" selected>Pilih rekening</option>') + d.rekening.map(function (r) { return '<option value="' + r.id + '"' + (r.id === x.rekening_id ? ' selected' : '') + '>' + esc(r.nama) + '</option>'; }).join('');
+        var data = ' data-sumber="' + esc(x.sumber) + '" data-kunci="' + esc(x.kunci) + '"';
+        return '<div class="kg-item"><div class="kg-item-teks"><b>' + esc(x.ket) + '</b><small>' + esc(tgl(x.tanggal)) + (x.tertulis ? '' : ' · rekening dianggap') + '</small></div>' +
+          (x.jumlah == null ? '<button type="button" class="kg-mini" data-nominal' + data + '>Isi nominal</button>' : '<b>Rp' + rp(x.jumlah) + '</b>') +
+          '<select aria-label="Dari rekening"' + data + '>' + opsi + '</select></div>';
+      }).join('') || '<p class="kg-sub">Belum ada uang keluar 14 hari terakhir.</p>';
+    }).catch(function (e) { $('kgKsDaftar').innerHTML = ''; $('kgKsInfo').textContent = e.message; });
+  }
+  function aturKs(el, rek, jumlah) {
+    $('kgKsInfo').textContent = 'Menyimpan…';
+    rpc('kas_asal_atur', { p_sumber: el.getAttribute('data-sumber'), p_kunci: el.getAttribute('data-kunci'), p_rekening: rek, p_jumlah: jumlah })
+      .then(function () { $('kgKsInfo').textContent = 'Tersimpan.'; muatKs(); }).catch(function (e) { $('kgKsInfo').textContent = 'Belum tersimpan: ' + e.message; });
+  }
+  $('kgKsDaftar').addEventListener('change', function (e) { var s = e.target.closest('select[data-sumber]'); if (s && s.value) aturKs(s, Number(s.value), null); });
+  $('kgKsDaftar').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-nominal]'); if (!b) return;
+    var v = Number(String(window.prompt('Nominal sesuai bukti transfer (Rp):') || '').trim().replace(/[.,]\d{1,2}$/, '').replace(/[^0-9]/g, '')); /* sen dibuang */
+    if (v && window.confirm('Simpan nominal Rp' + rp(v) + '?')) aturKs(b, null, v);
+  });
 
   function mulai() {
     sb.auth.getSession().then(function (r) {

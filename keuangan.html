@@ -8,14 +8,14 @@
 <link rel="stylesheet" href="css/font.css?v=1">
 <link rel="stylesheet" href="css/switch-global.css?v=20261231a">
 <link rel="stylesheet" href="css/switch-akun.css?v=20261229b">
-<link rel="stylesheet" href="css/keuangan.css?v=20261229h">
+<link rel="stylesheet" href="css/keuangan.css?v=20261231k">
 <link rel="stylesheet" href="css/push.css?v=20261214a">
 <link rel="manifest" href="/manifest-keuangan.webmanifest">
 <link rel="apple-touch-icon" href="/img/ikon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#7A5A10">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
-<script src="js/mode-trial.js?v=20270103b"></script>
+<script src="js/mode-trial.js?v=20270104c"></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
 <body>
@@ -32,6 +32,7 @@
       <button type="button" role="tab" data-t="mk" aria-selected="true">Pengajar <span class="kg-lencana" id="kgLencanaMk" hidden>0</span></button>
       <button type="button" role="tab" data-t="kr" aria-selected="false">Koreksi <span class="kg-lencana" id="kgLencanaKr" hidden>0</span></button>
       <button type="button" role="tab" data-t="gj" aria-selected="false">Tim <span class="kg-lencana" id="kgLencanaGj" hidden>0</span></button>
+      <button type="button" role="tab" data-t="ks" aria-selected="false">Kas keluar</button>
       <button type="button" role="tab" data-t="nt" aria-selected="false">Notifikasi <span class="kg-lencana" id="kgLencana" hidden>0</span></button>
     </div>
     <div id="kgMk">
@@ -48,6 +49,11 @@
       <div id="kgKrDaftar"><p class="kg-sub">Memuat…</p></div>
       <div id="kgKbBagian" hidden><h2 class="kg-sub">Pengembalian dana dari pengajar</h2><div id="kgKbDaftar"></div></div>
       <p class="kg-cat">Koreksi diajukan pengajar dari menu Mukafaah di akunnya. "Sudah ditransfer" baru bisa dicatat setelah bukti transfer diunggah.</p>
+    </div>
+    <div id="kgKs" hidden>
+      <p class="kg-cat">Uang keluar 14 hari terakhir. Saldo kas menganggap semuanya dari BSI. Kalau bukti transfernya dari rekening lain, ganti di sini.</p>
+      <p class="kg-cat" id="kgKsInfo" role="status"></p>
+      <div id="kgKsDaftar"><p class="kg-sub">Memuat…</p></div>
     </div>
     <div id="kgNt" class="kg-nt" hidden>
       <div id="kgNtKartu"></div>
@@ -104,7 +110,7 @@
 </form></dialog>
 <script src="js/switch-global.js?v=20261230s"></script>
 <script src="js/push.js?v=20261228f"></script>
-<script src="js/keuangan.js?v=20261231g"></script>
+<script src="js/keuangan.js?v=20261231k"></script>
 <script src="js/segarkan.js?v=20261230a" defer></script>
 <script src="js/lapor-bug.js?v=3" defer></script>
 </body>
