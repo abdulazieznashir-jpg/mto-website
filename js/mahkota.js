@@ -349,6 +349,7 @@
     });
     sb.rpc('progres_juz_saya').then(function (r) {
       renderJus(r.error ? null : r.data);
+      if (window.MTO_SERTIFIKAT) window.MTO_SERTIFIKAT.murid(sb, $('pbJus'));
     });
     sb.rpc('pendaftaran_saya').then(function (r) {
       if (!r.error) tampilDaftarSaya(r.data || []);

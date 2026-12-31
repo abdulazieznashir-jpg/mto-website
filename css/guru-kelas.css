@@ -454,3 +454,10 @@ body.gk-baca dialog .gk-tulis, body.gk-baca .gk-meet, body.gk-baca .gk-bahaya, b
 .gk-kh input[value="S"]:checked + span { background: #946014; }
 .gk-hari-kepala span { white-space: nowrap; }
 .gk-panel-kepala .gk-nama span { white-space: normal; }
+
+/* Sertifikat juz */
+.gk-aksi-sek .gk-lebar { grid-column: 1 / -1; }
+.gk-lembar .gk-catat div { align-items: center; }
+.gk-ttd[hidden] { display: none; }
+.gk-ttd { display: grid; gap: 8px; }
+.gk-ttd canvas { width: 100%; height: auto; box-sizing: border-box; border: 1.5px dashed #8E8E93; border-radius: 14px; background: #fff; }
