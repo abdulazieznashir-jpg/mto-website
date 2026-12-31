@@ -4,8 +4,8 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
-    { id: 'tahniah-medsos', tanggal: '31 Des 2026', judul: 'Daftar tahniah hafalan untuk Admin Medsos', letak: 'Ganti akun → Harits (Admin Medsos) → Tahniah hafalan', halaman: '#tugas', langkah: [
-      'Buka panel Admin Medsos. Di bagian "Tahniah hafalan", tab "Belum diposting" berisi murid yang juz dan predikatnya tercatat.',
+    { id: 'tahniah-medsos', tanggal: '31 Des 2026', judul: 'Daftar tahniah hafalan untuk Admin Medsos', letak: 'Ganti akun → Harits (Admin Medsos) → tab Tahniah', halaman: '#tugas', langkah: [
+      'Buka panel Admin Medsos, tekan tab "Tahniah". Pilihan "Belum diposting" berisi murid yang juz dan predikatnya tercatat, 10 murid per tampilan; tekan "Tampilkan 10 lagi" untuk berikutnya.',
       'Tekan "Salin ucapan", tempel di Instagram, lalu setelah tayang tekan "Tandai sudah diposting".',
       'Tab "Perlu dicek" jangan diposting dulu: tanyakan pengajarnya.',
       'Menambah atau membetulkan data: minta lewat Claude.'] },

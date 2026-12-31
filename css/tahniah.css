@@ -9,3 +9,5 @@
 .thn-kartu { display: flex; flex-direction: column; gap: 3px; padding: 12px 0; border-top: 1px solid #ececf0; word-break: break-word; }
 .thn-kartu small { color: #6e6e73; }
 .thn-kartu small.thn-cek { color: #8a5a00; }
+.thn-lagi { width: 100%; margin-top: 8px; }
+.thn-lagi[hidden] { display: none; }
