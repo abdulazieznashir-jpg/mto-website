@@ -7,7 +7,7 @@
   var SUPABASE_URL = 'https://bvltmjurkgnzmwtgdaic.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g';
   var SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';
-  var LINK_LOWONGAN = 'https://mahkotatahfidz.online/lowongan#pengajar';
+  var LINK_LOWONGAN = 'https://mahkotatahfizh.com/lowongan#pengajar';
 
   var $ = function (id) { return document.getElementById(id); };
   var LABEL_JENIS = { pengajar_1: 'Pengajar · F1', pengajar_2: 'Pengajar · F2', koordinator: 'Koordinator', deal_maker: 'Deal Maker' };
