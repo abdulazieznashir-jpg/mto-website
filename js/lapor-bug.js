@@ -57,7 +57,9 @@
     'dialog.lb textarea,dialog.lb select{display:block;width:100%;padding:10px 12px;border:1px solid #D8D0C2;border-radius:12px;background:#fff;color:#1D1D1F;font:400 16px/1.4 Inter,system-ui,sans-serif}' +
     '.lb-kecil{font-size:13px;color:#6E6E73;margin:6px 0}.lb-salah{color:#B3261E;font-weight:600;margin:8px 0}' +
     '.lb-item{border:1px solid #ECE7DE;border-radius:14px;padding:12px;margin:8px 0;overflow-wrap:anywhere}.lb-item p{margin:6px 0;white-space:pre-wrap}' +
-    '.lb-pil{display:inline-block;padding:2px 10px;border-radius:999px;background:#F6EEDC;color:#7A5200;font-size:12px;font-weight:700}.lb-pil.selesai{background:#E6F4EA;color:#1E6B34}.lb-item img{max-width:100%;border-radius:10px;margin-top:8px}';
+    '.lb-pil{display:inline-block;padding:2px 10px;border-radius:999px;background:#F6EEDC;color:#7A5200;font-size:12px;font-weight:700}.lb-pil.selesai{background:#E6F4EA;color:#1E6B34}.lb-item img{max-width:100%;border-radius:10px;margin-top:8px}' +
+    '.lb-tanya{box-sizing:border-box;display:block;width:100%;margin:10px 0;padding:12px 14px;border:2px solid #B3261E;border-radius:14px;background:#FFF5F4;color:#1D1D1F;text-align:left;font:400 14px/1.45 Inter,-apple-system,system-ui,sans-serif;overflow-wrap:anywhere}' +
+    '.lb-tanya b{display:block;color:#B3261E;margin-bottom:4px}.lb-tanya p{margin:0 0 8px;white-space:pre-wrap}';
 
   /* ---------- Screenshot ---------- */
   function muatPustaka() {
@@ -226,6 +228,53 @@
     pilih('coret'); siapkan();
   }
 
+  /* ---------- Pertanyaan balik ke pelapor: kartu di bawah tombol absensi sampai dijawab ---------- */
+  var tanya = [], terjawab = {}; /* jawaban yang baru terkirim: balasan server yang telat tidak boleh memunculkannya lagi */
+  function perluJawab(d) {
+    var s = sesi(), saya = s ? s.user.email.toLowerCase() : '';
+    return d.laporan.filter(function (l) { return l.email === saya && l.pertanyaan && !terjawab[l.id + '|' + l.pertanyaan] && !l.jawaban && (l.status === 'baru' || l.status === 'dikerjakan'); });
+  }
+  function tampak(e) { return !!e && !e.hidden && e.getClientRects().length > 0; }
+  /* Tempatnya: di bawah kartu / strip absen (tim dan admin), di bawah "Absen semua murid" (pengajar), selain itu di atas isi halaman. */
+  function tempat() {
+    var sesudah = ['#tsHalaman .ts-absen', '#tsHalaman .ts-sesi', '#tsStrip', '#gkApp .gk-alat'];
+    for (var i = 0; i < sesudah.length; i++) { var e = document.querySelector(sesudah[i]); if (tampak(e)) return { e: e, sesudah: true }; }
+    var atas = ['#gkApp', 'main'];
+    for (var j = 0; j < atas.length; j++) { var f = document.querySelector(atas[j]); if (tampak(f)) return { e: f, sesudah: false }; }
+    return { e: document.body, sesudah: false };
+  }
+  function pasangTanya() {
+    var kartuLama = document.getElementById('mtoTanya'), l = tanya[0];
+    if (!l || (window.MTO_TRIAL && window.MTO_TRIAL.latihan())) { if (kartuLama) kartuLama.remove(); return; }
+    var k = kartuLama;
+    if (!k || k.getAttribute('data-id') !== l.id + '|' + l.pertanyaan) {
+      if (k) k.remove();
+      k = el('div', 'lb-tanya'); k.id = 'mtoTanya'; k.setAttribute('data-id', l.id + '|' + l.pertanyaan); k.setAttribute('role', 'status');
+      k.append(el('b', '', '🐞 Ada pertanyaan soal laporan bug Anda (#' + l.id + ')' + (tanya.length > 1 ? ' · ' + tanya.length + ' pertanyaan' : '')),
+        el('p', '', l.pertanyaan), btn('lb-b lb-utama', 'Baca dan jawab', function () { jawab(l); }));
+    }
+    var t = tempat();
+    if (t.sesudah) { if (k.previousElementSibling !== t.e) t.e.after(k); }
+    else if (t.e.firstElementChild !== k) t.e.prepend(k);
+  }
+  function jawab(l) {
+    var isi = buka('Jawab pertanyaan'), isian = el('textarea'), salah = el('p', 'lb-salah'), label = el('label', '', 'Jawaban Anda'), lembar = dlg;
+    isian.id = 'lbJawab'; label.htmlFor = 'lbJawab'; isian.rows = 4; isian.maxLength = 1000;
+    var kirimJawab = btn('lb-b lb-utama', 'Kirim jawaban', function () {
+      var teks = isian.value.trim();
+      if (teks.length < 2) { salah.textContent = 'Tulis dulu jawabannya.'; isian.focus(); return; }
+      kirimJawab.disabled = true; salah.textContent = '';
+      rpc('lapor_bug_jawab', { p_id: l.id, p_jawaban: teks }).then(function () {
+        terjawab[l.id + '|' + l.pertanyaan] = 1;
+        tanya = tanya.filter(function (x) { return x.id !== l.id; }); pasangTanya();
+        if (dlg !== lembar) return;
+        var i2 = buka('Terima kasih');
+        i2.append(el('p', '', 'Jawaban sudah terkirim. Perbaikannya kami lanjutkan.'), btn('lb-b lb-utama', 'Selesai', tutup));
+      }, function (e) { kirimJawab.disabled = false; salah.textContent = e.message; cekLagi = 0; });
+    });
+    isi.append(el('p', 'lb-kecil', 'Laporan Anda: ' + l.catatan), el('p', '', l.pertanyaan), label, isian, salah, kirimJawab);
+  }
+
   /* ---------- Daftar laporan ---------- */
   function kunciLihat() { var s = sesi(); return 'mto_lapor_lihat:' + (s ? s.user.email : ''); }
   function terbaru(d) {
@@ -239,6 +288,7 @@
       wadah.textContent = '';
       try { localStorage.setItem(kunciLihat(), terbaru(d)); } catch (e) { /* abaikan */ }
       if (titik) titik.hidden = true;
+      tanya = perluJawab(d); pasangTanya();
       wadah.append(el('p', 'lb-kecil', d.owner ? 'Semua laporan (yang belum selesai di atas).' : 'Laporan yang Anda kirim.'));
       if (!d.laporan.length) wadah.append(el('p', '', 'Belum ada laporan.'));
       d.laporan.forEach(function (l) { wadah.append(kartu(l, d.owner)); });
@@ -249,6 +299,11 @@
     k.append(el('span', 'lb-pil ' + l.status, STATUS[l.status] || l.status), el('div', 'lb-kecil', '#' + l.id + ' · ' + waktu + ' · ' + l.halaman + (owner ? ' · ' + (l.nama || l.email) + ' (' + l.peran + ')' : '')), el('p', '', l.catatan));
     if (l.harapan) k.append(el('p', 'lb-kecil', 'Seharusnya: ' + l.harapan));
     if (l.balasan && !owner) k.append(el('p', '', 'Balasan: ' + l.balasan));
+    if (l.riwayat_tanya) k.append(el('p', 'lb-kecil', l.riwayat_tanya.trim()));
+    if (l.pertanyaan && !l.jawaban) {
+      k.append(el('p', '', 'Pertanyaan: ' + l.pertanyaan));
+      if (tanya.some(function (x) { return x.id === l.id; })) k.append(btn('lb-b lb-utama', 'Jawab', function () { jawab(l); }));
+    }
     if (l.gambar) {
       var bg = btn('lb-b', 'Lihat gambar', function () {
         bg.disabled = true;
@@ -299,10 +354,10 @@
     window.addEventListener('resize', function () { letak(y || window.innerHeight * 0.62); });
   }
 
-  var sudahCek = false, cekLagi = 0;
+  var cekLagi = 0, sedangCek = false, akun = '';
   function periksa() {
     var s = sesi();
-    if (!s) { if (tombol) tombol.hidden = true, tombol.style.display = 'none'; sudahCek = false; return; }
+    if (!s) { if (tombol) tombol.hidden = true, tombol.style.display = 'none'; tanya = []; pasangTanya(); akun = ''; return; }
     if (!tombol) buatTombol();
     tombol.hidden = false; tombol.style.display = '';
     /* Dialog halaman (form, panel) menutup semua di belakangnya: tombol ikut pindah ke dalamnya supaya bug di situ bisa dilaporkan. */
@@ -311,9 +366,14 @@
     if (buka_.length > 1) rumah = buka_.filter(function (d) { var r = d.getBoundingClientRect(); return d.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })[0] || rumah;
     if (tombol.parentNode !== rumah) rumah.appendChild(tombol);
     /* Token yang sudah lewat waktu pasti ditolak (401): tunggu Supabase menyegarkannya, jangan bertanya dulu. */
-    if (!sudahCek && Date.now() >= cekLagi && !(s.expires_at && s.expires_at * 1000 < Date.now() + 5000)) {
-      sudahCek = true;
+    if (akun !== s.user.email) { akun = s.user.email; cekLagi = 0; tanya = []; }
+    pasangTanya();
+    /* Diperiksa lagi tiap menit supaya pertanyaan baru muncul tanpa memuat ulang halaman. */
+    if (!sedangCek && !document.hidden && Date.now() >= cekLagi && !(s.expires_at && s.expires_at * 1000 < Date.now() + 5000)) {
+      sedangCek = true;
       rpc('lapor_bug_daftar').then(function (d) {
+        sedangCek = false; cekLagi = Date.now() + 60000;
+        tanya = perluJawab(d); pasangTanya();
         var lihat = ''; try { lihat = localStorage.getItem(kunciLihat()) || ''; } catch (e) { /* abaikan */ }
         titik.hidden = !(terbaru(d) > lihat);
         /* Dibuka dari notifikasi Owner. */
@@ -322,7 +382,7 @@
         q.delete('laporan'); q = q.toString();
         history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
         daftar();
-      }, function () { sudahCek = false; cekLagi = Date.now() + 15000; /* token lama atau internet putus: coba lagi */ });
+      }, function () { sedangCek = false; cekLagi = Date.now() + 15000; /* token lama atau internet putus: coba lagi */ });
     }
   }
   window.MTO_LAPOR = { daftar: daftar };
