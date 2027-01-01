@@ -904,23 +904,57 @@
 <script src="js/mode-trial.js?v=20270104c"></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 <style id="formulir-pendek">
+/* Rujukan: halaman beli iPhone di apple.com (judul dua nada 24px/600, kotak radius 12px dengan garis 1px, teks 17px, harga di kanan)
+   dan Apple Human Interface Guidelines (area tekan minimal 44pt, satu tombol utama, warna hanya untuk pilihan dan tombol utama). */
+#cek.formulir-pendek{--tinta:#1D1D1F;--redup:#6E6E73;--garis:#C7C7CC;--aksen:#8A6427;background:#fff!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:var(--tinta)}
+html.registration-active #cek.formulir-pendek .flow{background:#fff;padding-top:0}
 html.registration-active .formulir-pendek .flow-hero,html.registration-active .formulir-pendek .journey-head{display:none!important}
-.formulir-pendek .pd-langkah{margin:-4px 0 18px;text-align:center;color:#686257;font-size:14px}
-.pd-grup{margin:0 0 20px}.pd-grup h4{margin:0 0 9px;font-size:17px;font-weight:650;color:#2A2116;text-align:left}
-.pd-grup h4 span{font-size:14px;font-weight:400;color:#686257}.pd-harga{font-weight:650;color:#5E3F12;white-space:nowrap}.pd-tiga .pd-opsi{padding-inline:10px}
-.formulir-pendek .flow-step[data-step=data]:before{content:'Langkah 2 dari 2: isi data peserta';display:block;margin:0 0 16px;text-align:center;color:#686257;font-size:14px}
-html.registration-active .formulir-pendek .flow:has([data-step=pilih].active){padding-bottom:0}
-.pd-dua,.pd-tiga{display:grid;gap:9px;grid-template-columns:1fr 1fr}.pd-tiga{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
-.pd-opsi{display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:64px;padding:11px 12px;border:1.5px solid #DDD3C1;border-radius:14px;background:#fff;color:#2A2116;font:inherit;text-align:left;cursor:pointer}
-.pd-opsi b{font-size:15.5px;line-height:1.25;font-weight:650}.pd-opsi small{font-size:13px;line-height:1.35;color:#686257}
-.pd-opsi[aria-pressed=true]{border-color:#8A5F1E;background:#FBF1DC;box-shadow:inset 0 0 0 1px #8A5F1E}
-.pd-opsi:focus-visible{outline:3px solid #C88D22;outline-offset:2px}
-.pd-kurang h4{color:#A92A20}.pd-kurang .pd-opsi,.pd-kurang select{border-color:#A92A20}.pd-pesan{margin:-4px 0 8px;font-size:14px;color:#A92A20}
-.pd-lain{margin:0 0 14px;padding:0 14px;border:1px solid #E5DCCB;border-radius:14px;background:#fff}
-.pd-lain summary{display:flex;justify-content:space-between;gap:10px;padding:13px 0;font-size:14.5px;cursor:pointer;list-style:none}.pd-lain summary::-webkit-details-marker{display:none}.pd-lain summary u{color:#7A5620}
-.pd-tanya{margin:0 0 12px;text-align:center;font-size:14.5px;color:#686257}.pd-tanya a{color:#7A5620;font-weight:600;text-decoration:underline}
-.pd-bawah{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 -16px;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:#FFFDF9;border-top:1px solid #E5DCCB}
-.pd-bawah small{display:block;font-size:12.5px;color:#686257}.pd-bawah strong{font-size:21px;color:#5E3F12;white-space:nowrap}.pd-bawah .btn{flex:1;max-width:230px;padding-inline:12px;white-space:nowrap}
+html.registration-active .formulir-pendek .flow:has([data-step=pilih].active){padding-bottom:0!important}
+html.registration-active .formulir-pendek [data-step=pilih]{margin-bottom:0;padding-bottom:0}
+html.registration-active .formulir-pendek .flow-top{position:sticky;top:0;z-index:4;min-height:0;height:56px;margin:0 -16px 30px;padding:0 10px;border:0;border-radius:0;background:rgba(255,255,255,.86)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 1px 0 rgba(0,0,0,.08)}
+html.registration-active .formulir-pendek .flow-top:before,html.registration-active .formulir-pendek .flow-top:after{display:none}
+html.registration-active .formulir-pendek .flow-back,html.registration-active .formulir-pendek .flow-close{width:44px;height:44px;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--tinta)}
+html.registration-active .formulir-pendek .flow-step{padding-top:0}
+html.registration-active .formulir-pendek .flow-step h3{margin:0 0 6px;font-size:32px;line-height:1.12;font-weight:600;letter-spacing:-.015em;text-align:left;color:var(--tinta)}
+.pd-langkah{margin:0 0 40px!important;text-align:left!important;font-size:17px;line-height:1.45;color:var(--redup)}
+.pd-grup{margin:0 0 44px}.pd-grup h4{margin:0 0 16px;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-.01em;text-align:left;color:var(--tinta)}
+.pd-grup h4 span{color:var(--redup)}
+.pd-satu{display:grid;gap:12px}.pd-dua{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.pd-opsi{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:72px;padding:14px 16px;border:1px solid var(--garis);border-radius:12px;background:#fff;color:var(--tinta);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.pd-opsi b{display:block;font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.01em}.pd-opsi small{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:var(--redup)}
+.pd-opsi .pd-kanan{flex:none;text-align:right}.pd-opsi .pd-kanan i{display:block;font-style:normal;font-size:15px;line-height:1.35;color:var(--tinta)}
+.pd-opsi:active{background:#F5F5F7}
+.pd-opsi[aria-pressed=true]{border-color:var(--aksen);box-shadow:inset 0 0 0 1px var(--aksen)}
+.pd-opsi:focus-visible,.pd-pilihan:focus-visible{outline:3px solid rgba(138,100,39,.45);outline-offset:3px}
+.pd-kotak{position:relative}.pd-kotak:after{content:'';position:absolute;right:20px;top:50%;width:9px;height:9px;margin-top:-8px;border:solid var(--redup);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.pd-pilihan{-webkit-appearance:none;appearance:none;width:100%;height:58px;padding:0 44px 0 16px;border:1px solid var(--garis);border-radius:12px;background:#fff;color:var(--tinta);font:inherit;font-size:17px}
+.pd-pilihan.terisi{border-color:var(--aksen);box-shadow:inset 0 0 0 1px var(--aksen)}.pd-pilihan:disabled{color:var(--redup);background:#F5F5F7;opacity:1}
+.pd-kurang .pd-opsi,.pd-kurang .pd-pilihan{border-color:#B3261E}.pd-pesan{margin:-8px 0 12px;font-size:15px;color:#B3261E}
+.pd-lain,.pd-tanya{margin:0 0 12px;padding:0 16px;border:0;border-radius:12px;background:#F5F5F7;color:var(--tinta)}
+.pd-lain summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;font-size:15px;cursor:pointer;list-style:none}.pd-lain summary::-webkit-details-marker{display:none}
+.pd-lain summary u,.pd-tanya a{color:#7A5620;font-weight:600;text-decoration:none}.pd-lain .cek-stepper{margin:4px 0 16px}.pd-lain .cek-stepper button{width:44px;height:44px}
+.pd-tanya{margin-bottom:28px;padding:16px;text-align:left;font-size:15px;line-height:1.45}.pd-tanya b{display:block;font-weight:600}
+.pd-bawah{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 -16px;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:rgba(255,255,255,.97);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 -1px 0 rgba(0,0,0,.08)}
+.pd-bawah>div{min-width:0}.pd-bawah small{display:block;overflow:hidden;font-size:13px;line-height:1.35;color:var(--redup);text-overflow:ellipsis;white-space:nowrap}.pd-bawah strong{font-size:20px;line-height:1.25;font-weight:600;letter-spacing:-.01em;color:var(--tinta);white-space:nowrap}
+.pd-bawah .btn,.formulir-pendek #toBayar{flex:none;min-width:136px;min-height:50px;padding:0 24px;border-radius:12px;font-size:17px;font-weight:600;box-shadow:none}
+.formulir-pendek #dataForm label,.formulir-pendek .cek-jk>span,.formulir-pendek .cek-wa>span{font-size:15px;font-weight:500;color:var(--tinta)}
+.formulir-pendek #dataForm .cek-input{height:54px;border:1px solid var(--garis);border-radius:12px;background:#fff;font-size:17px;box-shadow:none}
+.formulir-pendek .cek-jk-pilih{min-height:54px;border:1px solid var(--garis);border-radius:12px}.formulir-pendek .cek-jk-pilih span{font-size:17px}
+.formulir-pendek .cek-jk-pilih:has(input:checked){border-color:var(--aksen);background:#fff;color:var(--tinta);font-weight:600;box-shadow:inset 0 0 0 1px var(--aksen)}
+html.registration-active .formulir-pendek [data-step=data]:before{content:'Data peserta';display:block;font-size:32px;line-height:1.12;font-weight:600;letter-spacing:-.015em}
+html.registration-active .formulir-pendek #dataForm:before{content:'Langkah 2 dari 2. Setelah ini pembayaran.';grid-column:1/-1;display:block;margin:6px 0 24px;font-size:17px;line-height:1.45;color:var(--redup)}
+.formulir-pendek .cek-jk>span{margin:0 0 8px;padding:0}.formulir-pendek .cek-jk-opsi{margin-top:0!important}.formulir-pendek .cek-jk-pilih span{margin:0!important}
+.formulir-pendek #dataForm .cek-check{display:flex!important;gap:12px;font-size:15px}.formulir-pendek .cek-check input{width:22px!important;height:22px!important;margin:0!important;accent-color:var(--aksen)}
+html.registration-active .formulir-pendek .flow:has([data-step=pilih].active){display:flex;flex-direction:column}html.registration-active .formulir-pendek [data-step=pilih].active{flex:1;display:flex;flex-direction:column;width:100%}#pilihBox{flex:1;display:flex;flex-direction:column}#pilihBox>.pd-bawah{margin-top:auto}#pilihBox>*,html.registration-active .formulir-pendek .flow-top{flex:none}
+.pd-langkah{margin-bottom:26px!important}.pd-grup{margin:26px 0 30px}.pd-grup h4:focus{outline:none}
+.pd-baris{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:62px;padding:9px 0;border:0;border-bottom:1px solid #E5E5EA;background:none;color:var(--tinta);font:inherit;text-align:left;cursor:pointer}
+.pd-baris small{display:block;font-size:13px;line-height:1.4;color:var(--redup)}.pd-baris b{font-size:17px;line-height:1.35;font-weight:600}.pd-baris u{font-size:15px;color:#7A5620;text-decoration:none}
+.pd-baris:focus-visible{outline:3px solid rgba(138,100,39,.45);outline-offset:3px}
+.pd-nanti{margin:0;padding:14px 0 4px;border-top:1px solid #E5E5EA;font-size:15px;line-height:1.3;color:var(--redup);text-align:left}
+html.registration-active .formulir-pendek .flow-step{max-width:560px}.pd-lain .periode-card:disabled,.pd-lain [data-periode][disabled],.pd-lain [aria-disabled=true]{display:none}
+@media(max-width:350px){.pd-dua{grid-template-columns:1fr}}
+.pd-lain{margin-top:24px}.pd-tanya{margin-top:16px}.formulir-pendek .cek-jk-pilih{margin:0!important}
+@media(prefers-reduced-motion:reduce){.pd-opsi{transition:none}}
 </style>
 <style id="hero-baru">
 .hero{padding:26px 0 34px;color:#F8EEDC;background:radial-gradient(75% 340px at 50% 380px,#8A5F2A 0%,rgba(110,74,32,.55) 45%,rgba(60,38,16,0) 100%),linear-gradient(180deg,#2A1B0D 0%,#3A2612 55%,#24170B 100%)}
@@ -2312,6 +2346,8 @@ html.registration-active .formulir-pendek .flow:has([data-step=pilih].active){pa
       if (key === 'hari') S.hari = v;
       if (key === 'durasi') S.durasi = Number(v);
       cleanup();
+      S.buka = null;
+      S.tunjuk = false;
       return renderPilih();
     }
     if (key === 'program') { S.program = v; S.jenis = P.jenis || null; return advance('program'); }
@@ -2331,7 +2367,6 @@ html.registration-active .formulir-pendek .flow:has([data-step=pilih].active){pa
   function openFlow(opts) {
     S = { peserta: 1, mode: opts.mode, program: opts.program || null, jenis: opts.jenis || null, kelas: opts.tier || null, periode: null, editing: false };
     S.pendek = opts.mode === 'daftar' && PENDEK;
-    if (S.pendek) S.durasi = 1;
     cek.classList.toggle('formulir-pendek', S.pendek);
     P = { program: opts.program || null, jenis: opts.jenis || null, tier: opts.tier || null };
     if (P.jenis && P.tier && kelasList().indexOf(S.kelas) < 0) { P.tier = null; S.kelas = null; }
@@ -2482,31 +2517,58 @@ html.registration-active .formulir-pendek .flow:has([data-step=pilih].active){pa
     var box = document.getElementById('pilihBox'), a = document.activeElement, fokus = '', fl = cek.querySelector('.flow'), y = fl.scrollTop;
     if (a && box.contains(a)) fokus = a.dataset.pick ? '[data-pick="' + a.dataset.pick + '"][data-value="' + a.dataset.value + '"]' : a.dataset.periode ? '[data-periode="' + a.dataset.periode + '"]' : a.dataset.peserta ? '[data-peserta="' + a.dataset.peserta + '"]' : '';
     var det = box.querySelector('details'), buka = !!(det && det.open), kurang = !S.jenis ? 'jenis' : langkahKurang();
-    function opsi(key, v, judul, ket, on) {
-      return '<button type="button" class="pd-opsi" data-pick="' + key + '" data-value="' + v + '" aria-pressed="' + on + '"><b>' + judul + '</b><small>' + ket + '</small></button>';
+    function opsi(key, v, judul, ket, on, kanan) {
+      return '<button type="button" class="pd-opsi" data-pick="' + key + '" data-value="' + v + '" aria-pressed="' + on + '"><span><b>' + judul + '</b><small>' + ket + '</small></span>' + (kanan ? '<span class="pd-kanan">' + kanan + '</span>' : '') + '</button>';
     }
-    function grup(key, judul, isi, kolom) {
+    /* Satu pertanyaan terbuka; yang sudah dijawab melipat jadi satu baris, yang belum hanya judulnya. */
+    var nanti = [], terbuka = S.buka || kurang, jawab = {
+      jenis: S.jenis && PILIH_JENIS.filter(function (x) { return x[0] === S.jenis; })[0][1],
+      kelas: S.kelas && KELAS[S.kelas].menit + ' menit · ' + KELAS[S.kelas].nama,
+      hari: S.hari && (S.hari === 'weekday' ? 'Senin–Jumat' : 'Sabtu–Ahad'),
+      durasi: S.durasi && durasiLabel(S.durasi),
+      jam: S.jam && S.jam.replace(':', '.') + ' WIB'
+    };
+    function grup(key, judul, tanya, isi, kolom) {
+      if (key !== terbuka) {
+        return jawab[key] ? '<button type="button" class="pd-baris" data-buka="' + key + '"><span><small>' + judul.replace('.', '') + '</small><b>' + jawab[key] + '</b></span><u>Ubah</u></button>'
+          : (nanti.push(judul.replace('.', '').toLowerCase()), '');
+      }
       var salah = S.tunjuk && kurang === key;
-      return '<section class="pd-grup' + (salah ? ' pd-kurang' : '') + '" data-grup="' + key + '"><h4>' + judul + '</h4>' + (salah ? '<p class="pd-pesan" role="alert">Bagian ini belum dipilih.</p>' : '') + '<div class="pd-' + kolom + '">' + isi + '</div></section>';
+      return '<section class="pd-grup' + (salah ? ' pd-kurang' : '') + '" data-grup="' + key + '"><h4 tabindex="-1">' + judul + ' <span>' + tanya + '</span></h4>' + (salah ? '<p class="pd-pesan" role="alert">Bagian ini belum dipilih.</p>' : '') + '<div class="pd-' + kolom + '">' + isi + '</div></section>';
     }
     var j = jadwal(), periode = periodeBox(j), mulai = S.periode === 'berjalan' && j.ongoing ? 'Ikut periode berjalan' : 'Mulai ' + tgl(j.next.s);
     var jam = S.kelas ? slotList() : [];
-    var html = '<h3>Pilih kelas Anda</h3><p class="pd-langkah">Langkah 1 dari 2</p>' +
-      grup('jenis', 'Ingin belajar apa?', PILIH_JENIS.map(function (x) { return opsi('jenis', x[0], x[1], x[2], S.jenis === x[0]); }).join(''), 'dua') +
-      grup('kelas', 'Lama setiap pertemuan <span>(harga per bulan)</span>', kelasList().map(function (k) { return opsi('kelas', k, KELAS[k].menit + ' menit', KELAS[k].nama + '<br><span class="pd-harga">' + rupiah(perBulan(k, 1)) + '</span>', S.kelas === k); }).join(''), 'tiga') +
-      grup('hari', 'Hari belajar', opsi('hari', 'weekday', 'Senin–Jumat', SESI.weekday + ' pertemuan/bulan', S.hari === 'weekday') + opsi('hari', 'weekend', 'Sabtu & Ahad', SESI.weekend + ' pertemuan/bulan', S.hari === 'weekend'), 'dua') +
-      grup('jam', 'Jam mulai (WIB)', '<select name="jamPilih" class="cek-input" aria-label="Jam mulai"' + (S.kelas ? '' : ' disabled') + '><option value="">' + (S.kelas ? 'Pilih jam' : 'Pilih lama pertemuan dahulu') + '</option>' + jam.map(function (v) { return '<option value="' + v + '"' + (S.jam === v ? ' selected' : '') + '>' + v.replace(':', '.') + ' WIB</option>'; }).join('') + '</select>', 'satu') +
-      grup('durasi', 'Daftar untuk berapa bulan?', durasiOpts().map(function (m) {
-        var h = S.kelas ? (KELAS[S.kelas].list - perBulan(S.kelas, m)) * m : 0;
-        return opsi('durasi', m, durasiLabel(m), S.kelas ? rupiah(perBulan(S.kelas, m)) + '/bulan' + (h > 0 ? '<br>Hemat ' + rupiah(h) : '') : (m > 1 && !PROMO_HABIS ? 'Lebih hemat 12%' : 'Bisa diperpanjang'), S.durasi === m);
-      }).join(''), 'dua') +
-      '<details class="pd-lain"' + (buka ? ' open' : '') + '><summary><span>' + mulai + ' · ' + S.peserta + ' peserta</span><u>Ubah</u></summary>' + periode +
-        '<div class="cek-stepper"><span>Jumlah peserta</span><button type="button" data-peserta="-1" aria-label="Kurangi peserta">−</button><strong>' + S.peserta + '</strong><button type="button" data-peserta="1" aria-label="Tambah peserta">+</button></div></details>' +
-      '<p class="pd-tanya">Masih bingung memilih? <a href="https://wa.me/' + WA + '" data-ask>Tanya Admin</a></p>' +
+    var html = '<h3>Daftar kelas</h3><p class="pd-langkah">Langkah 1 dari 2. Pilih kelas yang sesuai.</p>' +
+      grup('jenis', 'Program.', 'Ingin belajar apa?', PILIH_JENIS.map(function (x) { return opsi('jenis', x[0], x[1], x[2], S.jenis === x[0]); }).join(''), 'satu') +
+      grup('kelas', 'Waktu.', 'Berapa menit?', kelasList().map(function (k) {
+        return opsi('kelas', k, KELAS[k].menit + ' menit', KELAS[k].nama, S.kelas === k, '<i>' + rupiah(perBulan(k, 1)) + '</i><small>per bulan</small>');
+      }).join(''), 'satu') +
+      grup('hari', 'Hari.', 'Bisa belajar kapan?', opsi('hari', 'weekday', 'Senin–Jumat', SESI.weekday + ' kali sebulan', S.hari === 'weekday') + opsi('hari', 'weekend', 'Sabtu–Ahad', SESI.weekend + ' kali sebulan', S.hari === 'weekend'), 'dua') +
+      grup('durasi', 'Lama.', 'Untuk berapa bulan?', durasiOpts().map(function (m) {
+        var h = S.kelas ? (perBulan(S.kelas, 1) - perBulan(S.kelas, m)) * m : 0;
+        return opsi('durasi', m, durasiLabel(m), h > 0 ? 'Lebih hemat ' + rupiah(h) : (m > 1 ? 'Sekali daftar' : 'Bisa diperpanjang'), S.durasi === m, S.kelas ? '<i>' + rupiah(perBulan(S.kelas, m)) + '</i><small>per bulan</small>' : '');
+      }).join(''), 'satu') +
+      grup('jam', 'Jam.', 'Mulai pukul berapa?', '<div class="pd-kotak"><select name="jamPilih" class="pd-pilihan' + (S.jam ? ' terisi' : '') + '" aria-label="Jam mulai"' + (S.kelas ? '' : ' disabled') + '><option value="">' + (S.kelas ? 'Pilih jam (WIB)' : 'Pilih waktu pertemuan dahulu') + '</option>' + jam.map(function (v) { return '<option value="' + v + '"' + (S.jam === v ? ' selected' : '') + '>' + v.replace(':', '.') + ' WIB</option>'; }).join('') + '</select></div>', 'satu') +
+      (nanti.length ? '<p class="pd-nanti">Berikutnya: ' + nanti.join(', ') + '</p>' : '') +
+      (kurang ? '' : '<details class="pd-lain"' + (buka ? ' open' : '') + '><summary><span>' + mulai + ' · ' + S.peserta + ' peserta</span><u>Ubah</u></summary>' + periode +
+        '<div class="cek-stepper"><span>Jumlah peserta</span><button type="button" data-peserta="-1" aria-label="Kurangi peserta">−</button><strong>' + S.peserta + '</strong><button type="button" data-peserta="1" aria-label="Tambah peserta">+</button></div></details>') +
+      '<p class="pd-tanya"><b>Masih bingung memilih?</b>Ceritakan kebutuhan Anda, kami bantu pilihkan. <a href="https://wa.me/' + WA + '" data-ask>Tanya Admin</a></p>' +
       '<p class="cek-err" id="ringkasanErr"></p>' +
-      '<div class="pd-bawah"><div><small>Total bayar</small><strong>' + (S.kelas ? rupiah(totalBayar()) : '–') + '</strong></div><button type="button" class="btn btn-primary btn-lg" data-act="data">' + (M && !S.lain && memberLengkap() ? 'Ke pembayaran' : 'Lanjut isi data') + '</button></div>';
+      '<div class="pd-bawah"><div><small>' + (S.kelas && S.durasi ? 'Total ' + durasiLabel(S.durasi) + (S.peserta > 1 ? ', ' + S.peserta + ' peserta' : '') : (S.kelas ? 'Per bulan' : 'Mulai dari')) + '</small><strong>' + rupiah(S.kelas && S.durasi ? totalBayar() : perBulan(S.kelas || kelasList()[0], 1)) + '</strong></div><button type="button" class="btn btn-primary btn-lg" data-act="data">Lanjut</button></div>';
     box.innerHTML = html;
     fl.scrollTop = y;
+    if (renderPilih.lalu !== undefined && renderPilih.lalu !== terbuka) {
+      var sasaran = box.querySelector('.pd-grup h4') || box.querySelector('.pd-bawah button');
+      fl.scrollTop = 0;
+      if (sasaran) {
+        sasaran.focus({ preventScroll: true });
+        var lewat = box.querySelector('.pd-grup');
+        if (lewat) fl.scrollTop = Math.max(0, lewat.getBoundingClientRect().bottom - box.querySelector('.pd-bawah').getBoundingClientRect().top + 12);
+      }
+      fokus = '';
+    }
+    if (renderPilih.lalu !== terbuka && window.mtoCatat) window.mtoCatat('daftar-' + (terbuka || 'ringkasan'));
+    renderPilih.lalu = terbuka;
     var el = fokus && box.querySelector(fokus);
     if (el) el.focus({ preventScroll: true });
   }
@@ -2809,6 +2871,7 @@ html.registration-active .formulir-pendek .flow:has([data-step=pilih].active){pa
   cek.addEventListener('click', function (e) {
     var t = e.target, b;
     if (t === cek) { close(); return; }
+    if ((b = t.closest('[data-buka]'))) { S.buka = b.dataset.buka; renderPilih(); return; }
     if ((b = t.closest('[data-pick]'))) { pick(b.dataset.pick, b.dataset.value); return; }
     if (t.closest('[data-go-cek]')) {
       S = { peserta: 1, mode: 'cek', periode: null, editing: false };
@@ -2831,9 +2894,8 @@ html.registration-active .formulir-pendek .flow:has([data-step=pilih].active){pa
       if (b.dataset.act === 'data') {
         if (S.pendek && (!S.jenis || langkahKurang())) {
           S.tunjuk = true;
+          S.buka = null;
           renderPilih();
-          var salah = cek.querySelector('.pd-kurang');
-          if (salah) salah.scrollIntoView({ block: 'center', behavior: 'smooth' });
           return;
         }
         if (M && !S.lain) {
@@ -2876,7 +2938,7 @@ html.registration-active .formulir-pendek .flow:has([data-step=pilih].active){pa
   });
   cek.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.name === 'jamPilih') { S.jam = t.value || null; renderPilih(); return; }
+    if (t.name === 'jamPilih') { S.jam = t.value || null; S.buka = null; renderPilih(); return; }
     if (t.name === 'cekJk') S.jk = t.value;
     if (t.name === 'cekConfirm') S.confirm = t.checked;
     if (t.name === 'tgl') { S.tgl = t.value; renderData(); }
