@@ -14,7 +14,7 @@ create table storage.buckets(id text primary key,name text,public bool,file_size
 create table storage.objects(bucket_id text,name text,created_at timestamptz default now());
 create function storage.foldername(t text) returns text[] language sql immutable as $$ select (string_to_array(t,'/'))[1:array_length(string_to_array(t,'/'),1)-1] $$;
 create function cron.schedule(a text,b text,c text) returns bigint language sql as $$ select 1::bigint $$;
-create table staf(email text,nama text,peran text,aktif bool); create table pengajar(email text,nama text,aktif bool); create table deal_maker_pic(email text,aktif bool);
+create table staf(email text,nama text,peran text,aktif bool); create table pengajar(email text,nama text,aktif bool); create table guru_latihan(email text, misi text, lulus_at timestamptz default now(), primary key(email,misi), constraint guru_latihan_misi_check check (misi in ('sertifikat', 'waktu', 'ubah', 'lapor', 'jam', 'catatan', 'absen', 'pengganti', 'mukafaah', 'peringkat', 'konfirmasi'))); create table deal_maker_pic(email text,aktif bool);
 create table notifikasi(id bigint generated always as identity,email text,judul text,isi text,dibuat_at timestamptz default now(),dibaca_at timestamptz);
 create table notifikasi_admin(id bigint generated always as identity,jenis text not null,judul text not null,isi text not null,rujukan text,dibuat_at timestamptz default now(),dibaca_at timestamptz,penerima text,url text);
 create function staf_owner(p_email text) returns boolean language sql immutable as $$ select lower(coalesce(p_email,''))='pembina@contoh.invalid' $$;

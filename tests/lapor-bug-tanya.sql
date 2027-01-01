@@ -95,6 +95,7 @@ begin
   perform ya((select count(*) from notifikasi_admin where penerima = o) = 1, 'pengingat kedua: Pembina ikut dikabari');
   perform ya(lapor_bug_ingatkan(date_trunc('day', now()) + interval '5 days 3 hours') = 0, 'paling banyak dua kali');
   perform ya((select count(*) from laporan_bug_pesan where laporan_id = id_) = 2, 'pengingat tidak menambah pesan');
+  perform jadi(g); perform ya(guru_latihan_lulus(array['tanyabug', 'lapor', 'ngawur']), 'lulus latihan diterima'); perform ya((select count(*) from guru_latihan where email = g) = 2, 'latihan baru tercatat, latihan lain tidak ikut macet');
   -- tanpa login
   perform set_config('request.jwt.claims', '', false); perform gagal('select lapor_bug_daftar()', 'Masuk dulu'); perform gagal('select lapor_bug_jawab(1, ''abc'')', 'Masuk dulu');
 end $$;

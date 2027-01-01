@@ -250,6 +250,8 @@ do $$ begin
 end $$;
 
 -- Latihan "Jawab pertanyaan soal bug" dihitung seperti latihan guru lainnya.
+alter table public.guru_latihan drop constraint if exists guru_latihan_misi_check;
+alter table public.guru_latihan add constraint guru_latihan_misi_check check (misi in ('sertifikat', 'waktu', 'ubah', 'lapor', 'jam', 'catatan', 'absen', 'pengganti', 'mukafaah', 'peringkat', 'konfirmasi', 'tanyabug'));
 create or replace function public.guru_latihan_lulus(p_misi text[])
 returns boolean language plpgsql security definer set search_path to 'public' as $$
 declare me text := lower(coalesce(auth.jwt() ->> 'email', ''));
