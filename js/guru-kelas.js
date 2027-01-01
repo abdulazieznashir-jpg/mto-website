@@ -519,6 +519,7 @@
       }).join('') + '</div>' +
       '<div class="gk-isi-hadir">' +
         '<label class="gk-cek"><input type="checkbox" name="pengganti" value="1"' + (awal.pengganti ? ' checked' : '') + '> Sesi pengganti (menggantikan pertemuan guru izin)</label>' +
+        '<small class="gk-ket">Disimpan terpisah dari sesi biasa. Di tanggal yang sama, isi dua kali: sekali tanpa centang, sekali dengan centang. Pengganti hanya diisi kalau murid hadir.</small>' +
         '<div class="gk-sub">Setoran</div>' +
         '<div class="gk-chip" role="radiogroup" aria-label="Jenis setoran">' + PROGRAM.map(function (x) {
           return '<label><input type="radio" name="jenis_setoran" value="' + esc(x) + '"' + (jenisPilih === x ? ' checked' : '') + '><span>' + esc(x) + '</span></label>';
@@ -576,6 +577,7 @@
       if (!f.reportValidity()) return;
       var fd = new FormData(f), b = f.querySelector('[type="submit"]'), h = fd.get('kehadiran') === 'H';
       var data = { catatan_perbaikan: fd.get('catatan_perbaikan') || '' };
+      if (awal.id) data.id = String(awal.id); /* Ubah: catatan ini yang diubah, bukan membuat catatan baru */
       if (h) {
         ['jenis_setoran', 'surat', 'ayat_dari', 'ayat_sampai', 'jumlah_salah', 'capaian', 'nilai', 'jam_mulai', 'durasi_menit', 'target_pr', 'hasil_trial', 'pengganti']
           .concat(ASPEK.map(function (a) { return a[0]; })).forEach(function (n) { var v = fd.get(n); if (v != null && v !== '') data[n] = String(v); });
