@@ -4,6 +4,11 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'tanya-bug', tanggal: '1 Jan 2027', judul: 'Tanya orang yang tepat soal laporan bug', letak: 'Tombol Lapor → Laporan saya', halaman: 'admin.html?laporan=1', langkah: [
+      'Buka sebuah laporan, tekan "Tanya seseorang". Pilih yang melapor, Idris (peserta lama), Rahadi (pendaftaran peserta baru), atau pengajar lain.',
+      'Tulis pertanyaannya, lalu "Kirim pertanyaan". Kartunya muncul di halaman orang itu dan ia mendapat notifikasi.',
+      'Ia bisa mengetik jawaban, atau menekan "Saya tidak tahu" lalu meneruskannya. Bila tidak ada yang tahu, pertanyaannya kembali ke Anda.',
+      'Salah orang? Tekan "Tanya lagi / tanya orang lain": pertanyaan baru menggantikan yang lama. Yang belum menjawab diingatkan setelah 12 jam, paling banyak 2 kali.'] },
     { id: 'bimbel-mapel', tanggal: '1 Jan 2027', judul: 'Bimbel 100 dikelompokkan per mata pelajaran', letak: 'Switch Account → Bimbel 100', halaman: 'bimbel100.html', langkah: [
       'Tekan mata pelajaran (Pengetahuan Alam, Fikih, Sirah Nabi, Matematika), lalu pilih pelajarannya.',
       'Tekan "Semua mata pelajaran" untuk kembali.',

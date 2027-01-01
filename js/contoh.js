@@ -137,6 +137,15 @@
     return { g: i % 2 ? FULANAH : FULAN, m: v[0], k: v[1], hari: [v[2]], cepat: v[3], a: ['05:00', '08:00', '13:00', '16:00', '19:00'][v[3]], b: ['06:00', '10:00', '15:00', '18:00', '21:00'][v[3]] };
   });
   var KATEGORI = { murid_kurang: 'Ada murid yang belum masuk hitungan', tarif_salah: 'Tarif atau jenis peserta keliru', pertemuan: 'Jumlah pertemuan / prorata', bonus: 'Bonus belum masuk', belum_masuk: 'Transfer belum masuk ke rekening', lainnya: 'Lainnya' };
+  /* Pertanyaan soal laporan bug: tahu (jawab) atau tidak tahu (teruskan). ke: 'lama' = admin peserta lama, 'baru' = admin pendaftaran peserta baru. */
+  SOAL.tanyabug = [
+    ['Hasan', 'Apakah Hasan masih belajar di periode sekarang?', 'Masih, sejak Senin'], ['Aisyah', 'Apakah Aisyah sudah memperpanjang paketnya?', null, 'lama'],
+    ['Umar', 'Jam belajar Umar yang benar jam berapa?', 'Jam 05.00'], ['Khadijah', 'Khadijah baru mendaftar. Paket apa yang dipilih saat mendaftar?', null, 'baru'],
+    ['Zaid', 'Tombol apa yang ditekan sebelum muncul tulisan gagal?', 'Simpan jurnal'], ['Maryam', 'Kapan Maryam terakhir membayar daftar ulang?', null, 'lama'],
+    ['Bilal', 'Berapa kali Bilal hadir minggu ini?', 'Dua kali'], ['Fatimah', 'Fatimah pendaftar baru. Apakah bukti transfernya sudah diterima?', null, 'baru'],
+    ['Ali', 'Apakah Ali pindah ke hari Sabtu?', 'Ya, mulai pekan depan'], ['Hafshah', 'Siapa yang mengganti paket Hafshah bulan lalu?', null, 'lama']
+  ].map(function (v, i) { return { g: i % 2 ? FULANAH : FULAN, m: v[0], k: 'silver', tanya: v[1], jawab: v[2], ke: v[3] }; });
+  var PETUGAS = { lama: 'Admin peserta lama', baru: 'Admin peserta baru' };
   var MISI = [
     { id: 'konfirmasi', judul: 'Konfirmasi jadwal bulanan', ket: 'Mencocokkan jam murid dan jam kosong, sekali sebulan, 100 XP.', aksi: ['guru_set_jam_kosong', 'guru_konfirmasi_jadwal'], siap: function () { return T().daftar().some(function (r) { return r.f === 'guru_konfirmasi_jadwal'; }); } },
     { id: 'peringkat', judul: 'Baca XP dan peringkat', ket: 'Melihat posisi Anda dan dari mana XP Anda berasal.', aksi: 'guru_xp_jawab' },
@@ -148,7 +157,8 @@
     { id: 'catatan', judul: 'Isi catatan murid', ket: 'Target, level awal, predikat, dan catatan guru.', aksi: 'guru_kelas_ubah' },
     { id: 'absen', judul: 'Absen semua murid', ket: 'Mencatat kehadiran beberapa murid sekaligus.', aksi: 'guru_absen_massal' },
     { id: 'pengganti', judul: 'Sesi pengganti', ket: 'Mengganti pertemuan yang tadinya Guru izin.', aksi: 'guru_sesi_lengkap' },
-    { id: 'mukafaah', judul: 'Mukafaah: laporkan yang keliru', ket: 'Ajukan koreksi ke Finance dan perbaikan data ke Pembina.', aksi: ['guru_koreksi_ajukan', 'guru_lapor_fee'] }
+    { id: 'mukafaah', judul: 'Mukafaah: laporkan yang keliru', ket: 'Ajukan koreksi ke Finance dan perbaikan data ke Pembina.', aksi: ['guru_koreksi_ajukan', 'guru_lapor_fee'] },
+    { id: 'tanyabug', judul: 'Jawab pertanyaan soal bug', ket: 'Menjawab bila tahu, meneruskan ke admin bila tidak tahu.', aksi: ['lapor_bug_jawab', 'lapor_bug_tidak_tahu'] }
   ];
   function misi(id) { return MISI.filter(function (x) { return x.id === id; })[0]; }
 
@@ -177,6 +187,7 @@
     if (id === 'absen') return x.g + ' baru selesai mengajar hari ini. ' + x.murid.map(function (v) { return v.m + (v.kh ? ': ' + KH[v.kh] + (v.cap ? ', capaian ' + v.cap : '') + (v.nil ? ', nilai ' + v.nil : '') : ': tidak ada jadwal hari ini, jangan diisi'); }).join('. ') + '. Absen mereka sekaligus.';
     if (id === 'pengganti') return x.g + ' pernah izin, jadi masih punya satu utang pertemuan dengan ' + x.m + '. Hari ini utang itu diganti: ' + x.m + ' menyetor surat ' + x.surat + ' ayat ' + x.dari + ' sampai ' + x.sampai + '. Laporkan sebagai sesi pengganti.';
     if (id === 'mukafaah') return x.cerita;
+    if (id === 'tanyabug') return 'Ada laporan bug soal ' + x.m + '. Pembina bertanya kepada ' + x.g + ': "' + x.tanya + '" ' + (x.jawab ? x.g + ' tahu jawabannya: ' + x.jawab + '.' : x.g + ' tidak tahu. Yang mengurusnya: ' + PETUGAS[x.ke] + '.');
     if (id === 'konfirmasi') return 'Awal bulan, ' + x.g + ' mencocokkan jadwalnya. Jam belajar ' + x.m + ' sudah benar. Tetapi jam kosongnya belum tercatat: ' + namaHari(x.hari) + ' jam ' + titik(x.a) + ' sampai ' + titik(x.b) + '. Isi jam kosongnya, lalu konfirmasi.';
     if (id === 'peringkat') return x.g + ' sudah melaporkan sesi ' + x.m + ' dan ingin tahu berapa XP yang didapat dari sesi itu. Cari jawabannya di Riwayat XP, lalu pilih angkanya.';
     if (id === 'sertifikat') return x.g + ' baru menguji hafalan ' + x.m + '. ' + x.m + ' lulus ujian Juz ' + x.juz + ' dengan predikat ' + x.pr + '. Nama lengkapnya ' + x.nl + '. Buat sertifikatnya, lalu unduh.';
@@ -188,6 +199,7 @@
     return x.kh === 'G' ? x.g + ' tidak bisa mengajar ' + x.m + ' hari ini. Laporkan sebagai Guru izin.' : 'Hari ini ' + x.m + ', murid ' + x.g + ', tidak ikut belajar. Laporkan sesinya.';
   }
   function isian(id, x) {
+    if (id === 'tanyabug') return x.jawab ? [['Jawaban', x.jawab]] : [['Jawaban', 'Saya tidak tahu'], ['Teruskan ke', PETUGAS[x.ke]]];
     if (id === 'absen') return x.murid.map(function (v) { return [v.m, v.kh ? KH[v.kh] + (v.cap ? ' · capaian ' + v.cap : '') + (v.nil ? ' · nilai ' + v.nil : '') : 'jangan diisi']; });
     if (id === 'mukafaah') {
       if (x.bagian) return [['Murid', murid(x)], ['Bagian', x.bagian], ['Tulis', x.alasan]];
@@ -236,6 +248,12 @@
       if (a.p_kategori !== x.kat) return 'Bagian seharusnya "' + KATEGORI[x.kat] + '".';
       if (Number(a.p_selisih || 0) !== Number(x.selisih || 0)) return x.selisih ? 'Kekurangan seharusnya ' + x.selisih + '.' : 'Nominal seharusnya dikosongkan.';
       return polos(a.p_alasan).indexOf(polos(x.kata)) >= 0 ? null : 'Penjelasannya perlu menyebut "' + x.kata + '".';
+    }
+    if (id === 'tanyabug') {
+      var f = (rec[rec.length - 1] || {}).f;
+      if (x.jawab) return f !== 'lapor_bug_jawab' ? 'Di soal ini ' + x.g + ' tahu jawabannya. Ketik lalu tekan "Kirim jawaban".' : polos(a.p_jawaban) === polos(x.jawab) ? null : 'Jawabannya seharusnya "' + x.jawab + '", tertulis "' + a.p_jawaban + '".';
+      if (f !== 'lapor_bug_tidak_tahu') return 'Di soal ini ' + x.g + ' tidak tahu. Yang diminta: tekan "Saya tidak tahu".';
+      return a.p_ke === x.ke + '@contoh.invalid' ? null : 'Seharusnya diteruskan ke ' + PETUGAS[x.ke] + '.';
     }
     if (id === 'peringkat') return Number(a.p_jawab) === x.xp ? null : 'XP dari sesi ' + murid(x) + ' adalah ' + x.xp + ', yang dipilih ' + a.p_jawab + '. Lihat angka di sebelah kanan namanya.';
     if (id === 'sertifikat') {
@@ -299,6 +317,12 @@
       return { aktif: 3, saya: { nama: x.g, xp: x.xp + lain + 5, posisi: 2, kurang: 120 - x.xp - lain }, papan: [{ posisi: 1, nama: 'Pengajar A (contoh)', xp: 125 }, { posisi: 2, nama: x.g, xp: x.xp + lain + 5, saya: true }, { posisi: 3, nama: 'Pengajar B (contoh)', xp: 5 }],
         rinci: { sesi: { kali: 2, xp: x.xp + lain }, buka: { kali: 1, xp: 5 } }, riwayat: [{ tanggal: hr, jenis: 'buka', xp: 5 }, { tanggal: hr, jenis: 'sesi', xp: x.xp, ket: murid(x) }, { tanggal: hr, jenis: 'sesi', xp: lain, ket: 'Salman (contoh)' }],
         soal: { tanya: 'Berapa XP dari sesi ' + murid(x) + '?', pilihan: [10, 15, 20] } };
+    }
+    if (id === 'tanyabug') {
+      var kini = new Date().toISOString();
+      if (fn === 'lapor_bug_daftar') return { owner: false, laporan: [], tugas: [{ id: 0, nama: 'Guru lain (contoh)', catatan: 'Data ' + x.m + ' (contoh) tidak sesuai.', harapan: '', ada_gambar: false, status: 'dikerjakan', dibuat_at: kini, tanya_at: 'contoh' + s.n,
+        pertanyaan: x.tanya, pesan: [{ dari: 'Pembina', ke: x.g, jenis: 'tanya', isi: x.tanya, at: kini, saya: false }] }] };
+      if (fn === 'lapor_bug_tujuan') return [{ email: 'lama@contoh.invalid', nama: PETUGAS.lama, urusan: 'peserta lama', jenis: 'petugas' }, { email: 'baru@contoh.invalid', nama: PETUGAS.baru, urusan: 'pendaftaran peserta baru', jenis: 'petugas' }];
     }
     if (fn === 'guru_konfirmasi_status') return id === 'konfirmasi' ? { bulan: new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 8) + '01', sudah: null, belum_jam: [] } : {};
     if (id === 'sertifikat' && fn === 'guru_sertifikat_murid') return { ttd: true, guru: x.g, daftar: [] };
@@ -394,6 +418,15 @@
       { s: function () { return q('#prApp [data-pr-tab="riwayat"]'); }, t: 'Posisi dan XP Anda ada di atas. Untuk melihat asal XP, tekan **Riwayat**.', ok: function () { return terlihat(q('#prApp [data-pr-jawab]')); } },
       { s: function () { return q('#prApp [data-pr-jawab="' + x.xp + '"]'); }, t: 'Di daftar, sesi **' + murid(x) + '** tertulis **+' + x.xp + '**. Jadi tekan **' + x.xp + ' XP**.', ok: function () { return false; }, akhir: true }];
   }
+  function langkahTanyaBug(x) {
+    var lb = function (s) { return q('dialog.lb[open] ' + s); }, tb = function (t) { return [].filter.call(document.querySelectorAll('dialog.lb[open] .lb-dua button'), function (b) { return b.textContent === t; })[0]; };
+    var a = [{ s: function () { return q('#mtoTanya .lb-utama'); }, t: 'Kartu ini muncul bila ada pertanyaan untuk Anda. Tekan **Baca dan jawab**.', ok: function () { return !!lb('#lbJawab'); } }];
+    if (x.jawab) return a.concat([{ s: function () { return lb('#lbJawab'); }, t: 'Anda tahu jawabannya. Tekan kotak ini, lalu ketik: **' + x.jawab + '**', mau: x.jawab, ketik: true, ok: function () { var e = lb('#lbJawab'); return !!e && polos(e.value) === polos(x.jawab); } },
+      { s: function () { return tb('Kirim jawaban'); }, t: 'Tekan **Kirim jawaban**.', ok: function () { return false; }, akhir: true }]);
+    return a.concat([{ s: function () { return tb('Saya tidak tahu'); }, t: 'Tidak tahu juga tidak apa-apa. Tekan **Saya tidak tahu**.', ok: function () { return !!lb('[name="lbKe"]'); } },
+      { s: function () { var e = lb('[value="' + x.ke + '@contoh.invalid"]'); return e && e.closest('label'); }, t: 'Pilih yang mungkin tahu. Tekan **' + PETUGAS[x.ke] + '**.', ok: function () { var e = lb('[value="' + x.ke + '@contoh.invalid"]'); return !!e && e.checked; } },
+      { s: function () { return tb('Kirim'); }, t: 'Tekan **Kirim**. Pertanyaannya pindah ke admin itu.', ok: function () { return false; }, akhir: true }]);
+  }
   function langkahKonfirmasi(x) {
     var h = x.hari[0], brs = '.gk-rentang-baris:last-child label:nth-of-type(', adaBaris = function () { return !!panel('.gk-rentang-baris'); };
     return [{ s: function () { return q('#gkApp [data-konfirmasi]'); }, t: 'Tekan **Cocokkan sekarang**.', ok: function () { return !!panel('.gk-kj-hari'); } },
@@ -406,6 +439,7 @@
   function langkah(id, x) {
     if (id === 'konfirmasi') return langkahKonfirmasi(x);
     if (id === 'peringkat') return langkahPeringkat(x);
+    if (id === 'tanyabug') return langkahTanyaBug(x);
     if (id === 'sertifikat') return langkahSertifikat(x);
     if (id === 'absen') return langkahAbsen(x);
     if (id === 'mukafaah') return langkahMukafaah(x);
@@ -585,6 +619,7 @@
     var tb = q('.gk-seg [data-tab="aktif"]'); if (tb) tb.click(); /* kotak cari hanya ada di tab ini */
     var c = q('#gkApp .gk-cari'); if (c && c.value) { c.value = ''; c.dispatchEvent(new Event('input', { bubbles: true })); }
     if (window.MTO_GURU_KELAS) window.MTO_GURU_KELAS.muat();
+    if (window.MTO_LAPOR) window.MTO_LAPOR.muat();
     var coba = 0, nama = x.m ? murid(x) : (x.murid ? x.murid[0].m + ' (contoh)' : 'Salman (contoh)'), jumlah = x.murid ? x.murid.length : (x.m ? 2 : 1), tunggu = setInterval(function () {
       var siap = !!kartu({ m: nama.replace(' (contoh)', '') }) && document.querySelectorAll('#gkApp .gk-daftar:not(.gk-daftar-lama) .gk-kartu').length === jumlah; /* judul kelompok bukan kartu */
       if (!siap && coba++ < 40) return;
@@ -649,5 +684,5 @@
     bukaSoal(baca());
   }, 500);
 
-  window.MTO_CONTOH = { data: data, mulai: mulai, aktif: function () { return !!baca() && !!T() && T().latihan(); }, tampil: function () { return !!jalan || !!dlgAktif || menyiapkan; }, daftar: MISI, jumlah: function (id) { return SOAL[id].length; } };
+  window.MTO_CONTOH = { data: data, tanyaBug: function () { var s = baca(); return !!s && s.m === 'tanyabug'; }, mulai: mulai, aktif: function () { return !!baca() && !!T() && T().latihan(); }, tampil: function () { return !!jalan || !!dlgAktif || menyiapkan; }, daftar: MISI, jumlah: function (id) { return SOAL[id].length; } };
 })();

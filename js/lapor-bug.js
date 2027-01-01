@@ -1,7 +1,8 @@
 /* Lapor bug dari dalam aplikasi: tombol kecil di tepi kanan, screenshot otomatis, coret / tutup data, tulis catatan, kirim.
  * Hanya muncul bila sudah masuk akun. Dipakai di semua halaman aplikasi (admin, guru/peserta, tim, keuangan, HRD, dll).
  * Sengaja memakai XMLHttpRequest, bukan fetch: Mode Latihan (js/mode-trial.js) menahan fetch, padahal laporan harus tetap terkirim.
- * Database: supabase/migrations/20261230100000_lapor_bug.sql */
+ * Tanya-jawab: satu pertanyaan dipegang satu orang; ia menjawab, atau menekan "Saya tidak tahu" dan meneruskannya (design/referensi-tanya-bug.md).
+ * Database: supabase/migrations/20261230100000_lapor_bug.sql dan 20270106090000_lapor_bug_tanya_bergilir.sql */
 (function () {
   'use strict';
   var URL_SB = 'https://bvltmjurkgnzmwtgdaic.supabase.co', KUNCI = 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g';
@@ -38,7 +39,13 @@
       x.send(jenis ? badan : JSON.stringify(badan || {}));
     });
   }
-  function rpc(nama, arg) { return kirim('/rest/v1/rpc/' + nama, arg); }
+  function latihan() { return !!(window.MTO_TRIAL && window.MTO_TRIAL.latihan()); }
+  /* Latihan tanya-jawab: lewat fetch, supaya dijawab data contoh dan tidak ada yang terkirim. Laporan bug sungguhan tetap lewat XHR. */
+  function rpc(nama, arg) {
+    if (!adaContoh() || nama === 'lapor_bug_kirim') return kirim('/rest/v1/rpc/' + nama, arg);
+    return window.fetch(URL_SB + '/rest/v1/rpc/' + nama, { method: 'POST', body: JSON.stringify(arg || {}) }).then(function (x) { return x.json(); });
+  }
+  function adaContoh() { return !!(latihan() && window.MTO_CONTOH && window.MTO_CONTOH.tanyaBug && window.MTO_CONTOH.tanyaBug()); }
 
   function el(tag, cls, teks) { var e = document.createElement(tag); if (cls) e.className = cls; if (teks) e.textContent = teks; return e; }
   function btn(cls, teks, klik) { var b = el('button', cls, teks); b.type = 'button'; if (klik) b.addEventListener('click', klik); return b; }
@@ -59,7 +66,13 @@
     '.lb-item{border:1px solid #ECE7DE;border-radius:14px;padding:12px;margin:8px 0;overflow-wrap:anywhere}.lb-item p{margin:6px 0;white-space:pre-wrap}' +
     '.lb-pil{display:inline-block;padding:2px 10px;border-radius:999px;background:#F6EEDC;color:#7A5200;font-size:12px;font-weight:700}.lb-pil.selesai{background:#E6F4EA;color:#1E6B34}.lb-item img{max-width:100%;border-radius:10px;margin-top:8px}' +
     '.lb-tanya{box-sizing:border-box;display:block;width:100%;margin:10px 0;padding:12px 14px;border:2px solid #B3261E;border-radius:14px;background:#FFF5F4;color:#1D1D1F;text-align:left;font:400 14px/1.45 Inter,-apple-system,system-ui,sans-serif;overflow-wrap:anywhere}' +
-    '.lb-tanya b{display:block;color:#B3261E;margin-bottom:4px}.lb-tanya p{margin:0 0 8px;white-space:pre-wrap}';
+    '.lb-tanya b{display:block;color:#B3261E;margin-bottom:4px}.lb-tanya p{margin:0 0 8px;white-space:pre-wrap}' +
+    '.lb-obrol{display:flex;flex-direction:column;gap:6px;margin:10px 0}.lb-obrol p{max-width:88%;margin:0;padding:8px 12px;border-radius:14px;background:#F2F0EB;white-space:pre-wrap;overflow-wrap:anywhere}' +
+    '.lb-obrol .saya{align-self:flex-end;background:#F6EEDC}.lb-obrol .arsip{max-width:100%;font-size:13px;color:#57575C}.lb-obrol small{display:block;margin-bottom:2px;font-size:12px;font-weight:600;color:#57575C}' +
+    '.lb-tunggu{margin:8px 0;padding:8px 12px;border-radius:10px;background:#FFF5E0;color:#7A4B00;font-size:14px;font-weight:600}' +
+    'dialog.lb .lb-pilih{display:flex;align-items:center;gap:10px;min-height:48px;margin:6px 0;padding:8px 12px;border:1px solid #D8D0C2;border-radius:12px;font-weight:600;cursor:pointer}' +
+    '.lb-pilih input{flex:0 0 20px;width:20px;height:20px;margin:0;accent-color:#8C6526}.lb-pilih small{display:block;font-weight:400;font-size:13px;color:#57575C}' +
+    'dialog.lb [hidden]{display:none!important}.lb-dua{display:grid;gap:8px;margin-top:12px}.lb-dua .lb-b{width:100%;min-height:48px}';
 
   /* ---------- Screenshot ---------- */
   function muatPustaka() {
@@ -230,9 +243,13 @@
 
   /* ---------- Pertanyaan balik ke pelapor: kartu di bawah tombol absensi sampai dijawab ---------- */
   var tanya = [], terjawab = {}; /* jawaban yang baru terkirim: balasan server yang telat tidak boleh memunculkannya lagi */
+  function kunciTanya(l) { return l.id + '|' + (l.tanya_at || '') + '|' + l.pertanyaan; }
+  /* Laporan sendiri yang ditanyakan balik, lalu laporan orang lain yang pertanyaannya ditujukan ke saya (d.tugas). */
   function perluJawab(d) {
     var s = sesi(), saya = s ? s.user.email.toLowerCase() : '';
-    return d.laporan.filter(function (l) { return l.email === saya && l.pertanyaan && !terjawab[l.id + '|' + l.pertanyaan] && !l.jawaban && (l.status === 'baru' || l.status === 'dikerjakan'); });
+    return d.laporan.filter(function (l) { return l.email === saya && l.untuk_saya !== false && l.pertanyaan && !l.jawaban && (l.status === 'baru' || l.status === 'dikerjakan'); })
+      .concat((d.tugas || []).map(function (l) { l.orang = true; return l; }))
+      .filter(function (l) { return !terjawab[kunciTanya(l)]; });
   }
   function tampak(e) { return !!e && !e.hidden && e.getClientRects().length > 0; }
   /* Tempatnya: di bawah kartu / strip absen (tim dan admin), di bawah "Absen semua murid" (pengajar), selain itu di atas isi halaman. */
@@ -245,34 +262,123 @@
   }
   function pasangTanya() {
     var kartuLama = document.getElementById('mtoTanya'), l = tanya[0];
-    if (!l || (window.MTO_TRIAL && window.MTO_TRIAL.latihan())) { if (kartuLama) kartuLama.remove(); return; }
+    if (!l || (latihan() && !adaContoh())) { if (kartuLama) kartuLama.remove(); return; }
     var k = kartuLama;
-    if (!k || k.getAttribute('data-id') !== l.id + '|' + l.pertanyaan) {
+    if (!k || k.getAttribute('data-id') !== kunciTanya(l) + tanya.length) {
       if (k) k.remove();
-      k = el('div', 'lb-tanya'); k.id = 'mtoTanya'; k.setAttribute('data-id', l.id + '|' + l.pertanyaan); k.setAttribute('role', 'status');
-      k.append(el('b', '', '🐞 Ada pertanyaan soal laporan bug Anda (#' + l.id + ')' + (tanya.length > 1 ? ' · ' + tanya.length + ' pertanyaan' : '')),
+      k = el('div', 'lb-tanya'); k.id = 'mtoTanya'; k.setAttribute('data-id', kunciTanya(l) + tanya.length); k.setAttribute('role', 'status');
+      k.append(el('b', '', '🐞 ' + (l.orang ? 'Pertanyaan untuk Anda, soal laporan ' + l.nama : 'Ada pertanyaan soal laporan bug Anda') + ' (#' + l.id + ')' + (tanya.length > 1 ? ' · ' + tanya.length + ' pertanyaan' : '')),
         el('p', '', l.pertanyaan), btn('lb-b lb-utama', 'Baca dan jawab', function () { jawab(l); }));
     }
     var t = tempat();
     if (t.sesudah) { if (k.previousElementSibling !== t.e) t.e.after(k); }
     else if (t.e.firstElementChild !== k) t.e.prepend(k);
   }
-  function jawab(l) {
-    var isi = buka('Jawab pertanyaan'), isian = el('textarea'), salah = el('p', 'lb-salah'), label = el('label', '', 'Jawaban Anda'), lembar = dlg;
-    isian.id = 'lbJawab'; label.htmlFor = 'lbJawab'; isian.rows = 4; isian.maxLength = 1000;
+  /* Gelembung percakapan. Semua teks lewat textContent. */
+  function obrolan(pesan) {
+    var w = el('div', 'lb-obrol');
+    (pesan || []).forEach(function (m) {
+      var p = el('p', m.jenis === 'arsip' ? 'arsip' : m.saya ? 'saya' : ''), isi = m.isi;
+      var siapa = m.jenis === 'arsip' ? 'Tanya jawab sebelumnya' : (m.saya ? 'Anda' : m.dari || 'Pembina') + (m.ke ? ' → ' + m.ke : '') + ' · ' + jam(m.at);
+      if (m.jenis === 'teruskan') isi = 'Tidak tahu, diteruskan ke ' + m.ke + '.' + (isi ? '\n' + isi : '');
+      if (m.jenis === 'tidak_tahu') isi = 'Tidak tahu.' + (isi ? '\n' + isi : '');
+      p.append(el('small', '', siapa), document.createTextNode(isi)); w.append(p);
+    });
+    return w;
+  }
+  function jam(t) { return new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+  function daftarPilih(nama, daftar) {
+    var w = el('div'); w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', nama);
+    daftar.forEach(function (o) {
+      var l = el('label', 'lb-pilih'), i = el('input'), t = el('span', '', o.judul); i.type = 'radio'; i.name = 'lbKe'; i.value = o.nilai;
+      if (o.ket) t.append(el('small', '', o.ket));
+      l.append(i, t); w.append(l);
+    });
+    return w;
+  }
+  /* Pilihan orang: pelapor dan petugas sebagai tombol, pengajar lain sebagai daftar. Mengembalikan { e, nilai() }; nilai null = belum memilih. */
+  function pilihOrang(tujuan, akhir) {
+    var w = el('div'), lain = tujuan.filter(function (t) { return t.jenis === 'pengajar'; }), LAIN = '*pengajar';
+    var pil = tujuan.filter(function (t) { return t.jenis !== 'pengajar'; }).map(function (t) { return { nilai: t.email, judul: t.nama, ket: t.jenis === 'pelapor' ? 'Yang melapor' : 'Urusan ' + t.urusan }; });
+    if (lain.length) pil.push({ nilai: LAIN, judul: 'Pengajar lain', ket: 'Pilih namanya' });
+    var radio = daftarPilih('Pilih orang', pil.concat(akhir || [])), sel = el('select'); sel.hidden = true; sel.setAttribute('aria-label', 'Nama pengajar');
+    sel.append(new Option('Pilih pengajar', '')); lain.forEach(function (t) { sel.append(new Option(t.nama, t.email)); });
+    radio.addEventListener('change', function (e) { sel.hidden = e.target.value !== LAIN; if (!sel.hidden) sel.focus(); });
+    w.append(radio, sel);
+    return { e: w, nilai: function () { var c = radio.querySelector('input:checked'); return !c ? null : c.value !== LAIN ? c.value : sel.value || null; } };
+  }
+  /* Kirim sekali saja: selama mengirim semua tombol di lembar dikunci dan lembar tidak bisa ditutup. */
+  function kirimDari(lembar, tombolnya, salah, nama, arg, beres) {
+    var teks = tombolnya.textContent, kunci = function (ya) {
+      if (ya) lembar.setAttribute('data-kirim', '1'); else lembar.removeAttribute('data-kirim');
+      lembar.querySelectorAll('button,textarea,input,select').forEach(function (b) { b.disabled = ya; });
+    };
+    salah.textContent = ''; kunci(true); tombolnya.textContent = 'Mengirim…';
+    rpc(nama, arg).then(function () { kunci(false); tombolnya.textContent = teks; beres(); },
+      function (e) { kunci(false); tombolnya.textContent = teks; salah.textContent = e.message; cekLagi = 0; });
+  }
+  function selesaiJawab(l, kalimat) {
+    terjawab[kunciTanya(l)] = 1;
+    tanya = tanya.filter(function (x) { return kunciTanya(x) !== kunciTanya(l); }); pasangTanya();
+    var isi = buka('Terima kasih');
+    isi.append(el('p', '', kalimat), btn('lb-b lb-utama', 'Selesai', tutup));
+  }
+
+  function jawab(l, teksAwal) {
+    var isi = buka('Jawab pertanyaan'), isian = el('textarea'), salah = el('p', 'lb-salah'), label = el('label', '', 'Jawaban Anda'), lembar = dlg, dua = el('div', 'lb-dua');
+    isian.id = 'lbJawab'; label.htmlFor = 'lbJawab'; isian.rows = 4; isian.maxLength = 1000; isian.value = teksAwal || ''; salah.setAttribute('role', 'alert');
     var kirimJawab = btn('lb-b lb-utama', 'Kirim jawaban', function () {
       var teks = isian.value.trim();
-      if (teks.length < 2) { salah.textContent = 'Tulis dulu jawabannya.'; isian.focus(); return; }
-      kirimJawab.disabled = true; salah.textContent = '';
-      rpc('lapor_bug_jawab', { p_id: l.id, p_jawaban: teks }).then(function () {
-        terjawab[l.id + '|' + l.pertanyaan] = 1;
-        tanya = tanya.filter(function (x) { return x.id !== l.id; }); pasangTanya();
-        if (dlg !== lembar) return;
-        var i2 = buka('Terima kasih');
-        i2.append(el('p', '', 'Jawaban sudah terkirim. Perbaikannya kami lanjutkan.'), btn('lb-b lb-utama', 'Selesai', tutup));
-      }, function (e) { kirimJawab.disabled = false; salah.textContent = e.message; cekLagi = 0; });
+      if (teks.length < 2) { salah.textContent = 'Tulis dulu jawabannya. Kalau tidak tahu, tekan "Saya tidak tahu".'; isian.focus(); return; }
+      kirimDari(lembar, kirimJawab, salah, 'lapor_bug_jawab', { p_id: l.id, p_jawaban: teks, p_pertanyaan: l.pertanyaan },
+        function () { selesaiJawab(l, 'Jawaban sudah terkirim. Perbaikannya kami lanjutkan.'); });
     });
-    isi.append(el('p', 'lb-kecil', 'Laporan Anda: ' + l.catatan), el('p', '', l.pertanyaan), label, isian, salah, kirimJawab);
+    var tidak = btn('lb-b', 'Saya tidak tahu', function () {
+      var teks = isian.value.trim(); salah.textContent = ''; tidak.disabled = true;
+      rpc('lapor_bug_tujuan', { p_id: l.id }).then(function (d) { if (dlg === lembar) tidakTahu(l, d, teks); },
+        function (e) { tidak.disabled = false; salah.textContent = e.message; cekLagi = 0; });
+    });
+    isi.append(el('p', 'lb-kecil', (l.orang ? 'Laporan ' + l.nama : 'Laporan Anda') + ' (#' + l.id + '): ' + l.catatan));
+    if (l.orang && l.harapan) isi.append(el('p', 'lb-kecil', 'Seharusnya: ' + l.harapan));
+    if (l.orang && l.ada_gambar) isi.append(el('p', 'lb-kecil', 'Laporan ini punya gambar, tetapi hanya Pembina yang bisa melihatnya.'));
+    isi.append(obrolan(l.pesan));
+    if (!(l.pesan || []).some(function (m) { return m.jenis === 'tanya' && m.isi === l.pertanyaan; })) isi.append(el('p', '', 'Pertanyaannya: ' + l.pertanyaan));
+    dua.append(kirimJawab, tidak); isi.append(label, isian, salah, dua);
+  }
+
+  function tidakTahu(l, tujuan, teks) {
+    var isi = buka('Siapa yang mungkin tahu?'), lembar = dlg, salah = el('p', 'lb-salah'), label = el('label', '', 'Keterangan (boleh kosong)'), isian = el('textarea'), dua = el('div', 'lb-dua');
+    isian.id = 'lbCat'; label.htmlFor = 'lbCat'; isian.rows = 2; isian.maxLength = 1000; isian.value = teks; salah.setAttribute('role', 'alert');
+    var pil = pilihOrang(tujuan, [{ nilai: '', judul: 'Saya tidak tahu siapa', ket: 'Kembalikan ke Pembina' }]);
+    var kirimB = btn('lb-b lb-utama', 'Kirim', function () {
+      var ke = pil.nilai();
+      if (ke === null) { salah.textContent = 'Pilih dulu salah satu.'; return; }
+      var nama = (tujuan.filter(function (t) { return t.email === ke; })[0] || {}).nama;
+      kirimDari(lembar, kirimB, salah, 'lapor_bug_tidak_tahu', { p_id: l.id, p_ke: ke, p_catatan: isian.value.trim(), p_pertanyaan: l.pertanyaan },
+        function () { selesaiJawab(l, nama ? 'Pertanyaannya sudah diteruskan ke ' + nama + '.' : 'Pertanyaannya sudah dikembalikan ke Pembina.'); });
+    });
+    dua.append(kirimB, btn('lb-b', 'Kembali', function () { jawab(l, isian.value); }));
+    isi.append(el('p', 'lb-kecil', 'Tidak apa-apa. Orang yang Anda pilih akan membaca isi laporan ini, pertanyaannya, dan keterangan Anda.'), pil.e, label, isian, salah, dua);
+  }
+
+  /* Pembina bertanya: ke pelapor, ke petugas, atau ke pengajar lain. */
+  function tanyakan(l) {
+    var isi = buka('Tanya soal laporan #' + l.id), lembar = dlg, muat = el('p', 'lb-kecil', 'Memuat…');
+    isi.append(el('p', 'lb-kecil', 'Laporan ' + (l.nama || l.email) + ': ' + l.catatan), muat);
+    rpc('lapor_bug_tujuan', { p_id: l.id }).then(function (tujuan) {
+      if (dlg !== lembar) return;
+      var pil = pilihOrang(tujuan), salah = el('p', 'lb-salah'), label = el('label', '', 'Pertanyaan'), isian = el('textarea');
+      muat.remove(); isian.id = 'lbTanya'; label.htmlFor = 'lbTanya'; isian.rows = 3; isian.maxLength = 1000; salah.setAttribute('role', 'alert');
+      isian.placeholder = 'Contoh: Apakah murid ini masih belajar di periode sekarang? Sejak tanggal berapa?';
+      var b = btn('lb-b lb-utama', 'Kirim pertanyaan', function () {
+        var ke = pil.nilai(), teks = isian.value.trim();
+        if (!ke) { salah.textContent = 'Pilih dulu siapa yang ditanya.'; return; }
+        if (teks.length < 5) { salah.textContent = 'Tulis dulu pertanyaannya.'; isian.focus(); return; }
+        kirimDari(lembar, b, salah, 'lapor_bug_tanya', { p_id: l.id, p_ke: ke, p_teks: teks }, daftar);
+      });
+      if (l.menunggu) isi.append(el('p', 'lb-tunggu', 'Masih menunggu jawaban ' + l.menunggu + '. Pertanyaan baru akan menggantikannya.'));
+      isi.append(pil.e, label, isian, salah, b);
+    }, function (e) { muat.className = 'lb-salah'; muat.textContent = e.message; });
   }
 
   /* ---------- Daftar laporan ---------- */
@@ -290,20 +396,23 @@
       if (titik) titik.hidden = true;
       tanya = perluJawab(d); pasangTanya();
       wadah.append(el('p', 'lb-kecil', d.owner ? 'Semua laporan (yang belum selesai di atas).' : 'Laporan yang Anda kirim.'));
+      tanya.filter(function (l) { return l.orang; }).forEach(function (l) {
+        var k = el('div', 'lb-item'); k.append(el('span', 'lb-pil', 'Perlu jawaban Anda'), el('p', 'lb-kecil', 'Laporan ' + l.nama + ' (#' + l.id + '): ' + l.catatan), el('p', '', l.pertanyaan), btn('lb-b lb-utama', 'Baca dan jawab', function () { jawab(l); }));
+        wadah.prepend(k);
+      });
       if (!d.laporan.length) wadah.append(el('p', '', 'Belum ada laporan.'));
       d.laporan.forEach(function (l) { wadah.append(kartu(l, d.owner)); });
     }, function (e) { wadah.textContent = ''; wadah.append(el('p', 'lb-salah', e.message)); });
   }
   function kartu(l, owner) {
-    var k = el('div', 'lb-item'), waktu = new Date(l.dibuat_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    var k = el('div', 'lb-item'), waktu = jam(l.dibuat_at);
     k.append(el('span', 'lb-pil ' + l.status, STATUS[l.status] || l.status), el('div', 'lb-kecil', '#' + l.id + ' · ' + waktu + ' · ' + l.halaman + (owner ? ' · ' + (l.nama || l.email) + ' (' + l.peran + ')' : '')), el('p', '', l.catatan));
     if (l.harapan) k.append(el('p', 'lb-kecil', 'Seharusnya: ' + l.harapan));
     if (l.balasan && !owner) k.append(el('p', '', 'Balasan: ' + l.balasan));
-    if (l.riwayat_tanya) k.append(el('p', 'lb-kecil', l.riwayat_tanya.trim()));
-    if (l.pertanyaan && !l.jawaban) {
-      k.append(el('p', '', 'Pertanyaan: ' + l.pertanyaan));
-      if (tanya.some(function (x) { return x.id === l.id; })) k.append(btn('lb-b lb-utama', 'Jawab', function () { jawab(l); }));
-    }
+    if ((l.pesan || []).length) k.append(obrolan(l.pesan));
+    if (tanya.some(function (x) { return kunciTanya(x) === kunciTanya(l); })) k.append(btn('lb-b lb-utama', 'Jawab', function () { jawab(l); }));
+    else if (l.menunggu) k.append(el('p', 'lb-tunggu', (owner ? 'Menunggu jawaban ' + l.menunggu + ' sejak ' + jam(l.tanya_at) : 'Sedang ditanyakan ke ' + l.menunggu)));
+    if (owner && (l.status === 'baru' || l.status === 'dikerjakan')) k.append(btn('lb-b', l.menunggu ? 'Tanya lagi / tanya orang lain' : 'Tanya seseorang', function () { tanyakan(l); }));
     if (l.gambar) {
       var bg = btn('lb-b', 'Lihat gambar', function () {
         bg.disabled = true;
@@ -354,7 +463,7 @@
     window.addEventListener('resize', function () { letak(y || window.innerHeight * 0.62); });
   }
 
-  var cekLagi = 0, sedangCek = false, akun = '';
+  var cekLagi = 0, sedangCek = false, akun = '', modeLatihan = 0, giliran = 0;
   function periksa() {
     var s = sesi();
     if (!s) { if (tombol) tombol.hidden = true, tombol.style.display = 'none'; tanya = []; pasangTanya(); akun = ''; return; }
@@ -366,13 +475,17 @@
     if (buka_.length > 1) rumah = buka_.filter(function (d) { var r = d.getBoundingClientRect(); return d.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })[0] || rumah;
     if (tombol.parentNode !== rumah) rumah.appendChild(tombol);
     /* Token yang sudah lewat waktu pasti ditolak (401): tunggu Supabase menyegarkannya, jangan bertanya dulu. */
-    if (akun !== s.user.email) { akun = s.user.email; cekLagi = 0; tanya = []; }
+    if (akun !== s.user.email) { akun = s.user.email; cekLagi = 0; tanya = []; giliran++; }
+    var mode = latihan() ? (adaContoh() ? 2 : 1) : 0;
+    if (mode !== modeLatihan) { modeLatihan = mode; cekLagi = 0; tanya = []; giliran++; }   /* masuk/keluar latihan: data contoh dan data asli tidak boleh tercampur */
     pasangTanya();
+    if (modeLatihan === 1) return;
     /* Diperiksa lagi tiap menit supaya pertanyaan baru muncul tanpa memuat ulang halaman. */
     if (!sedangCek && !document.hidden && Date.now() >= cekLagi && !(s.expires_at && s.expires_at * 1000 < Date.now() + 5000)) {
-      sedangCek = true;
+      sedangCek = true; var g = giliran;
       rpc('lapor_bug_daftar').then(function (d) {
-        sedangCek = false; cekLagi = Date.now() + 60000;
+        sedangCek = false; if (g !== giliran) return;   /* akun atau latihan berganti selagi menunggu: jawaban ini bukan untuk layar sekarang */
+        cekLagi = Date.now() + 60000;
         tanya = perluJawab(d); pasangTanya();
         var lihat = ''; try { lihat = localStorage.getItem(kunciLihat()) || ''; } catch (e) { /* abaikan */ }
         titik.hidden = !(terbaru(d) > lihat);
@@ -385,7 +498,8 @@
       }, function () { sedangCek = false; cekLagi = Date.now() + 15000; /* token lama atau internet putus: coba lagi */ });
     }
   }
-  window.MTO_LAPOR = { daftar: daftar };
+  /* muat: dipakai latihan saat soalnya berganti. */
+  window.MTO_LAPOR = { daftar: daftar, muat: function () { if (!modeLatihan) return; tutup(); terjawab = {}; tanya = []; cekLagi = 0; giliran++; } };
   function mulai() { periksa(); setInterval(periksa, 800); }
   if (document.body) mulai(); else document.addEventListener('DOMContentLoaded', mulai);
 })();

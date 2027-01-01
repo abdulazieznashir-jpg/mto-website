@@ -256,14 +256,37 @@
     s1: { '-1': 'sertifikat_batal' }, h1: { 0: 'admin_hapus_after_sales', '-1': 'admin_pulihkan_after_sales' }, p1: { 3: 'admin_tempatkan_jadwal' }, u1: { 2: 'admin_buat_daftar_ulang', 4: 'admin_verifikasi_daftar_ulang' },
     m1: { '-1': 'admin_buat_isu' }, m2: { '-1': 'admin_buat_isu' }, t1: { '-2': 'buat_draf_peserta' }, t2: { '-2': 'buat_draf_peserta' }, t3: { '-2': 'buat_draf_peserta' },
     v1: { '-1': 'dm_verifikasi_bukti' }, v2: { '-1': 'dm_minta_bukti_ulang' }, v3: { '-1': 'dm_edit_pendaftaran' }, f1: { '-1': 'dm_catat_aktivitas' }, f2: { '-1': 'dm_catat_aktivitas' }, f3: { '-1': 'dm_catat_aktivitas' },
-    c1: { '-1': 'dm_tandai_closing_v5' }, x1: { 0: 'dm_pindahkan_ke_sampah' } };
+    c1: { '-1': 'dm_tandai_closing_v5' }, x1: { 0: 'dm_pindahkan_ke_sampah' },
+    q1: { '-1': 'lapor_bug_jawab' }, q2: { '-1': 'lapor_bug_tidak_tahu' }, q3: { '-1': 'lapor_bug_jawab' }, q4: { '-1': 'lapor_bug_tidak_tahu' } };
   function pasangButuh() {
     LAYAR.forEach(function (s) { var b = BUTUH[s.id]; if (b && s.langkah) Object.keys(b).forEach(function (i) { s.langkah[(Number(i) + s.langkah.length) % s.langkah.length].butuh = b[i]; }); });
   }
 
+  /* --- Keduanya: pertanyaan soal laporan bug --- */
+  var TUJUAN_Q = [{ email: 'guru@contoh.invalid', nama: 'Ustadz Fulan', urusan: 'pelapor', jenis: 'pelapor' }, { email: 'rekan@contoh.invalid', nama: 'Admin lain', urusan: 'peserta lain', jenis: 'petugas' }];
+  function soalBug(id, peran, tahu, tanya, jawabnya) {
+    var kini = new Date().toISOString();
+    return { id: id, peran: peran, judul: tahu ? 'Jawab pertanyaan soal bug' : 'Tidak tahu? Teruskan pertanyaannya', hash: peran === 'aftersales' ? '#dashboard' : '#dealmaker',
+      cerita: 'Ustadz Fulan melaporkan bug. Pembina bertanya kepada Anda: "' + tanya + '" ' + (tahu ? 'Anda tahu jawabannya: ' + jawabnya + '.' : 'Anda tidak tahu. Yang tahu: Ustadz Fulan, guru yang melapor.'),
+      bantu: 'Tekan "Baca dan jawab" di kartu pertanyaan. ' + (tahu ? 'Ketik jawabannya, lalu Kirim jawaban.' : 'Tekan "Saya tidak tahu", pilih Ustadz Fulan, lalu Kirim.'),
+      data: { lapor_bug_tujuan: TUJUAN_Q, lapor_bug_daftar: { owner: false, laporan: [], tugas: [{ id: 0, nama: 'Ustadz Fulan (contoh)', catatan: 'Data murid contoh tidak sesuai.', harapan: '', ada_gambar: false, status: 'dikerjakan', dibuat_at: kini, tanya_at: id, pertanyaan: tanya,
+        pesan: [{ dari: 'Pembina', ke: 'Anda', jenis: 'tanya', isi: tanya, at: kini, saya: false }] }] } },
+      langkah: [Tk('Kartu ini muncul bila ada pertanyaan untuk Anda. Tekan **Baca dan jawab**.', '#mtoTanya .lb-utama')].concat(tahu
+        ? [I('Ketik jawabannya: **' + jawabnya + '**.', '#lbJawab', jawabnya, 1), Tk('Tekan **Kirim jawaban**.', 'dialog.lb .lb-dua .lb-b', 'Kirim jawaban')]
+        : [Tk('Tekan **Saya tidak tahu**.', 'dialog.lb .lb-dua .lb-b', 'Saya tidak tahu'), C('Pilih **Ustadz Fulan**, yang melapor.', 'dialog.lb input[value="guru@contoh.invalid"]'), Tk('Tekan **Kirim**. Pertanyaannya pindah ke Ustadz Fulan.', 'dialog.lb .lb-dua .lb-utama', 'Kirim')]),
+      periksa: function (rec) {
+        var j = hanya(rec, 'lapor_bug_jawab').pop(), t = hanya(rec, 'lapor_bug_tidak_tahu').pop();
+        if (tahu) return !j ? 'Belum ada jawaban yang dikirim.' : cocok(j.a.p_jawaban, jawabnya) ? null : 'Jawabannya seharusnya "' + jawabnya + '", tertulis "' + j.a.p_jawaban + '".';
+        return !t ? 'Di soal ini Anda tidak tahu. Tekan "Saya tidak tahu".' : t.a.p_ke === 'guru@contoh.invalid' ? null : 'Seharusnya diteruskan ke Ustadz Fulan.';
+      } };
+  }
+  LAYAR = LAYAR.concat([
+    soalBug('q1', 'aftersales', true, 'Apakah Citra sudah memperpanjang paketnya?', 'Sudah, tadi pagi'), soalBug('q2', 'aftersales', false, 'Jam berapa Citra biasanya belajar?'),
+    soalBug('q3', 'dealmaker', true, 'Rahma mendaftar paket apa?', 'Gold, 1 bulan'), soalBug('q4', 'dealmaker', false, 'Jam berapa Rahma biasanya belajar?')]);
+
   /* Urutan belajar mengikuti alur kerja. */
   LAYAR = LAYAR.concat(LAYAR_AS, LAYAR_DM);
-  var URUT = ['g1', 'g2', 'g3', 'e1', 'p1', 'u1', 's1', 'r1', 'h1', 'm1', 'm2', 't1', 't2', 't3', 'v1', 'v2', 'v3', 'f1', 'f2', 'f3', 'c1', 'x1'];
+  var URUT = ['g1', 'g2', 'g3', 'e1', 'p1', 'u1', 's1', 'r1', 'h1', 'm1', 'm2', 't1', 't2', 't3', 'v1', 'v2', 'v3', 'f1', 'f2', 'f3', 'c1', 'x1', 'q1', 'q2', 'q3', 'q4'];
   LAYAR.sort(function (a, b) { return URUT.indexOf(a.id) - URUT.indexOf(b.id); });
   pasangButuh();
 
@@ -293,6 +316,7 @@
       if (d === undefined || d === null) return null;
       return typeof d === 'function' ? d(args || {}) : d;
     },
+    tanyaBug: function () { var s = aktif(); return !!(s && s.data.lapor_bug_daftar); },
     tampil: function () { return !!aktif(); },
     aktif: function () { return !!aktif(); },
     daftar: [], jumlah: function () { return 0; }, mulai: function () {}
