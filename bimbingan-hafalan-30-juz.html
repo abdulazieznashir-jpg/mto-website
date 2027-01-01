@@ -789,6 +789,32 @@
       });
     }, { rootMargin: '-40% 0px -40% 0px' });
     document.querySelectorAll('main > section, footer.footer').forEach(function (s) { io.observe(s); });
+    // Lama melihat tiap bagian dan posisi berhenti di layar pertama (mulai 2 Jan 2027). Dicatat sebagai ambang, tanpa data pribadi:
+    // 'detik-<bagian>-3|10|30|60' = bagian itu dilihat minimal sekian detik; 'posisi-...' = unsur layar pertama yang sempat terlihat; 'posisi-gulir' = mulai menggulir.
+    if (/[?&](daftar|embed)=1(?:&|$)/.test(location.search)) return;
+    var lama = {}, aktif = '', AMBANG = [3, 10, 30, 60];
+    var ioAktif = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { var b = nama(e.target); if (e.isIntersecting) aktif = b; else if (aktif === b) aktif = ''; });
+    }, { rootMargin: '-50% 0px -49% 0px' });
+    document.querySelectorAll('main > section, footer.footer').forEach(function (s) { ioAktif.observe(s); });
+    setInterval(function () {
+      var tanya = document.getElementById('askModal');
+      if (document.hidden || !aktif || (tanya && !tanya.hidden)) return;
+      lama[aktif] = (lama[aktif] || 0) + 1;
+      if (AMBANG.indexOf(lama[aktif]) >= 0) kirim('detik-' + aktif + '-' + lama[aktif]);
+    }, 1000);
+    var ioPosisi = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { ioPosisi.unobserve(e.target); kirim('posisi-' + e.target.mtoPosisi); } });
+    }, { threshold: 0.6 });
+    [['.hero h1', 'judul'], ['.hero .art-frame', 'gambar'], ['.hero .hero-price-main', 'harga'], ['.hero .hero-daftar-btn', 'tombol'], ['.hero .hero-via-bawah', 'media']].forEach(function (x) {
+      var el = document.querySelector(x[0]);
+      if (el) { el.mtoPosisi = x[1]; ioPosisi.observe(el); }
+    });
+    window.addEventListener('scroll', function gulir() {
+      if (window.scrollY < 40) return;
+      window.removeEventListener('scroll', gulir);
+      kirim('posisi-gulir');
+    }, { passive: true });
   });
 </script>
 <style>

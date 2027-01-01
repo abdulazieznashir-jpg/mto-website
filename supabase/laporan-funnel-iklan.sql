@@ -69,3 +69,27 @@ select v.versi,
   count(distinct v.sesi) filter (where l.bagian = 'tanya-terkirim') tanya_admin
 from v join lp_lihat l using (sesi) where l.halaman = 'bimbingan-hafalan-30-juz'
 group by v.versi order by v.versi;
+
+-- Lama melihat dan posisi berhenti (mulai 2 Jan 2027), pengunjung iklan yang TIDAK membuka formulir daftar atau Tanya Admin.
+-- a) Yang berhenti di layar pertama: berapa detik mereka di sana dan unsur mana yang sempat terlihat.
+with s as (
+  select sesi, array_agg(bagian) b from lp_lihat
+  where halaman = 'bimbingan-hafalan-30-juz' and dari_iklan and dibuat >= timestamptz '2027-01-01 00:00+07'
+  group by sesi having bool_or(bagian = 'posisi-judul') and not bool_or(bagian like 'daftar-%' or bagian in ('tanya-buka', 'bukti'))
+)
+select count(*) berhenti_di_layar_pertama,
+  count(*) filter (where not 'detik-home-3' = any(b)) kurang_3_detik,
+  count(*) filter (where 'detik-home-3' = any(b) and not 'detik-home-10' = any(b)) detik_3_10,
+  count(*) filter (where 'detik-home-10' = any(b) and not 'detik-home-30' = any(b)) detik_10_30,
+  count(*) filter (where 'detik-home-30' = any(b)) lebih_30_detik,
+  count(*) filter (where not 'posisi-gulir' = any(b)) tidak_menggulir,
+  count(*) filter (where 'posisi-gambar' = any(b)) lihat_gambar,
+  count(*) filter (where 'posisi-harga' = any(b)) lihat_harga,
+  count(*) filter (where 'posisi-tombol' = any(b)) lihat_tombol,
+  count(*) filter (where 'posisi-media' = any(b)) lihat_media
+from s;
+
+-- b) Semua bagian: dari yang melihat bagian itu, berapa yang bertahan 3, 10, 30, 60 detik.
+select substring(bagian from '^detik-(.+)-[0-9]+$') bagian, substring(bagian from '[0-9]+$')::int detik, count(distinct sesi) orang
+from lp_lihat where halaman = 'bimbingan-hafalan-30-juz' and dari_iklan and bagian like 'detik-%'
+group by 1, 2 order by 1, 2;

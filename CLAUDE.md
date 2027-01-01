@@ -39,6 +39,13 @@ Pemilik proyek berbahasa Indonesia dan masih belajar memakai AI. Jawab dalam bah
 - Bertanya lewat SQL: `update laporan_bug set pertanyaan = '...', jawaban = '', tanya_ke = '<email>' where id = ...` (tanpa `tanya_ke` = ke pelapor). Pemicu mengirim notifikasinya; jangan menambah notifikasi sendiri.
 - Uji: `tests/lapor-bug-tanya.sh` lalu `tests/lapor-bug.cjs` (Postgres lokal, bukan database asli).
 
+## Evaluasi iklan dan landing page: WAJIB ingatkan pemilik
+Setiap kali pemilik membahas evaluasi iklan, landing page, atau formulir daftar, ingatkan dan tunjukkan angka ini walau tidak diminta (permintaan pemilik, 1 Jan 2027). Semua kuerinya di `supabase/laporan-funnel-iklan.sql`:
+1. Lama melihat tiap bagian (`detik-*`) dan posisi berhenti di layar pertama (`posisi-*`), halaman bimbingan-hafalan-30-juz.
+2. Uji A/B halaman (`uji1-baru` / `uji1-lama`).
+3. Uji A/B formulir (`uji2-pendek` / `uji2-panjang`).
+Sebut jumlah orangnya dan katakan terus terang bila datanya belum cukup untuk memutuskan.
+
 ## Pengujian
 - Uji perubahan SQL di dalam blok `DO` yang diakhiri `RAISE EXCEPTION` (otomatis rollback, pesan berisi hasil). Atur login uji dengan `set_config('request.jwt.claims', '{"email":"..."}', true)`.
 - Periksa sintaks JS dengan `node --check`.
