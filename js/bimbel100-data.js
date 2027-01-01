@@ -23,6 +23,7 @@
     pelajaran: [
       {
         id: 'p1',
+        mapel: 'alam',
         judul: 'Hari Konservasi Satwa Liar',
         seri: 'Leo si Penjaga Alam',
         video: 'M9M4aiWFQG0',
@@ -132,6 +133,7 @@
       },
       {
         id: 'p2',
+        mapel: 'alam',
         judul: 'Selamatkan Kura-Kura Raksasa',
         seri: 'Leo si Penjaga Alam',
         video: 'Q-lZ6xN_RR0',
@@ -199,6 +201,7 @@
       },
       {
         id: 'p3',
+        mapel: 'alam',
         judul: 'Kepiting Laba-Laba Jepang Raksasa?!',
         seri: 'Leo si Penjaga Alam',
         video: 'vc82m_ioY0k',
@@ -320,6 +323,7 @@
       {
         /* Pelajaran TANPA video: materi bacaan (dari buku Sirah Nabi, Pelajaran 1-6) + Muraja'ah Semester 2. Kunci semua soal diambil dari teks buku. */
         id: 'p4',
+        mapel: 'sirah',
         judul: 'Awal Dakwah Nabi Muhammad ﷺ',
         seri: 'Sirah Nabi',
         video: '',
@@ -473,6 +477,7 @@
         /* Fikih Kelas 2, Semester 2: Pelajaran 7-11 + praktik shalat (buku halaman 54-86; halaman 80-81 belum diterima).
            Disalin dari foto halaman buku. Salah ketik buku dirapikan (istiftah, Rabbighfir, Ibrahim). Harakat Arab perlu diperiksa guru. */
         id: 'p5',
+        mapel: 'fikih',
         judul: 'Tata Cara Shalat: Rakaat Kedua sampai Salam',
         seri: 'Fikih Kelas 2 · Semester 2',
         video: '',

@@ -460,14 +460,40 @@
   }
   function bukaPelajaran(pel) { P = pel; $('bbJudulVideo').textContent = pel.judul; bukaDaftar(); }
 
+  /* Mata pelajaran di beranda. Pelajaran baru cukup diberi `mapel` yang sama dengan id di sini; kelompok tanpa pelajaran tampil "Segera hadir". */
+  var MAPEL = [
+    { id: 'alam', nama: 'Pengetahuan Alam', ikon: '🌿' },
+    { id: 'fikih', nama: 'Fikih', ikon: '🕌' },
+    { id: 'sirah', nama: 'Sirah Nabi', ikon: '📜' },
+    { id: 'tajwid', nama: 'Tajwid', ikon: '📖' },
+    { id: 'mtk', nama: 'Matematika', ikon: '🔢' }
+  ];
+  var mapel = null;   /* null = daftar mata pelajaran; selain itu daftar pelajaran di dalamnya */
+  function pelajaranMapel(id) { return D.pelajaran.filter(function (pel) { return pel.mapel === id && (pel.mtk || soalAktif(pel).length); }); }
+  function pilihMapel(m) { mapel = m; isiBeranda(); window.scrollTo(0, 0); }
+
+  function kartuMapel(m) {
+    var isiPel = pelajaranMapel(m.id), bagian = 0, tuntas = 0;
+    isiPel.forEach(function (pel) { bagian += pel.bagian.length; tuntas += jumlah100(pel); });
+    var li = el('li'), b = el('button', 'bb-mapel'); b.type = 'button'; b.disabled = !isiPel.length;
+    var isi = el('div', 'bb-isi'), ikon = el('span', 'hk-ikon', m.ikon), teks = el('div', 'bb-teks'); ikon.setAttribute('aria-hidden', 'true');
+    teks.appendChild(el('h3', '', m.nama));
+    teks.appendChild(el('p', 'bb-meta', isiPel.length ? isiPel.length + ' pelajaran · ' + bagian + ' bagian' : 'Segera hadir'));
+    if (tuntas) teks.appendChild(el('span', 'bb-capai' + (tuntas === bagian ? ' penuh' : ''), tuntas + ' dari ' + bagian + ' bagian sudah 100'));
+    isi.appendChild(ikon); isi.appendChild(teks); if (isiPel.length) isi.appendChild(el('span', 'bb-panah', '›'));
+    b.appendChild(isi); b.addEventListener('click', function () { pilihMapel(m); }); li.appendChild(b); return li;
+  }
+
   function isiBeranda() {
     $('bbHartaStatus').textContent = window.MTO_HARTA.berjalan() ? 'Sedang berjalan. Lanjutkan mencari!' : 'Ikuti petunjuk, kumpulkan 6 kode di rumah';
     var ul = $('bbPelajaran'); kosongkan(ul);
-    var nomor = 0;
-    D.pelajaran.forEach(function (pel) {
+    ['bbCara', 'btnHarta', 'btnRiwayat', 'bbKeAkun', 'bbSapa'].forEach(function (id) { $(id).hidden = !!mapel; });
+    $('btnSemua').hidden = !mapel;
+    $('bbJudulBeranda').textContent = mapel ? mapel.nama : 'Bimbel 100';
+    $('bbSeksiPel').textContent = mapel ? 'Pilih pelajaran' : 'Mata pelajaran';
+    if (!mapel) { MAPEL.forEach(function (m) { ul.appendChild(kartuMapel(m)); }); return; }
+    pelajaranMapel(mapel.id).forEach(function (pel, n) {
       var jml = soalAktif(pel).length;
-      if (!jml && !pel.mtk) return; /* pelajaran tanpa soal siap belum ditampilkan */
-      var n = nomor++;
       var li = el('li'), b = el('button'); b.type = 'button';
       var isi = el('div', 'bb-isi'), teks = el('div', 'bb-teks');
       teks.appendChild(el('p', 'bb-label', 'Pelajaran ' + (n + 1) + ' · ' + pel.seri));
@@ -493,6 +519,7 @@
     isiBeranda();
     segarkan(segarkanLayar);   /* dimuat di latar belakang */
     $('btnRiwayat').addEventListener('click', bukaRiwayat);
+    $('btnSemua').addEventListener('click', function () { pilihMapel(null); });
     $('btnHarta').addEventListener('click', function () { tampil('harta'); window.MTO_HARTA.buka(); });
     $('bbRwAkun').addEventListener('change', function () {
       var e = $('bbRwAkun').value; lihatLain = !!emailSaya && e !== emailSaya; $('bbRwRingkas').textContent = 'Memuat…'; kosongkan($('bbRwDaftar'));

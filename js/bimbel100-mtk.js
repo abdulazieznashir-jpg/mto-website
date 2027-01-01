@@ -686,13 +686,13 @@
   /* Daftar pelajaran matematika ditambahkan setelah pelajaran lain */
   if (window.BIMBEL100_DATA) {
     window.BIMBEL100_DATA.pelajaran.push(
-      { id: 'm1', judul: 'Perkalian', seri: 'Matematika Kelas 2', video: '', gambar: '/img/bimbel100-mtk-kali.svg', soal: [],
+      { id: 'm1', mapel: 'mtk', judul: 'Perkalian', seri: 'Matematika Kelas 2', video: '', gambar: '/img/bimbel100-mtk-kali.svg', soal: [],
         mtk: ['kelompok', 'susunan', 'khusus', 'tiga', 'puluh', 'faktor', 'ceritaKali'],
         bagian: ['Kelompok yang Sama', 'Susunan Baris', 'Kali 0, 1, 2, dan 10', 'Kali Tiga Bilangan', 'Bilangan Belasan dan Puluhan', 'Cari Pasangan Faktor', 'Soal Cerita Perkalian'] },
-      { id: 'm2', judul: 'Pembagian dan Hitung Campuran', seri: 'Matematika Kelas 2', video: '', gambar: '/img/bimbel100-mtk-bagi.svg', soal: [],
+      { id: 'm2', mapel: 'mtk', judul: 'Pembagian dan Hitung Campuran', seri: 'Matematika Kelas 2', video: '', gambar: '/img/bimbel100-mtk-bagi.svg', soal: [],
         mtk: ['bagi', 'kurang', 'keluarga', 'bagiKhusus', 'bersusun', 'ganjilGenap', 'bagiTiga', 'campur', 'ceritaBagi', 'ceritaDua'],
         bagian: ['Bagi Rata', 'Lompat Mundur', 'Kebalikan Perkalian', 'Dibagi 1 dan Dirinya Sendiri', 'Membagi Bilangan Besar', 'Ganjil dan Genap', 'Membagi Tiga Bilangan', 'Hitung Campuran', 'Soal Cerita Pembagian', 'Soal Cerita Dua Langkah'] },
-      { id: 'm3', judul: 'Bangun Datar', seri: 'Matematika Kelas 2', video: '', gambar: '/img/bimbel100-mtk-datar.svg', soal: [],
+      { id: 'm3', mapel: 'mtk', judul: 'Bangun Datar', seri: 'Matematika Kelas 2', video: '', gambar: '/img/bimbel100-mtk-datar.svg', soal: [],
         mtk: ['bentuk', 'sisiSudut', 'golong', 'jenisSegitiga', 'sifat', 'gambar'],
         bagian: ['Nama Bangun Datar', 'Sisi dan Sudut', 'Mengelompokkan Bangun', 'Jenis Segitiga', 'Persegi, Persegi Panjang, Lingkaran', 'Menggambar di Kertas Berpetak'] }
     );

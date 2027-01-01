@@ -411,3 +411,8 @@ body[data-bbview="mtk"] .bb-wrap { padding-top: 16px; }
 .hk-input { display: block; width: 100%; margin-top: 12px; padding: 14px; border: 2px solid #C7C7CC; border-radius: 16px; background: #fff; color: var(--bb-teks); font: inherit; font-size: 30px; font-weight: 700; text-align: center; letter-spacing: .1em; text-transform: uppercase; }
 .hk-input:focus { outline: none; border-color: #8B6E4E; }
 .hk-masuk:focus-visible, .hk-kecil:focus-visible, .hk-kartu summary:focus-visible { outline: 3px solid #BE966A; outline-offset: 2px; }
+
+/* Kartu mata pelajaran di beranda */
+.bb-pel .bb-mapel .bb-isi { gap: 16px; }
+.bb-pel .bb-mapel:disabled { cursor: default; opacity: .55; }
+.bb-pel .bb-mapel:disabled:active { transform: none; }

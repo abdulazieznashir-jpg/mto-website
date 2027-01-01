@@ -4,6 +4,10 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'bimbel-mapel', tanggal: '1 Jan 2027', judul: 'Bimbel 100 dikelompokkan per mata pelajaran', letak: 'Switch Account → Bimbel 100', halaman: 'bimbel100.html', langkah: [
+      'Tekan mata pelajaran (Pengetahuan Alam, Fikih, Sirah Nabi, Matematika), lalu pilih pelajarannya.',
+      'Tekan "Semua mata pelajaran" untuk kembali.',
+      'Tajwid masih "Segera hadir" sampai materinya dikirim. Menambah pelajaran atau soal: kirim materinya lewat Claude.'] },
     { id: 'harta-karun', tanggal: '1 Jan 2027', judul: 'Pencarian Harta Karun untuk anak', letak: 'Switch Account → Bimbel 100 → Pencarian Harta Karun', halaman: 'bimbel100.html', langkah: [
       'Minta anak menunggu di ruangan lain. Buka Pencarian Harta Karun, tekan "Siapkan permainan", lalu jawab hitungan untuk orang tua.',
       'Hapus centang benda yang tidak ada di rumah. Salin 6 kode ke kertas, gunting, lalu sembunyikan sesuai nomor dan tempat yang tertulis. Taruh juga hadiahnya.',
