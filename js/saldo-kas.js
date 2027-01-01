@@ -70,7 +70,7 @@
       'Sesudah tersimpan muncul keterangan apakah sinyal Purchase sudah sampai ke Meta (Pixel).',
       'Salah file sebelum disimpan? Tekan "Ganti file". Deal Maker bisa berlatih di soal "Closing: kirim ke After Sales".'] },
     { id: 'kelas-lanjut-otomatis', tanggal: '30 Des 2026', judul: 'Bayar tercatat, honor guru ikut terhitung', letak: 'Halaqoh → pilih periode → Murid', langkah: [
-      'Catat daftar ulang murid seperti biasa. Paling lama 5 menit kemudian murid masuk kelas gurunya dan honor guru bertambah sendiri.',
+      'Catat daftar ulang murid seperti biasa. Murid masuk kelas gurunya dan honor guru bertambah sendiri pada jam berikutnya. Sistem mengecek tiap jam dari pukul 05.00 sampai 22.00, terakhir 22.30 WIB.',
       'Gurunya mengikuti guru terakhir murid itu. Kelas periode berikutnya dibuka 7 hari sebelum mulai.',
       'Kalau gurunya belum jelas atau honornya sudah lunas, murid tidak dimasukkan diam-diam. Bapak dapat notifikasi untuk memutuskan.'] },
     { id: 'bonus-dm-finance', tanggal: '31 Des 2026', judul: 'Catat transfer bonus Deal Maker', letak: 'Keuangan → tab Tim', langkah: [
