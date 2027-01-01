@@ -4,6 +4,11 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'kartu-laporan', tanggal: '1 Jan 2027', judul: 'Kartu pemberitahuan laporan bug', letak: 'Beranda, paling atas', langkah: [
+      'Bila ada laporan bug baru, muncul kartu "Laporan baru dari …". Tekan "Buka laporan" untuk melihat dan menjawabnya.',
+      'Untuk memberi tahu pelapor: di laporan itu pilih status, tulis balasan, lalu tekan "Simpan". Pelapor melihat kartu berisi balasan Bapak.',
+      'Kartu hilang di perangkat itu setelah tombolnya ditekan. Lebih dari 3 kartu diringkas di "Lihat semua laporan".',
+      'Mengubah jumlah kartu atau isinya: minta lewat Claude.'] },
     { id: 'harta-karun', tanggal: '1 Jan 2027', judul: 'Pencarian Harta Karun untuk anak', letak: 'Switch Account → Bimbel 100 → Pencarian Harta Karun', halaman: 'bimbel100.html', langkah: [
       'Minta anak menunggu di ruangan lain. Buka Pencarian Harta Karun, tekan "Siapkan permainan", lalu jawab hitungan untuk orang tua.',
       'Hapus centang benda yang tidak ada di rumah. Salin 6 kode ke kertas, gunting, lalu sembunyikan sesuai nomor dan tempat yang tertulis. Taruh juga hadiahnya.',
