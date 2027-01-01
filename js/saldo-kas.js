@@ -9,6 +9,10 @@
       'Untuk memberi tahu pelapor: di laporan itu pilih status, tulis balasan, lalu tekan "Simpan". Pelapor melihat kartu berisi balasan Bapak.',
       'Kartu hilang di perangkat itu setelah tombolnya ditekan. Lebih dari 3 kartu diringkas di "Lihat semua laporan".',
       'Mengubah jumlah kartu atau isinya: minta lewat Claude.'] },
+    { id: 'bimbel-mapel', tanggal: '1 Jan 2027', judul: 'Bimbel 100 dikelompokkan per mata pelajaran', letak: 'Switch Account → Bimbel 100', halaman: 'bimbel100.html', langkah: [
+      'Tekan mata pelajaran (Pengetahuan Alam, Fikih, Sirah Nabi, Matematika), lalu pilih pelajarannya.',
+      'Tekan "Semua mata pelajaran" untuk kembali.',
+      'Tajwid masih "Segera hadir" sampai materinya dikirim. Menambah pelajaran atau soal: kirim materinya lewat Claude.'] },
     { id: 'harta-karun', tanggal: '1 Jan 2027', judul: 'Pencarian Harta Karun untuk anak', letak: 'Switch Account → Bimbel 100 → Pencarian Harta Karun', halaman: 'bimbel100.html', langkah: [
       'Minta anak menunggu di ruangan lain. Buka Pencarian Harta Karun, tekan "Siapkan permainan", lalu jawab hitungan untuk orang tua.',
       'Hapus centang benda yang tidak ada di rumah. Salin 6 kode ke kertas, gunting, lalu sembunyikan sesuai nomor dan tempat yang tertulis. Taruh juga hadiahnya.',

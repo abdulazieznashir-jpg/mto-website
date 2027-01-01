@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="css/font.css?v=1">
 <link rel="stylesheet" href="css/switch-global.css?v=20261231a">
 <link rel="stylesheet" href="css/switch-akun.css?v=20261229b">
-<link rel="stylesheet" href="css/bimbel100.css?v=20270101a">
+<link rel="stylesheet" href="css/bimbel100.css?v=20270101b">
 <link rel="icon" href="/img/ikon-192.png">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <script src="js/mode-trial.js?v=20270104c"></script>
@@ -28,11 +28,12 @@
 
   <!-- 1. BERANDA -->
   <section class="bb-view" id="vBeranda">
+    <button type="button" class="bb-balik" id="btnSemua" hidden>‹ Semua mata pelajaran</button>
     <p class="bb-kecil">Belajar bersama</p>
-    <h1 class="bb-judul">Bimbel 100</h1>
+    <h1 class="bb-judul" id="bbJudulBeranda">Bimbel 100</h1>
     <p class="bb-sapa" id="bbSapa"></p>
 
-    <article class="bb-kartu bb-pad bb-cara">
+    <article class="bb-kartu bb-pad bb-cara" id="bbCara">
       <h2 class="bb-h3">Cara belajar</h2>
       <ol class="bb-langkah" aria-label="Cara belajar">
         <li><span class="bb-no" aria-hidden="true">1</span><div><b>Pelajari materinya</b><small>Tonton videonya, baca bacaannya, atau coba dengan gambar.</small></div></li>
@@ -42,10 +43,10 @@
 
     <button type="button" class="hk-masuk" id="btnHarta"><span class="hk-ikon" aria-hidden="true">🗝️</span><span class="bb-teks"><b>Pencarian Harta Karun</b><small id="bbHartaStatus"></small></span><span class="bb-panah" aria-hidden="true">›</span></button>
 
-    <h2 class="bb-seksi">Pelajaran</h2>
+    <h2 class="bb-seksi" id="bbSeksiPel">Mata pelajaran</h2>
     <ul class="bb-pel" id="bbPelajaran"></ul>
     <button type="button" class="bb-tombol bb-tombol-abu bb-rw-tombol" id="btnRiwayat">Riwayat belajar</button>
-    <p class="bb-kembali"><a href="profil.html">‹ Kembali ke akun saya</a></p>
+    <p class="bb-kembali" id="bbKeAkun"><a href="profil.html">‹ Kembali ke akun saya</a></p>
   </section>
 
   <!-- 2. PELAJARAN: video + daftar bagian (kuis per bagian) -->
@@ -159,12 +160,12 @@
 </main>
 
 <script src="js/switch-global.js?v=20261230s"></script>
-<script src="js/bimbel100-data.js?v=20261228b"></script>
+<script src="js/bimbel100-data.js?v=20270101b"></script>
 <script src="js/bimbel100-motivasi.js?v=20261229b"></script>
-<script src="js/bimbel100-mtk.js?v=20261229b"></script>
+<script src="js/bimbel100-mtk.js?v=20270101b"></script>
 <script src="js/bimbel100-game.js?v=20261229b"></script>
 <script src="js/bimbel100-harta.js?v=20270101a"></script>
-<script src="js/bimbel100-kuis.js?v=20270101a"></script>
+<script src="js/bimbel100-kuis.js?v=20270101b"></script>
 <script src="js/bimbel100.js?v=20261226f"></script>
 <script src="js/lapor-bug.js?v=4" defer></script>
 </body>

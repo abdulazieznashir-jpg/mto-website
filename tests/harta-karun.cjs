@@ -74,7 +74,19 @@ const stub = `window.supabase = { createClient: function () { var ok = function 
     assert((await teks('#bbHartaIsi')).includes(kode.map((k) => k[0]).join('')));
     await page.click('text="Main lagi dengan kode baru"'); assert.equal(await state(), null);
     /* pelajaran lain tetap bisa dibuka */
-    await page.click('#vHarta .bb-balik'); await page.click('#bbPelajaran button'); assert(await page.isVisible('#vMateri')); assert(await page.isHidden('#vHarta'));
+    await page.click('#vHarta .bb-balik');
+    /* mata pelajaran: semua pelajaran terkelompok, Tajwid belum bisa dibuka, kembali dari pelajaran tetap di kelompoknya */
+    assert.equal(await page.locator('#bbPelajaran .bb-mapel').count(), 5);
+    assert(await page.isDisabled('#bbPelajaran button:has-text("Tajwid")')); await foto('8-mapel');
+    const jumlah = { 'Pengetahuan Alam': 3, Fikih: 1, 'Sirah Nabi': 1, Matematika: 3 };
+    for (const [m, n] of Object.entries(jumlah)) {
+      await page.click('#bbPelajaran button:has-text("' + m + '")');
+      assert.equal(await page.locator('#bbPelajaran > li').count(), n, m); assert.equal(await teks('#bbJudulBeranda'), m);
+      await page.click('#bbPelajaran button >> nth=0'); assert(await page.isVisible('#vMateri'));
+      await page.click('#vMateri .bb-balik'); assert.equal(await teks('#bbJudulBeranda'), m);
+      await page.click('#btnSemua');
+    }
+    await page.click('#bbPelajaran button:has-text("Fikih")'); await page.click('#bbPelajaran button >> nth=0'); assert(await page.isVisible('#vMateri')); assert(await page.isHidden('#vHarta'));
 
     /* 200 permainan: ruangan berurutan tidak pernah sama bila semua benda ada */
     await page.evaluate(() => localStorage.clear()); await buka(); await page.click('#btnHarta'); await page.click('text="Siapkan permainan"'); await gerbang();

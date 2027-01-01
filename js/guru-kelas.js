@@ -255,7 +255,7 @@
       '<div class="gk-ringkas">' +
         '<div><b>' + (pct !== null ? pct + '%' : '—') + '</b><span>Hadir ' + sesiHadir + '</span></div>' +
         '<div><b>' + (k.rata_nilai != null ? k.rata_nilai : '—') + '</b><span>Rata nilai</span></div>' +
-        '<div><b>' + (m.pertemuan || 0) + '/15</b><span>Pertemuan</span></div>' +
+        '<div><b>' + (m.pertemuan || 0) + '/' + (((k.fee || {}).jadwal || m.hari) === 'weekend' ? 8 : 15) + '</b><span>Pertemuan</span></div>' +
       '</div>' +
       '<dl class="gk-rinci">' +
         '<div><dt>Jadwal</dt><dd>' + esc(jadwalTeks(m)) + '</dd></div>' +
