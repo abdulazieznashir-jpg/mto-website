@@ -1877,7 +1877,7 @@ html.registration-active .formulir-pendek .flow-step{max-width:560px}.pd-lain .p
       </div>
     </div>
 
-    <!-- Formulir pendek (uji coba, dibuka dengan ?formulir=pendek): semua pilihan dalam satu layar, lalu langsung isi data -->
+    <!-- Formulir pendek (uji A/B uji2): semua pilihan dalam satu layar, lalu langsung isi data -->
     <div class="flow-step" data-step="pilih"><div id="pilihBox"></div></div>
 
     <div class="flow-step" data-step="jenisTahsin">
@@ -2366,8 +2366,10 @@ html.registration-active .formulir-pendek .flow-step{max-width:560px}.pd-lain .p
 
   function openFlow(opts) {
     S = { peserta: 1, mode: opts.mode, program: opts.program || null, jenis: opts.jenis || null, kelas: opts.tier || null, periode: null, editing: false };
-    S.pendek = opts.mode === 'daftar' && PENDEK;
+    S.pendek = opts.mode === 'daftar' && formulirPendek();
     cek.classList.toggle('formulir-pendek', S.pendek);
+    if (S.pendek && !PILIH_JENIS.some(function (x) { return x[0] === S.jenis; })) S.jenis = null; // pilihan dari tautan yang tidak dikenal
+    if (S.pendek && !KELAS[S.kelas]) S.kelas = null;
     P = { program: opts.program || null, jenis: opts.jenis || null, tier: opts.tier || null };
     if (P.jenis && P.tier && kelasList().indexOf(S.kelas) < 0) { P.tier = null; S.kelas = null; }
     hist = [];
@@ -2510,8 +2512,22 @@ html.registration-active .formulir-pendek .flow-step{max-width:560px}.pd-lain .p
     }).join('');
   }
   /* Formulir pendek: program, paket, hari, jam, dan lama belajar di satu layar. Isian data dan penyimpanannya sama dengan formulir panjang. */
-  var PENDEK = false;
-  try { PENDEK = new URLSearchParams(location.search).get('formulir') === 'pendek'; } catch (e) { /* peramban lama: formulir biasa */ }
+  /* Uji A/B formulir (mulai 1 Jan 2027): separuh pembuka formulir mendapat versi pendek, separuh versi panjang.
+     Diundi saat formulir dibuka, terpisah dari uji1, dan diingat di perangkat. Laporan: supabase/laporan-funnel-iklan.sql.
+     Untuk melihat sendiri tanpa dicatat: ?formulir=pendek atau ?formulir=panjang. */
+  var FORM_PAKSA = (/[?&]formulir=(pendek|panjang)(?:&|$)/.exec(location.search) || [])[1] || '', FORM_UNDI = '';
+  function formulirPendek() {
+    if (FORM_PAKSA) return FORM_PAKSA === 'pendek';
+    if (!FORM_UNDI) {
+      try { FORM_UNDI = localStorage.getItem('mtoUji2') || ''; } catch (e) { /* penyimpanan diblokir: undian berlaku untuk halaman ini saja */ }
+      if (FORM_UNDI !== 'pendek' && FORM_UNDI !== 'panjang') {
+        FORM_UNDI = Math.random() < 0.5 ? 'pendek' : 'panjang';
+        try { localStorage.setItem('mtoUji2', FORM_UNDI); } catch (e) { /* abaikan */ }
+      }
+      if (window.mtoCatat) window.mtoCatat('uji2-' + FORM_UNDI);
+    }
+    return FORM_UNDI === 'pendek';
+  }
   var PILIH_JENIS = [['pratahsin', 'Belajar mengaji dari dasar', 'Pra Tahsin / Iqro'], ['reguler', 'Memperbaiki bacaan', 'Tahsin'], ['ziyadah', 'Menambah hafalan', 'Tahfizh Ziyadah'], ['murojaah', 'Menjaga hafalan', "Tahfizh Muroja'ah"]];
   function renderPilih() {
     var box = document.getElementById('pilihBox'), a = document.activeElement, fokus = '', fl = cek.querySelector('.flow'), y = fl.scrollTop;
@@ -2838,7 +2854,7 @@ html.registration-active .formulir-pendek .flow-step{max-width:560px}.pd-lain .p
       var tujuan = new URL('/bimbingan-hafalan-30-juz', window.location.href);
       tujuan.searchParams.set('embed', '1');
       tujuan.searchParams.set('daftar', '1');
-      if (PENDEK) tujuan.searchParams.set('formulir', 'pendek');
+      if (FORM_PAKSA) tujuan.searchParams.set('formulir', FORM_PAKSA);
       ['program', 'jenis', 'tier'].forEach(function (k) {
         if (el.dataset[k]) tujuan.searchParams.set(k, el.dataset[k]);
         else tujuan.searchParams.delete(k);

@@ -47,8 +47,25 @@ select l.versi,
   count(distinct sesi) kunjungan,
   count(distinct sesi) filter (where bagian = 'testimoni') testimoni,
   count(distinct sesi) filter (where bagian = 'harga') lihat_harga,
-  count(distinct sesi) filter (where bagian = 'daftar-program') buka_formulir,
+  count(distinct sesi) filter (where bagian in ('daftar-program', 'daftar-pilih')) buka_formulir,
   count(distinct sesi) filter (where bagian in ('daftar-terkirim', 'tanya-terkirim')) kirim,
   (select count(distinct o.w) from orang o join pendaftaran p on right(regexp_replace(p.wa, '\D', '', 'g'), 9) = o.w
     where o.versi = l.versi and p.dihapus_at is null and p.lunas_at > o.dibuat) lunas
 from l group by l.versi order by l.versi;
+
+-- Uji A/B formulir pendaftaran (mulai 1 Jan 2027): 'uji2-pendek' (2 langkah) lawan 'uji2-panjang' (8 langkah).
+-- Pembanding utama: terkirim dibagi buka. Hanya pengunjung dari iklan; hapus "and dari_iklan" untuk semua pengunjung.
+with v as (
+  select sesi, min(bagian) versi from lp_lihat
+  where bagian in ('uji2-pendek', 'uji2-panjang') and dari_iklan group by sesi having count(distinct bagian) = 1
+)
+select v.versi,
+  count(distinct v.sesi) buka,
+  count(distinct v.sesi) filter (where l.bagian = 'daftar-hari') sampai_hari,
+  count(distinct v.sesi) filter (where l.bagian = 'daftar-kelas') sampai_kelas,
+  count(distinct v.sesi) filter (where l.bagian = 'daftar-jam') sampai_jam,
+  count(distinct v.sesi) filter (where l.bagian = 'daftar-data') sampai_isi_data,
+  count(distinct v.sesi) filter (where l.bagian = 'daftar-terkirim') terkirim,
+  count(distinct v.sesi) filter (where l.bagian = 'tanya-terkirim') tanya_admin
+from v join lp_lihat l using (sesi) where l.halaman = 'bimbingan-hafalan-30-juz'
+group by v.versi order by v.versi;
