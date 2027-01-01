@@ -28,8 +28,9 @@
   function tandaArab(e, t) { if (arab(t)) { e.classList.add('bb-arab'); e.lang = 'ar'; e.dir = 'rtl'; } return e; }
   function tampil(nama) {
     document.body.setAttribute('data-bbview', nama); /* dipakai CSS untuk tata letak layar lebar */
+    if (nama !== 'harta') window.MTO_HARTA.tutup();   /* kunci jawaban dan hitung mundur tidak tertinggal di balik layar lain */
     berhenti(); hapusKlip();   /* suara dan klip tidak boleh lanjut berbunyi di layar lain */
-    ['Beranda', 'Materi', 'Baca', 'Game', 'Mtk', 'Kuis', 'Hasil', 'Riwayat'].forEach(function (n) { var v = $('v' + n); if (v) v.hidden = (n.toLowerCase() !== nama); });
+    ['Beranda', 'Materi', 'Baca', 'Game', 'Mtk', 'Kuis', 'Hasil', 'Riwayat', 'Harta'].forEach(function (n) { var v = $('v' + n); if (v) v.hidden = (n.toLowerCase() !== nama); });
     window.scrollTo(0, 0);
   }
 
@@ -460,6 +461,7 @@
   function bukaPelajaran(pel) { P = pel; $('bbJudulVideo').textContent = pel.judul; bukaDaftar(); }
 
   function isiBeranda() {
+    $('bbHartaStatus').textContent = window.MTO_HARTA.berjalan() ? 'Sedang berjalan. Lanjutkan mencari!' : 'Ikuti petunjuk, kumpulkan 6 kode di rumah';
     var ul = $('bbPelajaran'); kosongkan(ul);
     var nomor = 0;
     D.pelajaran.forEach(function (pel) {
@@ -491,6 +493,7 @@
     isiBeranda();
     segarkan(segarkanLayar);   /* dimuat di latar belakang */
     $('btnRiwayat').addEventListener('click', bukaRiwayat);
+    $('btnHarta').addEventListener('click', function () { tampil('harta'); window.MTO_HARTA.buka(); });
     $('bbRwAkun').addEventListener('change', function () {
       var e = $('bbRwAkun').value; lihatLain = !!emailSaya && e !== emailSaya; $('bbRwRingkas').textContent = 'Memuat…'; kosongkan($('bbRwDaftar'));
       muatRiwayat(e).then(function (d) { if (d) isiRiwayat(d.baris || []); else $('bbRwRingkas').textContent = 'Riwayat belum bisa dimuat.'; });

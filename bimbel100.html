@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="css/font.css?v=1">
 <link rel="stylesheet" href="css/switch-global.css?v=20261231a">
 <link rel="stylesheet" href="css/switch-akun.css?v=20261229b">
-<link rel="stylesheet" href="css/bimbel100.css?v=20261229b">
+<link rel="stylesheet" href="css/bimbel100.css?v=20270101a">
 <link rel="icon" href="/img/ikon-192.png">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <script src="js/mode-trial.js?v=20270104c"></script>
@@ -39,6 +39,8 @@
         <li><span class="bb-no" aria-hidden="true">2</span><div><b>Kejar nilai 100</b><small>Kalau belum 100, perbaiki soal yang salah. Jangan menyerah!</small></div></li>
       </ol>
     </article>
+
+    <button type="button" class="hk-masuk" id="btnHarta"><span class="hk-ikon" aria-hidden="true">🗝️</span><span class="bb-teks"><b>Pencarian Harta Karun</b><small id="bbHartaStatus"></small></span><span class="bb-panah" aria-hidden="true">›</span></button>
 
     <h2 class="bb-seksi">Pelajaran</h2>
     <ul class="bb-pel" id="bbPelajaran"></ul>
@@ -103,6 +105,14 @@
     <p class="bb-simpan" id="bbMtkSimpan" role="status" aria-live="polite" hidden></p>
   </section>
 
+  <!-- 2f. PENCARIAN HARTA KARUN: kertas kode yang disembunyikan di rumah (js/bimbel100-harta.js) -->
+  <section class="bb-view" id="vHarta" hidden>
+    <button type="button" class="bb-balik" data-ke="beranda">‹ Bimbel 100</button>
+    <p class="bb-kecil" id="bbHartaInfo"></p>
+    <h1 class="bb-judul bb-judul-s" id="bbHartaJudul"></h1>
+    <div id="bbHartaIsi"></div>
+  </section>
+
   <!-- 3. KUIS (satu bagian) -->
   <section class="bb-view" id="vKuis" hidden>
     <div class="bb-kuis-atas">
@@ -153,7 +163,8 @@
 <script src="js/bimbel100-motivasi.js?v=20261229b"></script>
 <script src="js/bimbel100-mtk.js?v=20261229b"></script>
 <script src="js/bimbel100-game.js?v=20261229b"></script>
-<script src="js/bimbel100-kuis.js?v=20261229b"></script>
+<script src="js/bimbel100-harta.js?v=20270101a"></script>
+<script src="js/bimbel100-kuis.js?v=20270101a"></script>
 <script src="js/bimbel100.js?v=20261226f"></script>
 <script src="js/lapor-bug.js?v=3" defer></script>
 </body>

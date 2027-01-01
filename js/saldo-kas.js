@@ -4,6 +4,12 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'harta-karun', tanggal: '1 Jan 2027', judul: 'Pencarian Harta Karun untuk anak', letak: 'Switch Account → Bimbel 100 → Pencarian Harta Karun', halaman: 'bimbel100.html', langkah: [
+      'Minta anak menunggu di ruangan lain. Buka Pencarian Harta Karun, tekan "Siapkan permainan", lalu jawab hitungan untuk orang tua.',
+      'Hapus centang benda yang tidak ada di rumah. Salin 6 kode ke kertas, gunting, lalu sembunyikan sesuai nomor dan tempat yang tertulis. Taruh juga hadiahnya.',
+      'Centang semuanya, tekan "Mulai! Serahkan ke anak". Mainkan di HP dan browser yang sama.',
+      'Mengganti tempat: tekan "Ganti tempat" sebelum mulai. Lupa tempatnya saat bermain: tekan "Untuk orang tua: lihat kunci".',
+      'Menambah tempat atau petunjuk baru: minta lewat Claude.'] },
     { id: 'kas-otomatis', tanggal: '31 Des 2026', judul: 'Kas berkurang dan bertambah otomatis', letak: 'Beranda → kartu Kas', sasaran: '#obSaldo', langkah: [
       'Saldo = angka terakhir yang Bapak cocokkan, ditambah pendaftaran lunas, dikurangi honor, gaji, bonus, rapat, dan Gaji Owner yang tercatat sesudahnya.',
       'Buka "Transaksi sejak dicocokkan". Tertulis "(dianggap)" berarti rekeningnya tidak tercatat, jadi dipakai BSI. Tekan "Ubah" bila dibayar dari rekening lain.',
