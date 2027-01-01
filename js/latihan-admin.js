@@ -271,7 +271,7 @@
       bantu: 'Tekan "Baca dan jawab" di kartu pertanyaan. ' + (tahu ? 'Ketik jawabannya, lalu Kirim jawaban.' : 'Tekan "Saya tidak tahu", pilih Ustadz Fulan, lalu Kirim.'),
       data: { lapor_bug_tujuan: TUJUAN_Q, lapor_bug_daftar: { owner: false, laporan: [], tugas: [{ id: 0, nama: 'Ustadz Fulan (contoh)', catatan: 'Data murid contoh tidak sesuai.', harapan: '', ada_gambar: false, status: 'dikerjakan', dibuat_at: kini, tanya_at: id, pertanyaan: tanya,
         pesan: [{ dari: 'Pembina', ke: 'Anda', jenis: 'tanya', isi: tanya, at: kini, saya: false }] }] } },
-      langkah: [Tk('Kartu ini muncul bila ada pertanyaan untuk Anda. Tekan **Baca dan jawab**.', '#mtoTanya .lb-utama')].concat(tahu
+      langkah: [Tk('Kartu ini muncul bila ada pertanyaan untuk Anda. Tekan **Baca dan jawab**.', '#mtoKabar .lb-jawab')].concat(tahu
         ? [I('Ketik jawabannya: **' + jawabnya + '**.', '#lbJawab', jawabnya, 1), Tk('Tekan **Kirim jawaban**.', 'dialog.lb .lb-dua .lb-b', 'Kirim jawaban')]
         : [Tk('Tekan **Saya tidak tahu**.', 'dialog.lb .lb-dua .lb-b', 'Saya tidak tahu'), C('Pilih **Ustadz Fulan**, yang melapor.', 'dialog.lb input[value="guru@contoh.invalid"]'), Tk('Tekan **Kirim**. Pertanyaannya pindah ke Ustadz Fulan.', 'dialog.lb .lb-dua .lb-utama', 'Kirim')]),
       periksa: function (rec) {

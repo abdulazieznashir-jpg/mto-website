@@ -420,7 +420,7 @@
   }
   function langkahTanyaBug(x) {
     var lb = function (s) { return q('dialog.lb[open] ' + s); }, tb = function (t) { return [].filter.call(document.querySelectorAll('dialog.lb[open] .lb-dua button'), function (b) { return b.textContent === t; })[0]; };
-    var a = [{ s: function () { return q('#mtoTanya .lb-utama'); }, t: 'Kartu ini muncul bila ada pertanyaan untuk Anda. Tekan **Baca dan jawab**.', ok: function () { return !!lb('#lbJawab'); } }];
+    var a = [{ s: function () { return q('#mtoKabar .lb-jawab'); }, t: 'Kartu ini muncul bila ada pertanyaan untuk Anda. Tekan **Baca dan jawab**.', ok: function () { return !!lb('#lbJawab'); } }];
     if (x.jawab) return a.concat([{ s: function () { return lb('#lbJawab'); }, t: 'Anda tahu jawabannya. Tekan kotak ini, lalu ketik: **' + x.jawab + '**', mau: x.jawab, ketik: true, ok: function () { var e = lb('#lbJawab'); return !!e && polos(e.value) === polos(x.jawab); } },
       { s: function () { return tb('Kirim jawaban'); }, t: 'Tekan **Kirim jawaban**.', ok: function () { return false; }, akhir: true }]);
     return a.concat([{ s: function () { return tb('Saya tidak tahu'); }, t: 'Tidak tahu juga tidak apa-apa. Tekan **Saya tidak tahu**.', ok: function () { return !!lb('[name="lbKe"]'); } },

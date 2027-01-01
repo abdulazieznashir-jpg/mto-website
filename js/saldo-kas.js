@@ -9,6 +9,11 @@
       'Tulis pertanyaannya, lalu "Kirim pertanyaan". Kartunya muncul di halaman orang itu dan ia mendapat notifikasi.',
       'Ia bisa mengetik jawaban, atau menekan "Saya tidak tahu" lalu meneruskannya. Bila tidak ada yang tahu, pertanyaannya kembali ke Anda.',
       'Salah orang? Tekan "Tanya lagi / tanya orang lain": pertanyaan baru menggantikan yang lama. Yang belum menjawab diingatkan setelah 12 jam, paling banyak 2 kali.'] },
+    { id: 'kartu-laporan', tanggal: '1 Jan 2027', judul: 'Kartu pemberitahuan laporan bug', letak: 'Beranda, paling atas', langkah: [
+      'Bila ada laporan bug baru, muncul kartu "Laporan baru dari …". Tekan "Buka laporan" untuk melihat dan menjawabnya.',
+      'Untuk memberi tahu pelapor: di laporan itu pilih status, tulis balasan, lalu tekan "Simpan". Pelapor melihat kartu berisi balasan Bapak.',
+      'Kartu hilang di perangkat itu setelah tombolnya ditekan. Lebih dari 3 kartu diringkas di "Lihat semua laporan".',
+      'Mengubah jumlah kartu atau isinya: minta lewat Claude.'] },
     { id: 'bimbel-mapel', tanggal: '1 Jan 2027', judul: 'Bimbel 100 dikelompokkan per mata pelajaran', letak: 'Switch Account → Bimbel 100', halaman: 'bimbel100.html', langkah: [
       'Tekan mata pelajaran (Pengetahuan Alam, Fikih, Sirah Nabi, Matematika), lalu pilih pelajarannya.',
       'Tekan "Semua mata pelajaran" untuk kembali.',

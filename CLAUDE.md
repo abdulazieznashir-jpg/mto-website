@@ -34,6 +34,11 @@ Pemilik proyek berbahasa Indonesia dan masih belajar memakai AI. Jawab dalam bah
 - Status sesi dihitung di server (`sesi_status`, `sesi_json`); rekap bulanan `rekap_sesi_bulan`.
 - Jika `staf.jam_paten` kosong (belum tanda tangan Surat Kesepakatan), semua sesi dianggap wajib.
 
+## Laporan bug: bertanya ke orang yang tepat
+- Satu laporan punya satu pertanyaan aktif yang dipegang satu orang (`laporan_bug.tanya_ke`). Riwayatnya di `laporan_bug_pesan`. Peserta baru: Rahadi; peserta lama: After Sales (`_lapor_petugas()`).
+- Bertanya lewat SQL: `update laporan_bug set pertanyaan = '...', jawaban = '', tanya_ke = '<email>' where id = ...` (tanpa `tanya_ke` = ke pelapor). Pemicu mengirim notifikasinya; jangan menambah notifikasi sendiri.
+- Uji: `tests/lapor-bug-tanya.sh` lalu `tests/lapor-bug.cjs` (Postgres lokal, bukan database asli).
+
 ## Pengujian
 - Uji perubahan SQL di dalam blok `DO` yang diakhiri `RAISE EXCEPTION` (otomatis rollback, pesan berisi hasil). Atur login uji dengan `set_config('request.jwt.claims', '{"email":"..."}', true)`.
 - Periksa sintaks JS dengan `node --check`.

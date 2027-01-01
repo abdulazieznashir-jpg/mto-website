@@ -74,9 +74,9 @@ const KIRIMAN = /^lapor_bug_(jawab|tidak_tahu|tujuan|tanya)$/;
   await lb(o, '#lbTanya').fill('Apakah Enung masih belajar?'); await tmb(o, 'Kirim pertanyaan').click();
   cek('kartu Pembina: menunggu Shofi', await isi(o, 'Menunggu jawaban Shofi')); await foto(o, '2-menunggu-pc');
 
-  let g = await buka(G, '/profil.html#saya', { lambat: 500 }); await g.p.waitForSelector('#mtoTanya'); await g.p.locator('#mtoTanya').scrollIntoViewIfNeeded(); await foto(g, '3-kartu-guru');
-  cek('kartu muncul di halaman pengajar', /Apakah Enung masih belajar/.test(await g.p.locator('#mtoTanya').innerText()) && await lebar(g.p));
-  await g.p.click('#mtoTanya .lb-utama'); await isi(g, 'Jawaban Anda'); await foto(g, '4-jawab-guru'); cek('lembar jawab muat di HP', await lebar(g.p));
+  let g = await buka(G, '/profil.html#saya', { lambat: 500 }); await g.p.waitForSelector('#mtoKabar'); await g.p.locator('#mtoKabar').scrollIntoViewIfNeeded(); await foto(g, '3-kartu-guru');
+  cek('kartu muncul di halaman pengajar', /Apakah Enung masih belajar/.test(await g.p.locator('#mtoKabar').innerText()) && await lebar(g.p));
+  await g.p.click('#mtoKabar .lb-jawab'); await isi(g, 'Jawaban Anda'); await foto(g, '4-jawab-guru'); cek('lembar jawab muat di HP', await lebar(g.p));
   await tmb(g, 'Kirim jawaban').click(); cek('jawaban kosong ditolak', await isi(g, 'Kalau tidak tahu'));
   await lb(g, '#lbJawab').fill('mungkin admin tahu'); await tmb(g, 'Saya tidak tahu').click(); await isi(g, 'Siapa yang mungkin tahu?');
   cek('tulisan tadi terbawa jadi keterangan', await lb(g, '#lbCat').inputValue() === 'mungkin admin tahu');
@@ -88,7 +88,7 @@ const KIRIMAN = /^lapor_bug_(jawab|tidak_tahu|tujuan|tanya)$/;
   await g.p.keyboard.press('Escape'); await g.p.keyboard.press('Escape');
   cek('diteruskan ke Idris', await isi(g, 'sudah diteruskan ke Muhammad Idris'));
   cek('tiga kali tekan = satu kiriman', g.log.filter((l) => l[0] === 'lapor_bug_tidak_tahu').length === 1);
-  await tmb(g, 'Selesai').click(); cek('kartu hilang setelah diteruskan', !(await g.p.locator('#mtoTanya').count()));
+  await tmb(g, 'Selesai').click(); cek('kartu hilang setelah diteruskan', !(await g.p.locator('#mtoKabar .lb-jawab').count()));
   await g.p.evaluate(() => window.MTO_LAPOR.daftar()); cek('pelapor melihat "Sedang ditanyakan ke"', await isi(g, 'Sedang ditanyakan ke Muhammad Idris')); await foto(g, '6-daftar-guru'); await g.tutup('pengajar');
 
   const i = await buka(I, '/tim.html?laporan=1'); await isi(i, 'Perlu jawaban Anda'); await foto(i, '7-daftar-idris');
@@ -98,21 +98,27 @@ const KIRIMAN = /^lapor_bug_(jawab|tidak_tahu|tujuan|tanya)$/;
   cek('Idris tidak bisa mengembalikan ke Shofi', !/Shofi/.test((await lb(i, '.lb-pilih').allInnerTexts()).join()));
   await pilih(i, 'Rahadi'); await tmb(i, 'Kirim').click(); cek('Idris meneruskan ke Rahadi', await isi(i, 'diteruskan ke Rahadi')); await i.tutup('Idris');
 
-  const r = await buka(R, '/admin.html'); await r.p.waitForSelector('#mtoTanya'); await foto(r, '9-kartu-rahadi'); await r.p.click('#mtoTanya .lb-utama'); await isi(r, 'Jawaban Anda');
+  const r = await buka(R, '/admin.html'); await r.p.waitForSelector('#mtoKabar'); await foto(r, '9-kartu-rahadi'); await r.p.click('#mtoKabar .lb-jawab'); await isi(r, 'Jawaban Anda');
   await rpc(O, 'lapor_bug_tanya', { p_id: id, p_ke: R, p_teks: 'Sejak kapan Enung belajar?' }); /* Pembina mengganti pertanyaan saat Rahadi sedang mengetik */
   await lb(r, '#lbJawab').fill('Masih'); await tmb(r, 'Kirim jawaban').click(); cek('jawaban untuk pertanyaan lama ditolak dengan jelas', await isi(r, 'Pertanyaannya baru saja diganti')); await tmb(r, 'Tutup').click();
-  await r.p.waitForFunction(() => /Sejak kapan/.test((document.getElementById('mtoTanya') || {}).textContent || ''));
-  await r.p.click('#mtoTanya .lb-utama'); await lb(r, '#lbJawab').fill('27 Desember'); await tmb(r, 'Kirim jawaban').click(); cek('Rahadi menjawab', await isi(r, 'Jawaban sudah terkirim')); await r.tutup('Rahadi');
+  await r.p.waitForFunction(() => /Sejak kapan/.test((document.getElementById('mtoKabar') || {}).textContent || ''));
+  await r.p.click('#mtoKabar .lb-jawab'); await lb(r, '#lbJawab').fill('27 Desember'); await tmb(r, 'Kirim jawaban').click(); cek('Rahadi menjawab', await isi(r, 'Jawaban sudah terkirim')); await r.tutup('Rahadi');
   const kolom = sql("select jawaban || '|' || tanya_ke from laporan_bug where id = " + id); cek('kolom lama tetap terisi untuk pengecekan bug', kolom === 'Rahadi: 27 Desember|', kolom);
   await o.p.evaluate(() => window.MTO_LAPOR.daftar()); cek('Pembina membaca jawabannya', await isi(o, '27 Desember')); await foto(o, '10-percakapan-pc'); cek('muat di PC', await lebar(o.p)); await o.tutup('Pembina');
   cek('notifikasi ke Pembina', sql("select count(*) from notifikasi_admin where penerima = '" + O + "' and judul like 'Jawaban%'") === '1');
 
   /* 2. Cara lama (SQL langsung), server galat, server versi lama */
   const id2 = await baru(G, 'Laporan kedua'); sql("update laporan_bug set pertanyaan = 'Lewat SQL?', jawaban = '' where id = " + id2);
-  g = await buka(G, '/profil.html#saya', { stub: { lapor_bug_jawab: { __galat: 'Server sibuk.' } } }); await g.p.click('#mtoTanya .lb-utama'); await lb(g, '#lbJawab').fill('ya'); await tmb(g, 'Kirim jawaban').click();
+  g = await buka(G, '/profil.html#saya', { stub: { lapor_bug_jawab: { __galat: 'Server sibuk.' } } }); await g.p.click('#mtoKabar .lb-jawab'); await lb(g, '#lbJawab').fill('ya'); await tmb(g, 'Kirim jawaban').click();
   cek('server galat: pesan tampil, tulisan tidak hilang, bisa diulang', await isi(g, 'Server sibuk.') && await lb(g, '#lbJawab').inputValue() === 'ya' && await tmb(g, 'Kirim jawaban').isEnabled()); await g.tutup('galat server');
   const lama = { owner: false, laporan: [{ id: 5, email: G, nama: 'Shofi', halaman: '/', catatan: 'x', harapan: '', info: {}, gambar: null, status: 'dikerjakan', balasan: '', dibuat_at: '2027-01-01', diubah_at: '2027-01-01', pertanyaan: 'Versi lama?', jawaban: '', riwayat_tanya: '' }] };
-  g = await buka(G, '/profil.html#saya', { stub: { lapor_bug_daftar: lama } }); await g.p.click('#mtoTanya .lb-utama'); cek('jawaban server versi lama tetap terbaca', await isi(g, 'Versi lama?')); await g.tutup('server lama');
+  g = await buka(G, '/profil.html#saya', { stub: { lapor_bug_daftar: lama } }); await g.p.click('#mtoKabar .lb-jawab'); cek('jawaban server versi lama tetap terbaca', await isi(g, 'Versi lama?')); await g.tutup('server lama');
+
+  const kini = new Date().toISOString(), dua = { owner: false, tugas: [{ id: 8, nama: 'Ustadz Sidik', catatan: 'y', harapan: '', status: 'dikerjakan', dibuat_at: kini, tanya_at: kini, pertanyaan: 'Sidik mengajar hari apa?', pesan: [] }],
+    laporan: [{ ...lama.laporan[0], id: 9, status: 'selesai', pertanyaan: '', balasan: 'Sudah diperbaiki.', diubah_at: kini, pesan: [], untuk_saya: false, menunggu: '' }] };
+  g = await buka(G, '/profil.html#saya', { stub: { lapor_bug_daftar: dua } }); await g.p.waitForSelector('#mtoKabar .lb-kartu'); await foto(g, '11-dua-kartu'); const kt = await g.p.locator('#mtoKabar .lb-kartu').allInnerTexts();
+  cek('kartu pertanyaan dan kartu kabar tampil bersama', kt.length === 2 && /laporan Ustadz Sidik/.test(kt[0]) && /sudah diperbaiki/.test(kt[1]), kt.join(' || ')); await g.p.locator('#mtoKabar button').filter({ hasText: 'Sudah saya baca' }).click();
+  cek('menutup kabar tidak menghapus pertanyaan', await g.p.locator('#mtoKabar .lb-kartu').count() === 1 && await g.p.locator('#mtoKabar .lb-jawab').count() === 1); await g.tutup('dua kartu');
 
   /* 3. Latihan: tidak ada yang terkirim */
   const sebelum = sql('select count(*) from laporan_bug_pesan');
@@ -133,7 +139,7 @@ const KIRIMAN = /^lapor_bug_(jawab|tidak_tahu|tujuan|tanya)$/;
     cek('latihan pengajar, contoh ' + (n + 1), /Benar/.test(h), h);
     if (!n) {
       await x.p.locator(maju).click(); await x.p.waitForFunction(() => /Coba sendiri/.test(document.querySelector('dialog.ct-layar h2').textContent)); await x.p.locator(maju).click(); await x.p.waitForSelector('.ct-mandiri', { state: 'attached' });
-      await x.p.click('#mtoTanya .lb-utama'); await tmb(x, 'Saya tidak tahu').click(); await pilih(x, 'Admin peserta lama'); await tmb(x, 'Kirim').click();
+      await x.p.click('#mtoKabar .lb-jawab'); await tmb(x, 'Saya tidak tahu').click(); await pilih(x, 'Admin peserta lama'); await tmb(x, 'Kirim').click();
       await x.p.waitForFunction(() => /Misi selesai|Belum sama/.test((document.querySelector('dialog.ct-layar h2') || {}).textContent || '')); cek('coba sendiri dinilai', /Misi selesai/.test(await judul()), await judul());
     }
     cek('latihan pengajar: tidak ada kiriman sungguhan', !x.log.some((l) => KIRIMAN.test(l[0]))); await x.tutup('latihan pengajar ' + (n + 1));
