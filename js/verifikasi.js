@@ -86,6 +86,12 @@
       if (r.error || !r.data) return;
       var d = r.data;
       perlu = !!d.perlu_verifikasi;
+      /* Akun tanpa data peserta (mis. pengajar): username, usia, dan jenis kelamin tidak bisa disimpan, jadi disembunyikan. */
+      if (!perlu && !d.jenis_kelamin && !d.tanggal_lahir) {
+        ['vUsername', 'vUsia', 'vJk'].forEach(function (id) { $(id).closest('.pf-row').style.display = 'none'; }); /* .pf-row memakai display:flex, atribut hidden tidak cukup */
+        $('formUsername').classList.add('hidden');
+        $('formVerif').classList.add('hidden');
+      }
       isiTampilan(d);
       tampilkanBanner(perlu);
       if (perlu && !sessionStorage.getItem(KUNCI_POPUP)) bukaPopup(true);
