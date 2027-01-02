@@ -6,9 +6,18 @@ RewriteRule ^program(\.html|/)?$ /paket-belajar [R=302,L,NC]
 RewriteRule ^galeri(\.html|/)?$ /testimoni [R=302,L,NC]
 RewriteRule ^(faq|kontak)(\.html|/)?$ / [R=302,L,NC]
 
+# Ejaan lain untuk halaman Aliba Tahsin: /alibatasin -> /alibatahsin
+RewriteRule ^alibatasin(\.html|/)?$ /alibatahsin [R=302,L,NC]
+
 # Berkas internal (database, pengujian, catatan proyek) tidak boleh dibuka dari luar.
 RewriteRule ^(supabase|tests|design)(/|$) - [F,L,NC]
 RewriteRule \.(md|sql)$ - [F,L,NC]
+# Berkas tersembunyi (mis. catatan pengunggah FTP) juga tertutup; .well-known dipakai penerbit sertifikat HTTPS.
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+# CSS/JS bersidik jari (dibuat .github/bangun.cjs saat deploy). Bila versi lama sudah terhapus, pakai berkas nama asli.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^((?:js|css)/.+)\.h-[0-9a-f]{10}\.(js|css)$ $1.$2 [L]
 
 # Alamat iklan lama tetap bekerja: teruskan ke landing page interaktif baru.
 RewriteRule ^interaktif/(index\.html)?$ /bimbingan-hafalan-30-juz [R=301,L,NC]
@@ -33,6 +42,10 @@ RewriteRule ^ /%1 [R=301,L]
   <FilesMatch "\.(html|css|js)$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
+  # Nama berkas memuat sidik jari isinya: isi berubah = nama berubah. Jadi aman disimpan setahun tanpa bertanya ke server.
+  <FilesMatch "(\.h-[0-9a-f]{10}\.(js|css)|-v[0-9]+\.woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
   # Halaman tim dan akun: jangan disimpan browser sama sekali. Di iPhone (mode aplikasi) salinan kosong yang tersimpan
   # bisa tampil sebagai "profil, Dokumen - Nol KB" saat server menjawab 304 tanpa isi. Tanpa salinan, server selalu mengirim halaman utuh.
   <FilesMatch "^(profil|admin|gaji|keuangan|hrd|tim|rapat|chatadmin|deals|bimbel100|login(-[a-z]+)?)\.html$">
@@ -48,3 +61,4 @@ RewriteRule ^ /%1 [R=301,L]
 # Diunggah ulang 14 Des 2026 agar aturan alamat tanpa .html aktif kembali.
 
 AddType application/manifest+json .webmanifest
+AddType font/woff2 .woff2

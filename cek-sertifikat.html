@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cek Sertifikat — Mahkota Tahfizh Online</title>
+<meta name="description" content="Periksa keaslian sertifikat hafalan Mahkota Tahfizh Online.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="img/ikon-192.png">
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px; box-sizing: border-box; background: #f5f5f7; color: #1d1d1f; font-family: -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif; line-height: 1.5; }
+  main { width: 100%; max-width: 460px; box-sizing: border-box; background: #fff; border-radius: 24px; padding: 28px 24px; box-shadow: 0 8px 30px rgba(0, 0, 0, .07); }
+  h1 { font-size: 22px; margin: 0 0 8px; } p { margin: 0 0 14px; color: #55555a; }
+  .asli h1 { color: #1f6b45; } .buruk h1 { color: #a3231a; }
+  dl { margin: 18px 0; } dl div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid #e5e5ea; }
+  dt { color: #55555a; } dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+  a { color: #0a5fc4; } [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main id="kotak" aria-live="polite">
+  <h1 id="judul">Memeriksa sertifikat…</h1>
+  <p id="ket"></p>
+  <dl id="data" hidden></dl>
+  <p><a href="/">Mahkota Tahfizh Online</a></p>
+</main>
+<script>
+(function () {
+  var kode = (new URLSearchParams(location.search).get('k') || '').trim(), $ = function (i) { return document.getElementById(i); };
+  var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  function tampil(kelas, judul, ket) { $('kotak').className = kelas; $('judul').textContent = judul; $('ket').textContent = ket; }
+  if (kode === 'contoh') { tampil('buruk', 'Ini sertifikat contoh', 'QR ini berasal dari latihan, bukan sertifikat asli.'); return; }
+  if (!kode) { tampil('', 'Cek keaslian sertifikat', 'Pindai kode QR di bagian bawah sertifikat dengan kamera HP.'); return; }
+  fetch('https://bvltmjurkgnzmwtgdaic.supabase.co/rest/v1/rpc/sertifikat_cek', { method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g' }, body: JSON.stringify({ p_kode: kode }) })
+    .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+    .then(function (s) {
+      if (!s) { tampil('buruk', 'Sertifikat tidak ditemukan', 'Kode ini tidak terdaftar di Mahkota Tahfizh Online.'); return; }
+      if (s.status !== 'terbit') tampil('buruk', 'Sertifikat dibatalkan', 'Sertifikat ini sudah tidak berlaku.');
+      else tampil('asli', '✓ Sertifikat asli', 'Diterbitkan oleh Mahkota Tahfizh Online. Cocokkan data berikut dengan yang tertulis di sertifikat.');
+      var t = String(s.tanggal).split('-');
+      [['Nama', s.nama], ['Hafalan', 'Juz ' + s.juz], ['Predikat', s.predikat], ['Pembimbing', s.guru], ['Tanggal', Number(t[2]) + ' ' + BULAN[t[1] - 1] + ' ' + t[0]], ['Nomor', s.nomor]].forEach(function (v) {
+        var b = document.createElement('div'), a = document.createElement('dt'), c = document.createElement('dd'); a.textContent = v[0]; c.textContent = v[1]; b.append(a, c); $('data').appendChild(b);
+      });
+      $('data').hidden = false;
+    })
+    .catch(function () { tampil('', 'Belum bisa diperiksa', 'Periksa internet Anda, lalu muat ulang halaman ini.'); });
+})();
+</script>
+</body>
+</html>

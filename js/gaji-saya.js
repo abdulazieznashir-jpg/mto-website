@@ -56,7 +56,7 @@
   function muat(paksa) {
     paksa = paksa === true;
     var A = window.MTO_ADMIN; if (!A || !A.sb) return;
-    var lihat = A.peran === 'owner' ? (window.MTO_LIHAT_SEBAGAI && window.MTO_LIHAT_SEBAGAI()) || '' : '';
+    var lihat = A.peran === 'owner' || A.peran === 'hrd' ? (window.MTO_LIHAT_SEBAGAI && window.MTO_LIHAT_SEBAGAI()) || '' : '';
     var tombol = document.getElementById('admGaji');
     if (tombol && A.peran === 'owner') { tombol.hidden = !lihat; tombol.href = 'gaji' + (lihat ? '?lihat=' + encodeURIComponent(lihat) : ''); }
     var k = A.peran + '|' + lihat; if (k === kunci && !paksa) return;

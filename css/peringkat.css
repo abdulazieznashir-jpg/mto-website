@@ -1,0 +1,29 @@
+/* Peringkat pengajar (gaya Apple): daftar berkelompok, angka besar, satu aksen emas. Variabel dari css/guru-kelas.css. */
+#prApp, .pr-owner { font-family: var(--gk-font, -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif); color: #1D1D1F; }
+.pr-saya { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.pr-saya > div { background: #fff; border-radius: 18px; padding: 16px; box-shadow: var(--gk-bayang); min-width: 0; }
+.pr-saya span, .pr-saya small { display: block; font-size: 13px; line-height: 1.35; color: #66666B; }
+.pr-saya b { display: block; font-size: clamp(32px, 10vw, 44px); line-height: 1.15; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.pr-daftar { list-style: none; margin: 14px 0 0; padding: 0 16px; background: #fff; border-radius: 18px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .04); }
+.pr-daftar li { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 9px 0; border-bottom: .5px solid rgba(60, 60, 67, .18); }
+.pr-daftar li:last-child { border-bottom: 0; }
+.pr-no { flex: none; width: 24px; text-align: center; font-size: 15px; font-weight: 600; color: #66666B; font-variant-numeric: tabular-nums; }
+.pr-ava { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #E9E9EE; font-size: 13px; font-weight: 600; color: #55555A; }
+.pr-tiga .pr-no { color: #8A6100; font-weight: 700; }
+.pr-tiga .pr-ava { background: #FBF0D6; color: #7A5600; }
+.pr-nama { flex: 1; min-width: 0; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+.pr-nama b { display: block; font-weight: 600; }
+.pr-nama small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: #66666B; }
+.pr-nama .pr-dapat { color: #1E7B34; font-weight: 600; }
+.pr-xp { flex: none; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pr-daftar .pr-aku { margin: 0 -16px; padding: 9px 16px; background: #FBF0D6; border-bottom-color: transparent; }
+.pr-daftar .pr-aku:first-child { border-radius: 18px 18px 0 0; } .pr-daftar .pr-aku:last-child { border-radius: 0 0 18px 18px; } .pr-daftar .pr-aku:only-child { border-radius: 18px; }
+.pr-daftar .pr-sela { justify-content: center; min-height: 28px; padding: 0; color: #66666B; }
+.pr-hari { margin: 18px 4px -6px; font-size: 13px; font-weight: 600; color: #66666B; }
+.pr-kosong { margin: 14px 0; padding: 24px 16px; text-align: center; background: #fff; border-radius: 18px; font-size: 15px; color: #55555A; }
+.pr-soal { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding: 16px; background: #fff; border-radius: 18px; } .pr-soal > b { width: 100%; }
+.pr-owner .pr-mati { color: #66666B; } .pr-owner h2 { margin-top: 32px; }
+
+.pr-jadwal { margin-top: 14px; padding: 16px; background: #fff; border-radius: 18px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .04); }
+.pr-jadwal b { font-size: 17px; } .pr-jadwal p { margin: 4px 0 12px; font-size: 14px; line-height: 1.45; color: #66666B; }
+.pr-jadwal button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #1D1D1F; color: #fff; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }

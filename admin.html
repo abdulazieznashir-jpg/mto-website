@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Admin · Mahkota Tahfizh Online</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/font.css?v=1">
 <style>
 /* Token desain admin (disalin dari css/adm/tokens.css agar halaman tidak bergantung pada berkas eksternal) */
 /* Token desain admin MTO (langkah 2). Sumber: referensi 01–08 di /home/claude/referensi-ui.
@@ -416,6 +414,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   }
   .adm-dash-judul { margin: 0; font-size: var(--adm-xl, 26px); line-height: 1.2; }
   .adm-dash-sub { margin: 0; color: var(--adm-muted, #6E6E73); }
+  .pk-wrap > .adm-dash-sub { margin: 8px 0; }
   .adm-dash-kartu { display: grid; grid-template-columns: 1fr; gap: 12px; }
   .adm-bd-hero { display: flex; align-items: stretch; gap: 14px; background: #FFFBF4; border: 1px solid #F1E6D2; border-radius: 20px; padding: 16px; margin: 0 0 14px; }
   .adm-bd-hero-kiri { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; padding-right: 14px; border-right: 1px solid #E4DED2; }
@@ -1777,9 +1776,9 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .dmv-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .dmv-closing,.dmv-catat,.dmv-primary,.dmv-secondary,.dmv-dialog-x{border:1px solid #D9C49A;border-radius:999px;padding:9px 14px;background:#fff;color:#76541F;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
   .dmv-closing,.dmv-primary{background:#8C6526;color:#fff}
-  .dmv-dialog{width:min(620px,calc(100vw - 28px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:18px;box-shadow:0 20px 70px #0004}
+  .dmv-dialog{width:min(620px,calc(100vw - 28px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:18px;box-shadow:0 20px 70px #0004;overflow:hidden}
   .dmv-dialog::backdrop{background:#17171788}
-  .dmv-form{padding:20px;overflow:auto;max-height:calc(100dvh - 32px)}
+  .dmv-form{box-sizing:border-box;padding:20px;overflow:auto;overscroll-behavior:contain;max-height:calc(100dvh - 32px)}
   .dmv-dialog-head,.dmv-form-footer{display:flex;justify-content:space-between;align-items:center;gap:10px}
   .dmv-dialog-head h2{margin:0;font-size:20px}
   .dmv-dialog-x{border-color:#e5e2dc;color:#333}
@@ -1788,13 +1787,19 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .dmv-field{display:grid;gap:6px;font-size:13px;font-weight:600;color:#48443d}
   .dmv-field input,.dmv-field select,.dmv-field textarea{width:100%;box-sizing:border-box;border:1px solid #d8d5ce;border-radius:10px;padding:11px;font:inherit;font-weight:400;background:#fff;color:#222}
   .dmv-form-status{min-height:22px;color:#76541F}
-  .dmv-form-footer{justify-content:flex-end}
+  .dmv-form-footer{justify-content:flex-end;position:sticky;bottom:-20px;margin:0 -20px -20px;padding:12px 20px;background:#fff;border-top:1px solid #eee}
+  .dmv-bukti{grid-column:1/-1;border:1px dashed #C9B78F;border-radius:12px;padding:14px;color:#48443d;font-size:14px;background:#FCFAF5}
+  .dmv-bukti p{margin:4px 0 10px;color:#66666B;overflow-wrap:anywhere}
+  .dmv-bukti img{display:block;max-width:100%;max-height:180px;border-radius:8px;margin-bottom:10px}
+  .dmv-bukti img[hidden]{display:none}
+  .dmv-bukti button{min-height:44px;margin:0 8px 0 0}
+  .dmv-bukti-salah{border:2px solid #B3261E}.dmv-bukti-salah p{color:#B3261E}
   .dmv-riwayat{grid-column:1/-1;border-top:1px solid #e5e2dc;margin-top:12px;padding-top:8px}
   .dmv-riwayat h4{margin:0 0 8px}
   .dmv-riwayat-item{padding:9px 0;border-bottom:1px solid #eee}
   .dmv-riwayat-item span{display:block;color:#777;font-size:12px;margin-top:4px}
   .dmv-riwayat-item p{margin:5px 0}
-  @media(max-width:600px){.dmv-form-grid{grid-template-columns:1fr}.dmv-form{padding:16px}.dmv-form-footer{position:sticky;bottom:-1px;background:#fff;padding-top:10px}}
+  @media(max-width:600px){.dmv-form-grid{grid-template-columns:1fr}.dmv-form{padding:16px}.dmv-form-footer{bottom:-16px;margin:0 -16px -16px;padding:12px 16px}.dmv-form-footer button{min-height:44px}.dmv-field input,.dmv-field select,.dmv-field textarea{font-size:16px}}
 
   .bd-lihat-detail,.adm-detail-view,.bd-detail-close{border:1px solid #d9c49a;border-radius:999px;padding:9px 14px;background:#fff;color:#76541f;font:inherit;font-weight:600;cursor:pointer}
   .adm-detail-view{padding:7px 12px;font-size:13px}
@@ -1841,6 +1846,9 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .ob-omset-baris{cursor:pointer;position:relative;padding-right:36px!important}
   .ob-omset-baris .ob-on-panah{position:absolute;right:16px;top:50%;transform:translateY(-50%) rotate(0);transition:transform .15s}
   .ob-omset-baris[aria-expanded="true"] .ob-on-panah{transform:translateY(-50%) rotate(90deg)}
+  /* Baris tanpa panah: angkanya tetap lurus dengan dua baris di atasnya */
+  .ob-baris-rata{padding-right:36px!important}
+  .ob-baris-rata .ob-on-panah{display:none}
   .ob-beranda .ob-hero-rinci > .ob-omset-detail{display:block;padding:0 0 0 16px;min-height:0;gap:0;background:none}
   .ob-beranda .ob-hero-rinci > .ob-omset-detail::before{display:none}
   .ob-beranda .ob-hero-rinci > .ob-omset-detail[hidden]{display:none}
@@ -2181,12 +2189,12 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   @media (max-width: 480px) {
     .ob-beranda .ob-tabel { font-size: 14px; }
     .ob-beranda .ob-tabel th { font-size: 13px; padding-right: 6px; }
-    .ob-beranda .ob-tabel td { padding-right: 7px; }
+    .ob-beranda .ob-tabel td { padding-right: 6px; }
     .ob-beranda .ob-tabel td:first-child { white-space: normal; }
     .ob-beranda .ob-stat3 > div { padding: 10px 8px; min-width: 0; }
     .ob-beranda .ob-stat3 small { font-size: 13px; }
     .ob-beranda .ob-stat3 .ob-label { font-size: 13.5px; }
-    .ob-beranda .ob-dm-bar { width: 52px; }
+    .ob-beranda .ob-dm-bar { width: 46px; }
   }
   /* "5 angka penting": keterangan tetap abu, tanda "Belum lengkap" yang berwarna */
   #obAngkaDaftar small.ob-merah { color: var(--ob-ink2); font-weight: 400; }
@@ -2224,15 +2232,15 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <link rel="apple-touch-icon" href="/img/ikon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/kesepakatan.css?v=20261230n">
+<link rel="stylesheet" href="css/kesepakatan.css?v=20270102a">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
-<link rel="stylesheet" href="css/tur.css?v=9">
-<script src="js/mode-trial.js?v=20261231a"></script>
-<script src="js/latihan-admin.js?v=3"></script>
-<script src="js/gaji-saya.js?v=4"></script>
-<script src="js/tur.js?v=15" defer></script>
-<link rel="stylesheet" href="css/saldo-kas.css?v=1">
-<script src="js/saldo-kas.js?v=20261231c"></script>
+<link rel="stylesheet" href="css/tur.css?v=10">
+<script src="js/mode-trial.js?v=20270104c"></script>
+<script src="js/latihan-admin.js?v=6"></script>
+<script src="js/gaji-saya.js?v=5"></script>
+<script src="js/tur.js?v=17" defer></script>
+<link rel="stylesheet" href="css/saldo-kas.css?v=3">
+<script src="js/saldo-kas.js?v=20270110a"></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
 <body>
@@ -2632,6 +2640,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
         <div class="pk-wrap" id="pesertaBaru">
           <h1 class="adm-dash-judul">Peserta</h1>
           <p class="adm-dash-sub">Peserta yang sudah masuk grup dan menunggu pengajar.</p>
+          <p><button type="button" class="pk-tombol-kedua" id="srtBuka">Sertifikat murid</button></p>
           <div class="pk-ringkas">
             <div class="pk-ringkas-kiri"><b id="pkJumlah">—</b><span>Menunggu pengajar</span></div>
             <div class="pk-ringkas-kanan">
@@ -3038,7 +3047,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       </div>
     </section>
     <section class="adm-view" data-view="online" hidden>
-      <div class="ol-wrap"><h1>Siapa Online</h1><div id="olIsi"></div></div>
+      <div class="ol-wrap"><h1>Siapa Online</h1><div id="olIsi"></div><div id="prOwner" class="pr-owner"></div></div>
     </section>
 
     <section class="adm-view" data-view="masalah" hidden>
@@ -3812,9 +3821,33 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     try {
       var klien = (window.MTO_ADMIN && window.MTO_ADMIN.sb) || (typeof sb !== 'undefined' ? sb : null);
       id = Number(id);
-      if (!klien || !id) return;
-      klien.functions.invoke('meta-purchase', { body: { id: id } }).catch(function () {});
-    } catch (e) {}
+      if (!klien || !id) return Promise.resolve('gagal');
+      return klien.functions.invoke('meta-purchase', { body: { id: id } }).then(function (res) {
+        var d = res && res.data;
+        return res.error || !d || !d.ok ? 'gagal' : String(d.purchase || 'gagal');
+      }).catch(function () { return 'gagal'; });
+    } catch (e) { return Promise.resolve('gagal'); }
+  }
+  function pesanSinyalMeta(s) {
+    if (s === 'trial') return 'Uji coba: tidak disimpan dan tidak ada sinyal ke Meta.';
+    if (s === 'terkirim') return 'Closing tersimpan. Sinyal Purchase sudah dikirim ke Meta.';
+    if (s === 'gagal') return 'Closing tersimpan, tetapi sinyal Purchase ke Meta belum terkirim. Beri tahu Pembina.';
+    return 'Closing tersimpan. Sinyal Purchase sudah pernah dikirim.';
+  }
+  /* Foto bukti dikecilkan agar hemat penyimpanan; PDF dan foto kecil dibiarkan. */
+  function kecilkanBukti(f) {
+    return new Promise(function (ok) {
+      if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 600 * 1024) return ok(f);
+      var img = new Image(), u = URL.createObjectURL(f);
+      img.onload = function () {
+        var s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+        c.toBlob(function (b) { ok(b && b.size < f.size ? b : f); }, 'image/jpeg', 0.82);
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); ok(f); };
+      img.src = u;
+    });
   }
   function pkEl(tag, kelas, teks) {
     var el = document.createElement(tag);
@@ -3842,7 +3875,9 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     ]).then(function (h) {
       SARAN[p.id] = {
         cocok: (!h[0].error && Array.isArray(h[0].data)) ? h[0].data : [],
-        terdekat: (!h[1].error && Array.isArray(h[1].data)) ? h[1].data : []
+        terdekat: (!h[1].error && Array.isArray(h[1].data)) ? h[1].data : [],
+        /* rpc tidak melempar galat: tanpa ini server yang gagal menjawab terbaca "tidak ada pengajar". "terdekat" hanya dipakai bila "cocok" kosong. */
+        gagal: !!h[0].error || (!!h[1].error && !(h[0].data || []).length)
       };
       if (PK_AKTIF && PK_AKTIF.id === p.id) pkTahap('detail');
     }).catch(function () {
@@ -4022,8 +4057,9 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
         sb.rpc('ustadz_cocok', { p_pendaftaran: p.id }).then(function (r) {
           pilih.disabled = false;
           if (!r.error && Array.isArray(r.data)) {
-            SARAN[p.id] = Object.assign({}, SARAN[p.id] || { terdekat: [] }, { cocok: r.data });
-          }
+            var lama = SARAN[p.id] || { terdekat: [] };
+            SARAN[p.id] = Object.assign({}, lama, { cocok: r.data, gagal: !!lama.gagal && !r.data.length });
+          } else bdToast('Saran pengajar belum bisa dimuat. Daftar semua pengajar tetap bisa dipilih.', false);
           pkTahap('pilih');
         }).catch(function () { pilih.disabled = false; pkTahap('pilih'); });
       });
@@ -4788,29 +4824,50 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       kepala('Daftar ulang'); box.appendChild(pkEl('p', 'du-status', 'Data belum bisa dimuat. Coba lagi.'));
     });
 
-    /* Periode berikutnya: setelah masa belajar sekarang selesai, gelombang yang sama */
-    function jadwalOtomatis(jadwal, durasi) {
+    /* Pilihan periode mulai: sesudah masa belajar sekarang selesai dan periodenya belum berakhir
+       (yang sedang berjalan ikut, untuk yang membayar telat). Gelombang yang sama didahulukan. */
+    var akhirBelajar = null;
+    function pilihanMulai(jadwal) {
       function tgl(t) { return new Date(String(t).slice(0, 10) + 'T00:00:00'); }
       function kunci(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
       var hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
       var akhir = x.periode_berakhir ? tgl(x.periode_berakhir) : null;
-      var m = String(x.periode_label || '').match(/-3BLN-P([0-9]+)$/) || String(x.periode_label || '').match(/^P([0-9]+)/);
-      if (!akhir && m) {
-        var baris = jadwal.filter(function (g) { return g.periode === 'P' + m[1] && (!x.gelombang || g.kode === x.gelombang); });
+      /* Periode terakhir yang sudah dibayar: angka penutup label (P77-3BLN-P79 = P79);
+         kalau label hanya berisi periode awal, dihitung dari lama belajarnya (P77, 2 bulan = P78). */
+      var label = String(x.periode_label || ''), ujung = label.match(/-\s*P([0-9]+)\s*$/), awal = label.match(/P([0-9]+)/);
+      var akhirN = ujung ? Number(ujung[1]) : awal ? Number(awal[1]) + Math.max(1, Number(x.durasi) || 1) - 1 : null;
+      if (!akhir && akhirN) {
+        var baris = jadwal.filter(function (g) { return g.periode === 'P' + akhirN && (!x.gelombang || g.kode === x.gelombang); });
         if (baris.length) akhir = new Date(Math.max.apply(null, baris.map(function (g) { return tgl(g.berakhir).getTime(); })));
       }
       if (!akhir && x.tanggal_halaqah) { akhir = tgl(x.tanggal_halaqah); akhir.setMonth(akhir.getMonth() + Math.max(1, Number(x.durasi) || 1)); akhir.setDate(akhir.getDate() - 1); }
-      var awal = new Date(Math.max(hariIni.getTime(), akhir ? akhir.getTime() + 86400000 : hariIni.getTime()));
+      akhirBelajar = akhir;
       function cari(pakaiGel) {
         return jadwal.filter(function (g) {
-          if (!g || !g.periode || !g.kode || String(g.mulai).slice(0, 10) < kunci(awal)) return false;
-          if (pakaiGel && x.gelombang && g.kode !== x.gelombang) return false;
-          var n = Number(String(g.periode).replace(/^P/i, ''));
-          return jadwal.some(function (t) { return t.periode === 'P' + (n + durasi - 1) && t.kode === g.kode; });
-        }).sort(function (a, b) { return String(a.mulai).localeCompare(String(b.mulai)); })[0];
+          if (!g || !g.periode || !g.kode || String(g.berakhir).slice(0, 10) < kunci(hariIni)) return false;
+          if (akhir && String(g.mulai).slice(0, 10) <= kunci(akhir)) return false;
+          if (akhirN && Number(String(g.periode).slice(1)) <= akhirN) return false;
+          return !(pakaiGel && x.gelombang && g.kode !== x.gelombang);
+        }).sort(function (a, b) { return String(a.mulai).localeCompare(String(b.mulai)); });
       }
-      var g = cari(true) || cari(false);
-      return g ? { periode: g.periode, kode: g.kode, mulai: g.mulai } : null;
+      var sama = cari(true);
+      return (sama.length ? sama : cari(false)).slice(0, 4);
+    }
+    /* Bawaan: kalau periode pertama di daftar menyambung langsung dari masa belajar terakhir
+       (jeda paling lama 7 hari), selalu itu: P77 lanjut ke P78, walau sudah berjalan.
+       Untuk yang sempat berhenti: periode pertama yang belum lewat 14 hari sejak mulai. */
+    function mulaiBawaan(daftar) {
+      var akhir = akhirBelajar;
+      if (akhir && daftar.length && new Date(String(daftar[0].mulai).slice(0, 10) + 'T00:00:00') - akhir <= 7 * 86400000) return 0;
+      var batas = Date.now() - 14 * 86400000;
+      for (var i = 0; i < daftar.length; i++) if (new Date(String(daftar[i].mulai).slice(0, 10) + 'T00:00:00').getTime() >= batas) return i;
+      return 0;
+    }
+    function jadwalUntuk(jadwal, g, durasi) {
+      if (!g) return null;
+      var n = Number(String(g.periode).replace(/^P/i, ''));
+      var ada = jadwal.some(function (t) { return t.periode === 'P' + (n + durasi - 1) && t.kode === g.kode; });
+      return ada ? { periode: g.periode, kode: g.kode, mulai: g.mulai } : null;
     }
 
     function pilihDurasi(jadwal) {
@@ -4846,20 +4903,38 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
         }
         box.appendChild(lf);
       }
+      var daftarMulai = pilihanMulai(jadwal), terpilih = mulaiBawaan(daftarMulai);
+      if (daftarMulai.length) {
+        var lm = document.createElement('label'); lm.style.cssText = 'display:grid;gap:4px;font-size:14px;color:#6b6b70;margin-top:12px'; lm.appendChild(document.createTextNode('Mulai periode'));
+        var sm = document.createElement('select'); sm.style.cssText = 'font-size:16px;padding:10px;border-radius:10px;border:1px solid #d8d2c0;background:#fff';
+        var kini = new Date(); var hariKini = kini.getFullYear() + '-' + String(kini.getMonth() + 1).padStart(2, '0') + '-' + String(kini.getDate()).padStart(2, '0');
+        daftarMulai.forEach(function (g, i) {
+          var o = document.createElement('option'); o.value = i;
+          o.textContent = g.periode + ' · ' + gelDU(g.kode) + ' · ' + tglPeriode(g.mulai) + (String(g.mulai).slice(0, 10) <= hariKini ? ' (sedang berjalan)' : '');
+          sm.appendChild(o);
+        });
+        sm.value = String(terpilih);
+        sm.addEventListener('change', function () { terpilih = Number(sm.value); gambarOpsi(); cekLengkap(); });
+        lm.appendChild(sm); box.appendChild(lm);
+      }
       box.appendChild(pkEl('p', 'du-tanya', 'Mau lanjut berapa bulan?'));
       var pilihan = document.createElement('div'); pilihan.className = 'du-pilihan';
-      [1, 3].forEach(function (durasi) {
-        var j = jadwalOtomatis(jadwal, durasi);
-        var harga = TARIF_DU[kelas] && TARIF_DU[kelas][durasi] ? TARIF_DU[kelas][durasi] * peserta : null;
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'du-opsi';
-        b.appendChild(pkEl('b', '', durasi + ' bulan'));
-        b.appendChild(pkEl('span', 'du-harga', harga ? rpDU(harga) : 'Harga belum dikenali'));
-        b.appendChild(pkEl('small', '', j ? (durasi === 1 ? j.periode : j.periode + ' – P' + (Number(j.periode.slice(1)) + 2)) + ' · ' + gelDU(j.kode) : 'Jadwal belum tersedia'));
-        b.disabled = !j;
-        opsiEls.push({ b: b, j: j });
-        b.addEventListener('click', function () { buat(durasi, j); });
-        pilihan.appendChild(b);
-      });
+      function gambarOpsi() {
+        pilihan.textContent = ''; opsiEls.length = 0;
+        [1, 3].forEach(function (durasi) {
+          var j = jadwalUntuk(jadwal, daftarMulai[terpilih], durasi);
+          var harga = TARIF_DU[kelas] && TARIF_DU[kelas][durasi] ? TARIF_DU[kelas][durasi] * peserta : null;
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'du-opsi';
+          b.appendChild(pkEl('b', '', durasi + ' bulan'));
+          b.appendChild(pkEl('span', 'du-harga', harga ? rpDU(harga) : 'Harga belum dikenali'));
+          b.appendChild(pkEl('small', '', j ? (durasi === 1 ? j.periode : j.periode + ' – P' + (Number(j.periode.slice(1)) + 2)) + ' · ' + gelDU(j.kode) : 'Jadwal belum tersedia'));
+          b.disabled = !j;
+          opsiEls.push({ b: b, j: j });
+          b.addEventListener('click', function () { buat(durasi, j); });
+          pilihan.appendChild(b);
+        });
+      }
+      gambarOpsi();
       box.appendChild(pilihan);
       segarkanOpsiDU = cekLengkap;
       cekLengkap();
@@ -5040,25 +5115,11 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       var fileIn = document.createElement('input'); fileIn.type = 'file'; fileIn.accept = 'image/jpeg,image/png,image/webp,application/pdf'; fileIn.hidden = true;
       var up = pkEl('button', 'du-tombol', d.bukti_at ? 'Ganti bukti transfer' : 'Unggah bukti transfer'); up.type = 'button';
       up.addEventListener('click', function () { fileIn.click(); });
-      function kecilkan(f) {
-        return new Promise(function (ok) {
-          if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 600 * 1024) return ok(f);
-          var img = new Image(), u = URL.createObjectURL(f);
-          img.onload = function () {
-            var s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
-            c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
-            c.toBlob(function (b) { ok(b && b.size < f.size ? b : f); }, 'image/jpeg', 0.82);
-          };
-          img.onerror = function () { URL.revokeObjectURL(u); ok(f); };
-          img.src = u;
-        });
-      }
       fileIn.addEventListener('change', function () {
         var f = fileIn.files[0]; if (!f) return;
         if (f.size > 20 * 1024 * 1024) { status.textContent = 'File terlalu besar. Pilih foto atau PDF yang lebih kecil.'; return; }
         up.disabled = true; status.textContent = 'Mengunggah bukti…';
-        kecilkan(f).then(function (b) {
+        kecilkanBukti(f).then(function (b) {
           if (b.size > 5 * 1024 * 1024) throw new Error('Ukuran file maksimal 5 MB.');
           var jpg = b !== f; var nama = jpg ? f.name.replace(/\.[^.]+$/, '') + '.jpg' : f.name;
           var path = d.id + '/' + Date.now() + '-' + String(nama).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
@@ -5722,7 +5783,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       var selesai = String(ini.berakhir).slice(0, 10);
       var status = String(ini.mulai).slice(0, 10) > hari ? 'belum dimulai' : (selesai < hari ? 'sudah selesai' : (selesai === hari ? 'berakhir hari ini' : 'sedang berjalan'));
       baris.push('• Periode saat ini: ' + hqvTeksPeriode(ini) + ', ' + status + '.');
-      var lanjut = segel.filter(function (g) { return nomorPeriode(g.periode) > akhir && String(g.mulai).slice(0, 10) >= hari; })
+      var lanjut = segel.filter(function (g) { return nomorPeriode(g.periode) > akhir && String(g.berakhir).slice(0, 10) >= hari; })
         .sort(function (a, b) { return String(a.mulai) < String(b.mulai) ? -1 : 1; })[0];
       if (lanjut) baris.push('• Periode berikutnya: ' + hqvTeksPeriode(lanjut) + '.');
     } else {
@@ -9858,6 +9919,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       tombol.disabled = false;
       if (r.error) { bdToast(r.error.message || 'Gagal mengirim ke After Sales.', false); return; }
       bdToast('Data dikirim ke After Sales.', true);
+      if (r.data && r.data.pendaftaran_id) kirimPurchaseMeta(r.data.pendaftaran_id);
       muatDaftarDm();
     }).catch(function () { tombol.disabled = false; bdToast('Gagal mengirim ke After Sales. Coba lagi.', false); });
   }
@@ -9948,6 +10010,65 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     }
     return box;
   }
+  /* Kolom bukti transfer di Konfirmasi Closing. sudahAda = peserta sudah mengunggah sendiri, jadi unggahan baru hanya pengganti. */
+  function dmKolomBukti(sudahAda) {
+    var JENIS = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+    var file = null, terunggah = null, url = '';
+    var kotak = document.createElement('div'); kotak.className = 'dmv-bukti';
+    kotak.appendChild(sel('b', sudahAda ? 'Bukti transfer' : 'Bukti transfer (wajib)'));
+    var info = sel('p', sudahAda ? 'Bukti dari peserta sudah ada. Unggah lagi hanya kalau mau mengganti.' : 'Foto atau tangkapan layar, bisa juga PDF.');
+    info.setAttribute('role', 'status'); kotak.appendChild(info);
+    var gambar = document.createElement('img'); gambar.alt = 'Bukti transfer yang dipilih'; gambar.hidden = true; kotak.appendChild(gambar);
+    var masuk = document.createElement('input'); masuk.type = 'file'; masuk.accept = JENIS.join(','); masuk.hidden = true; masuk.setAttribute('aria-label', 'File bukti transfer');
+    var pilih = pkEl('button', 'dmv-secondary dmv-bukti-pilih', sudahAda ? 'Ganti bukti' : 'Unggah bukti transfer'); pilih.type = 'button';
+    pilih.addEventListener('click', function () { masuk.click(); });
+    function pakai(f) {
+      if (JENIS.indexOf(f.type) < 0) { info.textContent = 'File harus foto (JPG, PNG, WEBP) atau PDF.'; return; }
+      if (f.size > (f.type === 'application/pdf' ? 5 : 20) * 1024 * 1024) { info.textContent = 'File terlalu besar. PDF maksimal 5 MB, foto maksimal 20 MB.'; return; }
+      file = f; terunggah = null; kotak.classList.remove('dmv-bukti-salah');
+      if (url) URL.revokeObjectURL(url);
+      url = f.type === 'application/pdf' ? '' : URL.createObjectURL(f);
+      gambar.hidden = !url; if (url) gambar.src = url; else gambar.removeAttribute('src');
+      info.textContent = 'Siap diunggah: ' + f.name; pilih.textContent = 'Ganti file';
+    }
+    masuk.addEventListener('change', function () { if (masuk.files[0]) pakai(masuk.files[0]); masuk.value = ''; });
+    kotak.appendChild(pilih); kotak.appendChild(masuk);
+    if (window.MTO_CONTOH && window.MTO_CONTOH.aktif()) {
+      var contoh = pkEl('button', 'dmv-secondary dmv-bukti-contoh', 'Pakai bukti contoh'); contoh.type = 'button';
+      contoh.addEventListener('click', function () {
+        var c = document.createElement('canvas'); c.width = 320; c.height = 180;
+        var g = c.getContext('2d'); g.fillStyle = '#F6EEDC'; g.fillRect(0, 0, 320, 180); g.fillStyle = '#48443d'; g.font = '600 20px sans-serif'; g.fillText('CONTOH BUKTI TRANSFER', 30, 95);
+        c.toBlob(function (b) { pakai(new File([b], 'bukti-contoh.png', { type: 'image/png' })); });
+      });
+      kotak.appendChild(contoh);
+    }
+    return {
+      el: kotak,
+      file: function () { return file; },
+      kunci: function (v) { pilih.disabled = v; },
+      kurang: function () {
+        if (file || sudahAda) return '';
+        kotak.classList.add('dmv-bukti-salah'); return 'Unggah bukti transfer dulu.';
+      },
+      /* Percobaan ulang memakai unggahan yang sudah berhasil, jadi tidak ada file dobel. */
+      unggah: function (sb) {
+        if (!file) return Promise.resolve(null);
+        if (terunggah) return Promise.resolve(terunggah);
+        var f = file;
+        return kecilkanBukti(f).then(function (b) {
+          if (b.size > 5 * 1024 * 1024) throw { pesan: 'Ukuran bukti maksimal 5 MB. Pilih foto yang lebih kecil.' };
+          var jpg = b !== f, nama = jpg ? f.name.replace(/\.[^.]+$/, '') + '.jpg' : f.name;
+          var path = 'closing/' + Date.now() + '-' + Math.random().toString(36).slice(2, 10) + '-' + nama.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80);
+          return sb.storage.from('bukti-transfer').upload(path, b, { upsert: false, contentType: jpg ? 'image/jpeg' : f.type }).then(function (u) {
+            if (u.error) throw { pesan: 'Bukti belum terunggah, closing belum disimpan. Coba lagi.' };
+            var hasil = { path: path, nama: nama };
+            if (file === f) terunggah = hasil;
+            return hasil;
+          });
+        });
+      }
+    };
+  }
   function dmBukaFormLead(l, mode) {
     var sb = window.MTO_ADMIN && window.MTO_ADMIN.sb; if (!sb) return;
     var dlg = document.createElement('dialog'); dlg.className = 'dmv-dialog';
@@ -9958,6 +10079,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     var note = sel('p', mode === 'closing' ? (l.sumber === 'pendaftaran' ? 'Data pendaftaran yang sama akan diubah menjadi Closing dan masuk ke After Sales.' : 'Closing akan membuat satu catatan peserta pada data After Sales.') : 'Catatan ini tersimpan pada riwayat lead di website.');
     note.className = 'dmv-dialog-note'; form.appendChild(note);
     var fields = document.createElement('div'); fields.className = 'dmv-form-grid';
+    var bukti = null;
     function field(label, name, type, value, required, options) {
       var wrap = document.createElement('label'); wrap.className = 'dmv-field'; wrap.appendChild(sel('span', label));
       var el;
@@ -9994,6 +10116,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       field('Tanggal Closing', 'tanggal', 'date', new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10), true);
       field('Total pembayaran (Rp)', 'nominal', 'number', l.total || l.harga || '', true);
       field('Rekening tujuan transfer', 'bank', 'select', '', true, [['','Pilih rekening'],['BSI','BSI · 7103439840'],['BCA Syariah','BCA Syariah · 0552004772'],['Mandiri','Mandiri · 1370022421529'],['CIMB Niaga','CIMB Niaga · 763163454100'],['BRI','BRI · 307001011600508'],['GoPay','GoPay · 085722366003'],['OVO','OVO · 085722366003'],['ShopeePay','ShopeePay · 085722366003'],['Dana','Dana · 085722366003'],['LinkAja','LinkAja · 085722366003']]);
+      bukti = dmKolomBukti(!!l.bukti_at); fields.appendChild(bukti.el);
       field('Referensi pembayaran (opsional)', 'referensi', 'text', '', false);
       field('Catatan (opsional)', 'catatan', 'textarea', '', false);
     }
@@ -10007,15 +10130,24 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       var f = new FormData(form), args;
       if (mode === 'followup') args = {p_sumber:String(l.sumber),p_id:String(l.id),p_tahap:Number(f.get('tahap')),p_metode:f.get('metode'),p_hasil:f.get('hasil'),p_catatan:f.get('catatan') || null,p_tanggal_follow_up_berikutnya:f.get('berikutnya') || null};
       else args = {p_sumber:String(l.sumber),p_id:String(l.id),p_wa:String(f.get('wa') || '').trim(),p_email:String(f.get('email') || '').trim(),p_tanggal_lahir:f.get('tgl') || null,p_peserta:Number(f.get('peserta')),p_program:f.get('program'),p_kelas:f.get('kelas'),p_jenis_kelamin:f.get('gender'),p_durasi:Number(f.get('durasi')),p_hari_diminta:f.get('hari'),p_jam_diminta:f.get('jam'),p_kota:f.get('kota') || null,p_tipe_pendaftar:f.get('tipe'),p_tanggal_closing:f.get('tanggal'),p_nominal:Number(f.get('nominal')),p_bank:f.get('bank'),p_referensi:f.get('referensi') || null,p_catatan:f.get('catatan') || null};
-      save.disabled = true; status.textContent = 'Menyimpan…';
-      sb.rpc(mode === 'closing' ? 'dm_tandai_closing_v4' : 'dm_catat_aktivitas', args).then(function (r) {
-        if (r.error) { save.disabled = false; status.textContent = r.error.message || 'Gagal menyimpan.'; return; }
-        if (mode === 'closing') kirimPurchaseMeta(r.data && r.data.pendaftaran_id);
-        status.textContent = mode === 'closing' ? 'Closing tersimpan dan peserta masuk ke After Sales.' : 'Follow-up tersimpan.';
+      if (bukti && bukti.kurang()) { status.textContent = bukti.kurang(); bukti.el.scrollIntoView({ block: 'center' }); return; }
+      function kunci(v) { save.disabled = v; if (bukti) bukti.kunci(v); }
+      function gagal(teks) { kunci(false); status.textContent = teks; }
+      kunci(true); status.textContent = bukti && bukti.file() ? 'Mengunggah bukti…' : 'Menyimpan…';
+      (bukti ? bukti.unggah(sb) : Promise.resolve(null)).then(function (b) {
+        if (!dlg.isConnected) return null; /* ditutup atau dibatalkan saat mengunggah: jangan simpan closing */
+        if (bukti) { args.p_bukti_path = b ? b.path : null; args.p_bukti_nama = b ? b.nama : null; }
+        status.textContent = 'Menyimpan…';
+        return sb.rpc(mode === 'closing' ? 'dm_tandai_closing_v5' : 'dm_catat_aktivitas', args);
+      }).then(function (r) {
+        if (!r) return;
+        if (r.error) { gagal(r.error.message || 'Gagal menyimpan.'); return; }
+        if (mode === 'closing') kirimPurchaseMeta(r.data && r.data.pendaftaran_id).then(function (s) { bdToast(pesanSinyalMeta(s), s !== 'gagal'); });
+        status.textContent = mode === 'closing' ? 'Closing dan bukti tersimpan. Peserta masuk ke After Sales.' : 'Follow-up tersimpan.';
         setTimeout(function () { dlg.close(); dlg.remove(); if (typeof muatDaftarDm === 'function') muatDaftarDm(); if (typeof muatFollowUp === 'function') muatFollowUp(); if (typeof muatDealMaker === 'function') muatDealMaker(); }, 650);
-      });
+      }).catch(function (e) { gagal((e && e.pesan) || 'Belum tersimpan. Periksa internet, lalu coba lagi.'); });
     });
-    dlg.appendChild(form); document.body.appendChild(dlg); dlg.addEventListener('click', function(e){if(e.target===dlg){dlg.close();dlg.remove();}}); dlg.showModal();
+    dlg.appendChild(form); document.body.appendChild(dlg); dlg.addEventListener('click', function(e){if(e.target===dlg){dlg.close();dlg.remove();}}); dlg.addEventListener('close', function () { dlg.remove(); }); dlg.showModal();
   }
 
   function buatBarisLeadDm(l) {
@@ -10448,11 +10580,15 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <script src="js/tugas-staf.js?v=20261231b"></script>
 <script src="js/push.js?v=20261228f"></script>
 <script src="js/ttd-olah.js?v=20261219a"></script>
-<script src="js/kesepakatan.js?v=20261230n"></script>
+<script src="js/kesepakatan.js?v=20270102a"></script>
 <script src="js/segarkan.js?v=20261230a" defer></script>
 <script src="js/denyut.js?v=20261219a" defer></script>
 <link rel="stylesheet" href="css/online.css?v=20261230a">
 <script src="js/online.js?v=20261230a"></script>
-<script src="js/lapor-bug.js?v=1" defer></script>
+<link rel="stylesheet" href="css/peringkat.css?v=2">
+<script src="js/peringkat-owner.js?v=2" defer></script>
+<script src="js/sertifikat.js?v=2" defer></script>
+<script src="js/sertifikat-admin.js?v=1" defer></script>
+<script src="js/lapor-bug.js?v=5" defer></script>
 </body>
 </html>

@@ -166,6 +166,12 @@
   var ANI = antre(-41, 'Ani (contoh)', 'gold', 'P', 1);
   function hilang(f) { return hanya(catatan, f).length > 0; }
   var LAYAR_AS = [
+    { id: 's1', peran: 'aftersales', judul: 'Batalkan sertifikat yang salah', hash: '#murid', cerita: 'Ustadz Fulan salah memilih juz. Citra (contoh) lulus Juz 29, tetapi sertifikatnya terbit Juz 30. Batalkan sertifikat Citra supaya guru bisa membuat ulang.',
+      data: { sertifikat_daftar: function () { var b = hilang('sertifikat_batal'); return [
+        { id: -91, nomor: 'MTO/TFZ/30/CONTOH/002', nama: 'Citra (contoh)', juz: 30, predikat: 'Mumtaz', guru: 'Ustadz Fulan', tanggal: tgl(0), status: b ? 'batal' : 'terbit', batal_alasan: b ? 'Salah juz' : null },
+        { id: -92, nomor: 'MTO/TFZ/30/CONTOH/001', nama: 'Dewi (contoh)', juz: 30, predikat: 'Jayyid', guru: 'Ustadzah Fulanah', tanggal: tgl(-1), status: 'terbit' }]; } },
+      langkah: [Tk('Tekan **Sertifikat murid**.', '#srtBuka'), Tk('Di baris Citra, tekan **Batalkan**.', di('.srt-baris', 'Citra', '.srt-batal')), I('Ketik alasannya: **Salah juz**.', '.srt [name="alasan"]', 'Salah juz', true), Tk('Tekan **Ya, batalkan**.', '.srt-ya')],
+      periksa: function (rec) { var k = hanya(rec, 'sertifikat_batal'); if (!k.length) return 'Belum ada yang dibatalkan.'; return k.every(function (x) { return Number(x.a.p_id) === -91; }) ? null : 'Yang harus dibatalkan hanya milik Citra.'; } },
     { id: 'e1', peran: 'aftersales', judul: 'Perbaiki data peserta', hash: '#dashboard', cerita: 'Ani (contoh) baru bilang ia hanya bisa belajar akhir pekan, padahal tercatat Senin sampai Jumat. Perbaiki datanya.',
       data: { admin_daftar_menunggu_masuk_grup: [ANI], admin_detail_after_sales: detailAS(-41, 'Ani (contoh)'), admin_update_after_sales: {} },
       langkah: [Tk('Di kartu Ani, tekan **Edit**.', di('.bd-peserta', 'Ani', '.bd-edit-data', 'Edit')), I('Di **Hari belajar**, pilih **Weekend**.', '.bd-detail-dialog [name="hari_diminta"]', 'weekend'), Tk('Tekan **Simpan perubahan**.', '.bd-detail-dialog .bd-edit-save')],
@@ -196,8 +202,8 @@
   var LAYAR_DM = [
     { id: 'c1', peran: 'dealmaker', judul: 'Closing: kirim ke After Sales', hash: '#followup', cerita: 'Rahma (contoh) sudah transfer ' + rp(HARGA.gold) + ' ke BSI dan uangnya sudah masuk. Tandai closing.',
       data: dataLead({ status: 'belum_closing', kota: 'Bandung', tanggal_lahir: '2000-01-01' }),
-      langkah: [Tk('Di kartu Rahma, tekan **Tandai Closing**.', '.dmv-closing', 'Tandai Closing'), I('Di **Rekening tujuan transfer**, pilih **BSI**.', '.dmv-dialog [name="bank"]', 'BSI'), Tk('Data lain sudah terisi. Periksa, lalu tekan **Simpan Closing & After Sales**.', '.dmv-form-footer .dmv-primary')],
-      periksa: function (rec) { var k = hanya(rec, 'dm_tandai_closing_v4').pop(); if (!k) return 'Belum closing.'; return /BSI/.test(JSON.stringify(k.a)) ? null : 'Rekening tujuan seharusnya BSI.'; } },
+      langkah: [Tk('Di kartu Rahma, tekan **Tandai Closing**.', '.dmv-closing', 'Tandai Closing'), I('Di **Rekening tujuan transfer**, pilih **BSI**.', '.dmv-dialog [name="bank"]', 'BSI'), Tk('Closing wajib ada buktinya. Tekan **Pakai bukti contoh**. (Kerja asli: tekan **Unggah bukti transfer**, pilih tangkapan layar dari peserta.)', '.dmv-bukti-contoh'), Tk('Data lain sudah terisi. Periksa, lalu tekan **Simpan Closing & After Sales**.', '.dmv-form-footer .dmv-primary')],
+      periksa: function (rec) { var k = hanya(rec, 'dm_tandai_closing_v5').pop(); if (!k) return 'Belum closing.'; if (!k.a.p_bukti_path) return 'Bukti transfer belum diunggah.'; return /BSI/.test(JSON.stringify(k.a)) ? null : 'Rekening tujuan seharusnya BSI.'; } },
     { id: 'x1', peran: 'dealmaker', judul: 'Buang lead dobel', hash: '#followup', cerita: 'Rahma (contoh) tercatat dua kali. Yang ini dobel. Buang ke Tempat Sampah.',
       data: (function () { var d = dataLead({ status: 'belum_closing' }), asli = d.dm_daftar_lead; d.dm_daftar_lead = function (args) { return hilang('dm_pindahkan_ke_sampah') ? { jumlah: 0, hitung: {}, daftar: [] } : asli(args); }; d.dm_pindahkan_ke_sampah = { berhasil: true }; return d; })(),
       langkah: [Tk('Di kartu Rahma, tekan **Hapus**, lalu **OK**.', '#fuDaftar .dmv-hapus')],
@@ -247,17 +253,40 @@
 
   /* Langkah yang menyimpan sesuatu baru lanjut bila panggilannya benar-benar terjadi (nomor langkah, atau dari belakang bila negatif). */
   var BUTUH = { g1: { '-1': 'admin_konfirmasi_masuk_grup' }, g2: { '-1': 'admin_konfirmasi_masuk_grup' }, e1: { '-1': 'admin_update_after_sales' }, r1: { '-1': 'admin_kembalikan_ke_dm' },
-    h1: { 0: 'admin_hapus_after_sales', '-1': 'admin_pulihkan_after_sales' }, p1: { 3: 'admin_tempatkan_jadwal' }, u1: { 2: 'admin_buat_daftar_ulang', 4: 'admin_verifikasi_daftar_ulang' },
+    s1: { '-1': 'sertifikat_batal' }, h1: { 0: 'admin_hapus_after_sales', '-1': 'admin_pulihkan_after_sales' }, p1: { 3: 'admin_tempatkan_jadwal' }, u1: { 2: 'admin_buat_daftar_ulang', 4: 'admin_verifikasi_daftar_ulang' },
     m1: { '-1': 'admin_buat_isu' }, m2: { '-1': 'admin_buat_isu' }, t1: { '-2': 'buat_draf_peserta' }, t2: { '-2': 'buat_draf_peserta' }, t3: { '-2': 'buat_draf_peserta' },
     v1: { '-1': 'dm_verifikasi_bukti' }, v2: { '-1': 'dm_minta_bukti_ulang' }, v3: { '-1': 'dm_edit_pendaftaran' }, f1: { '-1': 'dm_catat_aktivitas' }, f2: { '-1': 'dm_catat_aktivitas' }, f3: { '-1': 'dm_catat_aktivitas' },
-    c1: { '-1': 'dm_tandai_closing_v4' }, x1: { 0: 'dm_pindahkan_ke_sampah' } };
+    c1: { '-1': 'dm_tandai_closing_v5' }, x1: { 0: 'dm_pindahkan_ke_sampah' },
+    q1: { '-1': 'lapor_bug_jawab' }, q2: { '-1': 'lapor_bug_tidak_tahu' }, q3: { '-1': 'lapor_bug_jawab' }, q4: { '-1': 'lapor_bug_tidak_tahu' } };
   function pasangButuh() {
     LAYAR.forEach(function (s) { var b = BUTUH[s.id]; if (b && s.langkah) Object.keys(b).forEach(function (i) { s.langkah[(Number(i) + s.langkah.length) % s.langkah.length].butuh = b[i]; }); });
   }
 
+  /* --- Keduanya: pertanyaan soal laporan bug --- */
+  var TUJUAN_Q = [{ email: 'guru@contoh.invalid', nama: 'Ustadz Fulan', urusan: 'pelapor', jenis: 'pelapor' }, { email: 'rekan@contoh.invalid', nama: 'Admin lain', urusan: 'peserta lain', jenis: 'petugas' }];
+  function soalBug(id, peran, tahu, tanya, jawabnya) {
+    var kini = new Date().toISOString();
+    return { id: id, peran: peran, judul: tahu ? 'Jawab pertanyaan soal bug' : 'Tidak tahu? Teruskan pertanyaannya', hash: peran === 'aftersales' ? '#dashboard' : '#dealmaker',
+      cerita: 'Ustadz Fulan melaporkan bug. Pembina bertanya kepada Anda: "' + tanya + '" ' + (tahu ? 'Anda tahu jawabannya: ' + jawabnya + '.' : 'Anda tidak tahu. Yang tahu: Ustadz Fulan, guru yang melapor.'),
+      bantu: 'Tekan "Baca dan jawab" di kartu pertanyaan. ' + (tahu ? 'Ketik jawabannya, lalu Kirim jawaban.' : 'Tekan "Saya tidak tahu", pilih Ustadz Fulan, lalu Kirim.'),
+      data: { lapor_bug_tujuan: TUJUAN_Q, lapor_bug_daftar: { owner: false, laporan: [], tugas: [{ id: 0, nama: 'Ustadz Fulan (contoh)', catatan: 'Data murid contoh tidak sesuai.', harapan: '', ada_gambar: false, status: 'dikerjakan', dibuat_at: kini, tanya_at: id, pertanyaan: tanya,
+        pesan: [{ dari: 'Pembina', ke: 'Anda', jenis: 'tanya', isi: tanya, at: kini, saya: false }] }] } },
+      langkah: [Tk('Kartu ini muncul bila ada pertanyaan untuk Anda. Tekan **Baca dan jawab**.', '#mtoKabar .lb-jawab')].concat(tahu
+        ? [I('Ketik jawabannya: **' + jawabnya + '**.', '#lbJawab', jawabnya, 1), Tk('Tekan **Kirim jawaban**.', 'dialog.lb .lb-dua .lb-b', 'Kirim jawaban')]
+        : [Tk('Tekan **Saya tidak tahu**.', 'dialog.lb .lb-dua .lb-b', 'Saya tidak tahu'), C('Pilih **Ustadz Fulan**, yang melapor.', 'dialog.lb input[value="guru@contoh.invalid"]'), Tk('Tekan **Kirim**. Pertanyaannya pindah ke Ustadz Fulan.', 'dialog.lb .lb-dua .lb-utama', 'Kirim')]),
+      periksa: function (rec) {
+        var j = hanya(rec, 'lapor_bug_jawab').pop(), t = hanya(rec, 'lapor_bug_tidak_tahu').pop();
+        if (tahu) return !j ? 'Belum ada jawaban yang dikirim.' : cocok(j.a.p_jawaban, jawabnya) ? null : 'Jawabannya seharusnya "' + jawabnya + '", tertulis "' + j.a.p_jawaban + '".';
+        return !t ? 'Di soal ini Anda tidak tahu. Tekan "Saya tidak tahu".' : t.a.p_ke === 'guru@contoh.invalid' ? null : 'Seharusnya diteruskan ke Ustadz Fulan.';
+      } };
+  }
+  LAYAR = LAYAR.concat([
+    soalBug('q1', 'aftersales', true, 'Apakah Citra sudah memperpanjang paketnya?', 'Sudah, tadi pagi'), soalBug('q2', 'aftersales', false, 'Jam berapa Citra biasanya belajar?'),
+    soalBug('q3', 'dealmaker', true, 'Rahma mendaftar paket apa?', 'Gold, 1 bulan'), soalBug('q4', 'dealmaker', false, 'Jam berapa Rahma biasanya belajar?')]);
+
   /* Urutan belajar mengikuti alur kerja. */
   LAYAR = LAYAR.concat(LAYAR_AS, LAYAR_DM);
-  var URUT = ['g1', 'g2', 'g3', 'e1', 'p1', 'u1', 'r1', 'h1', 'm1', 'm2', 't1', 't2', 't3', 'v1', 'v2', 'v3', 'f1', 'f2', 'f3', 'c1', 'x1'];
+  var URUT = ['g1', 'g2', 'g3', 'e1', 'p1', 'u1', 's1', 'r1', 'h1', 'm1', 'm2', 't1', 't2', 't3', 'v1', 'v2', 'v3', 'f1', 'f2', 'f3', 'c1', 'x1', 'q1', 'q2', 'q3', 'q4'];
   LAYAR.sort(function (a, b) { return URUT.indexOf(a.id) - URUT.indexOf(b.id); });
   pasangButuh();
 
@@ -287,6 +316,7 @@
       if (d === undefined || d === null) return null;
       return typeof d === 'function' ? d(args || {}) : d;
     },
+    tanyaBug: function () { var s = aktif(); return !!(s && s.data.lapor_bug_daftar); },
     tampil: function () { return !!aktif(); },
     aktif: function () { return !!aktif(); },
     daftar: [], jumlah: function () { return 0; }, mulai: function () {}

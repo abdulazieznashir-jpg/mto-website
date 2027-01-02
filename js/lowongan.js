@@ -84,6 +84,7 @@
       { n: 'Apa yang Antum ketahui tentang Mahkota Tahfizh Online?', t: 'area', r: 1, ph: 'Tuliskan yang Antum ketahui' },
       { n: 'Alasan ingin bekerja sama dengan Mahkota?', t: 'area', r: 1, ph: 'Isi dengan jujur dan jelas' },
       { n: 'Bahasa komunikasi yang dapat digunakan dalam mengajar selain bahasa Indonesia', t: 'select', r: 1, o: ['Bahasa Arab', 'Bahasa Inggris', 'Belum Ada'] },
+      { n: 'Dari mana Antum mengetahui lowongan ini?', t: 'select', o: ['Instagram', 'TikTok', 'Facebook', 'Iklan', 'Grup WhatsApp', 'Rekomendasi teman', 'Lainnya'] },
       { n: 'Syarat mendapat info tahapan berikutnya: apakah Antum bersedia menyimpan nomor kami?', t: 'select', r: 1, o: BERSEDIA_SAVE }
     ];
     if (formulir1) {
@@ -700,7 +701,7 @@
       if (pengajar) tombol = ['Lanjutkan ke Tahap 2', 'form'];
     } else if (x.status === 'interview') {
       judul = barakallah + ', ' + sapa + '.';
-      isi.push('Alhamdulillah, Antum lolos ke tahap wawancara. Jadwal wawancara akan dikirim admin lewat WhatsApp.');
+      isi.push('Alhamdulillah, Antum lolos ke tahap berikutnya. Jadwal dan langkahnya akan dikirim admin lewat WhatsApp.');
     } else if (x.status === 'diterima') {
       judul = barakallah + ', ' + sapa + '.';
       isi.push('Ahlan wa sahlan di keluarga Mahkota Tahfizh Online. Admin akan menghubungi Antum untuk ' + (pengajar ? 'pembekalan pengajar.' : 'langkah selanjutnya.'));

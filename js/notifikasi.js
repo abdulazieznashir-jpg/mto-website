@@ -301,7 +301,13 @@
     });
   }
 
+  /* Pengunjung tanpa sesi masuk tidak perlu mengunduh pustaka Supabase (47 KB) hanya untuk tahu bahwa ia belum masuk. */
+  function mungkinMasuk() {
+    try { return !!localStorage.getItem('sb-bvltmjurkgnzmwtgdaic-auth-token') || /[?#&](access_token|code)=/.test(location.href); } catch (e) { return true; }
+  }
+
   function mulai() {
+    if (!mungkinMasuk()) return;
     var s = document.createElement('script');
     s.src = SUPABASE_JS;
     s.onload = function () {

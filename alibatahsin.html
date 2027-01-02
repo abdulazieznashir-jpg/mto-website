@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aliba Tahsin | Kelas Tahsin Privat Online, Satu Guru Satu Murid</title>
+<meta name="description" content="Perbaiki bacaan Al-Qur'an dari rumah bersama guru. Kelas tahsin privat lewat video call WhatsApp, mulai 10 menit per sesi dan Rp99.000 sebulan.">
+<link rel="canonical" href="https://mahkotatahfizh.com/alibatahsin">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Aliba Tahsin: perbaiki bacaan Al-Qur'an dari rumah">
+<meta property="og:description" content="Kelas privat, satu guru satu murid, lewat video call WhatsApp. Mulai Rp99.000 sebulan.">
+<meta property="og:url" content="https://mahkotatahfizh.com/alibatahsin">
+<meta property="og:image" content="https://mahkotatahfizh.com/img/aliba-og.jpg">
+<meta property="og:locale" content="id_ID">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="img/aliba-ikon.png">
+<link rel="apple-touch-icon" href="img/aliba-ikon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="css/font.css?v=1">
+<!-- Huruf Arab: hanya memuat huruf yang dipakai di halaman ini -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap&text=%D9%88%D9%8E%D9%85%D8%AB%D9%8F%D9%84%D8%A7%D9%91%D8%B0%D9%90%D9%8A%D9%92%D9%82%D8%B1%D8%A3%D8%A2%D9%86%D9%87%D8%AA%D8%B9%D8%AF%D8%B4%D9%8C%D9%81%D8%AC%D8%8C%20">
+<style>
+  /* Warna: biru tua Aliba + emas + krem (emas menggantikan oranye panduan merek, permintaan pemilik). Huruf sama dengan website Mahkota (permintaan pemilik):
+     SF Pro di iPhone/Mac, Inter di perangkat lain. */
+  :root { --huruf: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+    --biru: #004369; --toska: #00b9cc; --emas: #D4AF37; --emas-terang: #E3C265; --teks: #1b1b1b; --redup: #4b5b66; --muda: #FBF6E9; --garis: #E8DFC8; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font: 400 17px/1.65 var(--huruf); color: var(--teks); background: #fff; }
+  h1, h2, h3 { font-weight: 700; color: var(--biru); line-height: 1.22; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(31px, 5vw, 52px); letter-spacing: -.02em; }
+  h2 { font-size: clamp(25px, 3.4vw, 36px); letter-spacing: -.01em; }
+  h3 { font-size: 20px; }
+  p { margin: 0; }
+  a { color: var(--biru); }
+  :focus-visible { outline: 3px solid var(--toska); outline-offset: 3px; border-radius: 6px; }
+  .wadah { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .bagian { padding: 68px 0; }
+  .muda { background: var(--muda); }
+  .pengantar { max-width: 60ch; margin-top: 12px; color: var(--redup); }
+  .arab { font-family: Amiri, "Noto Naskh Arabic", serif; line-height: 1.9; }
+
+  .tombol { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 26px; border-radius: 12px; border: 0;
+    background: linear-gradient(var(--emas-terang), var(--emas)); color: #000; font: 600 17px/1.3 var(--huruf); text-decoration: none; text-align: center; cursor: pointer; }
+  .tombol:hover { background: var(--emas-terang); }
+  .tombol-wa { background: #fff; color: var(--biru); box-shadow: inset 0 0 0 2px var(--biru); }
+  .tombol-wa:hover { background: var(--muda); }
+  .tombol-wa img { width: 24px; height: 24px; }
+  [hidden] { display: none !important; }
+
+  .kepala { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid var(--garis); }
+  .kepala .wadah { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .kepala img { height: 42px; width: auto; display: block; }
+  .kepala a.menu { font: 600 16px var(--huruf); text-decoration: none; padding: 12px 0; white-space: nowrap; }
+
+  .buka { padding: 46px 0 64px; }
+  .buka .wadah { display: grid; gap: 44px; align-items: center; }
+  .buka .isi > p { margin-top: 18px; font-size: 18px; max-width: 50ch; }
+  .aksi { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .buka .isi > p.mulai { font-size: 16px; color: var(--redup); margin-top: 16px; }
+  .mulai strong { color: var(--biru); }
+  .mulai strong, .utuh { white-space: nowrap; }
+
+  .banding { background: var(--biru); color: #fff; border-radius: 22px; padding: 26px 24px 24px; }
+  .banding figcaption { font: 600 18px/1.4 var(--huruf); }
+  .pasang { display: grid; grid-template-columns: 1fr 1fr; margin: 18px 0; }
+  .pasang > div { text-align: center; padding: 4px 8px; }
+  .pasang > div + div { border-left: 1px solid rgba(255,255,255,.28); }
+  .pasang .arab { display: block; font-size: clamp(50px, 13vw, 72px); line-height: 1.65; }
+  .pasang mark { background: none; color: var(--emas-terang); }
+  .pasang b { display: block; font-size: 17px; }
+  .banding p { font-size: 16px; color: #dcecf2; }
+
+  .kata { display: grid; gap: 18px; margin: 30px 0 0; padding: 0; list-style: none; }
+  .kata li { background: #fff; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .kata h3 { font-size: 18px; line-height: 1.4; }
+  .kata img { width: 100%; max-width: 330px; height: auto; border: 1px solid var(--garis); border-radius: 12px; }
+  .kata cite { font-style: normal; font-weight: 700; color: var(--biru); }
+  .catatan { font-size: 15px; color: var(--redup); margin-top: 18px; }
+
+  .langkah { counter-reset: n; list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 28px; }
+  .langkah li { counter-increment: n; padding-left: 58px; position: relative; }
+  .langkah li::before { content: counter(n); position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--biru); color: var(--emas-terang); display: grid; place-items: center; font: 700 18px var(--huruf); }
+  .langkah p { margin-top: 6px; }
+
+  .hadits { background: var(--biru); color: #fff; }
+  .hadits .wadah { max-width: 800px; text-align: center; }
+  .hadits h2 { color: #fff; }
+  .hadits .arab { font-size: clamp(25px, 4.6vw, 34px); margin: 22px 0 12px; }
+  .hadits small { display: block; margin-top: 12px; font-size: 15px; color: #dcecf2; }
+
+  .waktu { display: inline-flex; margin-top: 26px; padding: 5px; background: var(--muda); border-radius: 14px; border: 0; }
+  .waktu label { cursor: pointer; }
+  .waktu input { position: absolute; opacity: 0; }
+  .waktu span { display: block; padding: 11px 18px; border-radius: 10px; font: 600 16px/1.4 var(--huruf); color: var(--biru); }
+  .waktu input:checked + span { background: var(--biru); color: #fff; }
+  .waktu input:focus-visible + span { outline: 3px solid var(--toska); outline-offset: 2px; }
+  .paket { display: grid; gap: 16px; margin-top: 22px; }
+  .paket article { border: 1px solid var(--garis); border-radius: 18px; padding: 24px; display: flex; flex-direction: column; background: #fff; }
+  .paket .durasi { font-weight: 700; color: var(--redup); }
+  .paket .harga { font: 700 30px/1.2 var(--huruf); color: var(--biru); margin-top: 14px; font-variant-numeric: tabular-nums; }
+  .paket .harga small { font: 400 16px var(--huruf); color: var(--redup); }
+  .paket .rinci { margin: 10px 0 20px; }
+  .paket .tombol { margin-top: auto; }
+
+  details { border-bottom: 1px solid var(--garis); }
+  summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; padding: 19px 0; font: 600 17px/1.45 var(--huruf); color: var(--biru); }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 24px; line-height: 1; }
+  details[open] summary::after { content: "\2212"; }
+  details p { padding: 0 30px 20px 0; max-width: 68ch; }
+  .tanya { max-width: 800px; }
+  .tanya > div { margin-top: 18px; }
+
+  .tutup { text-align: center; }
+  .tutup .pengantar { margin-left: auto; margin-right: auto; }
+  .tutup .aksi { justify-content: center; }
+  footer { background: var(--biru); color: #dcecf2; padding: 44px 0 110px; font-size: 16px; }
+  footer img { height: 56px; width: auto; display: block; margin-bottom: 18px; }
+  footer a { color: #fff; }
+  .lekat { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: #fff; border-top: 1px solid var(--garis); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); transform: translateY(110%); visibility: hidden; transition: transform .2s, visibility .2s; }
+  .lekat.tampil { transform: none; visibility: visible; }
+  .lekat .tombol { width: 100%; }
+
+  @media (max-width: 639px) {
+    .aksi .tombol { width: 100%; }
+    .kata { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -20px; padding: 0 20px 6px; scroll-padding: 20px; }
+    .kata li { flex: 0 0 84%; scroll-snap-align: start; }
+  }
+  @media (min-width: 640px) { .kata, .paket { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 900px) {
+    .bagian { padding: 92px 0; }
+    .buka { padding: 76px 0 92px; }
+    .buka .wadah { grid-template-columns: 1.15fr .85fr; }
+    .kata, .langkah { grid-template-columns: repeat(3, 1fr); }
+    .langkah li { padding: 56px 0 0; }
+    .paket { grid-template-columns: repeat(var(--kolom, 4), 1fr); }
+    .paket article { padding: 22px 20px; }
+    .paket .harga { font-size: 25px; white-space: nowrap; }
+    .lekat { display: none; }
+    footer { padding-bottom: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .lekat { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="kepala">
+  <div class="wadah">
+    <a href="#atas" aria-label="Aliba Tahsin, ke atas"><img src="img/aliba-logo.webp" alt="Aliba, Indonesia Emas dengan Al-Qur'an" width="396" height="144"></a>
+    <a class="menu" href="#paket">Lihat harga</a>
+  </div>
+</header>
+
+<main id="atas">
+<section class="buka">
+  <div class="wadah">
+    <div class="isi">
+      <h1>Perbaiki bacaan Al-Qur'an Anda, langsung bersama guru, dari rumah.</h1>
+      <p>Kelas tahsin privat: satu guru, satu murid, lewat video call WhatsApp. Anda membaca, guru langsung membetulkan. Mulai 10 menit per sesi, Rp99.000 sebulan.</p>
+      <div class="aksi" id="aksi-atas">
+        <a class="tombol" href="#paket">Pilih paket belajar</a>
+        <a class="tombol tombol-wa" data-wa hidden><img src="img/logo-whatsapp.png" alt="" width="24" height="24">Tanya lewat WhatsApp</a>
+      </div>
+      <p class="mulai">Kelas dibuka tanggal 12 dan 27 setiap bulan.<span id="gelombang" hidden> Terdekat: <strong></strong>.</span></p>
+    </div>
+    <figure class="banding" style="margin:0">
+      <figcaption>Beda satu huruf, beda arti.</figcaption>
+      <div class="pasang">
+        <div><span class="arab" lang="ar" dir="rtl"><mark>عَ</mark>لِيمٌ</span><b>Maha Mengetahui</b>diawali huruf ‘ain</div>
+        <div><span class="arab" lang="ar" dir="rtl"><mark>أَ</mark>لِيمٌ</span><b>Sangat pedih</b>diawali hamzah</div>
+      </div>
+      <p>Di telinga kita keduanya terdengar mirip. Karena itu bacaan perlu didengar dan dibetulkan guru.</p>
+    </figure>
+  </div>
+</section>
+
+<section class="bagian muda" id="kata-peserta">
+  <div class="wadah">
+    <h2>Kata peserta setelah belajar di Aliba</h2>
+    <ul class="kata" tabindex="0" aria-label="Pesan dari peserta">
+      <li><h3>Lidah sudah kaku, tetap dibimbing dengan sabar</h3><img src="img/aliba-testi-sri.webp" alt="Pesan Ibu Sri: Alhamdulillah ustadzahnya sabar banget. Saya yang sudah tua, lidahnya sudah kaku, jadi susah kalau langsung bisa. Alhamdulillah ustadzahnya membimbing dengan telaten dan sabar." width="561" height="320" loading="lazy"><cite>Ibu Sri</cite></li>
+      <li><h3>“Membaca Al-Qur'an jadi hal yang menyenangkan”</h3><img src="img/aliba-testi-ronny.webp" alt="Pesan Ronny: Sejak lama ingin ikut tahsin, cuma waktunya belum dapat terus. Alhamdulillah ada kelas online Aliba. Kualitas pengajarnya bagus banget, sabar, dan sangat memahami materi. Saya merasa sangat terbantu dan sekarang membaca Al-Qur'an jadi hal yang menyenangkan." width="561" height="508" loading="lazy"><cite>Ronny</cite></li>
+      <li><h3>Mengingat lagi pelajaran waktu sekolah</h3><img src="img/aliba-testi-roy.webp" alt="Pesan Roy: Tahsin di Aliba bisa meningkatkan kembali memori saya soal pembelajaran waktu sekolah. Yang saya suka, ada kelas privat dengan harga terjangkau dan kita bisa menentukan waktu belajar dengan bebas." width="566" height="399" loading="lazy"><cite>Roy</cite></li>
+      <li><h3>Mengenali hukum tajwid saat membaca</h3><img src="img/aliba-testi-nadia.webp" alt="Pesan Nadia: Alhamdulillah semakin baik perkembangannya. Ilmu tajwid bertambah, bisa mengenali hukum tajwid dalam bacaan Qur'an. Ustadzah sangat sabar dan jelas ketika mengajar." width="561" height="358" loading="lazy"><cite>Nadia</cite></li>
+      <li><h3>“Ustadznya sangat telaten”</h3><img src="img/aliba-testi-kenny.webp" alt="Pesan Kenny: Alhamdulillah saya merasa cocok banget sama ustadz pembimbing saya. Ustadznya sangat telaten membimbing saya, padahal dalam usia setua ini lidahnya sudah kaku, tapi beliau dengan sabar membimbing saya untuk pengucapannya. Terima kasih banyak." width="557" height="395" loading="lazy"><cite>Kenny</cite></li>
+      <li><h3>Anak-anak mulai membaca dengan baik</h3><img src="img/aliba-testi-indro.webp" alt="Pesan Indro: Alhamdulillah pengajarnya tepat waktu dan komunikatif. Anak-anak saat ini sudah mulai membaca dengan baik sesuai makharijul huruf. Terima kasih Aliba Indonesia." width="566" height="247" loading="lazy"><cite>Indro, orang tua murid</cite></li>
+    </ul>
+    <p class="catatan">Potongan asli pesan WhatsApp dari peserta kepada admin Aliba.</p>
+  </div>
+</section>
+
+<section class="bagian" id="cara">
+  <div class="wadah">
+    <h2>Cara belajarnya</h2>
+    <ol class="langkah">
+      <li><h3>Pilih paket dan jam belajar</h3><p>Jam belajar tersedia pukul <span class="utuh">08.00–22.00</span> WIB. Anda lalu masuk ke grup WhatsApp kelas. Peserta perempuan dibimbing ustadzah, dengan grup terpisah.</p></li>
+      <li><h3>Guru menelepon lewat video</h3><p>Cukup WhatsApp di HP Anda. Siapkan mushaf dan tempat yang tenang, lalu baca seperti biasa.</p></li>
+      <li><h3>Bacaan langsung dibetulkan</h3><p>Guru menunjukkan letak salahnya dan cara membacanya. Praktik diselingi teori tajwid. Anda menerima sertifikat setelah satu periode selesai.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="bagian hadits">
+  <div class="wadah">
+    <h2>Masih terbata-bata? Jangan malu untuk mulai.</h2>
+    <p class="arab" lang="ar" dir="rtl">وَمَثَلُ الَّذِي يَقْرَأُ الْقُرْآنَ وَهْوَ يَتَعَاهَدُهُ وَهْوَ عَلَيْهِ شَدِيدٌ، فَلَهُ أَجْرَانِ</p>
+    <p>“Perumpamaan orang yang membaca Al-Qur'an dengan tekun, sedang ia mengalami kesulitan, maka baginya dua pahala.”</p>
+    <small>HR. Bukhari no. 4937, dari Aisyah radhiyallahu ‘anha</small>
+  </div>
+</section>
+
+<section class="bagian" id="paket">
+  <div class="wadah">
+    <h2>Pilih waktu dan lama belajar</h2>
+    <p class="pengantar">Semua paket privat, satu guru satu murid, untuk satu bulan. Kurang cocok dengan gurunya? Anda boleh mengajukan ganti guru.</p>
+    <fieldset class="waktu" aria-label="Hari belajar" style="margin-inline:0">
+      <label><input type="radio" name="hari" value="kerja" checked><span>Senin–Jumat</span></label>
+      <label><input type="radio" name="hari" value="pekan"><span>Sabtu–Ahad</span></label>
+    </fieldset>
+    <div class="paket" id="daftar-paket" aria-live="polite"></div>
+    <!-- Bila harga berubah: ubah daftar PAKET di skrip bawah, baris noscript ini, dan "Rp99.000" di bagian atas halaman. -->
+    <noscript><p class="pengantar">Senin–Jumat: Lite Rp99.000, Silver Rp175.000, Gold Rp299.000, Platinum Rp449.000. Sabtu–Ahad: Silver Rp199.000, Gold Rp350.000, Platinum Rp499.000.</p></noscript>
+    <p class="catatan">Ragu memilih? Untuk mencoba dulu, ambil Lite (Senin–Jumat). Bila 10 menit terasa terlalu singkat, pilih Gold atau Platinum.</p>
+  </div>
+</section>
+
+<section class="bagian muda" id="tanya">
+  <div class="wadah tanya">
+    <h2>Yang sering ditanyakan</h2>
+    <div>
+      <details><summary>Saya sudah berumur dan lidah sudah kaku. Masih bisa?</summary><p>Bisa mulai dari kemampuan Anda sekarang. Kelasnya privat, jadi tidak ada peserta lain yang mendengar, dan Anda boleh mengulang. Beberapa peserta kami juga mulai di usia yang tidak muda lagi.</p></details>
+      <details><summary>Saya belum lancar mengenal huruf. Harus ikut yang mana?</summary><p>Ada program Pra-Tahsin untuk tahap sebelum tahsin. Juga privat, 30 menit per sesi. <a data-wa hidden>Tanyakan ke admin lewat WhatsApp</a> supaya diarahkan ke kelas yang tepat.</p></details>
+      <details><summary>Apakah 10 menit cukup?</summary><p>Cukup untuk membaca sedikit lalu dibetulkan, asalkan rutin. Sebagian peserta merasa 10 menit terlalu singkat. Bila Anda ingin lebih leluasa, pilih Gold (20 menit) atau Platinum (30 menit).</p></details>
+      <details><summary>Bagaimana kalau saya berhalangan?</summary><p>Jadwal bersifat tetap, dan tidak hadir dihitung absen. Kalau tahu akan berhalangan, sampaikan lebih awal. Jadwal bisa ditukar bila Anda dan guru sepakat.</p></details>
+      <details><summary>Bagaimana kalau saya tidak cocok dengan gurunya?</summary><p>Anda boleh mengajukan ganti guru. Sampaikan saja ke admin.</p></details>
+      <details><summary>Bagaimana kalau gurunya yang berhalangan?</summary><p>Sesi yang batal karena guru diganti di waktu lain sesuai kesepakatan.</p></details>
+      <details><summary>Apakah anak-anak boleh ikut?</summary><p>Boleh. Dampingi anak saat video call supaya ia tetap fokus.</p></details>
+      <details><summary>Kapan kelas dimulai?</summary><p>Ada dua pembukaan setiap bulan: tanggal 12 (selesai tanggal 10 bulan berikutnya) dan tanggal 27 (selesai tanggal 25 bulan berikutnya).</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="bagian tutup">
+  <div class="wadah">
+    <h2>Mulai dengan satu bulan dulu.</h2>
+    <p class="pengantar">Pilih hari dan lama belajar yang sanggup Anda jalani.</p>
+    <div class="aksi">
+      <a class="tombol" href="#paket">Pilih paket belajar</a>
+      <a class="tombol tombol-wa" data-wa hidden><img src="img/logo-whatsapp.png" alt="" width="24" height="24">Tanya lewat WhatsApp</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wadah">
+    <img src="img/aliba-logo-putih.webp" alt="Aliba, Indonesia Emas dengan Al-Qur'an" width="390" height="144" loading="lazy">
+    <p>Jl. Sembuh Wetan, Sidokarto, Kec. Godean, Sleman, DI Yogyakarta<br><a href="mailto:alibaindonesia@gmail.com">alibaindonesia@gmail.com</a></p>
+  </div>
+</footer>
+
+<div class="lekat" id="lekat"><a class="tombol" href="#paket">Pilih paket belajar</a></div>
+
+<script>
+(function () {
+  // === YANG BOLEH DIUBAH ===
+  // Nomor WhatsApp Admin Aliba (sama dengan yang tertulis di formulir OrderOnline), diawali 62 tanpa spasi.
+  // Bila dikosongkan, tombol WhatsApp disembunyikan.
+  var NOMOR_WA = '6285724196986';
+  var TOKO = 'https://alibaindonesia.orderonline.id/';
+  // [nama, menit per sesi, jumlah sesi, keterangan jadwal, harga, alamat order]
+  var PAKET = {
+    kerja: [
+      ['Lite', 10, 8, '2 kali sepekan', 99000, 'lite-weekdays'],
+      ['Silver', 10, 20, '5 kali sepekan', 175000, 'silver-weekdays'],
+      ['Gold', 20, 20, '5 kali sepekan', 299000, 'gold-weekdays'],
+      ['Platinum', 30, 20, '5 kali sepekan', 449000, 'platinum-weekdays']
+    ],
+    pekan: [
+      ['Silver', 10, 8, '2 kali sepekan', 199000, 'silver-weekend'],
+      ['Gold', 20, 8, '2 kali sepekan', 350000, 'gold-weekend'],
+      ['Platinum', 30, 8, '2 kali sepekan', 499000, 'platinum-weeekend'] // ejaan alamatnya memang begini
+    ]
+  };
+  // =========================
+
+  function rp(n) { return 'Rp' + String(n).replace(/\B(?=(\d{3})+$)/g, '.'); }
+  var wadah = document.getElementById('daftar-paket');
+  function tampil(hari) {
+    wadah.style.setProperty('--kolom', PAKET[hari].length);
+    wadah.innerHTML = PAKET[hari].map(function (p) {
+      return '<article><h3>' + p[0] + '</h3><p class="durasi">' + p[1] + ' menit per sesi</p>' +
+        '<p class="harga">' + rp(p[4]) + ' <small>/ bulan</small></p>' +
+        '<p class="rinci">' + p[2] + ' sesi, ' + p[3] + '.<br>Sekitar ' + rp(Math.round(p[4] / p[2])) + ' per sesi.</p>' +
+        '<a class="tombol" href="' + TOKO + p[5] + '">Daftar ' + p[0] + '</a></article>';
+    }).join('');
+  }
+  document.querySelectorAll('input[name=hari]').forEach(function (r) {
+    r.addEventListener('change', function () { tampil(r.value); });
+    if (r.checked) tampil(r.value);
+  });
+
+  // Pembukaan kelas terdekat: tanggal 12 atau 27. Hari H tidak dihitung karena kelas sudah berjalan.
+  var kini = new Date(), h = kini.getDate();
+  var buka = new Date(kini.getFullYear(), kini.getMonth() + (h >= 27 ? 1 : 0), h < 12 || h >= 27 ? 12 : 27);
+  var g = document.getElementById('gelombang');
+  g.querySelector('strong').textContent = buka.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  g.hidden = false;
+
+  if (NOMOR_WA) document.querySelectorAll('[data-wa]').forEach(function (a) {
+    a.href = 'https://wa.me/' + NOMOR_WA + '?text=' + encodeURIComponent('Assalamu\'alaikum, saya ingin bertanya tentang kelas Aliba Tahsin.');
+    a.hidden = false;
+  });
+
+  // Tombol bawah di HP: muncul saat tombol utama dan daftar paket tidak terlihat
+  if ('IntersectionObserver' in window) {
+    var lihat = {}, lekat = document.getElementById('lekat');
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { lihat[e.target.id] = e.isIntersecting; });
+      lekat.classList.toggle('tampil', !lihat['aksi-atas'] && !lihat['paket']);
+    });
+    io.observe(document.getElementById('aksi-atas'));
+    io.observe(document.getElementById('paket'));
+  }
+})();
+</script>
+</body>
+</html>

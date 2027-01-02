@@ -5,6 +5,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Dua deploy tidak boleh berjalan bersamaan: yang satu bisa menghapus berkas yang dirujuk halaman milik yang lain.
+concurrency:
+  group: deploy-hosting
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -12,20 +17,28 @@ jobs:
       - name: Ambil kode
         uses: actions/checkout@v4
 
-      - name: Unggah ke public_html via FTP
+      - name: Beri sidik jari pada CSS dan JS
+        run: node .github/bangun.cjs . "$PWD/_situs/aset" "$PWD/_situs/html"
+
+      # Aset dulu, halaman terakhir: halaman baru tidak pernah merujuk berkas yang belum sampai di server.
+      - name: Unggah aset (CSS, JS, gambar) via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
+          local-dir: ./_situs/aset/
           server-dir: ./
-          exclude: |
-            **/.git*
-            **/.git*/**
-            .github/**
-            .cpanel.yml
-            **/*.md
-            supabase/**
-            tests/**
-            design/**
+          state-name: .ftp-deploy-aset.json
+
+      - name: Unggah halaman HTML via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./_situs/html/
+          server-dir: ./
+          state-name: .ftp-deploy-html.json

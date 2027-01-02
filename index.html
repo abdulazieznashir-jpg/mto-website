@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="interactive-variant sb">
 <head>
 <meta charset="UTF-8">
 <meta name="facebook-domain-verification" content="sk7dfkrq438xg4x5ev83qt59468tqq" />
@@ -24,10 +24,8 @@
 <meta name="twitter:description" content="Private Tahsin & Tahfizh 1-on-1 bersama pengajar hafizh 30 Juz.">
 
 <link rel="canonical" href="https://mahkotatahfizh.com">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261229a">
+<link rel="stylesheet" href="css/font.css?v=1">
+<link rel="stylesheet" href="css/style.css?v=20261231a">
 
 <!-- Schema Markup: EducationalOrganization -->
 <script type="application/ld+json">
@@ -155,6 +153,7 @@
   .promo-timer[hidden] { display: none; }
   .hero-price-sesi { margin: 8px 0 0; font-size: 16px; line-height: 1.45; color: #2A2116; }
   .hero-price-sesi strong { color: #72501D; font-weight: 750; }
+  .hero-daftar-btn { display: flex; flex-direction: column; align-items: center; margin-bottom: 8px; }
   /* bukti sosial di layar pertama */
   .hero-bukti { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; margin: -4px auto 14px; font-size: 15px; line-height: 1.35; color: #5f5c55; }
   .hero-bukti strong { color: #2A2116; font-weight: 700; }
@@ -191,7 +190,6 @@
     .hero-via-label { font-size: 14px; margin-bottom: 8px; }
   }
   @media (prefers-reduced-motion: reduce) { .cta-lekat { transition: none; } }
-  .hero-daftar-btn { display: flex; justify-content: center; margin-bottom: 8px; }
   @media (max-width: 640px) {
     .testi-band { padding: 44px 0; }
     .testi-band .section-header { margin-bottom: 24px !important; }
@@ -219,9 +217,7 @@
     .hero-features { gap: 20px; padding-top: 28px; }
     .trust-section { padding: 28px 0; }
   }
-  .hero-price .hero-garansi { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid #E5D7BD; }
-  @media (max-width: 560px) { .hero .lead { margin-bottom: 12px; } .hero-price { margin-bottom: 14px; } }
-  /* HP: judul 4 baris tanpa kata menggantung; garansi sudah di dalam kotak harga */
+  /* HP: judul tetap rapi (4 baris) setelah kalimatnya lebih panjang */
   @media (max-width: 560px) { .hero h1 { font-size: 28px; line-height: 1.18; } }
   /* Komputer: judul lebih panjang, jadi huruf sedikit diperkecil agar harga tetap dekat */
   @media (min-width: 1025px) { .hero h1 { font-size: clamp(44px, 4.6vw, 58px); line-height: 1.1; text-wrap: balance; } }
@@ -360,12 +356,13 @@
   /* Jenis kelamin: segmented control, sama dengan pendaftaran akun. */
   .cek-jk { margin-top: 12px; }
   .cek-jk > span { display: block; font-size: 15px; }
-  .cek-jk-opsi { display: grid; grid-template-columns: 1fr 1fr; background: #F5F5F7; border-radius: 12px; padding: 4px; margin-top: 6px; }
-  .cek-jk-pilih { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box; margin-top: 0; text-align: center; padding: 10px; border-radius: 9px; font-size: 15px; font-weight: 600; color: #6E6E73; cursor: pointer; }
-  .cek-jk-pilih span { font-size: 15px; font-weight: 600; margin: 0; }
-  .cek-jk-pilih input { position: absolute; opacity: 0; pointer-events: none; margin: 0; }
-  .cek-jk-pilih:has(input:checked) { background: #fff; color: #1D1D1F; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-  .cek-jk-pilih:has(input:focus-visible) { outline: 2px solid #1D1D1F; outline-offset: 2px; }
+  .cek-jk-opsi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; background: transparent; border-radius: 14px; padding: 0; margin-top: 8px; }
+  .cek-jk-pilih { position: relative; display: flex; align-items: center; justify-content: center; min-height: 58px; margin-top: 0; text-align: center; padding: 12px 16px; border: 1.5px solid #e5e0d8; border-radius: 13px; background: #fff; font-size: 15px; font-weight: 600; color: #5f5b55; cursor: pointer; transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease, color .18s ease; }
+  .cek-jk-pilih span { font-size: 15px; font-weight: inherit; margin: 0; }
+  .cek-jk-pilih input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; margin: 0; }
+  .cek-jk-pilih:hover { border-color: #c8993d; background: #fffdf8; }
+  .cek-jk-pilih:has(input:checked) { border-color: #bf8618; background: #fff6e5; color: #754b07; box-shadow: inset 0 0 0 1px #bf8618, 0 3px 10px rgba(132, 88, 15, .10); font-weight: 700; }
+  .cek-jk-pilih:has(input:focus-visible) { outline: 3px solid rgba(191, 134, 24, .45); outline-offset: 3px; }
   .cek-full:disabled { opacity: 0.45; cursor: not-allowed; }
   .cek-edit button:hover, .cek-copy:hover { background: #f5f5f7; }
   .cek-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 52vh; overflow-y: auto; padding: 2px; }
@@ -396,16 +393,22 @@
     display: inline-flex; align-items: center; justify-content: center;
     box-sizing: border-box; text-align: center; line-height: 1.2; font-size: 16px;
   }
-  @media (min-width: 481px) { .cta-section .btn { width: 350px; } }
   .flow-stage { flex: 1; min-width: 0; text-align: center; font-size: 13px; font-weight: 500; color: var(--text-secondary); }
   .flow-bar { height: 4px; margin: 8px 12px 0; border-radius: 999px; background: #e8e8ed; overflow: hidden; }
   .flow-bar i { display: block; height: 100%; width: 0; background: #BE966A; border-radius: 999px; transition: width 0.35s ease; }
   .flow-tag { display: inline-block; vertical-align: middle; margin-left: 8px; font-size: 11px; font-weight: 600; color: #8a6a3f; background: #fbf5ec; border-radius: 999px; padding: 2px 8px; }
   .cek-link { all: unset; display: block; box-sizing: border-box; margin: 18px auto 0; font-size: 15px; font-weight: 500; color: #8a6a3f; text-align: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .cek-link:focus-visible { outline: 2px solid #BE966A; outline-offset: 2px; }
+  .program-admin-link { display:block; width:100%; box-sizing:border-box; margin:12px auto 0; padding:14px 18px; border:1px solid #e8dfd1; border-radius:999px; background:#fff; color:#80602f; text-align:center; text-decoration:none; font-size:15px; font-weight:600; }
+  .program-admin-link:focus-visible { outline:2px solid #BE966A; outline-offset:3px; }
+  #programNext { display:block; width:100%; margin-top:22px; padding:16px 22px; border:0; border-radius:999px; background:#b88b32; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+  #programNext:disabled, [data-step-next]:disabled { background:#c9bba7; color:#fff; cursor:not-allowed; opacity:1; }
   .flow-step .step-admin-link { display:flex; align-items:center; justify-content:center; gap:9px; box-sizing:border-box; width:100%; margin:12px auto 0; padding:15px 18px; border:1px solid #e8dfd1; border-radius:999px; background:#fff; color:#80602f; text-align:center; text-decoration:none; font-size:15px; font-weight:600; }
   .flow-step .step-admin-link svg { width:21px; height:21px; flex:0 0 21px; display:block; }
   .flow-step .step-admin-link:focus-visible { outline:2px solid #BE966A; outline-offset:3px; }
+  .flow-step [data-step-next] { display:block; width:100%; margin-top:22px; padding:16px 22px; border:0; border-radius:999px; background:#b88b32; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+  .flow-step [data-pick].is-selected { border-color:#b88b32; background:#fff9ed; box-shadow:0 0 0 1px #b88b32; }
+  [data-step="program"] .flow-option.is-selected { border-color:#b88b32; background:#fff9ed; box-shadow:0 0 0 1px #b88b32; }
   .cek-rekom { border: 1px solid #d2d2d7; border-radius: 18px; padding: 18px; background: #fff; margin: 16px 0; }
   .cek-rekom h4 { margin: 10px 0 6px; font-size: 18px; color: var(--text-primary); }
   .cek-rekom p { margin: 0; color: var(--text-secondary); line-height: 1.5; font-size: 15px; }
@@ -728,10 +731,12 @@
       io.observe(card);
     });
 
-    // Contact: setiap tautan WhatsApp yang diklik. Lead hanya dikirim setelah formulir benar-benar terisi.
+    // Contact: tautan WhatsApp langsung yang diklik. Tombol data-ask hanya membuka formulir,
+    // jadi Lead dikirim setelah formulir Tanya Admin diisi (bukan sekadar klik).
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href*="wa.me"]');
-      if (a) window.mtoTrack('Contact', { content_name: a.textContent.trim().slice(0, 60) });
+      if (!a || a.hasAttribute('data-ask')) return;
+      window.mtoTrack('Contact', { content_name: a.textContent.trim().slice(0, 60) });
     });
   })();
 </script>
@@ -739,6 +744,9 @@
 <script>
   // Pengukuran per bagian: bagian mana yang benar-benar dilihat pengunjung (tanpa data pribadi).
   // Satu baris per bagian per kunjungan, disimpan di tabel lp_lihat lewat fungsi catat_lihat.
+  // window.mtoCatat('nama-langkah') dipakai skrip lain (langkah formulir daftar, formulir Tanya Admin).
+  window.__mtoCatatAntre = [];
+  window.mtoCatat = function (b) { window.__mtoCatatAntre.push(b); };
   document.addEventListener('DOMContentLoaded', function () {
     if (!('IntersectionObserver' in window) || !window.fetch) return;
     var sesi = '', dariIklan = /[?&](fbclid|utm_source)=/.test(location.search);
@@ -748,7 +756,21 @@
       if (dariIklan) sessionStorage.setItem('mtoIklan', '1'); else dariIklan = sessionStorage.getItem('mtoIklan') === '1';
     } catch (e) { sesi = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); }
     var halaman = (location.pathname.replace(/^\/|\.html$|\/$/g, '') || 'beranda').replace(/[^a-z0-9-]/gi, '').toLowerCase().slice(0, 60) || 'beranda';
+    if (halaman === 'index') halaman = 'beranda'; // "/" dan "/index.html" adalah halaman yang sama
     var hp = window.matchMedia('(max-width: 768px)').matches;
+    function kirim(b) {
+      if (!/^[a-z0-9-]{1,40}$/.test(b)) return;
+      fetch('https://bvltmjurkgnzmwtgdaic.supabase.co/rest/v1/rpc/catat_lihat', {
+        method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g' },
+        body: JSON.stringify({ p_sesi: sesi, p_halaman: halaman, p_bagian: b, p_dari_iklan: dariIklan, p_hp: hp })
+      }).catch(function () {});
+    }
+    window.mtoDariIklan = dariIklan;
+    window.mtoHalaman = halaman;
+    var antre = window.__mtoCatatAntre || [];
+    window.mtoCatat = kirim;
+    antre.forEach(kirim);
     function nama(s) {
       if (s.tagName === 'FOOTER') return 'akhir-halaman';
       if (s.id) return s.id.toLowerCase();
@@ -763,11 +785,7 @@
         io.unobserve(en.target);
         var b = nama(en.target);
         if (!b) return;
-        fetch('https://bvltmjurkgnzmwtgdaic.supabase.co/rest/v1/rpc/catat_lihat', {
-          method: 'POST', keepalive: true,
-          headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g' },
-          body: JSON.stringify({ p_sesi: sesi, p_halaman: halaman, p_bagian: b, p_dari_iklan: dariIklan, p_hp: hp })
-        }).catch(function () {});
+        kirim(b);
       });
     }, { rootMargin: '-40% 0px -40% 0px' });
     document.querySelectorAll('main > section, footer.footer').forEach(function (s) { io.observe(s); });
@@ -871,12 +889,273 @@
   .journey-package-name { grid-column:1/-1; font-size:28px; font-weight:800; color:#bd8c2c; text-transform:uppercase; }
   .journey-package .flow-option-body { grid-column:1; }.journey-package .flow-option-price { grid-column:2; grid-row:2; align-self:center; text-align:right; }
   @media(max-width:540px) { html.registration-active .flow { padding: max(14px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom)); } html.registration-active [data-step="program"] .flow-options, html.registration-active [data-step^="jenis"] .flow-options { grid-template-columns:1fr; } .journey-progress { padding-left:4px; padding-right:4px; } .journey-progress small { font-size:9px; } .journey-banner { min-height:100px; } }
+  /* Target 30 Juz ±2 tahun */
+  .target-grid { list-style: none; margin: 0 auto; padding: 0; max-width: 880px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .target-item { background: var(--bg-white); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 22px 20px; text-align: center; }
+  .target-angka { display: block; font-size: 30px; font-weight: 700; color: var(--primary-text); line-height: 1.15; }
+  .target-ket { display: block; margin-top: 6px; font-size: 15px; color: var(--text-secondary); }
+  .target-catatan { max-width: 720px; margin: 22px auto 0; text-align: center; font-size: 15px; color: var(--text-secondary); }
+  .target-catatan strong { color: var(--text-primary); }
+  @media (max-width: 640px) { .target-grid { grid-template-columns: 1fr; gap: 10px; } .target-item { padding: 16px; } .target-angka { font-size: 26px; } }
 </style>
-  <link rel="stylesheet" href="css/premium-ui.css?v=20261229a">
+  <link rel="stylesheet" href="css/premium-ui.css?v=20261231a">
 <link rel="stylesheet" href="css/testimoni.css?v=20261229a">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
-<script src="js/mode-trial.js?v=20261231a"></script>
+<script src="js/mode-trial.js?v=20270104c"></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
+<style id="hero-baru">
+.hero{padding:26px 0 34px;color:#F8EEDC;background:radial-gradient(75% 340px at 50% 380px,#8A5F2A 0%,rgba(110,74,32,.55) 45%,rgba(60,38,16,0) 100%),linear-gradient(180deg,#2A1B0D 0%,#3A2612 55%,#24170B 100%)}
+.hero-ornament{display:none}
+.hero .hero-content{display:flex;flex-direction:column;align-items:center;max-width:420px}
+.hero .hero-bukti{order:1;flex-wrap:nowrap;white-space:nowrap;gap:7px;margin:0 0 14px;padding:7px 14px;border-radius:99px;font-size:13px;color:#E6D6BA;background:rgba(255,240,210,.09);box-shadow:inset 0 0 0 1px rgba(240,208,145,.24)}
+.hero .hero-bukti strong{color:#fff;font-weight:600}.hero-bintang{font-size:13px;letter-spacing:0;color:#F2BE4A}
+.hero h1{order:2;font-size:clamp(34px,10vw,42px);line-height:1.06;font-weight:700;letter-spacing:-.035em;margin:0 0 10px;color:#FFF9EE;text-wrap:balance}
+.hero h1 .accent{display:block;margin:10px auto 0;font-size:clamp(17px,4.7vw,20px);line-height:1.3;font-weight:600;letter-spacing:-.015em;white-space:normal;text-wrap:balance;color:#EDC67E}
+.hero .lead{order:3;margin:0 auto;font-size:15px;line-height:1.45;max-width:38ch;color:#CDBB9C;text-wrap:balance}
+.hero .hero-content .art-frame{order:4;width:252px;aspect-ratio:876/782;margin:14px auto -20px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.35))}
+.hero .art-frame img{object-fit:cover;transform:scale(1.09);transform-origin:52% 50%}
+.hero .hero-price{order:5;position:relative;width:100%;max-width:none;margin:0;padding:0 18px 16px;border:0;border-radius:26px;overflow:hidden;background:#FFFDF9;color:#2A2116;box-shadow:0 24px 50px rgba(0,0,0,.34)}
+.hero .hp-pita{margin:0 -18px;padding:0;background:#A92A20;text-align:center}
+.hero .hp-pita .promo-timer{display:block;margin:0;padding:9px 12px;border-radius:0;background:none;font-size:14px;font-weight:600;letter-spacing:-.005em}
+.hero .hp-pita .promo-timer[hidden]{display:none}
+.hp-isi{display:grid;grid-template-columns:auto 1fr;align-items:center;padding:16px 0 10px}
+.hp-harga{padding-right:15px;border-right:1px solid #E9DFCD;text-align:left}
+.hero .hero-price-main{display:flex;flex-wrap:wrap;align-items:baseline;width:min-content;font-size:16px;line-height:1.15}
+.hero .hero-price-main s{flex:0 0 100%;font-size:16px;opacity:1;color:#7d766c}
+.hero .hero-price-main strong{font-size:clamp(34px,9.8vw,41px);line-height:1.1;font-weight:700;letter-spacing:-.05em;color:#5E3F12}
+.hero .hero-price-main span{font-size:15px;color:#6b645a}
+.hero .hero-price-sesi{margin:0;padding-left:15px;text-align:left;font-size:13px;line-height:1.32;color:#6b645a}
+.hero-price-sesi strong,.hero-price-sesi b,.hero-price-sesi span{display:block}
+.hero .hero-price-sesi strong{font-size:27px;line-height:1.05;font-weight:700;letter-spacing:-.04em;color:#5E3F12}
+.hero-price-sesi b{font-size:14px;font-weight:600;color:#2A2116;margin:2px 0 3px}
+.hero .promo-batas:not(.hp-pita){margin:0 0 13px;font-size:13.5px;font-weight:500;text-align:left;color:#A92A20}
+.hero .hero-price-note{display:none}
+.hero .hero-daftar-btn{margin:0}
+.hero .hero-daftar-btn .btn{width:100%;min-height:56px;padding-inline:10px;border-radius:99px;font-size:clamp(16px,4.4vw,18px);font-weight:600;white-space:nowrap}
+.hero .hero-garansi{margin:12px 0 0;font-size:14px}
+.hero .hero-via-bawah{order:6;width:100%;margin:24px 0 0}
+.hero .hero-via-label{margin:0 0 12px;font-size:14px;font-weight:500;color:#D9C6A3}
+.hero .hero-via-list{gap:0;border-radius:20px;background:#FFFDF9}
+.hero .hero-via-list li{flex:1 1 0;justify-content:center;gap:8px;margin:12px 0;padding:4px 2px;border:0;border-radius:0;background:none;color:#2A2116;font-size:13.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.hero .hero-via-list li+li{border-left:1px solid #E9DFCD}
+.hero .hero-via-list img{width:24px;height:24px}
+@media(max-width:380px){.hero .hero-via-list li{gap:5px;font-size:12px}.hero .hero-via-list img{width:20px;height:20px}.hero .hero-bukti{font-size:12px;padding-inline:11px}.hero-price-sesi b{font-size:13px}.hero .hero-price-sesi{font-size:12px;padding-left:12px}.hp-harga{padding-right:12px}}
+@media(min-width:900px){
+.hero{padding:64px 0 72px;background:radial-gradient(46% 70% at 74% 46%,#8A5F2A 0%,rgba(110,74,32,.5) 48%,rgba(60,38,16,0) 100%),linear-gradient(180deg,#2A1B0D,#3A2612 60%,#24170B)}
+.hero .hero-content{display:grid;max-width:1080px;grid-template-columns:minmax(0,1fr) 440px;column-gap:64px;text-align:left;justify-items:start;align-content:center}
+.hero .hero-content>*{grid-column:1}
+.hero .hero-content .art-frame{grid-column:2;grid-row:1/6;align-self:center;width:440px;margin:0}
+.hero .hero-bukti{grid-row:1;font-size:14px}
+.hero h1{grid-row:2;font-size:56px;margin-bottom:16px}.hero h1 .accent{font-size:25px;margin:16px 0 0;max-width:20em}
+.hero .lead{grid-row:3;margin:0 0 28px;font-size:17px}
+.hero .hero-price{grid-row:4;max-width:460px;padding:0 24px 20px}.hero .hp-pita{margin:0 -24px}
+.hp-harga{padding-right:24px}.hero .hero-price-sesi{padding-left:24px}
+.hero .hero-via-bawah{grid-row:5;max-width:460px;margin-top:22px;text-align:center}
+.hero .hero-price-note{display:block;font-size:13px;margin:-6px 0 14px}
+}
+
+.hero .hero-price-main{width:auto;justify-content:center;gap:0 5px;padding-top:15px}
+.hero .hero-price-main s{text-align:center;font-size:16px}
+.hero .hero-price-main strong{font-size:clamp(44px,12.8vw,54px);line-height:1.04}
+.hero .hero-price-main span{font-size:16px}
+.hero .promo-batas:not(.hp-pita){margin:7px 0 0;text-align:center;font-size:clamp(12.5px,3.45vw,14px);white-space:nowrap}
+.hero .hero-price-sesi{display:grid;grid-template-columns:1fr 1fr;margin:13px 0 14px;padding:12px 0 0;border-top:1px solid #EBE2D1;text-align:center;font-size:13px;line-height:1.35;color:#6b645a}
+.hero .hero-price-sesi p{margin:0}.hero .hero-price-sesi p+p{border-left:1px solid #EBE2D1}
+.hero .hero-price-sesi strong{display:block;font-size:21px;line-height:1.2;letter-spacing:-.03em}
+.hero .hero-price-note{text-align:center}.hero-price-sesi small{font-size:13px;font-weight:500;letter-spacing:0}
+.hero .hero-via-list{width:100%;justify-content:space-between;padding:0 4px}
+.hero .hero-via-list li{flex:1 1 auto;min-width:0;gap:7px;padding:4px 6px;font-size:clamp(12px,3.3vw,13.5px)}
+@media(max-width:899px){.hero{padding-top:20px}.hero .hero-content .art-frame{width:240px;margin-top:10px}}
+.hero .hero-via-bawah .hero-via-list{margin:0;box-sizing:border-box}
+.hero .hero-price-sesi strong{white-space:nowrap}
+@media(max-width:380px){.hero .hero-price-sesi{grid-template-columns:auto auto;font-size:12px}.hero .hero-price-sesi strong{font-size:18px}.hero-price-sesi small{font-size:12px}.hero .hero-via-list li{padding-inline:3px}}
+@media(min-width:900px){.hero .hero-content .art-frame{grid-row:1/5}}
+/* HP: tombol naik ke layar pertama */
+@media(max-width:899px){
+.hero{padding-top:14px}
+.hero .hero-bukti{margin-bottom:11px;padding-block:6px}
+.hero h1{margin-bottom:0}.hero h1 .accent{margin-top:8px}
+.hero .hero-content .art-frame{width:228px;margin-top:8px}
+.hero .hero-price{display:flex;flex-direction:column}
+.hero .hp-pita .promo-timer{padding-block:7px}
+.hero .hero-price-main{padding-top:10px}
+.hero .promo-batas:not(.hp-pita){margin:4px 0 0}
+.hero .hero-daftar-btn{order:1;margin:12px 0 0}
+.hero .hero-garansi{margin-top:10px}
+.hero .hero-price-sesi{order:2;margin:13px 0 0}
+.hero .lead{order:6;margin:22px auto 0;font-size:15.5px;color:#E2D2B5}
+.hero .hero-via-bawah{order:7;margin-top:20px}
+}
+@media(max-width:380px){.hero .hero-content .art-frame{width:196px}}
+/* Komputer: tombol naik */
+@media(min-width:900px){
+.hero{padding:34px 0 56px}
+.hero .hero-bukti{margin-bottom:12px}
+.hero h1{font-size:54px;margin-bottom:12px}.hero h1 .accent{margin-top:12px;font-size:23px}
+.hero .lead{margin-bottom:18px;font-size:16px}
+.hero .hero-price{display:flex;flex-direction:column}
+.hero .hp-pita .promo-timer{padding-block:7px}
+.hero .hero-price-main{padding-top:10px}.hero .promo-batas:not(.hp-pita){margin-top:4px}
+.hero .hero-daftar-btn{order:1;margin:12px 0 0}.hero .hero-garansi{margin-top:10px}
+.hero .hero-price-sesi{order:2;margin:14px 0 10px}
+.hero .hero-price-note{order:3;margin:0}
+}
+/* HP sangat kecil: jangan ada yang terpotong */
+@media(max-width:345px){
+.hero h1{font-size:30px}
+.hero .hero-content .art-frame{width:172px}
+.hero .hero-price{padding-inline:14px}.hero .hp-pita{margin-inline:-14px}
+.hero .hero-price-main strong{font-size:38px}.hero .hero-price-main span{font-size:14px}
+.hero .promo-batas:not(.hp-pita){font-size:11.5px;letter-spacing:-.025em}
+.hero .hero-daftar-btn .btn{font-size:15px}
+.hero .hero-garansi{font-size:13px}
+}
+</style>
+<style id="testi-baru">
+.testi-baru{padding:44px 0 46px;color:#FFF9EE;background:radial-gradient(85% 420px at 50% 330px,#7A5325 0%,rgba(90,60,26,.4) 50%,rgba(60,38,16,0) 100%),linear-gradient(180deg,#2A1B0D 0%,#38250F 50%,#24170B 100%)}
+.testi-baru .section-header{margin-bottom:26px!important}
+.testi-baru .section-header .eyebrow{font-size:13px;letter-spacing:.13em;color:#F2BE4A;text-shadow:none}
+.testi-baru .section-header h2{font-size:clamp(30px,8.3vw,34px);line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
+.testi-baru .tb-geser{display:flex;align-items:stretch;gap:12px;max-width:none;margin:0 calc(50% - 50vw);padding:0 22px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:22px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.testi-baru .tb-geser::-webkit-scrollbar{display:none}
+.testi-baru .tb-geser:focus-visible{outline:3px solid rgba(237,198,126,.7);outline-offset:4px}
+.testi-baru .tb-geser>*{flex:none;scroll-snap-align:start;margin:0}
+.testi-baru .wa-kartu{width:min(340px,83vw);padding:0;border-radius:22px;overflow:hidden;background:#0B1014;color:#2A2116}
+.testi-baru .wa-kartu-judul{margin:0;padding:15px 18px 0;background:#FFFDF9;letter-spacing:-.02em;line-height:1.3}
+.testi-baru .wa-kartu-siapa{margin:0;padding:5px 18px 13px;background:#FFFDF9;font-size:13.5px;color:#6B645A}
+.testi-baru .wa-kartu>img{border-radius:0}
+.testi-baru .wa-kartu .tb-wa{display:inline-block;width:17px;height:17px;border-radius:50%}
+.testi-baru .tb-titik{display:flex;justify-content:center;gap:7px;margin-top:15px}
+.testi-baru .tb-titik i{width:7px;height:7px;border-radius:9px;background:#EDC67E;opacity:.3;transition:width .2s,opacity .2s}
+.testi-baru .tb-titik i.aktif{width:20px;opacity:1}
+.testi-baru .wa-catatan{margin:14px 0 34px;line-height:1.45;color:#C6B391}
+.testi-baru .testi-grid .testi-single{display:flex;flex-direction:column;width:min(300px,76vw);margin:0;padding:19px 20px;border-radius:22px;text-align:left;background:#FFFDF9;color:#2A2116;box-shadow:none}
+.testi-baru .testimonial-stars{order:-1;margin:0;color:#D9982B}
+.testi-baru .testi-grid .testi-quote{margin:9px 0 16px;font-size:16.5px;line-height:1.46}
+.testi-baru .testi-name{margin-top:auto;font-size:15.5px}.testi-baru .testi-city{font-size:13.5px;color:#6B645A}
+.testi-baru .tb-video{display:grid;grid-template-columns:minmax(0,158fr) minmax(0,186fr);gap:18px;align-items:center;margin:34px auto 0;padding:12px;border-radius:24px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(240,208,145,.22);text-align:left}
+.testi-baru .tb-layar{position:relative;border-radius:16px;overflow:hidden;background:#000}
+.testi-baru .tb-layar video{display:block;width:100%;height:auto;aspect-ratio:9/16}
+.testi-baru .tb-putar{position:absolute;inset:0;width:100%;display:grid;place-items:center;border:0;padding:0;background:none;color:#fff;cursor:pointer}
+.testi-baru .tb-putar[hidden]{display:none}
+.testi-baru .tb-putar svg{box-sizing:border-box;width:56px;height:56px;padding:12px;border:2px solid #fff;border-radius:50%;background:rgba(0,0,0,.55)}
+.testi-baru .tb-putar:focus-visible{outline:3px solid #EDC67E;outline-offset:-5px;border-radius:16px}
+.testi-baru .tb-video figcaption p{margin:0 0 14px;font-size:17.5px;line-height:1.38;font-weight:600;letter-spacing:-.02em;color:#FFF9EE}
+.testi-baru .tb-video figcaption strong{display:block;font-size:15.5px;font-weight:600}
+.testi-baru .tb-video figcaption span{font-size:13.5px;color:#C6B391}
+.testi-baru .testi-hitung{margin-top:32px;color:#E2D2B5}.testi-baru .testi-hitung strong{color:#EDC67E;letter-spacing:-.05em}
+.testi-baru .testi-cta-utama{background:#EDC67E;border-color:#EDC67E;color:#2A1B0D}.testi-baru .testi-cta-lain{color:#EDC67E;border-color:rgba(237,198,126,.55)}
+@media(max-width:640px){
+.testi-baru .testi-hitung{display:block}.testi-baru .testi-hitung strong{display:block;font-size:46px;line-height:1.05}
+.testi-baru .tb-video.putar{grid-template-columns:1fr}.testi-baru .tb-video.putar figcaption{padding:0 8px 8px}
+}
+@media(max-width:360px){.testi-baru .tb-video{gap:13px}.testi-baru .tb-video figcaption p{font-size:15.5px}}
+@media(min-width:900px){
+.testi-baru{padding:76px 0 80px}
+.testi-baru .section-header{margin-bottom:40px!important}.testi-baru .section-header h2{font-size:48px;max-width:none}
+.testi-baru .tb-geser{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:0;padding:0;overflow:visible}
+.testi-baru .wa-kartu,.testi-baru .testi-grid .testi-single{width:auto}
+.testi-baru .tb-titik{display:none}.testi-baru .wa-catatan{margin:18px 0 44px}
+.testi-baru .testi-grid .testi-single{padding:24px}
+.testi-baru .tb-video{grid-template-columns:240px 1fr;gap:36px;max-width:760px;margin-top:44px;padding:18px}
+.testi-baru .tb-video figcaption{padding-right:22px}.testi-baru .tb-video figcaption p{font-size:25px;line-height:1.35;margin-bottom:20px}
+.testi-baru .tb-video.putar{grid-template-columns:320px 1fr}
+.testi-baru .testi-hitung{margin-top:44px}
+}
+</style>
+<style id="sisa-baru">/* Tampilan baru, sama dengan halaman bimbingan-hafalan-30-juz. */
+/* ===== dasar ===== */
+.sb main>section.sb-terang,.sb footer.sb-terang{--ink:#2A2116;--mut:#6B6050;--gold:#8A6427;--big:#A9772A;--line:#E0D3BB;--card:#FFFDF9;--btn:#8A6427;--btni:#fff;color:var(--ink);background:#F8F1E5}
+.sb main>section.sb-gelap,.sb footer.sb-gelap{--ink:#FFF9EE;--mut:#D3C2A2;--gold:#EDC67E;--big:#EDC67E;--line:rgba(240,208,145,.24);--card:rgba(255,255,255,.07);--btn:#EDC67E;--btni:#2A1B0D;color:var(--ink);background:radial-gradient(85% 420px at 50% 300px,#6d4a20 0%,rgba(90,60,26,.35) 50%,rgba(60,38,16,0) 100%),linear-gradient(180deg,#2A1B0D 0%,#38250F 50%,#24170B 100%)}
+.sb main>section:not(#home):not(.testi-band){padding:52px 0}
+.sb main>section:not(.testi-band) .section-header{margin-bottom:26px}
+.sb main>section:not(#home):not(.testi-band) .eyebrow{color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.13em}
+.sb main>section:not(#home):not(.testi-band) h2{color:var(--ink);font-size:clamp(29px,8vw,34px);line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
+.sb main>section:not(#home):not(.testi-band) .lead{color:var(--mut);font-size:16.5px;line-height:1.5;text-wrap:balance}
+.sb main>section:not(#home):not(.testi-band) .btn{min-height:54px;border-radius:99px;font-size:17px;font-weight:600}
+.sb main>section:not(#home):not(.testi-band) .btn-primary{background:var(--btn);border-color:var(--btn);color:var(--btni);box-shadow:none}
+.sb main>section:not(#home):not(.testi-band) .btn-secondary{background:transparent;border:1.5px solid var(--gold);color:var(--gold)}
+.sb main>section:not(.testi-band),.sb footer{border:0!important}
+.sb .cta-section:before,.sb .cta-section:after{display:none!important}
+.sb .testi-baru .wa-kartu-siapa{position:relative;margin-top:-1px;padding-top:6px}
+.sb .target-item{border-radius:0}
+.sb .alasan-kepala .eyebrow{margin-top:24px}
+/* kepercayaan */
+.sb .trust-card{background:none;border:0;box-shadow:none;padding:0;max-width:920px}
+.sb .trust-header .trust-highlight{color:var(--big);background:none;-webkit-text-fill-color:currentColor;font-size:clamp(64px,19vw,84px);letter-spacing:-.06em;margin:2px 0 4px}
+.sb .trust-metrics{border-block:1px solid var(--line);padding:18px 0;margin:22px 0;gap:0}
+.sb .trust-metric{border:0;background:none;padding:0 6px}.sb .trust-metric+.trust-metric{border-left:1px solid var(--line)}
+.sb .trust-stat-value{color:var(--ink);background:none;-webkit-text-fill-color:currentColor;font-size:25px;letter-spacing:-.03em}.sb .trust-metric-label{color:var(--mut)}
+.sb .trust-countries{border:0;padding:0;margin:0}.sb .trust-countries h3{color:var(--ink);font-size:17px}.sb .trust-negara-ringkas,.sb .trust-caption{color:var(--mut)}.sb .trust-negara-ringkas span{font-size:27px;letter-spacing:5px}
+/* cara */
+.sb .cara-list{gap:0}@media(min-width:769px){.sb .cara-list{column-gap:40px}}
+.sb .cara-item{background:none;border:0;box-shadow:none;border-radius:0;padding:0 0 26px;position:relative;gap:16px}
+.sb .cara-no{position:relative;z-index:1;width:42px;height:42px;flex:none;background:var(--btn);color:var(--btni);font-size:18px;font-weight:700}
+.sb .cara-item h3{color:var(--ink);font-size:19px;letter-spacing:-.02em;margin:8px 0 6px}.sb .cara-item p{color:var(--mut);font-size:15.5px;line-height:1.5}
+.sb .kelas-video-judul{color:var(--ink);font-size:22px;letter-spacing:-.03em}.sb .kelas-video-ket,.sb .kelas-video figcaption,.sb .kelas-video-catatan{color:var(--mut)}
+.sb .kelas-video-wrap{margin-top:14px}
+/* target */
+.sb .target-catatan{color:var(--mut);font-size:15px;line-height:1.55;text-align:left}.sb .target-catatan strong{color:var(--ink)}
+.sb .target-item{background:none;border:0;box-shadow:none}.sb .target-angka{color:var(--big);font-weight:700;letter-spacing:-.05em}.sb .target-ket{color:var(--mut)}
+/* paket */
+.sb .promo-batas{color:#A92A20}.sb .sb-gelap .promo-batas{color:#FFC3AE}
+.sb .pricing-card{background:var(--card);border:1px solid var(--line);box-shadow:none;border-radius:24px;padding:20px;color:var(--ink)}
+.sb .pricing-card .pricing-tier{color:var(--gold)}.sb .pricing-card .pricing-name,.sb .pricing-card .pricing-amount,.sb .pricing-card .pricing-currency,.sb .pricing-card .rb,.sb .pricing-card strong{color:inherit}
+.sb .pricing-card .pricing-duration,.sb .pricing-card .pricing-period,.sb .pricing-card .pricing-features,.sb .pricing-card .pricing-features li{color:var(--mut)}.sb .pricing-card .pricing-features strong,.sb .pricing-period strong{color:var(--ink)!important}
+.sb .pricing-card .pricing-was{color:var(--mut)}.sb .pricing-card .pricing-features svg{color:var(--gold)}.sb .pricing-note{color:var(--mut)}
+.sb .pricing-card.featured{--ink:#FFF9EE;--mut:#D3C2A2;--gold:#EDC67E;--line:rgba(240,208,145,.24);--btn:#EDC67E;--btni:#2A1B0D;background:linear-gradient(165deg,#5a3d18,#2A1B0D 70%);border-color:transparent;color:#FFF9EE}
+.sb .pricing-badge{background:#EDC67E;color:#2A1B0D;border:0}
+@media(max-width:899px){.sb .pricing-grid{grid-template-columns:minmax(0,1fr);max-width:560px;gap:14px}
+.sb .pricing-card{display:grid;grid-template-columns:1fr auto;column-gap:10px}
+.sb .pricing-card>*{grid-column:1/-1;margin-block:0}.sb .pricing-card .pricing-tier{grid-column:1;grid-row:1;align-self:center}.sb .pricing-card .pricing-was{grid-column:2;grid-row:1;text-align:right;font-size:14.5px}
+.sb .pricing-card .pricing-name{grid-column:1;grid-row:2;align-self:center;font-size:25px}.sb .pricing-card .pricing-price{grid-column:2;grid-row:2;justify-content:flex-end;margin:0}.sb .pricing-card .pricing-amount{font-size:42px}
+.sb .pricing-card .pricing-duration{grid-column:1;grid-row:3;font-size:13.5px;line-height:1.35;margin-top:2px;max-width:16ch}.sb .pricing-card .pricing-period{grid-column:2;grid-row:3;font-size:13px;text-align:right;line-height:1.45;margin-top:2px}
+.sb .pricing-card .pricing-features{margin:15px 0 16px;padding-top:15px;border-top:1px solid var(--line);gap:9px}.sb .pricing-card .pricing-features li{margin:0;font-size:14.5px;padding-block:0}}
+.sb .pricing-period strong{white-space:nowrap}
+@media(max-width:899px){.sb .pricing-card{grid-template-columns:minmax(0,1fr) auto}.sb .pricing-card .pricing-name,.sb .pricing-badge{white-space:nowrap}}
+@media(max-width:400px){.sb .pricing-card{padding:18px 16px}.sb .pricing-card .pricing-name{font-size:21px}.sb .pricing-card .pricing-amount{font-size:35px}.sb .pricing-price .rb{font-size:18px}.sb .pricing-card .pricing-currency{font-size:16px}.sb .pricing-card .harga-pct{font-size:12px;padding:3px 7px;margin-left:2px}
+.sb .pricing-card .pricing-duration{grid-column:1/-1;grid-row:3;max-width:none}.sb .pricing-card .pricing-period{grid-column:1/-1;grid-row:4;text-align:left}}
+@media(max-width:345px){.sb .pricing-card .pricing-name{font-size:19px}.sb .pricing-card .pricing-amount{font-size:30px}.sb .target-angka{font-size:38px!important}}
+/* garansi */
+.sb .garansi{background:linear-gradient(160deg,#F1D69D,#E3BB6C);border:0;box-shadow:none;border-radius:26px;color:#2A1B0D;padding:22px;margin-top:26px}
+.sb .garansi h3,.sb .garansi strong{color:#2A1B0D}.sb .garansi h3{font-size:23px;line-height:1.2;letter-spacing:-.03em}.sb .garansi-eyebrow{color:#6d470f}.sb .garansi-ikon{background:#2A1B0D;color:#EDC67E}
+.sb .garansi-item{background:none;border:0;border-top:1px solid rgba(74,45,10,.25);border-radius:0;padding:15px 0 0}.sb .garansi-item p{color:#54390f}
+/* ajakan */
+.sb #cta-harga{padding-top:4px!important}.sb #cta-harga .btn{width:100%;max-width:420px}
+/* alasan */
+.sb .alasan-kepala{display:block;text-align:center}.sb .alasan-kepala .alasan-gambar{display:block;width:230px;height:auto;margin:0 auto 14px;aspect-ratio:876/782}.sb .alasan-gambar img{object-fit:cover;width:100%;height:100%;transform:scale(1.09)}
+.sb .alasan-kepala .section-header{text-align:center}
+.sb .alasan-item{background:none;border:0;box-shadow:none;border-radius:0;padding:18px 0;border-top:1px solid var(--line)}
+.sb .alasan-item .alasan-masalah{color:var(--mut);font-size:15px}.sb .alasan-item h3{color:var(--gold);font-size:19px;letter-spacing:-.02em;line-height:1.25}.sb .alasan-item p:not(.alasan-masalah){color:var(--mut);font-size:15px}.sb .alasan-item a{color:var(--gold)}
+/* program */
+.sb .program-ringkas-item{background:var(--card);border:1px solid var(--line);box-shadow:none;border-radius:24px;padding:22px}.sb .program-ringkas-item h3{color:var(--ink);font-size:24px;letter-spacing:-.03em}.sb .program-ringkas-item p{color:var(--mut)}.sb .program-ringkas-item strong{color:var(--ink)}
+/* faq */
+.sb .faq-container{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:4px 18px}
+.sb .faq-item{border-color:var(--line)}.sb .faq-item:first-child{border-top:0}.sb .faq-item:last-child{border-bottom:0}
+.sb .faq-question{color:var(--ink);font-size:16px;font-weight:600;line-height:1.35;padding-block:15px}.sb .faq-icon{color:var(--gold)}.sb .faq-answer-inner{color:var(--mut)}
+/* daftar */
+.sb .cta-section .cta-content{max-width:620px}.sb .cta-section .wave,.sb .cta-section .wave *{color:var(--ink)}.sb .cta-section .wave-label{color:var(--mut)}.sb .cta-section .wave-colon{display:none}
+.sb .cta-section .wave-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:400px;margin-inline:auto}.sb .cta-section .wave-unit{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 0 9px;min-width:0}.sb .cta-section .wave-unit span{color:var(--gold);font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.sb .cta-section .btn{width:100%;max-width:420px}
+/* footer */
+.sb footer{border:0}.sb footer h4,.sb footer h5{color:var(--ink)}.sb footer p,.sb footer a,.sb footer li,.sb .footer-bottom{color:var(--mut)}.sb .footer-bottom{border-color:var(--line)}
+@media(max-width:640px){.sb .footer-top{display:grid;grid-template-columns:1fr 1fr;gap:24px 18px}.sb .footer-brand{grid-column:1/-1}}
+@media(min-width:900px){
+.sb main>section:not(#home):not(.testi-band){padding:84px 0}.sb main>section:not(#home):not(.testi-band) h2{font-size:46px}.sb main>section:not(.testi-band) .section-header{margin-bottom:44px}
+.sb #cta-harga .btn{width:auto}.sb #cta-harga{padding-top:0!important}
+.sb .alasan-kepala .alasan-gambar{width:320px}.sb .alasan-grid{column-gap:48px}
+.sb .target-catatan{text-align:center}.sb .cara-list{column-gap:40px}
+}
+
+@media(max-width:768px){.sb .cara-item:not(:last-child):before{content:"";position:absolute;left:20px;top:42px;bottom:0;width:2px;background:var(--line)}}
+@media(max-width:899px){.sb .target-grid{grid-template-columns:1fr;gap:0;margin-bottom:22px}.sb .target-item{display:grid;grid-template-columns:128px 1fr;align-items:center;text-align:left;padding:15px 0;border-bottom:1px solid var(--line)}.sb .target-angka{font-size:46px}.sb .target-ket{margin:0;font-size:16px;color:var(--ink)}}
+@media(min-width:900px){.sb .target-angka{font-size:72px}.sb .target-item+.target-item{border-left:1px solid var(--line);border-radius:0}}
+.sb .program-ringkas-item:last-child{--ink:#FFF9EE;--mut:#D3C2A2;--btn:#EDC67E;--btni:#2A1B0D;background:linear-gradient(165deg,#5a3d18,#2A1B0D 70%);border-color:transparent}
+
+.sb main>section.sb-terang.sb-krem{background:#EFE3CE;--mut:#5C5140;--gold:#7A5620;--line:#D9C7A6}
+.sb #kenapa .alasan-item h3{color:var(--ink)}.sb #kenapa .alasan-item .alasan-masalah{color:var(--gold)}
+@media(max-width:345px){.sb .pricing-card .pricing-name{font-size:17px}.sb .pricing-card .pricing-amount{font-size:28px}}
+</style>
 </head>
 <body>
 <a href="#konten" class="skip-link">Lewati ke konten utama</a>
@@ -890,15 +1169,14 @@
     </a>
     <ul class="nav-menu">
       <li><a href="tentang">Tentang</a></li>
-      <li><a href="index.html#program">Program</a></li>
+      <li><a href="#program">Program</a></li>
       <li><a href="testimoni">Testimoni</a></li>
-      <li><a href="index.html#faq">FAQ</a></li>
+      <li><a href="#faq">FAQ</a></li>
       <li><a href="blog">Blog</a></li>
       <li><a href="lowongan">Lowongan Kerja</a></li>
     </ul>
     <div class="nav-cta">
       <a href="login" class="nav-masuk" id="navMasuk">Masuk</a>
-      <a href="#daftar" class="btn btn-primary" data-daftar>Daftar Sekarang</a>
       <button class="nav-toggle" id="navToggle" aria-label="Menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
@@ -911,17 +1189,13 @@
 <div class="mobile-menu" id="mobileMenu">
   <ul>
     <li><a href="tentang">Tentang Kami</a></li>
-    <li><a href="index.html#program">Program</a></li>
+    <li><a href="#program">Program</a></li>
     <li><a href="testimoni">Testimoni</a></li>
-    <li><a href="index.html#faq">FAQ</a></li>
+    <li><a href="#faq">FAQ</a></li>
     <li><a href="blog">Blog</a></li>
       <li><a href="lowongan">Lowongan Kerja</a></li>
     <li><a href="login" id="navMasukMobile">Masuk</a></li>
   </ul>
-  <div class="mobile-menu-cta">
-    <a href="#daftar" class="btn btn-primary btn-lg" data-daftar>Daftar Sekarang</a>
-    <a href="https://wa.me/6285727533000" class="btn btn-secondary btn-lg" data-ask>Chat WhatsApp</a>
-  </div>
 </div>
 
 <main id="konten">
@@ -931,35 +1205,29 @@
   <div class="container">
     <div class="hero-content">
       <picture class="art-frame"><img src="bimbingan-hero-960.webp" srcset="bimbingan-hero-480.webp 480w, bimbingan-hero-960.webp 960w" sizes="330px" alt="Ilustrasi muslimah belajar Al-Qur'an online dengan headset, laptop, dan pengajar di layar" width="960" height="960" fetchpriority="high" decoding="async"></picture>
-      <h1 class="animate">Belajar dan menghafal <span class="nowrap">Al-Qur'an</span> dari rumah,<br><span class="accent">langsung dibimbing pengajar hafizh dan hafizhah 30&nbsp;Juz.</span></h1>
+      <h1 class="animate">Hafal 30&nbsp;Juz tanpa harus mondok,<br><span class="accent">dibimbing dari rumah oleh pengajar hafizh dan hafizhah 30&nbsp;Juz.</span></h1>
       <p class="hero-bukti animate" style="animation-delay: 0.05s"><span class="hero-bintang" aria-hidden="true">★★★★★</span><span><strong>16.000+ peserta</strong> · 2.500+ testimoni<span class="hb-negara"> · 20 negara</span></span></p>
       <p class="lead animate" style="animation-delay: 0.1s">
-        Private 1-on-1 Tahsin &amp; Tahfizh, tanpa malu dan tanpa bingung. Untuk Anda maupun ananda, mulai usia 4&nbsp;tahun.
+        Private 1-on-1, tanpa malu dan tanpa bingung. Untuk Anda maupun ananda, mulai usia 4&nbsp;tahun.
       </p>
       <div class="hero-price animate" style="animation-delay: 0.15s">
-        <p class="hero-price-main"><s>Rp350.000</s> <strong>Rp199.000</strong><span>/bulan</span></p>
-        <p class="promo-batas">Harga promo berlaku sampai <strong>16&nbsp;Januari&nbsp;2027</strong>.<span class="promo-timer" hidden></span></p>
-        <p class="hero-price-sesi"><strong>15× pertemuan per bulan</strong>. Hanya ±Rp13 ribu per pertemuan.</p>
-        <p class="hero-price-note">Private 1-on-1 bersama pengajar hafizh 30 Juz, 10 menit per pertemuan. Pilih weekend: 8×/bulan.</p>
+<p class="promo-batas hp-pita"><span class="promo-timer" hidden></span></p>
+<p class="hero-price-main"><s>Rp350.000</s> <strong>Rp199.000</strong><span>/bulan</span></p><p class="promo-batas">Harga promo berlaku sampai <strong>16&nbsp;Januari&nbsp;2027</strong>.</p><div class="hero-price-sesi"><p><strong>15×</strong> pertemuan per bulan</p><p><strong><small>Hanya</small> ±Rp13 ribu</strong> per pertemuan</p></div><p class="hero-price-note">Private 1-on-1 bersama pengajar hafizh 30 Juz, 10 menit per pertemuan. Pilih weekend: 8×/bulan.</p><div class="hero-daftar-btn animate" style="animation-delay: 0.2s">
+        <a href="#daftar" class="btn btn-primary btn-lg" data-daftar>Daftar Sekarang &amp; Mulai Belajar</a>
         <p class="hero-garansi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Garansi 7 hari uang kembali 100%</p>
       </div>
-      <div class="hero-cta animate" style="animation-delay: 0.2s; margin-bottom: 60px; flex-direction: column; align-items: center; gap: 12px">
-        <a href="#daftar" class="btn btn-primary btn-lg" data-daftar>Daftar Sekarang</a>
-      </div>
+</div>
+
       <div class="hero-via hero-via-bawah">
         <p class="hero-via-label">Private 1-on-1 via</p>
-        <ul class="hero-via-list">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M2 8a2 2 0 0 1 2-2h4v4H2z"/><path fill="#2684FC" d="M2 10h6v4H2z"/><path fill="#00AC47" d="M2 14h6v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/><path fill="#FFBA00" d="M8 6h6a1 1 0 0 1 1 1v3H8z"/><path fill="#2684FC" d="M8 10h7v4H8z"/><path fill="#00832D" d="M8 14h7v3a1 1 0 0 1-1 1H8z"/><path fill="#00AC47" d="M15 10.6 21.2 6.6v10.8L15 13.4z"/></svg>Google Meet</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>WhatsApp</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#0B5CFF"/><rect x="4.5" y="8.5" width="9" height="7" rx="1.8" fill="#fff"/><path fill="#fff" d="M14.8 11.2 19.5 8.6v6.8l-4.7-2.6z"/></svg>Zoom</li>
-        </ul>
+        <ul class="hero-via-list"><li><img src="/img/logo-google-meet.png" alt="" width="34" height="34" decoding="async">Google Meet</li><li><img src="/img/logo-whatsapp.png" alt="" width="34" height="34" decoding="async">WhatsApp</li><li><img src="/img/logo-zoom.png" alt="" width="34" height="34" decoding="async">Zoom</li></ul>
       </div>
     </div>
   </div>
 </section>
 
 <!-- BUKTI KEPERCAYAAN -->
-<section class="trust-section" aria-labelledby="trust-title">
+<section class="trust-section sb-terang" aria-labelledby="trust-title">
   <div class="container">
     <div class="trust-card">
       <header class="trust-header reveal">
@@ -990,120 +1258,80 @@
   </div>
 </section>
 
-<!-- KENAPA MAHKOTA: masalah calon peserta langsung dijawab -->
-<section class="section alasan-section" id="kenapa">
-  <div class="container">
-    <div class="alasan-kepala reveal">
-      <picture class="art-frame alasan-gambar"><img src="bimbingan-tanya-960.webp" alt="Ilustrasi muslimah dengan tanda tanya di sekitar kepalanya, duduk di meja belajar dengan Al-Qur'an dan laptop" width="960" height="960" loading="lazy" decoding="async"></picture>
-      <div class="section-header">
-        <div class="eyebrow">Kenapa Mahkota</div>
-        <h2>Menghafal <span class="nowrap">Al-Qur'an</span> itu berat kalau sendirian.</h2>
-        <p class="lead">Ini kendala yang sering disampaikan calon peserta, beserta jawaban kami.</p>
-      </div>
-    </div>
-    <div class="alasan-grid">
-      <div class="alasan-item reveal">
-        <p class="alasan-masalah">&ldquo;Saya ingin guru yang benar-benar kredibel.&rdquo;</p>
-        <h3>Pengajar hafizh &amp; hafizhah 30 Juz.</h3>
-        <p>Lebih dari 10.000 guru telah mendaftar menjadi pengajar Mahkota, dan hanya 40 yang diterima mengajar saat ini.</p>
-      </div>
-      <div class="alasan-item reveal">
-        <p class="alasan-masalah">&ldquo;Saya malu kalau bacaan saya masih salah.&rdquo;</p>
-        <h3>Private 1-on-1, berdua saja dengan pengajar.</h3>
-        <p>Tidak ada peserta lain yang mendengar, jadi Anda bisa belajar dengan tenang, bahkan dari dasar.</p>
-      </div>
-      <div class="alasan-item reveal">
-        <p class="alasan-masalah">&ldquo;Saya sibuk, tidak punya banyak waktu.&rdquo;</p>
-        <h3>Cukup 10–30 menit, di jam pilihan Anda.</h3>
-        <p>Weekdays atau weekend, pagi sampai malam, termasuk ba'da Isya. Jam pastinya disepakati bersama pengajar.</p>
-      </div>
-      <div class="alasan-item reveal">
-        <p class="alasan-masalah">&ldquo;Saya sering semangat di awal, lalu berhenti.&rdquo;</p>
-        <h3>Ada yang menyimak hingga 15× sebulan.</h3>
-        <p>Setoran rutin dengan jadwal tetap membuat Anda terus berjalan, tidak menunda-nunda.</p>
-      </div>
-      <div class="alasan-item reveal">
-        <p class="alasan-masalah">&ldquo;Apakah saya sudah terlambat untuk mulai?&rdquo;</p>
-        <h3>Tidak ada kata terlambat.</h3>
-        <p>Peserta Mahkota mulai usia 4 tahun hingga lansia: pelajar, mahasiswa, ibu rumah tangga, karyawan, guru, dan dosen.</p>
-      </div>
-      <div class="alasan-item reveal">
-        <p class="alasan-masalah">&ldquo;Bagaimana kalau ternyata tidak cocok?&rdquo;</p>
-        <h3>Garansi 7 hari uang kembali 100%.</h3>
-        <p>Setelah itu pun Anda tetap boleh meminta ganti pengajar. <a href="#garansi">Lihat ketentuan garansi</a>.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- TESTIMONI -->
-<section class="stats testi-band">
+<section class="stats testi-band testi-baru">
   <div class="container">
     <div class="section-header reveal" style="margin-bottom: 40px;">
       <div class="eyebrow">Kesan Peserta</div>
       <h2 style="color: white;">Ini kata mereka yang sudah bergabung.</h2>
     </div>
-    <div class="wa-bukti">
-      <figure class="wa-kartu reveal">
+    <div class="wa-bukti tb-geser reveal" tabindex="0" role="region" aria-label="Screenshot chat WhatsApp peserta, bisa digeser">
+      <figure class="wa-kartu">
         <p class="wa-kartu-judul">&ldquo;Hampir 1 tahun, ustadzahnya telaten dan sabar.&rdquo;</p>
-        <p class="wa-kartu-siapa"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>Peserta program hafalan</p>
-        <img src="images/testimoni/wa-peserta-hafalan.jpg" width="720" height="548" loading="lazy" decoding="async" alt="Chat WhatsApp peserta: bersyukur dipertemukan dengan MTO hampir 1 tahun, ustadzah telaten, sabar, dan detail mencatat perkembangan, meski belum pernah bertemu ikatan itu terasa hingga sekarang.">
+        <p class="wa-kartu-siapa"><img class="tb-wa" src="/img/logo-whatsapp.png" alt="" width="17" height="17" loading="lazy" decoding="async">Peserta program hafalan</p>
+        <img src="images/testimoni/wa-peserta-hafalan.webp" width="720" height="548" loading="lazy" decoding="async" alt="Chat WhatsApp peserta: bersyukur dipertemukan dengan MTO hampir 1 tahun, ustadzah telaten, sabar, dan detail mencatat perkembangan, meski belum pernah bertemu ikatan itu terasa hingga sekarang.">
       </figure>
-      <figure class="wa-kartu reveal">
+      <figure class="wa-kartu">
         <p class="wa-kartu-judul">&ldquo;Ditawari berhenti, anaknya nggak mau.&rdquo;</p>
-        <p class="wa-kartu-siapa"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>Wali murid</p>
-        <img src="images/testimoni/wa-wali-murid.jpg" width="720" height="423" loading="lazy" decoding="async" alt="Chat WhatsApp wali murid: ananda nyaman dengan ustadznya yang ngemong dan sabar, ditawari ganti pengajar atau berhenti tidak mau, semangat lanjut les.">
+        <p class="wa-kartu-siapa"><img class="tb-wa" src="/img/logo-whatsapp.png" alt="" width="17" height="17" loading="lazy" decoding="async">Wali murid</p>
+        <img src="images/testimoni/wa-wali-murid.webp" width="720" height="423" loading="lazy" decoding="async" alt="Chat WhatsApp wali murid: ananda nyaman dengan ustadznya yang ngemong dan sabar, ditawari ganti pengajar atau berhenti tidak mau, semangat lanjut les.">
       </figure>
-      <figure class="wa-kartu reveal">
+      <figure class="wa-kartu">
         <p class="wa-kartu-judul">&ldquo;Beliau sabar dan sering memberi motivasi.&rdquo;</p>
-        <p class="wa-kartu-siapa"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>Peserta program hafalan</p>
-        <img src="images/testimoni/wa-peserta-murojaah.jpg" width="720" height="323" loading="lazy" decoding="async" alt="Chat WhatsApp peserta: nyaman belajar dengan ustadzah, beliau sabar membimbing dan sering memberi motivasi untuk semangat menghafal dan murojaah.">
+        <p class="wa-kartu-siapa"><img class="tb-wa" src="/img/logo-whatsapp.png" alt="" width="17" height="17" loading="lazy" decoding="async">Peserta program hafalan</p>
+        <img src="images/testimoni/wa-peserta-murojaah.webp" width="720" height="323" loading="lazy" decoding="async" alt="Chat WhatsApp peserta: nyaman belajar dengan ustadzah, beliau sabar membimbing dan sering memberi motivasi untuk semangat menghafal dan murojaah.">
       </figure>
     </div>
     <p class="wa-catatan">Screenshot chat WhatsApp asli dari peserta. Nama pengajar disamarkan untuk menjaga privasi.</p>
-    <div class="testi-grid testi-grid-enam">
+    <div class="testi-grid testi-grid-enam tb-geser" tabindex="0" role="region" aria-label="Testimoni peserta, bisa digeser">
       <div class="testi-single">
-        <p class="testi-quote">"Awalnya saya ragu karena kebnyakan kelas online itu tidak efektif tetapi setelah sy daftar dan mengikuti kelas nya slama 1 bulan maa syaa Allaah sangat efektif sekali dn alhamdulillaah sy sudah hafal 1 juz🥰🙏🏻"</p>
+        <p class="testi-quote">“Awalnya saya ragu karena kebnyakan kelas online itu tidak efektif tetapi setelah sy daftar dan mengikuti kelas nya slama 1 bulan maa syaa Allaah sangat efektif sekali dn alhamdulillaah sy sudah hafal 1 juz🥰🙏🏻”</p>
         <div class="testi-name">Nur Millenia</div>
         <div class="testi-city">Jakarta Timur</div>
         <div class="testimonial-stars">★★★★★</div>
       </div>
       <div class="testi-single">
-        <p class="testi-quote">"Alhamdulillah setelah aq mengikuti MTO, bisa menghafal 1 juz dalam 1 bulan, mendapat sahabat baru dari luar kota"</p>
+        <p class="testi-quote">“Alhamdulillah setelah aq mengikuti MTO, bisa menghafal 1 juz dalam 1 bulan, mendapat sahabat baru dari luar kota”</p>
         <div class="testi-name">Arika Al Fadiyah</div>
         <div class="testi-city">Jawa Timur</div>
         <div class="testimonial-stars">★★★★★</div>
       </div>
       <div class="testi-single">
-        <p class="testi-quote">"Alhamdulillah sangat membantu untuk ibu rumah tangga seperti saya yg tidak bisa keluar rumah karna punya bayi"</p>
+        <p class="testi-quote">“Alhamdulillah sangat membantu untuk ibu rumah tangga seperti saya yg tidak bisa keluar rumah karna punya bayi”</p>
         <div class="testi-name">Reykha Rizki Nadila</div>
         <div class="testi-city">Cileunyi, Bandung</div>
         <div class="testimonial-stars">★★★★★</div>
       </div>
       <div class="testi-single">
-        <p class="testi-quote">"Alhamdulillah setelah 2bln mengikuti program tahsin MTO saya jadi lebih pede saat mengajar TPA anak-anak."</p>
+        <p class="testi-quote">“Alhamdulillah setelah 2bln mengikuti program tahsin MTO saya jadi lebih pede saat mengajar TPA anak-anak.”</p>
         <div class="testi-name">Kharisma Haifa</div>
         <div class="testi-city">Wonogiri</div>
         <div class="testimonial-stars">★★★★★</div>
       </div>
       <div class="testi-single">
-        <p class="testi-quote">"Alhamdulillah program ini membantu saya istiqomah murojaah dan berusaha menambah hafalan baru, ustadzahnya ramah dan baik dan sangat fleksibel dengan waktu setoran. Program yang fleksibel untuk ibu yg bekerja full time seperti saya."</p>
+        <p class="testi-quote">“Alhamdulillah program ini membantu saya istiqomah murojaah dan berusaha menambah hafalan baru, ustadzahnya ramah dan baik dan sangat fleksibel dengan waktu setoran. Program yang fleksibel untuk ibu yg bekerja full time seperti saya.”</p>
         <div class="testi-name">Evy Mukriani</div>
         <div class="testi-city">Tolitoli, Sulawesi Tengah</div>
         <div class="testimonial-stars">★★★★★</div>
       </div>
       <div class="testi-single">
-        <p class="testi-quote">"Alhamdulillah saya merasa hafalan saya lebih lancar dari sebelumnya karena harus setoran halaman yang sama dua kali dengan teman dan dengan musyrifah"</p>
+        <p class="testi-quote">“Alhamdulillah saya merasa hafalan saya lebih lancar dari sebelumnya karena harus setoran halaman yang sama dua kali dengan teman dan dengan musyrifah”</p>
         <div class="testi-name">Annur Rahmah</div>
         <div class="testi-city">Pangkalpinang</div>
         <div class="testimonial-stars">★★★★★</div>
       </div>
     </div>
-    <figure class="testi-video reveal" style="max-width:300px;margin:36px auto 30px;text-align:center;">
-      <video controls playsinline preload="none" width="720" height="1280" poster="/video/testimoni-afaf.jpg" aria-label="Video testimoni Afaf, pelajar dari Bekasi" style="display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:18px;background:#000;">
-        <source src="https://cdn.jsdelivr.net/gh/abdulazieznashir-jpg/mto-website@8c39eab/video/testimoni-afaf.mp4" type="video/mp4">
-      </video>
-      <figcaption style="margin-top:10px;font-size:14px;color:#fff;">Afaf, 19 tahun, pelajar dari Bekasi</figcaption>
+    <figure class="tb-video reveal">
+      <div class="tb-layar">
+        <video controls playsinline preload="none" width="720" height="1280" poster="/video/testimoni-afaf.jpg" aria-label="Video testimoni Afaf, pelajar dari Bekasi">
+          <source src="https://cdn.jsdelivr.net/gh/abdulazieznashir-jpg/mto-website@8c39eab/video/testimoni-afaf.mp4" type="video/mp4">
+        </video>
+        <button type="button" class="tb-putar" aria-label="Putar video testimoni Afaf" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+      </div>
+      <figcaption>
+        <p>“Sudah berkali-kali mengikuti Tahfidz Online, tapi yang cocok dengan saya itu Mahkota Tahfidz Online ini.”</p>
+        <strong>Afaf</strong><span>19 tahun, pelajar dari Bekasi</span>
+      </figcaption>
     </figure>
       <div class="testi-hitung"><strong>2.500+</strong><span>testimoni dari peserta di seluruh Indonesia</span></div>
       <div class="testi-cta">
@@ -1111,86 +1339,47 @@
         <a href="testimoni" class="testi-cta-lain">Lihat semua testimoni</a>
       </div>
   </div>
-</section>
-
-<!-- PILIH PROGRAM -->
-<section class="section section-alt" id="program">
-  <div class="container">
-    <div class="section-header reveal">
-      <div class="eyebrow">2 Program</div>
-      <h2>Pilih sesuai kemampuan Anda sekarang.</h2>
-    </div>
-    <div class="program-ringkas">
-      <div class="program-ringkas-item reveal">
-        <h3>Kelas Tahsin</h3>
-        <p>Belajar dari dasar atau memperbaiki bacaan Al-Qur'an sesuai tajwid yang benar.</p>
-        <a href="#daftar" class="btn btn-secondary" data-daftar data-program="tahsin">Daftar Kelas Tahsin</a>
-      </div>
-      <div class="program-ringkas-item reveal">
-        <h3>Kelas Tahfizh</h3>
-        <p>Menambah hafalan baru (<strong>Ziyadah</strong>) dan menjaga hafalan yang sudah ada (<strong>Muroja'ah</strong>). Bacaan tetap dikoreksi setiap setoran.</p>
-        <a href="#daftar" class="btn btn-primary" data-daftar data-program="tahfidz">Daftar Kelas Tahfizh</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- CARA BELAJAR -->
-<section class="section cara-section" id="cara-belajar">
-  <div class="container">
-    <div class="section-header reveal">
-      <div class="eyebrow">Cara Belajar</div>
-      <h2>Mulai belajar dalam 4 langkah.</h2>
-      <p class="lead">Semua dari rumah, cukup dengan HP. Belajar berdua dengan pengajar, tanpa malu.</p>
-    </div>
-    <ol class="cara-list">
-      <li class="cara-item reveal">
-        <span class="cara-no">1</span>
-        <div><h3>Pilih program dan jadwal</h3><p>Pilih Tahsin atau Tahfizh, lalu pilih jadwal weekdays (Senin–Jumat, 15× per bulan) atau weekend (Sabtu–Ahad, 8× per bulan) dan jam yang Anda inginkan: pagi, siang, sore, atau malam.</p></div>
-      </li>
-      <li class="cara-item reveal">
-        <span class="cara-no">2</span>
-        <div><h3>Konfirmasi dengan admin</h3><p>Admin menghubungi Anda lewat WhatsApp untuk memastikan jadwal dan mengirimkan detail pembayaran. Ada pertanyaan? Tanyakan langsung di chat yang sama.</p></div>
-      </li>
-      <li class="cara-item reveal">
-        <span class="cara-no">3</span>
-        <div><h3>Dihubungkan dengan pengajar</h3><p>Anda dipasangkan dengan pengajar sesuai gender: ustadzah untuk peserta perempuan, ustadz untuk peserta laki-laki. Kelas dimulai pada periode terdekat.</p></div>
-      </li>
-      <li class="cara-item reveal">
-        <span class="cara-no">4</span>
-        <div><h3>Setoran private 1-on-1</h3><p>Satu peserta, satu pengajar, lewat WhatsApp call, Google Meet, atau Zoom. Bacaan dan hafalan Anda disimak, lalu langsung dikoreksi saat itu juga.</p></div>
-      </li>
-    </ol>
-    <div class="kelas-video-wrap reveal">
-      <p class="kelas-video-judul">Begini suasana belajarnya.</p>
-      <p class="kelas-video-ket">Dokumentasi kelas asli, cukup lewat HP.</p>
-      <div class="kelas-video-grid">
-        <figure class="kelas-video">
-          <video controls playsinline preload="none" poster="video/kelas-ustadzah-nilna.jpg" width="400" height="570" aria-label="Video dokumentasi: setoran private lewat video call">
-            <source src="https://cdn.jsdelivr.net/gh/abdulazieznashir-jpg/mto-website@9ba82e64c1f78b6310da7fee823418a7f5b1061d/video/kelas-ustadzah-nilna.webm" type="video/webm">
-            <source src="https://cdn.jsdelivr.net/gh/abdulazieznashir-jpg/mto-website@9ba82e64c1f78b6310da7fee823418a7f5b1061d/video/kelas-ustadzah-nilna.mp4" type="video/mp4">
-          </video>
-          <figcaption>Setoran private lewat video call · 1 menit</figcaption>
-        </figure>
-        <figure class="kelas-video">
-          <video controls playsinline preload="none" poster="video/kelas-ustadzah-ainun.jpg" width="400" height="570" aria-label="Video dokumentasi: materi makhraj huruf dengan gambar letak lidah">
-            <source src="https://cdn.jsdelivr.net/gh/abdulazieznashir-jpg/mto-website@bb644a36c2927d2f40d13f991d9b1a37426b3926/video/kelas-ustadzah-ainun.mp4" type="video/mp4">
-          </video>
-          <figcaption>Materi makhraj dengan gambar letak lidah · 1 menit</figcaption>
-        </figure>
-      </div>
-      <p class="kelas-video-catatan">Wajah pengajar disamarkan untuk menjaga privasi.</p>
-    </div>
-  </div>
+  <script>
+  (function () {
+    var akar = document.querySelector('.testi-baru');
+    /* titik penunjuk kartu yang sedang tampil */
+    akar.querySelectorAll('.tb-geser').forEach(function (g) {
+      var kartu = g.children, titik = document.createElement('div'), tunggu = false;
+      titik.className = 'tb-titik'; titik.setAttribute('aria-hidden', 'true');
+      for (var i = 0; i < kartu.length; i++) titik.appendChild(document.createElement('i'));
+      g.parentNode.insertBefore(titik, g.nextSibling);
+      function tandai() {
+        tunggu = false;
+        var sisa = g.scrollWidth - g.clientWidth, pilih = 0, jarak = Infinity;
+        if (sisa > 2 && g.scrollLeft >= sisa - 2) pilih = kartu.length - 1;
+        else for (var i = 0; i < kartu.length; i++) {
+          var d = Math.abs(kartu[i].offsetLeft - kartu[0].offsetLeft - g.scrollLeft);
+          if (d < jarak) { jarak = d; pilih = i; }
+        }
+        for (var k = 0; k < titik.children.length; k++) titik.children[k].className = k === pilih ? 'aktif' : '';
+      }
+      g.addEventListener('scroll', function () { if (!tunggu) { tunggu = true; requestAnimationFrame(tandai); } }, { passive: true });
+      tandai();
+    });
+    /* video membesar saat diputar; tanpa JavaScript, tombol bawaan browser tetap dipakai */
+    var kotak = akar.querySelector('.tb-video'), video = kotak.querySelector('video'), tombol = kotak.querySelector('.tb-putar');
+    video.controls = false; tombol.hidden = false;
+    tombol.addEventListener('click', function () {
+      tombol.hidden = true; kotak.classList.add('putar'); video.controls = true; video.focus();
+      var m = video.play(); if (m && m.catch) m.catch(function () {});
+    });
+  })();
+  </script>
 </section>
 
 <!-- PAKET -->
-<section class="section section-alt">
+<section class="section section-alt paket-section sb-terang">
   <div class="container">
     <div class="section-header reveal">
       <div class="eyebrow">Paket Belajar</div>
       <h2>Susah istiqamah menghafal sendiri?</h2>
       <p class="lead">Ada pengajar yang menyimak setoran Anda hingga 15× sebulan. Pilih durasi yang sesuai.</p>
+      <p class="promo-batas">Harga promo berlaku sampai <strong>16&nbsp;Januari&nbsp;2027</strong>.<span class="promo-timer" hidden></span></p>
     </div>
 
     <div class="pricing-grid">
@@ -1275,37 +1464,157 @@
   </div>
 </section>
 
-<!-- SEGERA DAFTAR -->
-<section class="cta-section" id="daftar">
+<!-- CTA SETELAH HARGA -->
+<section class="section section-alt sb-terang" id="cta-harga">
   <div class="container">
-    <div class="cta-content">
-      <h2>Daftar untuk periode berikutnya.</h2>
-      <p class="lead">Pilih program dan jadwal Anda sekarang, lalu mulai belajar bersama pengajar di periode berikutnya.</p>
-      <div class="wave" id="waveTimer" aria-label="Hitung mundur periode berikutnya">
-        <p class="wave-label">Periode berikutnya &middot; <span id="waveDate"></span></p>
-        <div class="wave-row" role="timer">
-          <div class="wave-unit"><span id="wD">0</span><small>hari</small></div>
-          <span class="wave-colon" aria-hidden="true">:</span>
-          <div class="wave-unit"><span id="wH">00</span><small>jam</small></div>
-          <span class="wave-colon" aria-hidden="true">:</span>
-          <div class="wave-unit"><span id="wM">00</span><small>menit</small></div>
-          <span class="wave-colon" aria-hidden="true">:</span>
-          <div class="wave-unit"><span id="wS">00</span><small>detik</small></div>
-        </div>
+    <div class="section-header reveal">
+      <div class="eyebrow">Langkah berikutnya</div>
+      <h2>Siap mulai belajar?</h2>
+      <p class="lead">Daftar sekarang, atau tanyakan dulu program yang paling sesuai untuk Anda.</p>
+    </div>
+    <div class="cta-buttons price-cta-buttons" style="justify-content:center;flex-wrap:wrap;gap:12px;">
+      <a href="#daftar" class="btn btn-primary btn-lg" data-daftar>Daftar Sekarang</a>
+      <a href="https://wa.me/6285727533000" class="btn btn-secondary btn-lg" data-ask>Chat Admin via WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<!-- KENAPA MAHKOTA: masalah calon peserta langsung dijawab -->
+<section class="section alasan-section sb-terang sb-krem" id="kenapa">
+  <div class="container">
+    <div class="alasan-kepala reveal">
+      <picture class="art-frame alasan-gambar"><img src="bimbingan-tanya-960.webp" alt="Ilustrasi muslimah dengan tanda tanya di sekitar kepalanya, duduk di meja belajar dengan Al-Qur'an dan laptop" width="960" height="960" loading="lazy" decoding="async"></picture>
+      <div class="section-header">
+        <div class="eyebrow">Kenapa Mahkota</div>
+        <h2>Menghafal <span class="nowrap">Al-Qur'an</span> itu berat kalau sendirian.</h2>
+        <p class="lead">Ini kendala yang sering disampaikan calon peserta, beserta jawaban kami.</p>
       </div>
-      <div class="cta-buttons">
-        <a href="#daftar" class="btn btn-primary btn-lg" data-daftar>Daftar Sekarang</a>
-        <a href="https://wa.me/6285727533000" class="btn btn-secondary btn-lg" data-ask>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
-          Ada Pertanyaan? Chat via WhatsApp
-        </a>
+    </div>
+    <div class="alasan-grid">
+      <div class="alasan-item reveal">
+        <p class="alasan-masalah">&ldquo;Saya ingin guru yang benar-benar kredibel.&rdquo;</p>
+        <h3>Pengajar hafizh &amp; hafizhah 30 Juz.</h3>
+        <p>Lebih dari 10.000 guru telah mendaftar menjadi pengajar Mahkota, dan hanya 40 yang diterima mengajar saat ini.</p>
+      </div>
+      <div class="alasan-item reveal">
+        <p class="alasan-masalah">&ldquo;Saya malu kalau bacaan saya masih salah.&rdquo;</p>
+        <h3>Private 1-on-1, berdua saja dengan pengajar.</h3>
+        <p>Tidak ada peserta lain yang mendengar, jadi Anda bisa belajar dengan tenang, bahkan dari dasar.</p>
+      </div>
+      <div class="alasan-item reveal">
+        <p class="alasan-masalah">&ldquo;Saya sibuk, tidak punya banyak waktu.&rdquo;</p>
+        <h3>Cukup 10–30 menit, di jam pilihan Anda.</h3>
+        <p>Weekdays atau weekend, pagi sampai malam, termasuk ba'da Isya. Jam pastinya disepakati bersama pengajar.</p>
+      </div>
+      <div class="alasan-item reveal">
+        <p class="alasan-masalah">&ldquo;Saya sering semangat di awal, lalu berhenti.&rdquo;</p>
+        <h3>Ada yang menyimak hingga 15× sebulan.</h3>
+        <p>Setoran rutin dengan jadwal tetap membuat Anda terus berjalan, tidak menunda-nunda.</p>
+      </div>
+      <div class="alasan-item reveal">
+        <p class="alasan-masalah">&ldquo;Apakah saya sudah terlambat untuk mulai?&rdquo;</p>
+        <h3>Tidak ada kata terlambat.</h3>
+        <p>Peserta Mahkota mulai usia 4 tahun hingga lansia: pelajar, mahasiswa, ibu rumah tangga, karyawan, guru, dan dosen.</p>
+      </div>
+      <div class="alasan-item reveal">
+        <p class="alasan-masalah">&ldquo;Bagaimana kalau ternyata tidak cocok?&rdquo;</p>
+        <h3>Garansi 7 hari uang kembali 100%.</h3>
+        <p>Setelah itu pun Anda tetap boleh meminta ganti pengajar. <a href="#garansi">Lihat ketentuan garansi</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CARA BELAJAR -->
+<section class="section cara-section sb-terang" id="cara-belajar">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="eyebrow">Cara Belajar</div>
+      <h2>Mulai belajar dalam 4 langkah.</h2>
+      <p class="lead">Semua dari rumah, cukup dengan HP. Belajar berdua dengan pengajar, tanpa malu.</p>
+    </div>
+    <ol class="cara-list">
+      <li class="cara-item reveal">
+        <span class="cara-no">1</span>
+        <div><h3>Pilih program dan jadwal</h3><p>Pilih Tahsin atau Tahfizh, lalu pilih jadwal weekdays (Senin–Jumat, 15× per bulan) atau weekend (Sabtu–Ahad, 8× per bulan) dan jam yang Anda inginkan: pagi, siang, sore, atau malam.</p></div>
+      </li>
+      <li class="cara-item reveal">
+        <span class="cara-no">2</span>
+        <div><h3>Konfirmasi dengan admin</h3><p>Admin menghubungi Anda lewat WhatsApp untuk memastikan jadwal dan mengirimkan detail pembayaran. Ada pertanyaan? Tanyakan langsung di chat yang sama.</p></div>
+      </li>
+      <li class="cara-item reveal">
+        <span class="cara-no">3</span>
+        <div><h3>Dihubungkan dengan pengajar</h3><p>Anda dipasangkan dengan pengajar sesuai gender: ustadzah untuk peserta perempuan, ustadz untuk peserta laki-laki. Kelas dimulai pada periode terdekat.</p></div>
+      </li>
+      <li class="cara-item reveal">
+        <span class="cara-no">4</span>
+        <div><h3>Setoran private 1-on-1</h3><p>Satu peserta, satu pengajar, lewat WhatsApp call, Google Meet, atau Zoom. Bacaan dan hafalan Anda disimak, lalu langsung dikoreksi saat itu juga.</p></div>
+      </li>
+    </ol>
+    <div class="kelas-video-wrap reveal">
+      <p class="kelas-video-judul">Begini suasana belajarnya.</p>
+      <p class="kelas-video-ket">Dokumentasi kelas asli, cukup lewat HP.</p>
+      <div class="kelas-video-grid">
+        <figure class="kelas-video">
+          <video controls playsinline preload="none" poster="video/kelas-ustadzah-nilna.jpg" width="400" height="570" aria-label="Video dokumentasi: setoran private lewat video call">
+            <source src="https://cdn.jsdelivr.net/gh/abdulazieznashir-jpg/mto-website@9ba82e64c1f78b6310da7fee823418a7f5b1061d/video/kelas-ustadzah-nilna.webm" type="video/webm">
+            <source src="https://cdn.jsdelivr.net/gh/abdulazieznashir-jpg/mto-website@9ba82e64c1f78b6310da7fee823418a7f5b1061d/video/kelas-ustadzah-nilna.mp4" type="video/mp4">
+          </video>
+          <figcaption>Setoran private lewat video call · 1 menit</figcaption>
+        </figure>
+        <figure class="kelas-video">
+          <video controls playsinline preload="none" poster="video/kelas-ustadzah-ainun.jpg" width="400" height="570" aria-label="Video dokumentasi: materi makhraj huruf dengan gambar letak lidah">
+            <source src="https://cdn.jsdelivr.net/gh/abdulazieznashir-jpg/mto-website@bb644a36c2927d2f40d13f991d9b1a37426b3926/video/kelas-ustadzah-ainun.mp4" type="video/mp4">
+          </video>
+          <figcaption>Materi makhraj dengan gambar letak lidah · 1 menit</figcaption>
+        </figure>
+      </div>
+      <p class="kelas-video-catatan">Wajah pengajar disamarkan untuk menjaga privasi.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TARGET 30 JUZ: melanjutkan janji iklan "cukup 2 tahun" -->
+<section class="section sb-gelap" id="target">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="eyebrow">Target 30 Juz</div>
+      <h2>Bagaimana 30 Juz bisa selesai dalam ±2 tahun?</h2>
+      <p class="lead">Tidak perlu mondok. Kuncinya setoran rutin yang disimak pengajar.</p>
+    </div>
+    <ul class="target-grid reveal">
+      <li class="target-item"><span class="target-angka">±604</span><span class="target-ket">halaman mushaf untuk 30 Juz</span></li>
+      <li class="target-item"><span class="target-angka">±25</span><span class="target-ket">halaman per bulan, jika ditempuh dalam 24 bulan</span></li>
+      <li class="target-item"><span class="target-angka">±2</span><span class="target-ket">halaman per setoran, dengan 15× setoran sebulan (weekdays)</span></li>
+    </ul>
+    <p class="target-catatan reveal">Hafalan disiapkan di rumah, lalu disetorkan dan dikoreksi pengajar. Jika memilih weekend (8× sebulan), targetnya sekitar 3 halaman per setoran. Silver 10 menit cukup untuk setoran dan koreksi; pilih Gold atau Platinum jika ingin waktu lebih lapang untuk murojaah. <strong>Kecepatan setiap orang berbeda</strong>, jadi ini target yang bisa dikejar dengan setoran rutin, bukan jaminan. Belum lancar membaca? Mulai dari Kelas Tahsin dulu.</p>
+  </div>
+</section>
+
+<!-- PILIH PROGRAM -->
+<section class="section section-alt sb-terang" id="program">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="eyebrow">2 Program</div>
+      <h2>Pilih sesuai kemampuan Anda sekarang.</h2>
+    </div>
+    <div class="program-ringkas">
+      <div class="program-ringkas-item reveal">
+        <h3>Kelas Tahsin</h3>
+        <p>Belajar dari dasar atau memperbaiki bacaan Al-Qur'an sesuai tajwid yang benar.</p>
+        <a href="#daftar" class="btn btn-secondary" data-daftar data-program="tahsin">Daftar Kelas Tahsin</a>
+      </div>
+      <div class="program-ringkas-item reveal">
+        <h3>Kelas Tahfizh</h3>
+        <p>Menambah hafalan baru (<strong>Ziyadah</strong>) dan menjaga hafalan yang sudah ada (<strong>Muroja'ah</strong>). Bacaan tetap dikoreksi setiap setoran.</p>
+        <a href="#daftar" class="btn btn-primary" data-daftar data-program="tahfidz">Daftar Kelas Tahfizh</a>
       </div>
     </div>
   </div>
 </section>
 
 <!-- FAQ -->
-<section class="section" id="faq">
+<section class="section sb-terang" id="faq">
   <div class="container">
     <div class="section-header reveal">
       <div class="eyebrow">FAQ</div>
@@ -1380,6 +1689,31 @@
   </div>
 </section>
 
+<!-- SEGERA DAFTAR -->
+<section class="cta-section sb-gelap" id="daftar">
+  <div class="container">
+    <div class="cta-content">
+      <h2>Daftar untuk periode berikutnya.</h2>
+      <p class="lead">Pilih program dan jadwal Anda sekarang, lalu mulai belajar bersama pengajar di periode berikutnya.</p>
+      <div class="wave" id="waveTimer" aria-label="Hitung mundur periode berikutnya">
+        <p class="wave-label">Periode berikutnya &middot; <span id="waveDate"></span></p>
+        <div class="wave-row" role="timer">
+          <div class="wave-unit"><span id="wD">0</span><small>hari</small></div>
+          <span class="wave-colon" aria-hidden="true">:</span>
+          <div class="wave-unit"><span id="wH">00</span><small>jam</small></div>
+          <span class="wave-colon" aria-hidden="true">:</span>
+          <div class="wave-unit"><span id="wM">00</span><small>menit</small></div>
+          <span class="wave-colon" aria-hidden="true">:</span>
+          <div class="wave-unit"><span id="wS">00</span><small>detik</small></div>
+        </div>
+      </div>
+      <div class="cta-buttons">
+        <a href="#daftar" class="btn btn-primary btn-lg" data-daftar>Daftar Sekarang</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 </main>
 <div class="cta-lekat" aria-hidden="true">
   <div class="cta-lekat-isi">
@@ -1388,14 +1722,7 @@
   </div>
 </div>
 <!-- FOOTER -->
-<section class="cek-chat" aria-labelledby="cekChatTitle">
-  <div class="container">
-    <h3 id="cekChatTitle">Chat Admin via WhatsApp</h3>
-    <p>Tanya dulu, tanpa daftar. Admin kami siap membantu.</p>
-    <a class="btn btn-secondary btn-lg" href="https://wa.me/6285727533000" data-ask target="_blank" rel="noopener">Chat Admin via WhatsApp</a>
-  </div>
-</section>
-<footer class="footer">
+<footer class="footer sb-terang">
   <div class="container">
     <div class="footer-top">
       <div class="footer-brand">
@@ -1425,7 +1752,7 @@
       <div class="footer-col">
         <h5>Bantuan</h5>
         <ul>
-          <li><a href="index.html#faq">FAQ</a></li>
+          <li><a href="#faq">FAQ</a></li>
           <li><a href="https://wa.me/6285727533000" data-ask>Chat WhatsApp</a></li>
           <li><a href="kebijakan-privasi">Kebijakan Privasi</a></li>
           <li><a href="syarat-ketentuan">Syarat &amp; Ketentuan</a></li>
@@ -1976,6 +2303,8 @@
     // membuka formulir bukan pembayaran. Optimasi iklan memakai CompleteRegistration (pendaftaran tersimpan).
     if (window.mtoTrack && step === 'data' && !window.__icSent) { window.__icSent = true; window.mtoTrack('InitiateCheckout', { content_name: 'Form data pendaftaran', value: totalBayar(), currency: 'IDR' }); }
     Object.keys(steps).forEach(function (k) { steps[k].classList.toggle('active', k === step); });
+    // Funnel formulir: langkah mana yang dicapai pengunjung (satu kali per langkah per kunjungan).
+    if (window.mtoCatat) window.mtoCatat('daftar-' + String(step).replace(/([A-Z])/g, '-$1').toLowerCase());
     var flowPanel = cek.querySelector('.flow');
     if (flowPanel) flowPanel.scrollTop = 0;
     backBtn.hidden = hist.length <= 1;
@@ -2273,6 +2602,14 @@
     if (w && !S.wa) { S.kodeNeg = w.iso; S.wa = w.nas; S.wa2 = w.nas; S.confirm = true; }
   }
   function muatMember() {
+    // Belum masuk akun: tidak ada data yang perlu diambil. Pustaka disiapkan saat pengunjung mulai menyentuh halaman, jadi pendaftaran tetap langsung tersimpan.
+    var adaSesi = true;
+    try { adaSesi = !!localStorage.getItem('sb-bvltmjurkgnzmwtgdaic-auth-token') || /[?#&](access_token|code)=/.test(location.href); } catch (e) { /* penyimpanan diblokir: periksa seperti biasa */ }
+    if (!adaSesi) {
+      if (/[?&](daftar|embed)=1/.test(location.search)) return sbSiap(function () {}); // halaman isian: siapkan sekarang
+      ['pointerdown', 'keydown'].forEach(function (j) { document.addEventListener(j, function () { if (!sbKlien && !window.supabase) sbSiap(function () {}); }, { once: true, passive: true }); });
+      return;
+    }
     sbSiap(function (sb) {
       sb.auth.getSession().then(function (r) {
         var u = r && r.data && r.data.session && r.data.session.user;
@@ -2310,6 +2647,7 @@
         tampilErr(err);
         return;
       }
+      if (window.mtoCatat) window.mtoCatat('daftar-terkirim');
       if (window.mtoTrack) window.mtoTrack('CompleteRegistration', { content_name: 'Pendaftaran tersimpan' }, { phone: waFull(), email: S.email });
       try { localStorage.setItem('mtoDaftar', JSON.stringify({ id: S.pid, email: S.email })); } catch (e) {}
       window.location.href = 'pembayaran';
@@ -2547,8 +2885,41 @@
   io.observe(el);
 })();
 </script>
-<script src="js/main.js?v=20261229a"></script>
-<script src="js/notifikasi.js?v=20261227a"></script>
+<script>
+/* Promo pendaftaran berakhir 16 Januari 2027 23.59 WIB. Setelah itu halaman otomatis menampilkan
+   harga normal (Silver 350rb, Gold 580rb, Platinum 875rb), tanpa harga coret dan tanpa label promo. */
+(function () {
+  if (Date.now() < Date.parse('2027-01-17T00:00:00+07:00')) return;
+  document.querySelectorAll('.promo-batas, .pricing-was, .pricing-card .harga-pct, .hero-price-main s').forEach(function (el) {
+    el.hidden = true; el.style.display = 'none';
+  });
+  var ANGKA = { '199': '350', '349': '580', '499': '875' };
+  document.querySelectorAll('.pricing-amount').forEach(function (el) {
+    var t = el.textContent.trim(); if (ANGKA[t]) el.textContent = ANGKA[t];
+  });
+  var PER_BULAN = { '199': '350', '349': '580', '499': '875' };
+  var PER_SESI = { '13': '23', '23': '39', '33': '58' };
+  var POLA = /Rp(199|349|499)\.000|Rp(199|349|499)( ?)(rb|ribu)|Rp(13|23|33)( ?)(rb|ribu)/g;
+  var KALIMAT = [
+    ['Tersedia juga paket 3 bulan dengan harga per bulan yang lebih hemat.', 'Tersedia juga paket 3 bulan.'],
+    ['Semakin panjang durasi belajar, semakin hemat biaya yang Anda keluarkan.', 'Pilih durasi belajar yang sesuai untuk Anda.']
+  ];
+  var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, ubah = [];
+  while ((n = w.nextNode())) {
+    if (n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) continue;
+    var t = n.nodeValue, baru = t.replace(POLA, function (m, a, b, s1, u1, c, s2, u2) {
+      if (a) return 'Rp' + PER_BULAN[a] + '.000';
+      if (b) return 'Rp' + PER_BULAN[b] + s1 + u1;
+      return 'Rp' + PER_SESI[c] + s2 + u2;
+    });
+    KALIMAT.forEach(function (k) { baru = baru.split(k[0]).join(k[1]); });
+    if (baru !== t) ubah.push([n, baru]);
+  }
+  ubah.forEach(function (x) { x[0].nodeValue = x[1]; });
+})();
+</script>
+<script src="js/main.js?v=20261231a"></script>
+<script src="js/notifikasi.js?v=20261231a"></script>
 <script>
 /* Tombol Tanya Admin paling bawah di setiap langkah pilihan pendaftaran.
    Memakai data-ask, jadi membuka modal yang sama dengan tombol admin di beranda. */
@@ -2612,6 +2983,10 @@
   var lastFocus = null;
   if (!modal || !body || !title) return;
 
+  // Dibuka dari tautan bantuan halaman lain (?ask=1: login, profil, dst.): peserta lama tidak perlu menjawab pertanyaan calon peserta.
+  var bantuan = false;
+  try { bantuan = new URLSearchParams(location.search).get('ask') === '1'; } catch (e) {}
+
   function renderForm() {
     title.textContent = 'Tanya Admin via WhatsApp';
     body.innerHTML =
@@ -2621,6 +2996,9 @@
         '<label>Nomor HP / WhatsApp<input name="wa" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08xxxxxxxxxx" required></label>' +
         '<label>Email aktif<input name="email" type="email" autocomplete="email" maxlength="160" placeholder="nama@email.com" required></label>' +
         '<label>Program yang ingin ditanyakan<select name="program"><option value="">Pilih program (opsional)</option><option>Tahsin</option><option>Pra Tahsin</option><option>Ziyadah</option><option>Muroja\'ah</option><option>Belum yakin</option></select></label>' +
+        (bantuan ? '' :
+        '<label>Belajar untuk siapa?<select name="untuk" required><option value="">Pilih</option><option>Diri sendiri</option><option>Anak</option><option>Pasangan / keluarga</option></select></label>' +
+        '<label>Kapan ingin mulai belajar?<select name="mulai" required><option value="">Pilih</option><option>Secepatnya, minggu ini</option><option>Bulan ini</option><option>Masih mencari informasi</option></select></label>') +
         '<label>Pertanyaan<textarea name="pertanyaan" rows="4" maxlength="800" placeholder="Tuliskan pertanyaan Anda" required></textarea></label>' +
         '<p class="ask-err" id="askErr" role="alert"></p>' +
         '<button type="submit" class="ask-btn ask-btn-wa">Lanjut ke WhatsApp</button>' +
@@ -2629,6 +3007,7 @@
   }
   function open() {
     lastFocus = document.activeElement;
+    if (window.mtoCatat) window.mtoCatat('tanya-buka');
     renderForm();
     modal.hidden = false;
     document.body.classList.add('ask-open');
@@ -2666,6 +3045,10 @@
     if (nama.length < 2) { err.textContent = 'Mohon isi nama Anda.'; form.elements.nama.focus(); return; }
     if (wa.length < 9 || wa.length > 15) { err.textContent = 'Mohon isi nomor HP atau WhatsApp yang aktif.'; form.elements.wa.focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'Mohon isi email yang aktif dengan format yang benar.'; form.elements.email.focus(); return; }
+    var untuk = bantuan ? '' : form.elements.untuk.value;
+    var mulai = bantuan ? '' : form.elements.mulai.value;
+    if (!bantuan && !untuk) { err.textContent = 'Mohon pilih untuk siapa belajarnya.'; form.elements.untuk.focus(); return; }
+    if (!bantuan && !mulai) { err.textContent = 'Mohon pilih kapan ingin mulai belajar.'; form.elements.mulai.focus(); return; }
     if (pertanyaan.length < 3) { err.textContent = 'Mohon tuliskan pertanyaan Anda.'; form.elements.pertanyaan.focus(); return; }
 
     err.textContent = '';
@@ -2691,11 +3074,21 @@
       var message = "Assalamu'alaikum " + picNama + ". Saya menghubungi dari website Mahkota Tahfizh.\n" +
         "Nama: " + nama +
         "\nNomor HP/WhatsApp: " + form.elements.wa.value.trim() +
-        "\nEmail: " + email + "\nProgram: " + program + "\nPertanyaan: " + pertanyaan;
+        "\nEmail: " + email + "\nProgram: " + program +
+        (bantuan ? "" : "\nBelajar untuk: " + untuk + "\nIngin mulai: " + mulai) + "\nPertanyaan: " + pertanyaan;
       var url = 'https://wa.me/' + nomorAdmin + '?text=' + encodeURIComponent(message);
-      if (window.mtoTrack) window.mtoTrack('Lead', { content_name: 'Tanya Admin via WhatsApp', content_category: picNama }, { phone: wa, email: email });
+      if (window.mtoCatat) window.mtoCatat('tanya-terkirim');
+      // Simpan jawaban penyaring untuk analisis kualitas chat; tunggu sebentar (maks 1,5 detik) sebelum pindah ke WhatsApp.
+      // Nomor yang sudah tercatat hari ini tidak ditimpa dari kunjungan biasa, supaya asal iklannya tidak hilang.
+      var simpanKualifikasi = bantuan || (lead.sudah_ada && !window.mtoDariIklan) ? Promise.resolve() : Promise.race([
+        getSupabaseClient().then(function (sb) {
+          return sb.rpc('kontak_kualifikasi', { p_id: Number(lead && lead.id), p_wa: wa, p_untuk: untuk, p_mulai: mulai, p_dari_iklan: !!window.mtoDariIklan, p_halaman: window.mtoHalaman || 'beranda' });
+        }).catch(function () {}),
+        new Promise(function (r) { setTimeout(r, 1500); })
+      ]);
+      if (window.mtoTrack) window.mtoTrack('Lead', { content_name: 'Tanya Admin via WhatsApp', content_category: picNama, program: program, untuk: untuk || undefined, mulai: mulai || undefined }, { phone: wa, email: email });
       if (window.mtoTrack) window.mtoTrack('Contact', { content_name: 'Tanya Admin via WhatsApp', content_category: picNama }, { phone: wa });
-      window.location.href = url;
+      simpanKualifikasi.then(function () { window.location.href = url; });
     }).catch(function () {
       err.textContent = 'Data belum berhasil dikirim ke admin. Periksa koneksi internet lalu tekan tombol ini lagi.';
       submitButton.disabled = false;
@@ -2713,6 +3106,8 @@
   var SUPABASE_URL = 'https://bvltmjurkgnzmwtgdaic.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_F4qsCGTEYFcxgJmqJd0TZg_yas0Ho1g';
   var SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';
+  /* Tombol "Masuk" hanya diganti nama bila ada sesi tersimpan; pengunjung lain tidak perlu mengunduh pustakanya. */
+  try { if (!localStorage.getItem('sb-bvltmjurkgnzmwtgdaic-auth-token') && !/[?#&](access_token|code)=/.test(location.href)) return; } catch (e) { /* penyimpanan diblokir: periksa seperti biasa */ }
   var s = document.createElement('script');
   s.src = SUPABASE_JS;
   s.onload = function () {
@@ -2760,39 +3155,6 @@
 })();
 </script>
 <script src="js/testimoni.js?v=20261229a" defer></script>
-<script>
-/* Promo pendaftaran berakhir 16 Januari 2027 23.59 WIB. Setelah itu halaman otomatis menampilkan
-   harga normal (Silver 350rb, Gold 580rb, Platinum 875rb), tanpa harga coret dan tanpa label promo. */
-(function () {
-  if (Date.now() < Date.parse('2027-01-17T00:00:00+07:00')) return;
-  document.querySelectorAll('.promo-batas, .pricing-was, .pricing-card .harga-pct, .hero-price-main s').forEach(function (el) {
-    el.hidden = true; el.style.display = 'none';
-  });
-  var ANGKA = { '199': '350', '349': '580', '499': '875' };
-  document.querySelectorAll('.pricing-amount').forEach(function (el) {
-    var t = el.textContent.trim(); if (ANGKA[t]) el.textContent = ANGKA[t];
-  });
-  var PER_BULAN = { '199': '350', '349': '580', '499': '875' };
-  var PER_SESI = { '13': '23', '23': '39', '33': '58' };
-  var POLA = /Rp(199|349|499)\.000|Rp(199|349|499)( ?)(rb|ribu)|Rp(13|23|33)( ?)(rb|ribu)/g;
-  var KALIMAT = [
-    ['Tersedia juga paket 3 bulan dengan harga per bulan yang lebih hemat.', 'Tersedia juga paket 3 bulan.'],
-    ['Semakin panjang durasi belajar, semakin hemat biaya yang Anda keluarkan.', 'Pilih durasi belajar yang sesuai untuk Anda.']
-  ];
-  var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, ubah = [];
-  while ((n = w.nextNode())) {
-    if (n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) continue;
-    var t = n.nodeValue, baru = t.replace(POLA, function (m, a, b, s1, u1, c, s2, u2) {
-      if (a) return 'Rp' + PER_BULAN[a] + '.000';
-      if (b) return 'Rp' + PER_BULAN[b] + s1 + u1;
-      return 'Rp' + PER_SESI[c] + s2 + u2;
-    });
-    KALIMAT.forEach(function (k) { baru = baru.split(k[0]).join(k[1]); });
-    if (baru !== t) ubah.push([n, baru]);
-  }
-  ubah.forEach(function (x) { x[0].nodeValue = x[1]; });
-})();
-</script>
 <script>
 /* Timer hitung mundur promo sampai 16 Januari 2027 23.59.59 WIB (memakai jam perangkat pengunjung). */
 (function () {

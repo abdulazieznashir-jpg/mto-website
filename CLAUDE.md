@@ -6,6 +6,7 @@ Pemilik proyek berbahasa Indonesia dan masih belajar memakai AI. Jawab dalam bah
 - Sebelum tugas non-trivial, sebut apakah model (Haiku/Sonnet/Opus) cocok.
 - Bedakan fakta, praktik umum, dan opini. Katakan "belum yakin" bila memang belum yakin. Jangan mengarang.
 - Jujur, jangan menjilat, jangan terlalu banyak minta maaf. Bertahan pada pendapat kecuali memang salah.
+- **Setiap keputusan (desain, tulisan, strategi) harus berdasar ilmu atau data yang bisa ditunjukkan sumbernya**, bukan opini atau karangan. Bila sumber tidak bisa dibuka, katakan. Pesan tetap pemilik.
 - Bila perintah lemah, beri tahu dan sarankan versi yang lebih baik.
 - Untuk perbaikan data: selidiki dulu (hanya baca), tunjukkan baris yang terkena, uji di transaksi yang di-rollback, baru terapkan.
 
@@ -16,7 +17,8 @@ Pemilik proyek berbahasa Indonesia dan masih belajar memakai AI. Jawab dalam bah
 - Jangan simpan rahasia (kunci API, token) di repo.
 
 ## Arsitektur
-- Website statis HTML/CSS/JS di akar repo. Tidak ada build. Deploy: push ke `main` -> GitHub Actions (`.github/workflows/deploy.yml`) -> FTP ke hosting.
+- Website statis HTML/CSS/JS di akar repo; edit dan uji langsung di sana. Deploy: push ke `main` -> GitHub Actions (`.github/workflows/deploy.yml`) -> FTP ke hosting.
+- Saat deploy, `.github/bangun.cjs` memberi nama CSS/JS dengan sidik jari isinya (`main.h-xxxxxxxxxx.js`) dan memindah CSS/JS dalam `admin.html` ke berkas sendiri, supaya boleh disimpan browser setahun (`.htaccess`). Rujukan CSS/JS harus tertulis utuh dalam tanda kutip (`"js/nama.js?v=1"`), jangan dirangkai dari potongan teks. Uji lokal: `node .github/bangun.cjs . /tmp/aset /tmp/html`.
 - Backend: Supabase project `bvltmjurkgnzmwtgdaic` (fungsi RPC, RLS, edge functions di `supabase/functions`: `meta-capi`, `admin-lunas`, `midtrans-notif`, `midtrans-buat`, `staf-akun`).
 - Migrasi: `supabase/migrations/*.sql`. Edge function TIDAK ikut deploy FTP; harus di-deploy terpisah ke Supabase.
 - Setelah mengubah `js/*.js` atau `css/*.css` yang dipakai `admin.html`, naikkan angka `?v=` di tag-nya agar cache browser tidak memakai versi lama.
@@ -31,6 +33,18 @@ Pemilik proyek berbahasa Indonesia dan masih belajar memakai AI. Jawab dalam bah
 - Jam paten wajib hadir. Tidak hadir atau terlambat di jam paten = ajukan izin (`izin_sesi` / `izin_telat`) sebelum sesi mulai. Keterlambatan tetap tercatat. Boleh mulai sampai 10 menit lebih awal. Tanpa jam paten, sesi yang tidak diabsen tidak dicap "tidak hadir". Toleransi 5 menit.
 - Status sesi dihitung di server (`sesi_status`, `sesi_json`); rekap bulanan `rekap_sesi_bulan`.
 - Jika `staf.jam_paten` kosong (belum tanda tangan Surat Kesepakatan), semua sesi dianggap wajib.
+
+## Laporan bug: bertanya ke orang yang tepat
+- Satu laporan punya satu pertanyaan aktif yang dipegang satu orang (`laporan_bug.tanya_ke`). Riwayatnya di `laporan_bug_pesan`. Peserta baru: Rahadi; peserta lama: After Sales (`_lapor_petugas()`).
+- Bertanya lewat SQL: `update laporan_bug set pertanyaan = '...', jawaban = '', tanya_ke = '<email>' where id = ...` (tanpa `tanya_ke` = ke pelapor). Pemicu mengirim notifikasinya; jangan menambah notifikasi sendiri.
+- Uji: `tests/lapor-bug-tanya.sh` lalu `tests/lapor-bug.cjs` (Postgres lokal, bukan database asli).
+
+## Evaluasi iklan dan landing page: WAJIB ingatkan pemilik
+Setiap kali pemilik membahas evaluasi iklan, landing page, atau formulir daftar, ingatkan dan tunjukkan angka ini walau tidak diminta (permintaan pemilik, 1 Jan 2027). Semua kuerinya di `supabase/laporan-funnel-iklan.sql`:
+1. Lama melihat tiap bagian (`detik-*`) dan posisi berhenti di layar pertama (`posisi-*`), halaman bimbingan-hafalan-30-juz.
+2. Uji A/B halaman (`uji1-baru` / `uji1-lama`).
+3. Uji A/B formulir (`uji2-pendek` / `uji2-panjang`).
+Sebut jumlah orangnya dan katakan terus terang bila datanya belum cukup untuk memutuskan.
 
 ## Pengujian
 - Uji perubahan SQL di dalam blok `DO` yang diakhiri `RAISE EXCEPTION` (otomatis rollback, pesan berisi hasil). Atur login uji dengan `set_config('request.jwt.claims', '{"email":"..."}', true)`.

@@ -7,10 +7,8 @@
 <meta name="description" content="Pilihan paket belajar Tahsin dan Tahfizh privat 1-on-1 secara online: Silver 10 menit, Gold 20 menit, dan Platinum 30 menit per sesi.">
 <meta name="author" content="Mahkota Tahfizh Online">
 <link rel="canonical" href="https://mahkotatahfizh.com/paket-belajar.html">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261229a">
+<link rel="stylesheet" href="css/font.css?v=1">
+<link rel="stylesheet" href="css/style.css?v=20261231a">
 
 <style>
   .artikel-page .artikel { padding: 140px 0 100px; }
@@ -28,6 +26,19 @@
   .artikel table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 460px; }
   .artikel th, .artikel td { padding: 14px 16px; text-align: left; border-bottom: 1px solid #e5e5ea; vertical-align: top; }
   .artikel th { font-weight: 600; color: var(--text-secondary); }
+  /* HP: tiap paket jadi satu kotak, supaya kolom "Cocok untuk" tidak terpotong */
+  @media (max-width: 560px) {
+    .artikel table { min-width: 0; }
+    .artikel thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .artikel tr { display: block; padding: 14px 16px; border-bottom: 1px solid #e5e5ea; }
+    .artikel tbody tr:last-child { border-bottom: 0; }
+    .artikel td { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; border: 0; text-align: right; }
+    .artikel td::before { color: var(--text-secondary); text-align: left; flex: none; }
+    .artikel td:nth-child(1) { justify-content: flex-start; font-size: 17px; }
+    .artikel td:nth-child(2)::before { content: "Durasi sesi"; }
+    .artikel td:nth-child(3)::before { content: "Harga per bulan"; }
+    .artikel td:nth-child(4)::before { content: "Cocok untuk"; }
+  }
   .artikel .cta { background: white; border-radius: var(--radius-lg); padding: 26px 22px; margin-top: 40px; text-align: center; }
   .artikel .cta p { margin-bottom: 18px; }
   .artikel .cta .btn + .btn { margin-left: 8px; margin-top: 8px; }
@@ -57,7 +68,7 @@
   })();
 </script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=124403919300787&ev=PageView&noscript=1" alt=""/></noscript>
-  <link rel="stylesheet" href="css/premium-ui.css?v=20261229a">
+  <link rel="stylesheet" href="css/premium-ui.css?v=20261231a">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
@@ -207,6 +218,6 @@
 </footer>
 
 <script src="js/batas-promo.js?v=20261229a"></script>
-<script src="js/main.js?v=20261229a"></script>
+<script src="js/main.js?v=20261231a"></script>
 </body>
 </html>

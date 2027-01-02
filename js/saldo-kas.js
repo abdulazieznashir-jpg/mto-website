@@ -4,6 +4,76 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'ttd-pembina', tanggal: '2 Jan 2027', judul: 'Tanda tangan Anda di surat kesepakatan', letak: 'Dashboard → Tugas → kartu Kesepakatan staf', halaman: '#tugas', langkah: [
+      'Di surat berstatus "Menunggu persetujuan Pembina", tekan "Periksa", baca isinya, lalu tekan "Setujui". Tanda tangan Anda langsung tercantum di kolom Pihak Pertama.',
+      'Tekan "Cetak / PDF" untuk menyimpan surat yang memuat kedua tanda tangan. Staf melihat surat yang sama.',
+      'Tanda tangannya sama dengan yang di sertifikat. Surat yang sudah disetujui tidak berubah bila tanda tangan itu diganti.',
+      'Mengganti gambar tanda tangan: minta lewat Claude.'] },
+    { id: 'tanya-bug', tanggal: '1 Jan 2027', judul: 'Tanya orang yang tepat soal laporan bug', letak: 'Tombol Lapor → Laporan saya', halaman: 'admin.html?laporan=1', langkah: [
+      'Buka sebuah laporan, tekan "Tanya seseorang". Pilih yang melapor, Idris (peserta lama), Rahadi (pendaftaran peserta baru), atau pengajar lain.',
+      'Tulis pertanyaannya, lalu "Kirim pertanyaan". Kartunya muncul di halaman orang itu dan ia mendapat notifikasi.',
+      'Ia bisa mengetik jawaban, atau menekan "Saya tidak tahu" lalu meneruskannya. Bila tidak ada yang tahu, pertanyaannya kembali ke Anda.',
+      'Salah orang? Tekan "Tanya lagi / tanya orang lain": pertanyaan baru menggantikan yang lama. Yang belum menjawab diingatkan setelah 12 jam, paling banyak 2 kali.'] },
+    { id: 'kartu-laporan', tanggal: '1 Jan 2027', judul: 'Kartu pemberitahuan laporan bug', letak: 'Beranda, paling atas', langkah: [
+      'Bila ada laporan bug baru, muncul kartu "Laporan baru dari …". Tekan "Buka laporan" untuk melihat dan menjawabnya.',
+      'Untuk memberi tahu pelapor: di laporan itu pilih status, tulis balasan, lalu tekan "Simpan". Pelapor melihat kartu berisi balasan Bapak.',
+      'Kartu hilang di perangkat itu setelah tombolnya ditekan. Lebih dari 3 kartu diringkas di "Lihat semua laporan".',
+      'Mengubah jumlah kartu atau isinya: minta lewat Claude.'] },
+    { id: 'bimbel-mapel', tanggal: '1 Jan 2027', judul: 'Bimbel 100 dikelompokkan per mata pelajaran', letak: 'Switch Account → Bimbel 100', halaman: 'bimbel100.html', langkah: [
+      'Tekan mata pelajaran (Pengetahuan Alam, Fikih, Sirah Nabi, Matematika), lalu pilih pelajarannya.',
+      'Tekan "Semua mata pelajaran" untuk kembali.',
+      'Tajwid masih "Segera hadir" sampai materinya dikirim. Menambah pelajaran atau soal: kirim materinya lewat Claude.'] },
+    { id: 'harta-karun', tanggal: '1 Jan 2027', judul: 'Pencarian Harta Karun untuk anak', letak: 'Switch Account → Bimbel 100 → Pencarian Harta Karun', halaman: 'bimbel100.html', langkah: [
+      'Minta anak menunggu di ruangan lain. Buka Pencarian Harta Karun, tekan "Siapkan permainan", lalu jawab hitungan untuk orang tua.',
+      'Hapus centang benda yang tidak ada di rumah. Salin 6 kode ke kertas, gunting, lalu sembunyikan sesuai nomor dan tempat yang tertulis. Taruh juga hadiahnya.',
+      'Centang semuanya, tekan "Mulai! Serahkan ke anak". Mainkan di HP dan browser yang sama.',
+      'Mengganti tempat: tekan "Ganti tempat" sebelum mulai. Lupa tempatnya saat bermain: tekan "Untuk orang tua: lihat kunci".',
+      'Menambah tempat atau petunjuk baru: minta lewat Claude.'] },
+    { id: 'kas-otomatis', tanggal: '31 Des 2026', judul: 'Kas berkurang dan bertambah otomatis', letak: 'Beranda → kartu Kas', sasaran: '#obSaldo', langkah: [
+      'Saldo = angka terakhir yang Bapak cocokkan, ditambah pendaftaran lunas, dikurangi honor, gaji, bonus, rapat, dan Gaji Owner yang tercatat sesudahnya.',
+      'Buka "Transaksi sejak dicocokkan". Tertulis "(dianggap)" berarti rekeningnya tidak tercatat, jadi dipakai BSI. Tekan "Ubah" bila dibayar dari rekening lain.',
+      'Iklan, biaya bank, atau pindah uang antar rekening: tekan "Catat transaksi lain".',
+      'Seminggu sekali buka aplikasi bank, lalu tekan "Cocokkan" di tiap rekening. Selisih berarti ada yang belum tercatat.',
+      'Finance juga bisa memilih rekening asal di Keuangan → tab Kas keluar.'] },
+    { id: 'konfirmasi-jadwal', tanggal: '1 Jan 2027', judul: 'Konfirmasi jadwal pengajar tiap bulan', letak: 'Menu bawah, tombol Online → Keaktifan pengajar', halaman: '#online', langkah: [
+      'Buka halaman Online, geser ke "Keaktifan pengajar". Paling atas ada jumlah pengajar yang sudah mengonfirmasi jadwal bulan ini.',
+      'Di bawah nama tiap pengajar tertulis statusnya: sudah cocok atau belum, berapa murid tanpa jam, dan berapa jam kosongnya.',
+      'Tekan "Salin pengingat untuk grup WhatsApp", lalu tempel di grup. Isinya ajakan dan nama yang belum.',
+      'Pengajar mendapat 100 XP sekali sebulan. Syaratnya: semua murid yang sedang belajar punya jam, dan jam kosongnya terisi atau ia menyatakan sedang penuh.',
+      'Mengubah besar XP atau tanggal pengingat: minta lewat Claude.'] },
+    { id: 'tahniah-medsos', tanggal: '31 Des 2026', judul: 'Daftar tahniah hafalan untuk Admin Medsos', letak: 'Ganti akun → Harits (Admin Medsos) → tab Tahniah', halaman: '#tugas', langkah: [
+      'Buka panel Admin Medsos, tekan tab "Tahniah". Pilihan "Belum diposting" berisi murid yang juz dan predikatnya tercatat, 10 murid per tampilan; tekan "Tampilkan 10 lagi" untuk berikutnya.',
+      'Tekan "Salin ucapan", tempel di Instagram, lalu setelah tayang tekan "Tandai sudah diposting".',
+      'Tab "Perlu dicek" jangan diposting dulu: tanyakan pengajarnya.',
+      'Menambah atau membetulkan data: minta lewat Claude.'] },
+    { id: 'peringkat-guru', tanggal: '1 Jan 2027', judul: 'Peringkat keaktifan pengajar', letak: 'Menu bawah, tombol Online → Keaktifan pengajar', halaman: '#online', langkah: [
+      'Buka halaman Online, geser ke bagian "Keaktifan pengajar". Semua pengajar urut dari paling aktif sampai yang belum aktif sama sekali.',
+      'XP bertambah sendiri: lapor sesi 10 sampai 20, murid daftar ulang lunas 40, lulus latihan 25, buka website 5 per hari, hubungi murid lama 5.',
+      'Peringkat "Bulan ini" mulai dari nol setiap tanggal 1. Total tetap ada di "Semua waktu".',
+      'Guru melihat 10 teratas dan posisinya sendiri di menu Peringkat. Nama yang belum aktif tidak tampil ke guru lain.',
+      'Mengubah besar XP atau aturannya: minta lewat Claude.'] },
+    { id: 'sertifikat-juz', tanggal: '31 Des 2026', judul: 'Sertifikat juz langsung jadi', letak: 'Peserta → Sertifikat murid', halaman: '#murid', langkah: [
+      'Guru membuatnya sendiri: kartu murid → "Sertifikat juz" → pilih juz dan predikat (minimal Jayyid) → "Buat sertifikat" → unduh atau kirim WhatsApp.',
+      'Tanda tangan Bapak tercetak otomatis. Pencapaian murid untuk juz itu ikut terisi 20 halaman.',
+      'Melihat semua sertifikat: menu Peserta, tekan "Sertifikat murid".',
+      'Ada yang salah? Tekan "Batalkan" dan tulis alasannya. QR sertifikat itu langsung menampilkan "dibatalkan", lalu guru bisa membuat ulang.',
+      'Mengubah desain atau aturan predikat: minta lewat Claude.'] },
+    { id: 'hrd-guru', tanggal: '31 Des 2026', judul: 'HRD: daftar guru, edit, dan nonaktifkan', letak: 'Halaman HRD → Pelamar → kartu stok guru', halaman: 'hrd.html', langkah: [
+      'Tekan "Ikhwan siap", "Akhwat siap", atau "Lihat semua guru".',
+      'Tekan nama guru untuk melihat murid, jadwal, jam kosong, dan catatan. "Edit data" untuk mengubah, lalu "Simpan perubahan".',
+      'Guru batal ikut: "Nonaktifkan pengajar", pilih alasan, "Ya, nonaktifkan". Salah tekan? Buka tab Nonaktif lalu "Aktifkan lagi".',
+      'Guru yang masih punya murid hanya bisa dinonaktifkan Owner. Nama dan email tidak bisa diubah dari halaman ini.'] },
+    { id: 'hrd-seleksi', tanggal: '31 Des 2026', judul: 'Panel HRD: stok guru dan tahap seleksi', letak: 'Halaman HRD → Pelamar', halaman: 'hrd.html', langkah: [
+      'Lihat kartu paling atas: jumlah guru yang belum punya murid dibanding target. Kurang dari target = iklan harus jalan.',
+      'Mengubah target: buka "Rincian dan tindakan", tekan "Ubah target".',
+      '"Perlu tindakan" berisi calon yang melewati batas waktu SOP. Tekan namanya, hubungi lewat WA, lalu tekan "Lanjut ke" tahap berikutnya.',
+      'Salah pindah tahap? Buka calon itu, pilih "Koreksi tahap".',
+      'Staf HRD berlatih lewat tombol "Panduan" di kepala halaman: 14 contoh soal dengan data karangan. Isinya diubah di js/latihan-hrd.js.'] },
+    { id: 'closing-wajib-bukti', tanggal: '31 Des 2026', judul: 'Tandai Closing wajib unggah bukti transfer', letak: 'Deal Maker → Follow Up → Tandai Closing', langkah: [
+      'Buka tampilan Deal Maker, tekan "Tandai Closing" di kartu peserta.',
+      'Tekan "Unggah bukti transfer", pilih foto atau PDF, lalu "Simpan Closing & After Sales".',
+      'Sesudah tersimpan muncul keterangan apakah sinyal Purchase sudah sampai ke Meta (Pixel).',
+      'Salah file sebelum disimpan? Tekan "Ganti file". Deal Maker bisa berlatih di soal "Closing: kirim ke After Sales".'] },
     { id: 'kelas-lanjut-otomatis', tanggal: '30 Des 2026', judul: 'Bayar tercatat, honor guru ikut terhitung', letak: 'Halaqoh → pilih periode → Murid', langkah: [
       'Catat daftar ulang murid seperti biasa. Paling lama 5 menit kemudian murid masuk kelas gurunya dan honor guru bertambah sendiri.',
       'Gurunya mengikuti guru terakhir murid itu. Kelas periode berikutnya dibuka 7 hari sebelum mulai.',
@@ -32,10 +102,10 @@
       'Nilai latihan tersimpan di HP masing-masing, jadi belum bisa dilihat dari akun Pembina.'] },
     { id: 'saldo-kas', tanggal: '29 Des 2026', judul: 'Saldo kas per rekening', letak: 'Beranda → kartu Kas', sasaran: '#obSaldo', langkah: [
       'Buka aplikasi bank atau e-wallet, lihat saldonya.',
-      'Di kartu Kas, tekan "Isi saldo" pada rekening itu, ketik angkanya, lalu Simpan. Untuk mengubah, tekan "Ubah".',
-      'Rekening yang tidak dipakai: buka "Ubah" lalu "Sembunyikan". Rekening baru: "Tambah rekening".',
+      'Di kartu Kas, tekan "Isi saldo" atau "Cocokkan" pada rekening itu, ketik angkanya, lalu Simpan.',
+      'Rekening yang tidak dipakai: buka "Cocokkan" lalu "Sembunyikan". Rekening baru: "Tambah rekening".',
       'Setelah semua saldo terisi, "Uang bebas" muncul otomatis.',
-      'Perbarui saldo setiap tanggal 10, sebelum dan sesudah gajian.'] },
+      'Cocokkan saldo seminggu sekali.'] },
     { id: 'diambil-pembina', tanggal: '29 Des 2026', judul: 'Catat gaji owner', letak: 'Beranda → kartu Kas → Gaji Owner', sasaran: '#obAmbil', langkah: [
       'Setiap mengambil gaji atau memakai uang Mahkota untuk keperluan pribadi, tekan "Catat gaji owner".',
       'Isi tanggal, jumlah, rekening, dan keperluan, lalu Simpan.',
@@ -45,7 +115,7 @@
       'Setelah orang itu tanda tangan, periksa lalu tekan setujui.',
       'Mengubah isi: tawarkan dokumen baru dari templat "Ketentuan & bonus Deal Maker" (magang, trial, atau tetap). Versi lama tersimpan sebagai arsip.'] }
   ];
-  var sb, D = null, buka = null, KUNCI = 'mto_baru_dilihat';
+  var sb, D = null, buka = null, bukaDaftar = false, KUNCI = 'mto_baru_dilihat';
   function el(t, k, x) { var e = document.createElement(t); if (k) e.className = k; if (x != null) e.textContent = x; return e; }
   function rp(n) { return (n < 0 ? '−' : '') + 'Rp' + Math.abs(Number(n) || 0).toLocaleString('id-ID'); }
   function tgl(s) { return new Date(s + 'T12:00:00+07:00').toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short' }); }
@@ -71,24 +141,35 @@
   }
   function gambar() {
     var k = document.getElementById('obSaldo'); if (!k || !D) return; k.textContent = '';
-    var total = 0, kosong = 0, rek = D.rekening || [];
-    k.appendChild(el('h3', 'ob-sub', 'Saldo per rekening'));
+    var total = 0, kosong = 0, rek = D.rekening || [], mutasi = D.mutasi || [];
+    k.appendChild(el('h3', 'ob-sub', 'Saldo per rekening (perkiraan otomatis)'));
     rek.forEach(function (r) {
       var ada = r.saldo != null; if (ada) total += Number(r.saldo); else kosong++;
-      var id = 'r' + r.id;
-      k.appendChild(baris(r.nama, ada ? 'per ' + tgl(r.tanggal) : 'belum diisi', ada ? rp(r.saldo) : '—', tombol(ada ? 'Ubah' : 'Isi saldo', function () { buka = id; gambar(); })));
+      var id = 'r' + r.id, ket = !ada ? 'belum diisi' : 'dicocokkan ' + tgl(r.tanggal);
+      if (ada && r.masuk) ket += ' · masuk ' + rp(r.masuk);
+      if (ada && r.keluar) ket += ' · keluar ' + rp(r.keluar);
+      var h = baris(r.nama, ket, ada ? rp(r.saldo) : '—', tombol(ada ? 'Cocokkan' : 'Isi saldo', function () { buka = id; gambar(); }));
+      if (ada && r.saldo < 0) h.classList.add('sk-kurang');
+      k.appendChild(h);
       if (buka === id) {
-        var n = isian('Saldo ' + r.nama + ' hari ini (Rp)', 'angka', ada ? r.saldo : null);
+        var n = isian('Saldo ' + r.nama + ' di aplikasi bank sekarang (Rp)', 'angka', ada && r.saldo >= 0 ? r.saldo : null);
         k.appendChild(formulir([n], function (p) { var v = angka(n.i.value); if (v == null) { p.textContent = 'Isi angkanya dulu.'; return; } kirim('kas_saldo_simpan', { p_rekening: r.id, p_saldo: v }, p); },
           function (p) { return tombol('Sembunyikan rekening', function () { kirim('kas_rekening_atur', { p_nama: r.nama, p_aktif: false }, p); }); }));
         n.i.focus();
       }
     });
     k.appendChild(baris('Total saldo', kosong ? kosong + ' rekening belum diisi' : '', kosong === rek.length ? '—' : rp(total)));
+    var tanpaNominal = mutasi.filter(function (x) { return x.jumlah == null; }).length;
+    var tanpaRek = mutasi.filter(function (x) { return x.rekening_id == null; }).length;
+    if (tanpaNominal || tanpaRek) {
+      var w0 = el('p', 'sk-pesan', 'Saldo belum lengkap: ' + [tanpaNominal ? tanpaNominal + ' transaksi tanpa nominal' : '', tanpaRek ? tanpaRek + ' transaksi tanpa rekening' : ''].filter(Boolean).join(', ') + '. Lihat daftar di bawah.');
+      k.appendChild(w0);
+    }
     if (buka === 'baru') {
       var nm = isian('Nama rekening atau e-wallet', 'text');
       k.appendChild(formulir([nm], function (p) { kirim('kas_rekening_atur', { p_nama: nm.i.value, p_aktif: true }, p); })); nm.i.focus();
     } else k.appendChild(tombol('Tambah rekening', function () { buka = 'baru'; gambar(); }));
+    gambarMutasi(k, rek, mutasi);
 
     var w = D.kewajiban || {}, tahan = (+w.honor || 0) + (+w.tim || 0) + (+w.titipan || 0);
     k.appendChild(el('h3', 'ob-sub', 'Uang bebas (perkiraan)'));
@@ -117,6 +198,36 @@
         if (window.confirm('Hapus catatan ' + rp(x.jumlah) + ' tanggal ' + tgl(x.tanggal) + '?')) kirim('kas_ambil_hapus', { p_id: x.id }, p);
       }))); a.appendChild(p);
     });
+  }
+  function pilihan(label, daftar, nilai) {
+    var p = isian(label, 'select'); daftar.forEach(function (d) { p.i.appendChild(new Option(d[1], d[0])); }); if (nilai != null) p.i.value = nilai; return p;
+  }
+  function gambarMutasi(k, rek, mutasi) {
+    var opsi = rek.map(function (r) { return [r.id, r.nama]; });
+    var d = el('details', 'sk-mutasi'); d.open = bukaDaftar; d.ontoggle = function () { bukaDaftar = d.open; };
+    d.appendChild(el('summary', null, 'Transaksi sejak dicocokkan (' + mutasi.length + ')'));
+    mutasi.forEach(function (x) {
+      var id = 'm' + x.sumber + x.kunci, manual = x.sumber === 'catat' || x.sumber === 'pindah', p = el('p', 'sk-pesan'), aksi = null;
+      var ket = tgl(x.tanggal) + ' · ' + (x.rekening || 'rekening belum dipilih') + (x.tertulis || x.sumber === 'owner' ? '' : ' (dianggap)');
+      if (manual) aksi = tombol('Hapus', function () { if (window.confirm('Hapus catatan ini?')) kirim('kas_catat_hapus', { p_id: Number(x.kunci) }, p); });
+      else if (x.sumber !== 'owner') aksi = tombol(x.jumlah == null ? 'Isi nominal' : 'Ubah', function () { buka = id; gambar(); });
+      d.appendChild(baris(x.ket, ket, x.jumlah == null ? '?' : (x.jumlah > 0 ? '+' : '') + rp(x.jumlah), aksi)); d.appendChild(p);
+      if (buka !== id) return;
+      var s = pilihan('Rekening', opsi, x.rekening_id), j = x.jumlah == null || x.isian ? isian('Nominal sesuai bukti transfer (Rp)', 'angka', x.jumlah == null ? null : Math.abs(x.jumlah)) : null;
+      d.appendChild(formulir(j ? [j, s] : [s], function (p2) {
+        var v = j ? angka(j.i.value) : null; if (j && !v) { p2.textContent = 'Isi nominalnya dulu.'; return; }
+        kirim('kas_asal_atur', { p_sumber: x.sumber, p_kunci: x.kunci, p_rekening: s.i.value ? Number(s.i.value) : null, p_jumlah: v }, p2);
+      }));
+    });
+    k.appendChild(d);
+    if (buka !== 'catat') { k.appendChild(tombol('Catat transaksi lain', function () { buka = 'catat'; gambar(); })); return; }
+    var jn = pilihan('Jenis', [['keluar', 'Pengeluaran (iklan, langganan, biaya bank, dll.)'], ['pindah', 'Pindah antar rekening'], ['masuk', 'Pemasukan di luar pendaftaran']]);
+    var t = isian('Tanggal', 'date', D.hari_ini), jm = isian('Jumlah (Rp)', 'angka'), dari = pilihan('Rekening', opsi), ke = pilihan('Ke rekening', opsi), c = isian('Untuk apa', 'text');
+    t.i.max = D.hari_ini; ke.l.hidden = true; jn.i.onchange = function () { ke.l.hidden = jn.i.value !== 'pindah'; };
+    k.appendChild(formulir([jn, t, jm, dari, ke, c], function (p) {
+      var v = angka(jm.i.value); if (!v) { p.textContent = 'Isi jumlahnya dulu.'; return; }
+      kirim('kas_catat_simpan', { p_tanggal: t.i.value, p_jenis: jn.i.value, p_jumlah: v, p_rekening: Number(dari.i.value), p_ke: jn.i.value === 'pindah' ? Number(ke.i.value) : null, p_catatan: c.i.value }, p);
+    }));
   }
   function muat() {
     var k = document.getElementById('obSaldo'); if (!k || !sb) return;

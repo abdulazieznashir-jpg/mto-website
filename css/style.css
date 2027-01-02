@@ -446,11 +446,10 @@ h4, .h4 { font-size: 21px; font-weight: 600; line-height: 1.25; letter-spacing: 
   to { opacity: 1; transform: translateY(0); }
 }
 .animate { animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) both; }
-.reveal {
-  opacity: 0; transform: translateY(30px);
-  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.reveal.visible { opacity: 1; transform: translateY(0); }
+/* Isi terlihat secara bawaan. Hanya js/main.js yang menyembunyikan (kelas "tunggu") bagian di bawah layar, jadi bila skrip gagal halaman tidak kosong. */
+.reveal { transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+.reveal.tunggu { opacity: 0; transform: translateY(20px); }
+@media (prefers-reduced-motion: reduce) { .reveal { transition: none; } .reveal.tunggu { opacity: 1; transform: none; } }
 
 /* WhatsApp CTA tampil sebagai tombol biasa di alur dokumen, bukan tombol melayang. */
 .wa-float {

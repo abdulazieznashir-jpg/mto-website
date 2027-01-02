@@ -5,15 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Bimbel 100 · Mahkota Tahfizh Online</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/switch-global.css?v=20261217a">
+<link rel="stylesheet" href="css/font.css?v=1">
+<link rel="stylesheet" href="css/switch-global.css?v=20261231a">
 <link rel="stylesheet" href="css/switch-akun.css?v=20261229b">
-<link rel="stylesheet" href="css/bimbel100.css?v=20261229b">
+<link rel="stylesheet" href="css/bimbel100.css?v=20270101b">
 <link rel="icon" href="/img/ikon-192.png">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
-<script src="js/mode-trial.js?v=20261231a"></script>
+<script src="js/mode-trial.js?v=20270104c"></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
 <body>
@@ -30,11 +28,12 @@
 
   <!-- 1. BERANDA -->
   <section class="bb-view" id="vBeranda">
+    <button type="button" class="bb-balik" id="btnSemua" hidden>‹ Semua mata pelajaran</button>
     <p class="bb-kecil">Belajar bersama</p>
-    <h1 class="bb-judul">Bimbel 100</h1>
+    <h1 class="bb-judul" id="bbJudulBeranda">Bimbel 100</h1>
     <p class="bb-sapa" id="bbSapa"></p>
 
-    <article class="bb-kartu bb-pad bb-cara">
+    <article class="bb-kartu bb-pad bb-cara" id="bbCara">
       <h2 class="bb-h3">Cara belajar</h2>
       <ol class="bb-langkah" aria-label="Cara belajar">
         <li><span class="bb-no" aria-hidden="true">1</span><div><b>Pelajari materinya</b><small>Tonton videonya, baca bacaannya, atau coba dengan gambar.</small></div></li>
@@ -42,10 +41,12 @@
       </ol>
     </article>
 
-    <h2 class="bb-seksi">Pelajaran</h2>
+    <button type="button" class="hk-masuk" id="btnHarta"><span class="hk-ikon" aria-hidden="true">🗝️</span><span class="bb-teks"><b>Pencarian Harta Karun</b><small id="bbHartaStatus"></small></span><span class="bb-panah" aria-hidden="true">›</span></button>
+
+    <h2 class="bb-seksi" id="bbSeksiPel">Mata pelajaran</h2>
     <ul class="bb-pel" id="bbPelajaran"></ul>
     <button type="button" class="bb-tombol bb-tombol-abu bb-rw-tombol" id="btnRiwayat">Riwayat belajar</button>
-    <p class="bb-kembali"><a href="profil.html">‹ Kembali ke akun saya</a></p>
+    <p class="bb-kembali" id="bbKeAkun"><a href="profil.html">‹ Kembali ke akun saya</a></p>
   </section>
 
   <!-- 2. PELAJARAN: video + daftar bagian (kuis per bagian) -->
@@ -105,6 +106,14 @@
     <p class="bb-simpan" id="bbMtkSimpan" role="status" aria-live="polite" hidden></p>
   </section>
 
+  <!-- 2f. PENCARIAN HARTA KARUN: kertas kode yang disembunyikan di rumah (js/bimbel100-harta.js) -->
+  <section class="bb-view" id="vHarta" hidden>
+    <button type="button" class="bb-balik" data-ke="beranda">‹ Bimbel 100</button>
+    <p class="bb-kecil" id="bbHartaInfo"></p>
+    <h1 class="bb-judul bb-judul-s" id="bbHartaJudul"></h1>
+    <div id="bbHartaIsi"></div>
+  </section>
+
   <!-- 3. KUIS (satu bagian) -->
   <section class="bb-view" id="vKuis" hidden>
     <div class="bb-kuis-atas">
@@ -151,12 +160,13 @@
 </main>
 
 <script src="js/switch-global.js?v=20261230s"></script>
-<script src="js/bimbel100-data.js?v=20261228b"></script>
+<script src="js/bimbel100-data.js?v=20270101b"></script>
 <script src="js/bimbel100-motivasi.js?v=20261229b"></script>
-<script src="js/bimbel100-mtk.js?v=20261229b"></script>
+<script src="js/bimbel100-mtk.js?v=20270101b"></script>
 <script src="js/bimbel100-game.js?v=20261229b"></script>
-<script src="js/bimbel100-kuis.js?v=20261229b"></script>
+<script src="js/bimbel100-harta.js?v=20270101a"></script>
+<script src="js/bimbel100-kuis.js?v=20270101b"></script>
 <script src="js/bimbel100.js?v=20261226f"></script>
-<script src="js/lapor-bug.js?v=1" defer></script>
+<script src="js/lapor-bug.js?v=5" defer></script>
 </body>
 </html>
