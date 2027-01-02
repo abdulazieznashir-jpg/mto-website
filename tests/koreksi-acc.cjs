@@ -5,7 +5,7 @@ const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png'
 const R=[{nama:'Budi (contoh)',tarif:70000},{nama:'Umar (contoh)',tarif:120000}];
 const H={total:190000,rincian:R,koreksi:[]};
 const kor=[
- {id:1,email:'a@x.id',nama:'Ustadz Contoh',periode:'P78',gelombang:'G1',kategori:'murid_kurang',selisih:120000,alasan:'Zaid belum tercantum <b>x</b>',status:'diajukan',lunas:false,hitung:H,sendiri:true,dibuat_at:new Date().toISOString(),bukti:[]},
+ {id:1,email:'a@x.id',nama:'Ustadz Contoh',periode:'P78',gelombang:'G1',kategori:'murid_kurang',selisih:120000,murid:'Zaid bin Umar (contoh)',alasan:'Belum tercantum <i>x</i>',status:'diajukan',lunas:false,hitung:H,sendiri:true,dibuat_at:new Date().toISOString(),bukti:[]},
  {id:2,email:'b@x.id',nama:'Ustadzah Contoh',periode:'P77',gelombang:'G2',kategori:'tarif_salah',selisih:75000,alasan:'Tarif kurang',status:'diajukan',lunas:true,hitung:H,sendiri:true,dibuat_at:new Date().toISOString(),bukti:[]}];
 const stub=`window.PANGGIL=[];window.KOR=${JSON.stringify(kor)};window.MKK=[{email:'a@x.id',nama:'Ustadz Contoh',jk:'L',skema:'lama',data:Object.assign({mulai:'2026-12-12',berakhir:'2027-01-10',cair:'2027-01-11',berjalan:true,bayar:null},${JSON.stringify(H)})}];
 window.supabase={createClient:function(){var F={akses_saya:function(){return[{kunci:'finance',label:'Finance',url:'keuangan.html'}]},keu_saya:function(){return{owner:true}},keu_periode_daftar:function(){return[{periode:'P78',gelombang:'G1'}]},
@@ -19,7 +19,7 @@ await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname!=='t.l
  let f=path.join(W,u.pathname);if(!fs.existsSync(f))return r.fulfill({status:404,body:''});r.fulfill({contentType:MIME[path.extname(f)]||'text/plain',body:fs.readFileSync(f)})});
 await p.goto('http://t.local/keuangan.html#koreksi');await p.waitForSelector('[data-kr-acc]');
 ok(await p.locator('[data-kr-bayar]').count()===1&&await p.locator('[data-kr-acc]').count()===1,w+' tombol sesuai keadaan periode');
-ok(!(await p.locator('#kgKrDaftar p b').count()),w+' alasan di-escape');
+ok(!(await p.locator('#kgKrDaftar p i').count()),w+' alasan di-escape');
 await p.screenshot({path:O+'acc-'+w+'-1.png',fullPage:true});
 await p.click('[data-kr-acc]');await p.waitForSelector('#kgAccDlg[open]');
 ok((await p.textContent('#kgAccTotal')).includes('Rp190.000 → Rp310.000'),w+' total baru');
