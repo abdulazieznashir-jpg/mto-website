@@ -433,6 +433,7 @@ body.gk-baca dialog .gk-tulis, body.gk-baca .gk-meet, body.gk-baca .gk-bahaya, b
 .gk-mk-aksi .gk-mk-item:first-of-type { border-radius: 14px 14px 0 0; }
 .gk-mk-aksi .gk-mk-item:last-of-type { border-radius: 0 0 14px 14px; }
 .gk-mk-aksi .gk-mk-item:only-of-type { border-radius: 14px; }
+.gk-mk-invoice { margin-top: 14px; border-radius: 14px; }
 .gk-mk-item + .gk-mk-item { border-top: 1px solid var(--gk-line); }
 .gk-mk-item b { display: block; font-size: 14.5px; font-weight: 600; }
 .gk-mk-item small { display: block; font-size: 12.5px; color: var(--gk-ink2); }

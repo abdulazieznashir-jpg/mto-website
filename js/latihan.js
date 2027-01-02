@@ -31,6 +31,7 @@
       var h = CFG.jawab(dunia, fn, args || {});
       return h === undefined ? null : h;
     },
+    target: function () { return !!(soal && soal.target); }, /* kartu target tampil hanya pada latihannya */
     tampil: function () { return !!soal; }, aktif: function () { return !!soal; },
     daftar: [], jumlah: function () { return 0; }, mulai: function () {}
   };

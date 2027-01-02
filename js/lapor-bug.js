@@ -61,7 +61,7 @@
     '.lb-alat{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}' +
     '.lb-gbr{display:block;max-width:100%;max-height:46dvh;margin:0 auto;border:1px solid #ECE7DE;border-radius:10px;touch-action:none;cursor:crosshair}' +
     'dialog.lb label{display:block;margin:12px 0 4px;font-weight:600;font-size:14px}' +
-    'dialog.lb textarea,dialog.lb select{display:block;width:100%;padding:10px 12px;border:1px solid #D8D0C2;border-radius:12px;background:#fff;color:#1D1D1F;font:400 16px/1.4 Inter,system-ui,sans-serif}' +
+    'dialog.lb textarea,dialog.lb select,dialog.lb input[type=text]{display:block;width:100%;padding:10px 12px;border:1px solid #D8D0C2;border-radius:12px;background:#fff;color:#1D1D1F;font:400 16px/1.4 Inter,system-ui,sans-serif}' +
     '.lb-kecil{font-size:13px;color:#6E6E73;margin:6px 0}.lb-salah{color:#B3261E;font-weight:600;margin:8px 0}' +
     '.lb-item{border:1px solid #ECE7DE;border-radius:14px;padding:12px;margin:8px 0;overflow-wrap:anywhere}.lb-item p{margin:6px 0;white-space:pre-wrap}' +
     '.lb-pil{display:inline-block;padding:2px 10px;border-radius:999px;background:#F6EEDC;color:#7A5200;font-size:12px;font-weight:700}.lb-pil.selesai{background:#E6F4EA;color:#1E6B34}.lb-item img{max-width:100%;border-radius:10px;margin-top:8px}' +
@@ -159,6 +159,72 @@
     });
   }
 
+  /* ---------- Satu pintu: bug, kritik / saran, dan (khusus tim admin) alasan calon peserta batal atau peserta berhenti ---------- */
+  function tim() { var a = window.MTO_ADMIN; return !!a && ['owner', 'aftersales', 'dealmaker', 'staf'].indexOf(a.peran) >= 0; }
+  function pilihJenis(kini) {
+    var w = el('div', 'lb-alat'); w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'Yang ingin disampaikan');
+    [['bug', 'Bug', function () { tutup(); lapor(); }], ['suara', 'Kritik / saran', function () { formSuara(); }]].concat(tim() ? [['alasan', 'Alasan batal atau berhenti', function () { formAlasan(); }]] : []).forEach(function (x) {
+      var b = btn('lb-b', x[1], function () { if (x[0] !== kini) x[2](); }); b.setAttribute('aria-pressed', String(x[0] === kini)); b.setAttribute('data-jenis', x[0]); w.append(b);
+    });
+    return w;
+  }
+  /* Saat latihan atau uji coba tampilan lewat fetch, supaya dijawab mode-trial.js dan tidak ada yang tersimpan. */
+  function coba() { return !!(window.MTO_TRIAL && window.MTO_TRIAL.aktif && window.MTO_TRIAL.aktif()); }
+  function kirimSuara(arg) {
+    if (!coba()) return kirim('/rest/v1/rpc/suara_kirim', arg);
+    return window.fetch(URL_SB + '/rest/v1/rpc/suara_kirim', { method: 'POST', body: JSON.stringify(arg) }).then(function (x) { return x.json(); });
+  }
+  function bidang(id, teks, isian) { var l = el('label', '', teks), d = el('div'); isian.id = id; l.htmlFor = id; d.append(l, isian); return d; }
+  function pilihan(daftar, kosong) { var s = el('select'); s.append(new Option(kosong, '')); daftar.forEach(function (x) { s.append(new Option(x, x)); }); return s; }
+  function tombolSuara(lembar, salah, arg, beres) {
+    var b = btn('lb-b lb-utama', 'Kirim', function () {
+      var a = arg(); if (!a) return;
+      var kunci = function (ya) { if (ya) lembar.setAttribute('data-kirim', '1'); else lembar.removeAttribute('data-kirim'); lembar.querySelectorAll('button,textarea,input,select').forEach(function (e) { e.disabled = ya; }); };
+      kunci(true); b.textContent = 'Mengirim…'; salah.textContent = '';
+      kirimSuara(a).then(function () { kunci(false); beres(a); }, function (e) { kunci(false); b.textContent = 'Kirim'; salah.textContent = e.message; });
+    });
+    return b;
+  }
+  function formSuara() {
+    var isi = buka('Kritik atau saran'), lembar = dlg, salah = el('p', 'lb-salah'), jenis = '', teks = el('textarea');
+    var dua = el('div', 'lb-alat'), ktg = pilihan(['Pengajar dan pembelajaran', 'Jadwal', 'Pelayanan admin', 'Website', 'Harga dan pembayaran', 'Gaji dan mukafaah', 'Program baru', 'Lainnya'], 'Pilih (boleh dikosongkan)');
+    [['kritik', 'Kritik: ada yang kurang baik'], ['saran', 'Saran: ada ide']].forEach(function (x) {
+      var b = btn('lb-b', x[1], function () { jenis = x[0]; dua.querySelectorAll('button').forEach(function (z) { z.setAttribute('aria-pressed', String(z === b)); }); }); b.setAttribute('aria-pressed', 'false'); b.setAttribute('data-suara', x[0]); dua.append(b);
+    });
+    teks.rows = 4; teks.maxLength = 2000; teks.placeholder = 'Ceritakan apa adanya. Satu hal per kiriman.'; salah.setAttribute('role', 'alert');
+    isi.append(pilihJenis('suara'), dua, bidang('lbSuaraIsi', 'Isinya', teks), bidang('lbSuaraKtg', 'Tentang apa?', ktg), salah,
+      tombolSuara(lembar, salah, function () {
+        if (!jenis) { salah.textContent = 'Pilih kritik atau saran dulu.'; return null; }
+        if (teks.value.trim().length < 5) { salah.textContent = 'Tulis dulu isinya.'; teks.focus(); return null; }
+        return { p_jenis: jenis, p_kategori: ktg.value, p_isi: teks.value.trim() };
+      }, function () { var i2 = buka('Terima kasih'); i2.append(el('p', '', coba() ? 'Ini uji coba, jadi tidak terkirim.' : 'Sudah sampai ke Pembina. Tanggapannya bisa dibaca di "Laporan saya".'), btn('lb-b lb-utama', 'Selesai', tutup)); }),
+      el('p', 'lb-kecil', 'Nama Anda ikut terkirim, supaya bisa ditanggapi.'));
+  }
+  var ALASAN = {
+    batal: ['Biaya', 'Waktu tidak cocok', 'Masih ragu', 'Menunggu izin keluarga', 'Pilih tempat lain', 'Tidak diketahui', 'Lainnya'],
+    berhenti: ['Biaya', 'Waktu tidak cocok', 'Kualitas pengajaran', 'Selesai program', 'Pindah ke tempat lain', 'Masalah teknis', 'Tidak diketahui', 'Lainnya']
+  };
+  function formAlasan(jenis, nama, rujuk) {
+    jenis = jenis || 'berhenti';
+    var isi = buka('Alasan batal atau berhenti'), lembar = dlg, salah = el('p', 'lb-salah'), orang = el('input'), ket = el('textarea'), sel = pilihan(ALASAN[jenis], 'Pilih alasannya'), dua = el('div', 'lb-alat');
+    [['berhenti', 'Peserta berhenti'], ['batal', 'Calon peserta batal']].forEach(function (x) {
+      var b = btn('lb-b', x[1], function () { jenis = x[0]; dua.querySelectorAll('button').forEach(function (z) { z.setAttribute('aria-pressed', String(z === b)); }); sel.textContent = ''; sel.append(new Option('Pilih alasannya', '')); ALASAN[jenis].forEach(function (a) { sel.append(new Option(a, a)); }); });
+      b.setAttribute('aria-pressed', String(x[0] === jenis)); dua.append(b);
+    });
+    orang.type = 'text'; orang.maxLength = 120; orang.value = nama || ''; ket.rows = 3; ket.maxLength = 2000; ket.placeholder = 'Contoh: minta jam malam, pengajarnya penuh.'; salah.setAttribute('role', 'alert');
+    isi.append(pilihJenis('alasan'), dua, bidang('lbOrang', 'Nama orangnya', orang), bidang('lbAlasan', 'Alasan utamanya', sel), bidang('lbKet', 'Katanya apa? (boleh kosong)', ket), salah,
+      tombolSuara(lembar, salah, function () {
+        if (orang.value.trim().length < 2) { salah.textContent = 'Tulis nama orangnya dulu.'; orang.focus(); return null; }
+        if (!sel.value) { salah.textContent = 'Pilih alasannya dulu.'; sel.focus(); return null; }
+        var a = { p_jenis: jenis, p_kategori: sel.value, p_isi: ket.value.trim(), p_tentang: orang.value.trim() };
+        if (rujuk && jenis === 'berhenti' && a.p_tentang === nama) { a.p_email = rujuk.email; a.p_periode = rujuk.periode; } /* dibuka dari daftar: dicocokkan lewat email */
+        return a;
+      }, function (a) {
+        if (!coba()) document.dispatchEvent(new CustomEvent('mto-alasan-tercatat'));
+        var i2 = buka('Tercatat'); i2.append(el('p', '', coba() ? 'Ini uji coba, jadi tidak disimpan.' : 'Alasan ' + a.p_tentang + ' sudah tercatat.'), btn('lb-b lb-utama', 'Selesai', tutup), btn('lb-b', 'Catat orang lain', function () { formAlasan(a.p_jenis); }));
+      }));
+  }
+
   function formulir(kanvas) {
     var isi = buka('Laporkan bug'), lembar = dlg, asal = kanvas, goresan = [], alat = 'coret', dikirim = false, jalurGambar = null;
     var tampil = el('canvas', 'lb-gbr'), bingkai = el('div'), alatBar = el('div', 'lb-alat'), berkas = el('input');
@@ -241,7 +307,7 @@
     var bDaftar = btn('lb-b', titik && !titik.hidden ? '🔴 Ada kabar baru · Laporan saya' : 'Laporan saya', daftar);
     alatBar.append(bCoret, bTutup, bUrung, bBuang, bGanti);
     bingkai.append(tampil);
-    isi.append(bDaftar, kosong, bingkai, alatBar, berkas, l1, catatan, l2, harapan, salah, bKirim,
+    isi.append(pilihJenis('bug'), bDaftar, kosong, bingkai, alatBar, berkas, l1, catatan, l2, harapan, salah, bKirim,
       el('p', 'lb-kecil', 'Yang ikut terkirim: akun Anda, nama halaman, jenis HP/browser, dan pesan kesalahan program.'));
     pilih('coret'); siapkan();
   }
@@ -445,7 +511,16 @@
       });
       if (!d.laporan.length) wadah.append(el('p', '', 'Belum ada laporan.'));
       d.laporan.forEach(function (l) { wadah.append(kartu(l, d.owner)); });
+      if (!d.owner && !latihan()) muatSuara(wadah);
     }, function (e) { wadah.textContent = ''; wadah.append(el('p', 'lb-salah', e.message)); });
+  }
+  var STATUS_SUARA = { baru: 'Sudah diterima', ditindak: 'Sedang dikerjakan', selesai: 'Sudah selesai', tidak: 'Tidak diambil' };
+  function muatSuara(wadah) {
+    rpc('suara_saya').then(function (s) {
+      if (!s || !s.length || !wadah.isConnected) return;
+      wadah.append(el('p', 'lb-kecil', 'Kritik, saran, dan alasan yang Anda kirim.'));
+      s.forEach(function (x) { var k = el('div', 'lb-item'), c = x.jenis === 'batal' || x.jenis === 'berhenti'; k.append(el('span', 'lb-pil ' + x.status, c ? 'Tercatat' : STATUS_SUARA[x.status]), el('div', 'lb-kecil', { kritik: 'Kritik', saran: 'Saran', batal: 'Calon batal', berhenti: 'Berhenti' }[x.jenis] + ' · ' + jam(x.dibuat_at)), el('p', '', [x.tentang, c ? x.kategori : '', x.isi].filter(Boolean).join('. '))); if (x.tindak) k.append(el('p', '', 'Tanggapan: ' + x.tindak)); wadah.append(k); });
+    }, function () { /* daftar bug tetap tampil */ });
   }
   function kartu(l, owner) {
     var k = el('div', 'lb-item'), waktu = jam(l.dibuat_at);
@@ -487,7 +562,7 @@
   function buatTombol() {
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     tombol = btn('', '');
-    tombol.id = 'mtoLapor'; tombol.setAttribute('aria-label', 'Lapor bug');
+    tombol.id = 'mtoLapor'; tombol.setAttribute('aria-label', 'Lapor bug, kritik, atau saran');
     titik = el('i'); titik.hidden = true;
     var ikon = el('b', '', '🐞'); ikon.setAttribute('aria-hidden', 'true');
     tombol.append(titik, ikon, el('span', '', 'Lapor'));
@@ -542,7 +617,7 @@
     }
   }
   /* muat: dipakai latihan saat soalnya berganti. */
-  window.MTO_LAPOR = { daftar: daftar, muat: function () { if (!modeLatihan) return; tutup(); terjawab = {}; tanya = []; kabar = []; cekLagi = 0; giliran++; } };
+  window.MTO_LAPOR = { daftar: daftar, alasan: function (jenis, nama, rujuk) { if (tim()) formAlasan(jenis, nama, rujuk); }, muat: function () { if (!modeLatihan) return; tutup(); terjawab = {}; tanya = []; kabar = []; cekLagi = 0; giliran++; } };
   function mulai() { periksa(); setInterval(periksa, 800); }
   if (document.body) mulai(); else document.addEventListener('DOMContentLoaded', mulai);
 })();

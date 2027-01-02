@@ -4,6 +4,29 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'arah-target', tanggal: '2 Jan 2027', judul: 'Target & Strategi: target besar dan pecahannya', letak: 'Menu → Target → tab Target dan Tim', halaman: '#arah', langkah: [
+      'Kotak paling atas menyebut satu hal yang paling tertinggal dan berapa yang harus dikejar per hari.',
+      'Mengubah target: di "Target per bulan", tekan omzetnya, isi angka baru, lalu "Simpan target". Target peserta baru, calon peserta, dan biaya iklan ikut menyesuaikan.',
+      'Mengubah cara pecahannya: buka "Cara target dipecah", ganti angkanya, lalu "Simpan rumus".',
+      'Target tiap orang ada di tab "Tim". Setiap admin hanya melihat targetnya sendiri di halaman Tugas.'] },
+    { id: 'arah-iklan', tanggal: '2 Jan 2027', judul: 'Tabel iklan per siklus dan per hari', letak: 'Menu → Target → tab Iklan', halaman: '#arah', langkah: [
+      'Lihat kotak atas: aman, tahan dulu, atau kurangi anggaran.',
+      'Tekan tanggal siklus untuk melihat angka hariannya. Geser tabel ke samping untuk kolom lainnya.',
+      'Biaya harian tercatat sendiri. Kalau kosong atau berbeda dari Ads Manager, tekan angkanya, isi, lalu "Simpan biaya". Kosongkan untuk kembali otomatis.'] },
+    { id: 'arah-suara', tanggal: '2 Jan 2027', judul: 'Kritik, saran, dan alasan batal', letak: 'Menu → Target → tab Kritik & saran', halaman: '#arah', langkah: [
+      'Peserta, pengajar, dan tim mengirimnya lewat tombol "Lapor", lalu "Kritik / saran".',
+      'Tekan "Tanggapi" untuk membalas. Balasannya terbaca oleh pengirim di "Laporan saya".',
+      'Layak dikerjakan? Tekan "Jadikan inovasi" supaya masuk antrean.',
+      'Alasan calon peserta batal dan peserta berhenti juga terkumpul di sini.'] },
+    { id: 'arah-inovasi', tanggal: '2 Jan 2027', judul: 'Antrean inovasi', letak: 'Menu → Target → tab Inovasi', halaman: '#arah', langkah: [
+      'Paling banyak dua yang dikerjakan bersamaan. Sisanya menunggu di antrean.',
+      'Menambah: tekan "+ Inovasi baru", isi, lalu "Masukkan antrean".',
+      'Sebelum "Mulai kerjakan", tulis minimal 3 langkah beserta orang dan tenggatnya.',
+      'Centang langkah yang selesai. Yang lewat tenggat berwarna merah.'] },
+    { id: 'invoice-guru', tanggal: '2 Jan 2027', judul: 'Invoice untuk guru', letak: 'Halaman guru → Mukafaah → kartu periode → Invoice', halaman: 'profil.html', langkah: [
+      'Guru membuka Mukafaah, lalu menekan "Invoice" di kartu periodenya.',
+      'Tekan "Unduh PDF / cetak", lalu pilih "Simpan sebagai PDF".',
+      'Angkanya sama dengan kartu Mukafaah. Mengubahnya lewat data murid atau koreksi, bukan di invoice.'] },
     { id: 'link-tanya', tanggal: '2 Jan 2027', judul: 'Link balasan untuk DM dan komentar iklan', letak: 'mahkotatahfizh.com/tanya', halaman: 'tanya', langkah: [
       'Ada yang bertanya lewat DM atau komentar iklan: balas dengan link mahkotatahfizh.com/tanya.',
       'Orangnya mengisi nama, nomor HP, dan email, lalu WhatsApp admin yang mendapat giliran terbuka. Datanya masuk ke daftar lead admin itu.',

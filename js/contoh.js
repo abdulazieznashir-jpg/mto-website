@@ -145,6 +145,10 @@
     ['Bilal', 'Berapa kali Bilal hadir minggu ini?', 'Dua kali'], ['Fatimah', 'Fatimah pendaftar baru. Apakah bukti transfernya sudah diterima?', null, 'baru'],
     ['Ali', 'Apakah Ali pindah ke hari Sabtu?', 'Ya, mulai pekan depan'], ['Hafshah', 'Siapa yang mengganti paket Hafshah bulan lalu?', null, 'lama']
   ].map(function (v, i) { return { g: i % 2 ? FULANAH : FULAN, m: v[0], k: 'silver', tanya: v[1], jawab: v[2], ke: v[3] }; });
+  /* Dua periode yang sudah dibayar; yang diminta hanya satu. */
+  SOAL.invoice = [['Hasan', 'P76', 7], ['Aisyah', 'P75', 9], ['Umar', 'P76', 10], ['Khadijah', 'P75', 8], ['Zaid', 'P76', 6], ['Maryam', 'P75', 12], ['Bilal', 'P76', 9], ['Fatimah', 'P75', 7], ['Ali', 'P76', 11], ['Hafshah', 'P75', 10]].map(function (v, i) {
+    return { g: i % 2 ? FULANAH : FULAN, m: v[0], k: ['gold', 'silver', 'platinum'][i % 3], periode: v[1], tarif: v[2] * 10000 };
+  });
   var PETUGAS = { lama: 'Admin peserta lama', baru: 'Admin peserta baru' };
   var MISI = [
     { id: 'konfirmasi', judul: 'Konfirmasi jadwal bulanan', ket: 'Mencocokkan jam murid dan jam kosong, sekali sebulan, 100 XP.', aksi: ['guru_set_jam_kosong', 'guru_konfirmasi_jadwal'], siap: function () { return T().daftar().some(function (r) { return r.f === 'guru_konfirmasi_jadwal'; }); } },
@@ -158,6 +162,7 @@
     { id: 'absen', judul: 'Absen semua murid', ket: 'Mencatat kehadiran beberapa murid sekaligus.', aksi: 'guru_absen_massal' },
     { id: 'pengganti', judul: 'Sesi pengganti', ket: 'Mengganti pertemuan yang tadinya Guru izin.', aksi: 'guru_sesi_lengkap' },
     { id: 'mukafaah', judul: 'Mukafaah: laporkan yang keliru', ket: 'Ajukan koreksi ke Finance dan perbaikan data ke Pembina.', aksi: ['guru_koreksi_ajukan', 'guru_lapor_fee'] },
+    { id: 'invoice', judul: 'Unduh invoice mukafaah', ket: 'Membuka invoice satu periode dan menyimpannya sebagai PDF.', aksi: 'guru_invoice_cetak' },
     { id: 'tanyabug', judul: 'Jawab pertanyaan soal bug', ket: 'Menjawab bila tahu, meneruskan ke admin bila tidak tahu.', aksi: ['lapor_bug_jawab', 'lapor_bug_tidak_tahu'] }
   ];
   function misi(id) { return MISI.filter(function (x) { return x.id === id; })[0]; }
@@ -189,6 +194,7 @@
     if (id === 'mukafaah') return x.cerita;
     if (id === 'tanyabug') return 'Ada laporan bug soal ' + x.m + '. Pembina bertanya kepada ' + x.g + ': "' + x.tanya + '" ' + (x.jawab ? x.g + ' tahu jawabannya: ' + x.jawab + '.' : x.g + ' tidak tahu. Yang mengurusnya: ' + PETUGAS[x.ke] + '.');
     if (id === 'konfirmasi') return 'Awal bulan, ' + x.g + ' mencocokkan jadwalnya. Jam belajar ' + x.m + ' sudah benar. Tetapi jam kosongnya belum tercatat: ' + namaHari(x.hari) + ' jam ' + titik(x.a) + ' sampai ' + titik(x.b) + '. Isi jam kosongnya, lalu konfirmasi.';
+    if (id === 'invoice') return x.g + ' membutuhkan bukti penghasilan dari periode ' + x.periode + '. Buka invoice periode itu, lalu unduh.';
     if (id === 'peringkat') return x.g + ' sudah melaporkan sesi ' + x.m + ' dan ingin tahu berapa XP yang didapat dari sesi itu. Cari jawabannya di Riwayat XP, lalu pilih angkanya.';
     if (id === 'sertifikat') return x.g + ' baru menguji hafalan ' + x.m + '. ' + x.m + ' lulus ujian Juz ' + x.juz + ' dengan predikat ' + x.pr + '. Nama lengkapnya ' + x.nl + '. Buat sertifikatnya, lalu unduh.';
     if (id === 'waktu') return x.g + ' punya murid baru bernama ' + x.m + '. ' + x.m + ' bisa belajar ' + waktuTeks(x) + '. Isi jam belajarnya.';
@@ -207,6 +213,7 @@
       return [['Periode', 'P76'], ['Bagian', KATEGORI[x.kat]], ['Kekurangan', x.selisih ? x.selisih : 'dikosongkan'], ['Penjelasan', x.alasan]];
     }
     if (id === 'konfirmasi') return [['Jam kosong', namaHari(x.hari) + ' ' + titik(x.a) + ' sampai ' + titik(x.b)], ['Centang', 'jam murid dan jam kosong'], ['Terakhir', 'tekan Konfirmasi jadwal']];
+    if (id === 'invoice') return [['Periode', x.periode], ['Tekan', 'Invoice, lalu Unduh PDF']];
     if (id === 'peringkat') return [['Buka', 'Peringkat, lalu Riwayat'], ['Cari', 'XP dari sesi ' + murid(x)]];
     if (id === 'sertifikat') return [['Murid', murid(x)], ['Juz', 'Juz ' + x.juz], ['Predikat', x.pr], ['Nama lengkap', x.nl], ['Terakhir', 'unduh sertifikatnya']];
     if (id === 'waktu' || id === 'ubah') return [['Murid', murid(x)]].concat(typeof x.jam === 'string' ? [['Hari', namaHari(x.hari)], ['Jam mulai', titik(x.jam)]] : x.hari.map(function (h) { return [HARI[h], titik(x.jam[h])]; }));
@@ -257,6 +264,7 @@
       if (f !== 'lapor_bug_tidak_tahu') return 'Di soal ini ' + x.g + ' tidak tahu. Yang diminta: tekan "Saya tidak tahu".';
       return a.p_ke === x.ke + '@contoh.invalid' ? null : 'Seharusnya diteruskan ke ' + PETUGAS[x.ke] + '.';
     }
+    if (id === 'invoice') return a.p_periode === x.periode ? null : 'Yang diminta periode ' + x.periode + ', yang diunduh periode ' + a.p_periode + '. Lihat tulisan periode di atas kartunya.';
     if (id === 'peringkat') return Number(a.p_jawab) === x.xp ? null : 'XP dari sesi ' + murid(x) + ' adalah ' + x.xp + ', yang dipilih ' + a.p_jawab + '. Lihat angka di sebelah kanan namanya.';
     if (id === 'sertifikat') {
       if (a.p_kelas_id !== ID_KELAS) return 'Murid yang dipilih belum benar. Yang diminta: ' + murid(x) + '.';
@@ -310,6 +318,17 @@
         return { skema: 'lama', tarif: [{ kelas: x.k, jadwal: 'weekday', tipe: 'PL', tarif: 70000 }], periode: [{ periode: 'P76', gelombang: 'G1', mulai: hari(-50), berakhir: hari(-21), cair: hari(-20), berjalan: false, total: jml,
           bayar: x.belumBayar ? null : { status: 'lunas', dibayar_tgl: hari(-20) }, rincian: [{ nama: 'Salman (contoh)', kelas: 'silver', jadwal: 'weekday', tipe: 'PL', tarif: 70000 }]
             .concat(x.kat === 'murid_kurang' ? [] : [{ nama: murid(x), kelas: x.k, jadwal: 'weekday', tipe: 'PL', tarif: 70000 }]) }] };
+      }
+      if (fn === 'guru_gaji_tambahan') return { koreksi: [], bukti: [], kembali: [] };
+      if (fn === 'guru_rapat') return [];
+    }
+    if (id === 'invoice') {
+      if (fn === 'guru_mukafaah') {
+        var hr2 = function (n) { return new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); };
+        return { skema: 'lama', tarif: [], periode: [['P76', -50], ['P75', -80]].map(function (v) {
+          return { periode: v[0], gelombang: 'G1', mulai: hr2(v[1]), berakhir: hr2(v[1] + 29), cair: hr2(v[1] + 30), total: x.tarif + 70000, bayar: { status: 'lunas', dibayar_tgl: hr2(v[1] + 30) },
+            rincian: [{ nama: murid(x), kelas: x.k, jadwal: 'weekday', tipe: 'PL', tarif: x.tarif }, { nama: 'Salman (contoh)', kelas: 'silver', jadwal: 'weekday', tipe: 'PL', tarif: 70000 }] };
+        }) };
       }
       if (fn === 'guru_gaji_tambahan') return { koreksi: [], bukti: [], kembali: [] };
       if (fn === 'guru_rapat') return [];
@@ -422,6 +441,12 @@
       { s: function () { return q('#prApp [data-pr-tab="riwayat"]'); }, t: 'Posisi dan XP Anda ada di atas. Untuk melihat asal XP, tekan **Riwayat**.', ok: function () { return terlihat(q('#prApp [data-pr-jawab]')); } },
       { s: function () { return q('#prApp [data-pr-jawab="' + x.xp + '"]'); }, t: 'Di daftar, sesi **' + murid(x) + '** tertulis **+' + x.xp + '**. Jadi tekan **' + x.xp + ' XP**.', ok: function () { return false; }, akhir: true }];
   }
+  function langkahInvoice(x) {
+    var tombolInv = function () { var k = [].filter.call(document.querySelectorAll('#gkApp .gk-mk-kartu'), function (c) { return c.querySelector('.gk-mk-kepala b').textContent.indexOf(x.periode) === 0; })[0]; return k && k.querySelector('.gk-mk-invoice'); };
+    return [tab('mukafaah', 'Mukafaah'),
+      { s: tombolInv, t: 'Cari kartu periode **' + x.periode + '**, lalu tekan **Invoice**.', ok: function () { return !!q('dialog.iv[open]'); } },
+      { s: function () { return q('dialog.iv[open] .iv-tbl.utama'); }, t: 'Periksa periode, daftar murid, dan totalnya. Lalu tekan **Unduh PDF / cetak**.', ok: function () { return false; }, akhir: true }];
+  }
   function langkahTanyaBug(x) {
     var lb = function (s) { return q('dialog.lb[open] ' + s); }, tb = function (t) { return [].filter.call(document.querySelectorAll('dialog.lb[open] .lb-dua button'), function (b) { return b.textContent === t; })[0]; };
     var a = [{ s: function () { return q('#mtoKabar .lb-jawab'); }, t: 'Kartu ini muncul bila ada pertanyaan untuk Anda. Tekan **Baca dan jawab**.', ok: function () { return !!lb('#lbJawab'); } }];
@@ -443,6 +468,7 @@
   function langkah(id, x) {
     if (id === 'konfirmasi') return langkahKonfirmasi(x);
     if (id === 'peringkat') return langkahPeringkat(x);
+    if (id === 'invoice') return langkahInvoice(x);
     if (id === 'tanyabug') return langkahTanyaBug(x);
     if (id === 'sertifikat') return langkahSertifikat(x);
     if (id === 'absen') return langkahAbsen(x);
@@ -615,7 +641,7 @@
   var menyiapkan = false;
   function siapkan(s, x) {
     menyiapkan = true; tutupDialog();
-    document.querySelectorAll('dialog.gk-panel[open], dialog.srt[open]').forEach(function (d) { d.close(); });
+    document.querySelectorAll('dialog.gk-panel[open], dialog.srt[open], dialog.iv[open]').forEach(function (d) { d.close(); });
     if (window.MTO_SERTIFIKAT) window.MTO_SERTIFIKAT.diunduh = false;
     T().bersih(); tulis(s);
     if (window.MTO_TAMPILKAN_TAB) window.MTO_TAMPILKAN_TAB('saya'); /* semua latihan dimulai dari halaman Saya */

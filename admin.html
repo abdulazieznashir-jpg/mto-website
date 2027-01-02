@@ -2233,14 +2233,15 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="css/kesepakatan.css?v=20270102a">
+<link rel="stylesheet" href="css/arah.css?v=1">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <link rel="stylesheet" href="css/tur.css?v=10">
-<script src="js/mode-trial.js?v=20270104c"></script>
-<script src="js/latihan-admin.js?v=6"></script>
+<script src="js/mode-trial.js?v=20270112a"></script>
+<script src="js/latihan-admin.js?v=7"></script>
 <script src="js/gaji-saya.js?v=5"></script>
 <script src="js/tur.js?v=17" defer></script>
 <link rel="stylesheet" href="css/saldo-kas.css?v=3">
-<script src="js/saldo-kas.js?v=20270111b"></script>
+<script src="js/saldo-kas.js?v=20270112a"></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
 <body>
@@ -2255,6 +2256,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     </div>
     <ul class="adm-nav">
       <li><a href="#dashboard" aria-current="page"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span>Beranda</a></li>
+      <li data-owner-arah style="display:none"><a href="#arah" style="display:none"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span>Target</a></li>
       <li id="navTugas"><a href="#tugas"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6v2.5H9z"/><path d="m8.5 13 2.5 2.5 4.5-5"/></svg></span>Tugas</a></li>
       <li><a href="#murid"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Peserta</a></li>
       <li><a href="#pengajar"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span>Halaqoh</a></li>
@@ -2359,6 +2361,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
         </div>
         </div>
         <p class="ob-gagal" id="obGagal" hidden>Data belum dapat dimuat. Silakan muat ulang halaman.</p>
+        <div id="arBeranda" class="ar"></div>
         <div id="obBaru"></div>
         <div class="ob-papan" id="obPapan">
         <section class="ob-hero ob-k-omzet" aria-labelledby="obJudulHero">
@@ -2501,6 +2504,14 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
             <div><span>Antrean Perlu Ditinjau AI</span><small>Menunggu data</small></div>
           </div>
         </section>
+      </div>
+    </section>
+    <section class="adm-view" data-view="arah" hidden>
+      <div class="adm-dash-wrap bd-wrap tr-wrap">
+        <a class="ob-tautan-blok" href="#dashboard">‹ Beranda</a>
+        <h1 class="adm-dash-judul">Target &amp; Strategi</h1>
+        <p class="adm-dash-sub">Mau ke mana, sudah sampai mana, dan siapa mengerjakan apa.</p>
+        <div id="arIsi" class="ar"></div>
       </div>
     </section>
     <section class="adm-view" data-view="tren" hidden>
@@ -3032,6 +3043,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       </div>
     </section>
     <section class="adm-view" data-view="tugas" hidden>
+      <div class="adm-dash-wrap bd-wrap ar" id="tsTarget" hidden></div>
       <div class="adm-dash-wrap bd-wrap ts-halaman" id="tsHalaman">
         <h1 class="adm-dash-judul">Tugas</h1>
         <p class="adm-dash-sub">Memuat…</p>
@@ -3149,6 +3161,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   <a href="#dealmaker" id="navDmHp" hidden><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>Deal Maker</a>
   <a href="#followup" id="navFuHp" hidden><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></span>Follow Up</a>
   <a href="#dashboard" aria-current="page"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span>Beranda</a>
+  <a href="#arah" data-owner-arah style="display:none"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span>Target</a>
   <a href="#tugas" id="navTugasHp"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6v2.5H9z"/><path d="m8.5 13 2.5 2.5 4.5-5"/></svg></span>Tugas</a>
   <a href="#murid"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Peserta</a>
   <a href="#pengajar"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span>Halaqoh</a>
@@ -3176,6 +3189,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="js/tren-owner.js?v=20261230a"></script>
+<script src="js/target-saya.js?v=1"></script>
+<script src="js/arah.js?v=1"></script>
 <script>
 (function () {
   var SUPABASE_URL = 'https://bvltmjurkgnzmwtgdaic.supabase.co';
@@ -8477,6 +8492,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   function tujuanNotif(jenis) {
     if (jenis === 'lead_chat' || jenis === 'lead_formulir') return '#dealmaker';
     if (jenis === 'absen_staf') return '#dashboard';
+    if (jenis === 'suara') return '#arah';
     return (jenis === 'pendaftar_baru' || jenis === 'pembayaran_masuk') ? '#dashboard' : null;
   }
   /* Label "untuk siapa" hanya tampil untuk owner. Admin lain hanya melihat notifikasi miliknya. */
@@ -8541,6 +8557,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   }
   function bukaNotif(n) {
     var tujuan = tujuanNotif(n.jenis);
+    if (n.jenis === 'suara' && window.MTO_ARAH) window.MTO_ARAH.tab('suara');
     if (n.jenis === 'laporan_bug' && window.MTO_LAPOR) window.MTO_LAPOR.daftar();
     if (n.dibaca_at) { if (tujuan) location.hash = tujuan.replace('#', ''); return; }
     sb.rpc('admin_tandai_notifikasi_dibaca', { p_id: n.id }).then(function (r) {
@@ -8731,7 +8748,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       if (pill) pill.textContent = data.length + " menunggu keputusan";
     });
   }
-  var RUTE = ['dashboard', 'tugas', 'dealmaker', 'followup', 'murid', 'pengajar', 'jadwal', 'pertemuan', 'periode', 'permintaan', 'pengaturan', 'transkrip', 'notifikasi', 'masalah', 'tren', 'online'];
+  var RUTE = ['dashboard', 'tugas', 'dealmaker', 'followup', 'murid', 'pengajar', 'jadwal', 'pertemuan', 'periode', 'permintaan', 'pengaturan', 'transkrip', 'notifikasi', 'masalah', 'tren', 'online', 'arah'];
   var DM_RUTE = ['dealmaker', 'followup', 'tugas', 'transkrip', 'notifikasi'];
   /* Pengaman pengalihan hash: maksimal 3 pengalihan dalam 2 detik. Lewat batas itu pengalihan dihentikan
      agar halaman tidak berkedip tanpa henti dan tombol tetap bisa dipakai. */
@@ -8754,7 +8771,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     } else if (aktif === 'dealmaker') {
       if (DM_RUTE.indexOf(h) === -1) h = 'dealmaker';
       if (window.location.hash !== '#' + h) aliHash('#' + h);
-    } else if (RUTE.indexOf(h) === -1 || ((h === 'dealmaker' || h === 'followup') && aktif === 'aftersales') || ((h === 'tren' || h === 'online') && aktif !== 'owner')) {
+    } else if (RUTE.indexOf(h) === -1 || ((h === 'dealmaker' || h === 'followup') && aktif === 'aftersales') || ((h === 'tren' || h === 'online' || h === 'arah') && aktif !== 'owner')) {
       h = 'dashboard';
     }
     var views = document.querySelectorAll('.adm-view');
@@ -8773,6 +8790,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     if (h === 'followup') muatFollowUp();
     if (h === 'tren' && window.MTO_TREN) window.MTO_TREN();
     if (h === 'online' && window.MTO_ONLINE) window.MTO_ONLINE();
+    if (h === 'arah' && window.MTO_ARAH) window.MTO_ARAH();
+    if (h === 'tugas' && window.MTO_TARGET_SAYA) window.MTO_TARGET_SAYA.admin();
     if (aktif === 'dealmaker' && h === 'transkrip') muatUsulanTranskrip();
     /* Akun tanpa Pindah tampilan (After Sales, Deal Maker biasa): kartu transkrip dimuat di sini, kalau tidak macet di "Memuat…" */
     if (h === 'transkrip' && window.MTO_ADMIN && !window.MTO_ADMIN.bisaSwitch) tampilTranskrip();
@@ -10594,6 +10613,6 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <script src="js/peringkat-owner.js?v=2" defer></script>
 <script src="js/sertifikat.js?v=2" defer></script>
 <script src="js/sertifikat-admin.js?v=1" defer></script>
-<script src="js/lapor-bug.js?v=5" defer></script>
+<script src="js/lapor-bug.js?v=6" defer></script>
 </body>
 </html>

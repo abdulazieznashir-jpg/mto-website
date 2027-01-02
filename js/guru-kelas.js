@@ -1423,6 +1423,21 @@
       k.appendChild(el('div', 'gk-mk-baris', '<div><span>' + esc(c.murid ? namaRapi(c.murid) : 'Koreksi disetujui') + '</span><small>' + esc((c.murid ? 'Koreksi disetujui · ' : '') + jenis) + '</small></div><b>+' + rp(c.jumlah) + '</b>'));
     });
     k.appendChild(el('div', 'gk-mk-total', '<span>Total' + (f === 'selesai' ? '' : ' (estimasi)') + '</span><b>' + rp(p.total) + '</b>'));
+    if (f !== 'depan' && window.MTO_INVOICE) {
+      var iv = el('button', 'gk-mk-item gk-mk-invoice', '<span><b>Invoice</b><small>Lihat, cetak, atau simpan PDF</small></span><i aria-hidden="true">›</i>'); iv.type = 'button';
+      iv.addEventListener('click', function () {
+        window.MTO_INVOICE(p, { nama: (DATA.guru && DATA.guru.nama) || '', email: (DATA.guru && DATA.guru.email) || '' }, {
+          selesai: f === 'selesai',
+          /* Koreksi yang ditransfer terpisah setelah periodenya dibayar, dan kelebihan yang sudah dikembalikan. */
+          susulan: TAMBAH ? TAMBAH.koreksi.filter(function (c) { return c.status === 'dibayar' && c.selisih && c.periode === p.periode && String(c.gelombang).toUpperCase() === String(p.gelombang).toUpperCase(); }) : [],
+          kembali: TAMBAH ? (TAMBAH.kembali || []).filter(function (r) { return r.status === 'diterima' && r.periode === p.periode && String(r.gelombang).toUpperCase() === String(p.gelombang).toUpperCase(); }) : [],
+          jenisKoreksi: function (kode) { return (KATEGORI.filter(function (x) { return x[0] === kode; })[0] || ['', 'Lainnya'])[1]; },
+          /* Latihan: pilihannya dicatat Mode Latihan (tidak sampai ke database), menu cetak tidak dibuka. */
+          cetak: function (q) { var T = window.MTO_TRIAL; if (!(T && T.latihan && T.latihan())) return true; rpc('guru_invoice_cetak', { p_periode: q.periode }); return false; }
+        });
+      });
+      k.appendChild(iv);
+    }
     tambahanPeriode(k, p, f);
     return k;
   }

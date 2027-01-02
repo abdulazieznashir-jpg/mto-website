@@ -72,6 +72,13 @@
     if (fn === 'hrd_guru_detail') { var r = salin(gr); r.murid = []; r.jadwal = []; r.kosong = []; r.gelombang = []; r.selesai = 0; r.kapasitas_menit = null; r.owner = false; return r; }
     if (fn === 'hrd_guru_simpan') { gr.wa = a.p_wa || null; gr.jk = a.p_jk; gr.catatan = a.p_catatan; return {}; }
     if (fn === 'hrd_guru_aktif') { gr.aktif = a.p_aktif; gr.alasan_nonaktif = a.p_alasan; d.stok.tanpa_murid = d.stok.tanpa_murid.filter(function (x) { return a.p_aktif || x.nama !== gr.nama; }); return {}; }
+    if (fn === 'target_saya') {
+      if (!d.target) return null;
+      var hr = function (n) { return new Date(kini + 7 * 3600000 + n * 86400000).toISOString().slice(0, 10); }, md = medsos(), pakai = { satuan: 'angka', arah: 'naik', kumulatif: true, standar: false };
+      return { nama: 'Ustadzah Contoh', peran: md ? 'medsos' : 'hrd', mulai: hr(-9), akhir: hr(20), hari_ini: tanggal, hari_ke: 10, hari_total: 30, catatan: salin(d.target),
+        kpi: [Object.assign({ id: -1, kode: md ? 'md_konten' : 'hr_observasi', nama: md ? 'Konten tayang' : 'Observasi pengajar', manual: true, target: 12, nilai: 3 + d.target.length }, pakai), Object.assign({ id: -2, kode: 'x', nama: md ? 'Calon peserta bukan dari iklan' : 'Pengajar aktif', manual: false, target: 20, nilai: 9 }, pakai)] };
+    }
+    if (fn === 'kpi_catat_tambah') { d.target.push({ id: -d.target.length - 1, kpi_id: a.p_kpi, tanggal: a.p_tanggal, catatan: a.p_catatan, milik: true }); return 1; }
     if (fn === 'absen_status_saya') return status();
     if (fn === 'absen_rencana_set') {
       var b = Date.parse(tanggal + 'T' + a.p_mulai + ':00+07:00');
@@ -114,6 +121,11 @@
         langkah('Tekan **Terhambat**.', di('.hp-tugas button', 'Terhambat'), { sudah: function () { return !!cari('.hp-alasan input'); } }),
         langkah('Ketik alasannya, misalnya **Iklan belum jalan**, lalu tekan **Simpan**.', di('.hp-alasan button', 'Simpan'), { butuh: 'tugas_set_status', boleh: '.hp-alasan' })],
       periksa: function (rec, d) { if (d.tugas[0].status !== 'Done') return 'Tugas "Balas pelamar" belum ditandai selesai.'; return d.tugas[1].status === 'Blocked' ? null : 'Tugas "Cari guru akhwat" seharusnya Terhambat, dengan alasan.'; } },
+    { id: 'target', bab: KERJA, target: true, judul: 'Catat hasil untuk target Anda', cerita: 'Di tab Tugas ada kartu target siklus ini. Satu pekerjaan baru saja selesai. Catat, supaya angkanya bertambah.',
+      siapkan: function (d) { d.target = []; },
+      langkah: [keTugas, langkah('Yang merah berarti tertinggal. Di baris paling atas, tekan **Catat**.', di('#hpTarget .ar-kpi button', 'Catat'), { sudah: function () { return !!cari('#hpTarget .ar-form'); } }),
+        langkah('Ketik keterangannya, misalnya **Contoh satu**, lalu tekan **Simpan**.', di('#hpTarget .ar-form button', 'Simpan'), { butuh: 'kpi_catat_tambah', boleh: '.ar-form' })],
+      periksa: function (rec) { var k = akhir(rec, 'kpi_catat_tambah'); return k && String(k.a.p_catatan || '').trim() ? null : 'Hasilnya belum dicatat.'; } },
     { id: 'stok', bab: CARI, judul: 'Berapa guru yang kurang?', tampilJika: adaPelamar, cerita: 'Lihat kartu paling atas di tab Pelamar. Buka "Rincian dan tindakan", lalu salin tautan lowongan untuk disebarkan.',
       langkah: [kePelamar, langkah('Baca angkanya: **3 dari target 15**, jadi kurang 12 dan iklan harus jalan. Tekan **Rincian dan tindakan**.', di('#hrdStok summary'), { sudah: function () { return !!cari('#hrdStok details[open]'); } }), langkah('Tekan **Salin tautan lowongan**.', di('#hrdStok button', 'Salin tautan'))],
       periksa: function () { return cari('#hrdStok details[open]') ? null : 'Rinciannya belum dibuka.'; } },
