@@ -1296,8 +1296,8 @@
     if (pokok) k.appendChild(el('div', 'gk-mk-bukti', '<small>Bukti transfer (ketuk untuk memperbesar)</small>' + pokok));
     TAMBAH.koreksi.filter(sama).forEach(function (c) {
       var jenis = (KATEGORI.filter(function (x) { return x[0] === c.kategori; })[0] || ['', 'Lainnya'])[1];
-      var st = c.status === 'dibayar' ? ['Sudah ditransfer' + (c.dibayar_tgl ? ' ' + tgl(c.dibayar_tgl) : ''), 'lunas'] : (c.status === 'ditolak' ? ['Sudah dijawab', 'depan'] : ['Sedang dicek Finance', 'jadwal']);
-      k.appendChild(el('div', 'gk-mk-koreksi', '<div class="gk-mk-koreksi-atas"><b>Koreksi' + (c.selisih ? ' · kurang ' + rp(c.selisih) : '') + '</b><span class="gk-mk-tag ' + st[1] + '">' + esc(st[0]) + '</span></div>' +
+      var st = c.status === 'dibayar' ? ['Sudah ditransfer' + (c.dibayar_tgl ? ' ' + tgl(c.dibayar_tgl) : ''), 'lunas'] : c.status === 'disetujui' ? ['Disetujui, masuk total', 'lunas'] : c.status === 'diperbaiki' ? ['Data sudah dibetulkan', 'lunas'] : (c.status === 'ditolak' ? ['Sudah dijawab', 'depan'] : ['Sedang dicek Finance', 'jadwal']);
+      k.appendChild(el('div', 'gk-mk-koreksi', '<div class="gk-mk-koreksi-atas"><b>Koreksi' + (c.selisih ? (c.status === 'disetujui' ? ' · +' : ' · kurang ') + rp(c.selisih) : '') + '</b><span class="gk-mk-tag ' + st[1] + '">' + esc(st[0]) + '</span></div>' +
         '<small>' + esc(jenis) + '</small><p>' + esc(c.alasan) + '</p>' + (c.jawaban ? '<p><b>Jawaban:</b> ' + esc(c.jawaban) + '</p>' : '') +
         fotoBukti(TAMBAH.bukti.filter(function (b) { return b.koreksi_id === c.id; }))));
     });
@@ -1314,7 +1314,7 @@
       '<label>Bagian yang belum sesuai<select name="kategori">' + KATEGORI.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</select></label>' +
       '<label>Perkiraan kekurangan (Rp, boleh dikosongkan)<input name="selisih" inputmode="numeric" maxlength="12" placeholder="contoh: 200000"></label>' +
       '<label>Penjelasan<textarea name="alasan" rows="4" maxlength="600" placeholder="contoh: Ananda Fulanah belum tercantum. Kelas Platinum, peserta lanjut."></textarea></label>' +
-      '<p class="gk-ket">Tim Finance akan mencocokkan dengan catatan pertemuan, lalu membalas di kartu periode ini.</p>',
+      '<p class="gk-ket">' + (p.bayar && p.bayar.status === 'lunas' ? 'Periode ini sudah ditransfer. Bila memang kurang, Finance mentransfer selisihnya dan buktinya tampil di kartu ini.' : 'Periode ini belum ditransfer. Bila disetujui, nominalnya langsung masuk total periode ini.') + '</p>',
       'Kirim ke Finance', function (form) {
         if (form.alasan.value.trim().length < 5) throw new Error('Tuliskan penjelasannya dulu, ya.');
         /* "200.000,00" harus terbaca 200000, bukan 20000000 */
@@ -1399,6 +1399,11 @@
       '<span class="gk-mk-tag ' + lb[1] + '">' + esc(lb[0]) + '</span></div>';
     (p.rincian || []).forEach(function (r) {
       k.appendChild(el('div', 'gk-mk-baris', '<div><span>' + esc(namaRapi(r.nama)) + '</span><small>' + esc(kelasLabel(r.kelas) + ' · ' + (r.jadwal === 'weekend' ? 'Weekend' : 'Weekday') + ' · ' + (r.tipe === 'PB' ? 'Peserta baru' : 'Peserta lanjut')) + '</small></div><b>' + rp(r.tarif) + '</b>'));
+    });
+    /* Koreksi yang sudah disetujui Finance: bagian dari total periode ini. */
+    (p.koreksi || []).forEach(function (c) {
+      var jenis = (KATEGORI.filter(function (x) { return x[0] === c.kategori; })[0] || ['', 'Lainnya'])[1];
+      k.appendChild(el('div', 'gk-mk-baris', '<div><span>Koreksi disetujui</span><small>' + esc(jenis) + '</small></div><b>+' + rp(c.jumlah) + '</b>'));
     });
     k.appendChild(el('div', 'gk-mk-total', '<span>Total' + (f === 'selesai' ? '' : ' (estimasi)') + '</span><b>' + rp(p.total) + '</b>'));
     tambahanPeriode(k, p, f);
