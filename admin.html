@@ -4624,7 +4624,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       if (cap) cap.textContent = khusus ? 'Total pembayaran (paket 3 tahun, isi manual)' : 'Total pembayaran (otomatis)';
       if (khusus) { if (!totEl.value && a.total > 0) totEl.value = String(a.total); return; }
       var sama = norm(kelasEl.value) === a.kelas && String(durEl.value) === a.durasi && String(psEl.value || '') === a.peserta;
-      if (sama && a.total > 0) { totEl.value = String(a.total); return; }
+      /* data lama tanpa total: jangan diisi harga karangan selama paketnya tidak diubah */
+      if (sama) { totEl.value = a.total > 0 ? String(a.total) : ''; return; }
       var tarif = TARIF_TOTAL[norm(kelasEl.value)];
       var v = tarif && tarif[Number(durEl.value)];
       var n = Math.max(1, Number(psEl.value) || 1);
@@ -4726,6 +4727,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       }
       pasangTotalOtomatis(form,x);
       ['nama','email','wa','program','kelas','jenis_kelamin','peserta','durasi','total','jam_diminta','bank_pembayaran','diterima_at'].forEach(function(n){var input=form.querySelector('[name="'+n+'"]');if(input)input.required=true;});
+      /* laporan bug #25: data lama boleh tetap tanpa total dan rekening */
+      ['total','bank_pembayaran'].forEach(function(n){var input=form.querySelector('[name="'+n+'"]');if(input&&!x[n])input.required=false;});
       var status=document.createElement('p');status.className='bd-detail-status';status.setAttribute('role','status');form.appendChild(status);
       var foot=document.createElement('div');foot.className='bd-edit-footer';
       var cancel=document.createElement('button');cancel.type='button';cancel.className='bd-detail-close';cancel.textContent='Batal';cancel.addEventListener('click',function(){dlg.close();dlg.remove();});
