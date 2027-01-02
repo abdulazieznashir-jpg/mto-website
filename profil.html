@@ -762,6 +762,8 @@
   body.mode-guru .pf-tabbar { grid-template-columns: repeat(4, 1fr); }
   body.lihat-guru .pf-tabbar { grid-template-columns: repeat(3, 1fr); }
   body.mode-guru #pbPaket { display: none !important; }
+  /* Laporan bug #18: akun pengajar tidak punya baris peserta, jadi isian ini selalu gagal disimpan */
+  body.mode-guru .khusus-murid { display: none !important; }
   /* Menu Modul (hanya akun yang diizinkan database): kolom mengikuti jumlah tombol yang tampil */
   #modulKartu[hidden] { display: none !important; }
   body.ada-modul .pf-tabbar { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: 1fr; }
@@ -1100,12 +1102,12 @@
       <span class="pf-label">Email</span>
       <span class="pf-value" id="vEmail">–</span>
     </div>
-    <div class="pf-row">
+    <div class="pf-row khusus-murid">
       <span class="pf-label">Username <button type="button" class="pb-tanya" data-bantuan="bt-username" aria-label="Penjelasan">?</button></span>
       <span class="pf-value" id="vUsername">–</span>
       <button type="button" class="pf-action" id="btnEditUsername">Ubah</button>
     </div>
-    <form id="formUsername" class="pf-edit hidden" novalidate>
+    <form id="formUsername" class="pf-edit hidden khusus-murid" novalidate>
       <input type="text" name="username" autocomplete="username" maxlength="20" placeholder="3-20 karakter, huruf kecil, angka, titik, _" aria-label="Username">
       <p class="pf-caption">Username tampil di papan skor, menggantikan nama Anda.</p>
       <div class="pf-btns">
@@ -1117,16 +1119,16 @@
       <span class="pf-label">Bergabung</span>
       <span class="pf-value" id="vTgl">–</span>
     </div>
-    <div class="pf-row">
+    <div class="pf-row khusus-murid">
       <span class="pf-label">Usia</span>
       <span class="pf-value" id="vUsia">–</span>
     </div>
-    <div class="pf-row">
+    <div class="pf-row khusus-murid">
       <span class="pf-label">Jenis kelamin</span>
       <span class="pf-value" id="vJk">–</span>
       <button type="button" class="pf-action" id="btnVerif">Lengkapi</button>
     </div>
-    <form id="formVerif" class="pf-edit hidden" novalidate>
+    <form id="formVerif" class="pf-edit hidden khusus-murid" novalidate>
       <div class="tgl-grup">
         <select id="tglHari" aria-label="Tanggal"></select>
         <select id="tglBulan" aria-label="Bulan"></select>
