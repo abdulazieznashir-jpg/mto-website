@@ -2286,7 +2286,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <script src="js/gaji-saya.js?v=5"></script>
 <script src="js/tur.js?v=17" defer></script>
 <link rel="stylesheet" href="css/saldo-kas.css?v=3">
-<script src="js/saldo-kas.js?v=20270112b"></script>
+<script src="js/saldo-kas.js?v=20270112c"></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
 <body>
@@ -8384,21 +8384,23 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     { k: 'operasional', nama: 'Operasional rutin', warna: '#A8892B' }
   ];
   function obPersen(x, total) { return total > 0 ? (x / total * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%' : '—'; }
-  /* ===== Budget iklan: 20% dari omset siklus lalu (fungsi owner_budget_iklan) ===== */
+  /* ===== Anggaran iklan: biaya iklan maksimal di roadmap (fungsi owner_budget_iklan) ===== */
   var OB_BUDGET = null, OB_BTOKEN = 0;
   var OB_BUDGET_PESAN = {
     melebihi: ['ob-merah', 'Biaya iklan telah melebihi anggaran siklus ini.'],
     cepat: ['ob-merah', 'Penggunaan anggaran iklan lebih cepat daripada jadwal siklus.'],
     aman: ['ob-hijau', 'Penggunaan anggaran iklan masih sesuai rencana.'],
     belum_diisi: ['', 'Biaya iklan siklus ini belum diinput (kartu Biaya dan laba, baris Pemasaran dan iklan).'],
-    tanpa_dasar: ['', 'Belum tersedia omzet siklus sebelumnya sebagai dasar anggaran.']
+    tanpa_dasar: ['', 'Siklus ini belum punya target, jadi anggarannya belum bisa dihitung.']
   };
   function tampilBudget(d, r) {
     var kartu = document.getElementById('obBudget'); if (!kartu || !d || !d.siklus) return;
     kartu.style.display = '';
     var dasar = d.dasar || {}, sk = d.siklus, budget = Number(d.budget) || 0, pakai = d.terpakai == null ? null : Number(d.terpakai);
-    var rumus = 'Anggaran iklan siklus ini = ' + (Number(d.persen) || 20) + '% dari omzet siklus sebelumnya (' + obTgl(dasar.mulai) + ' sampai ' + obTgl(dasar.akhir) + '): ' +
-      obRpPenuh(dasar.omset) + ' → ' + obRpPenuh(budget) + '.' + (dasar.selesai === false ? ' Siklus sebelumnya belum selesai sehingga angka masih dapat berubah.' : '');
+    var peta = d.roadmap;
+    var rumus = peta
+      ? 'Anggaran iklan mengikuti roadmap di halaman Target: target omzet ' + obRpPenuh(peta.omzet) + ' memerlukan sekitar ' + Number(peta.leads_iklan).toLocaleString('id-ID') + ' calon peserta dari iklan × ' + obRpPenuh(peta.cpl) + ' per calon peserta, jadi maksimal ' + obRpPenuh(budget) + '.'
+      : 'Siklus ini belum punya target di roadmap, jadi anggarannya ' + (Number(d.persen) || 20) + '% dari omzet siklus sebelumnya (' + obTgl(dasar.mulai) + ' sampai ' + obTgl(dasar.akhir) + '): ' + obRpPenuh(dasar.omset) + ' → ' + obRpPenuh(budget) + '.';
     document.getElementById('obBudgetRumus').textContent = rumus;
     var bar = document.getElementById('obBudgetBar'); bar.textContent = '';
     if (pakai != null && budget > 0) {
@@ -8412,7 +8414,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       daftar.appendChild(obKv(sisa < 0 ? 'Melebihi anggaran' : 'Sisa anggaran', obRpPenuh(Math.abs(sisa)), sisa >= 0 && d.sisa_per_hari != null ? 'Sekitar ' + obRpPenuh(d.sisa_per_hari) + ' per hari untuk ' + sisaHari + ' hari' : '', sisa < 0));
       if (d.proyeksi != null) daftar.appendChild(obKv('Proyeksi akhir siklus', obRpPenuh(d.proyeksi), '', Number(d.proyeksi) > budget));
     }
-    if (d.depan && d.depan.budget != null) daftar.appendChild(obKv('Proyeksi anggaran berikutnya', obRpPenuh(d.depan.budget), (Number(d.persen) || 20) + '% dari omzet siklus berjalan'));
+    if (d.berikut) daftar.appendChild(obKv('Anggaran siklus berikutnya', obRpPenuh(d.berikut.budget), 'Sesuai roadmap, mulai ' + obTgl(d.berikut.mulai)));
     var ps = OB_BUDGET_PESAN[d.status] || ['', ''], st = document.getElementById('obBudgetStatus');
     var umur = d.terpakai_diubah_at && sk.berjalan ? Math.floor((Date.now() - new Date(d.terpakai_diubah_at).getTime()) / 86400000) : 0;
     if (umur >= 3) ps = ['ob-merah', 'Angka terpakai terakhir diisi ' + obTgl(d.terpakai_diubah_at) + ' (' + umur + ' hari lalu), sehingga status dan sisa anggaran mungkin belum akurat.'];
