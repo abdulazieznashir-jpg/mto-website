@@ -66,6 +66,9 @@
     return { total: total, ok: ok, dibayar: dibayar, kurang: Math.max(0, total - dibayar) };
   }
 
+  /* Koreksi yang sudah di-ACC: sudah ada di dalam total periode (dihitung di database). */
+  function koreksiAcc(d) { return ((d || {}).koreksi || []).reduce(function (a, k) { return a + Number(k.jumlah || 0); }, 0); }
+
   /* ---------- Mukafaah ---------- */
   function muatMk() {
     if (!PER) return;
@@ -118,6 +121,8 @@
     KR.filter(function (k) { return k.email === g.email && k.status === 'diajukan'; }).forEach(function (k) {
       isi += item('+ Koreksi menunggu', esc(k.periode + ' ' + k.gelombang + ' · ' + (KATEGORI[k.kategori] || k.kategori)), k.selisih || null, '<button type="button" class="kg-mini" data-ke-koreksi>Proses di Koreksi</button>');
     });
+    var acc = koreksiAcc(g.data);
+    if (acc) isi += '<p class="kg-catatan">Total sudah termasuk koreksi yang di-ACC: +Rp' + rp(acc) + '.</p>';
     rapat.nanti.forEach(function (x) {
       isi += '<p class="kg-catatan">Bonus rapat ' + esc(tgl(x.tanggal)) + ' Rp' + rp(x.tarif) + ': ikut transfer gelombang ' + esc(String(x.gel).slice(1)) + ', cair ' + esc(tgl(x.cair)) + '.</p>';
     });
@@ -391,13 +396,17 @@
     var menunggu = function (e) { return per[e].some(function (k) { return k.status === 'diajukan'; }) ? 0 : 1; };
     urut.sort(function (a, b) { return menunggu(a) - menunggu(b); });
     $('kgKrDaftar').innerHTML = urut.map(function (email) {
-      return '<article class="kg-kr ' + (!menunggu(email) ? 'diajukan' : per[email].some(function (k) { return k.status === 'dibayar'; }) ? 'dibayar' : 'ditolak') + '"><header><div><b>' + esc(per[email][0].nama) + '</b></div></header>' + per[email].map(function (k) {
-        var buka = k.status === 'diajukan', lb = buka ? 'Menunggu' : (k.status === 'dibayar' ? 'Sudah ditransfer' : 'Dijawab, tidak dibayar');
+      return '<article class="kg-kr ' + (!menunggu(email) ? 'diajukan' : per[email].some(function (k) { return /^(dibayar|disetujui|diperbaiki)$/.test(k.status); }) ? 'dibayar' : 'ditolak') + '"><header><div><b>' + esc(per[email][0].nama) + '</b></div></header>' + per[email].map(function (k) {
+        var buka = k.status === 'diajukan', lb = { diajukan: 'Menunggu', dibayar: 'Sudah ditransfer', disetujui: 'Di-ACC, masuk total', diperbaiki: 'Data dibetulkan' }[k.status] || 'Dijawab, tidak dibayar';
         return '<div class="kg-kr-satu ' + esc(k.status) + '"><header><small>' + esc(k.periode + ' · ' + k.gelombang + ' · ' + (KATEGORI[k.kategori] || k.kategori)) + ' · ' + esc(waktuRelatif(k.dibuat_at)) + (k.sendiri ? '' : ' · dicatat admin') + '</small><span class="kg-kr-tag">' + lb + '</span></header>' +
-          (k.selisih ? '<p class="kg-kr-nom">Kurang Rp' + rp(k.selisih) + '</p>' : '') + '<p>' + esc(k.alasan) + '</p>' +
+          (buka ? '<p class="kg-kr-periode">' + (k.lunas ? 'Periode ini sudah ditransfer: selisihnya ditransfer tersendiri, dengan bukti.' : 'Periode ini belum ditransfer: cukup ACC, nominalnya masuk total.') + '</p>' : '') +
+          (k.selisih ? '<p class="kg-kr-nom">' + (k.status === 'disetujui' ? 'Ditambahkan' : 'Kurang') + ' Rp' + rp(k.selisih) + '</p>' : '') + '<p>' + esc(k.alasan) + '</p>' +
           (k.jawaban ? '<p class="kg-kr-jawab">Jawaban: ' + esc(k.jawaban) + '</p>' : '') +
           ((k.bukti || []).length ? '<div class="kg-thumbs">' + k.bukti.map(function (b) { return '<figure>' + gambarBukti(u[b.path], b.path) + '<button type="button" class="kg-mini" data-hapus="' + b.id + '">Hapus</button></figure>'; }).join('') + '</div>' : '') +
-          (buka ? '<div class="kg-kr-aksi"><button type="button" class="kg-pri" data-kr-bayar="' + k.id + '">Sudah ditransfer: unggah bukti</button><button type="button" class="kg-sek" data-kr-tolak="' + k.id + '">Tidak dibayar</button></div>' : '') +
+          (buka ? '<div class="kg-kr-aksi">' + (k.lunas ? '<button type="button" class="kg-pri" data-kr-bayar="' + k.id + '">Sudah ditransfer: unggah bukti</button>'
+            : '<button type="button" class="kg-pri" data-kr-acc="' + k.id + '">ACC, masukkan ke total</button><button type="button" class="kg-sek" data-kr-data="' + k.id + '">Data murid sudah dibetulkan</button>') +
+            '<button type="button" class="kg-sek" data-kr-tolak="' + k.id + '">Tidak dibayar</button></div>' : '') +
+          (k.status === 'disetujui' && !k.lunas ? '<div class="kg-kr-aksi"><button type="button" class="kg-sek" data-kr-tarik="' + k.id + '">Batalkan ACC</button></div>' : '') +
           '</div>';
       }).join('') + '</article>';
     }).join('') || '<p class="kg-sub">Belum ada koreksi yang diajukan.</p>';
@@ -430,12 +439,55 @@
   });
   $('kgKrDaftar').addEventListener('click', function (e) {
     var h = e.target.closest('[data-hapus]'); if (h) { hapusBukti(h); return; }
+    var a = e.target.closest('[data-kr-acc],[data-kr-data],[data-kr-tarik]');
+    if (a) { aksiBelumLunas(a); return; }
     var b = e.target.closest('[data-kr-bayar]'), t = e.target.closest('[data-kr-tolak]'); if (!b && !t) return;
     var id = Number((b || t).getAttribute(b ? 'data-kr-bayar' : 'data-kr-tolak')), k = KR.filter(function (x) { return x.id === id; })[0]; if (!k) return;
     if (b) { bukaUnggah({ email: k.email, nama: k.nama, periode: k.periode, gelombang: k.gelombang, koreksi: k.id }); return; }
     var alasan = window.prompt('Alasan tidak dibayar (akan dibaca pengajar):', '');
     if (alasan === null) return;
     rpc('keu_koreksi_selesai', { p_id: id, p_status: 'ditolak', p_jawaban: alasan }).then(function () { pesan(''); muatKr(); }).catch(function (er) { pesan(er.message, true); });
+  });
+  /* Periode yang belum ditransfer: ACC (nominal masuk total), data murid dibetulkan, atau ACC ditarik. Tanpa bukti transfer. */
+  var ACC = null, ACC_KIRIM = false;
+  function setelahKoreksi() { pesan(''); return Promise.all([muatKr(), muatMk()]); }
+  function aksiBelumLunas(a) {
+    var id = Number(a.getAttribute('data-kr-acc') || a.getAttribute('data-kr-data') || a.getAttribute('data-kr-tarik'));
+    var k = KR.filter(function (x) { return x.id === id; })[0]; if (!k) return;
+    if (a.hasAttribute('data-kr-acc')) { bukaAcc(k); return; }
+    var jawab = null;
+    if (a.hasAttribute('data-kr-data')) {
+      jawab = window.prompt('Apa yang sudah dibetulkan (akan dibaca pengajar)? Pakai ini hanya bila total ' + k.nama + ' memang sudah berubah.', '');
+      if (jawab === null) return;
+    } else if (!window.confirm('Batalkan ACC Rp' + rp(k.selisih) + ' untuk ' + k.nama + '? Nominalnya keluar lagi dari total.')) return;
+    a.disabled = true;
+    rpc('keu_koreksi_selesai', { p_id: id, p_status: jawab === null ? 'diajukan' : 'diperbaiki', p_jawaban: jawab }).then(setelahKoreksi).catch(function (er) { a.disabled = false; pesan(er.message, true); });
+  }
+  function bukaAcc(k) {
+    var f = $('kgAccForm'), h = k.hitung || {}, r = h.rincian || [], acc = h.koreksi || [];
+    ACC = k; f.reset();
+    $('kgAccJudul').textContent = 'ACC koreksi · ' + k.nama;
+    $('kgAccIsi').innerHTML = '<p class="kg-cat">' + esc(k.periode + ' ' + k.gelombang) + ' · ' + esc(k.alasan) + '</p><p class="kg-acc-judul">Yang sudah terhitung sekarang</p><ul class="kg-acc">' +
+      r.map(function (x) { return '<li><span>' + esc(x.nama) + '</span><b>Rp' + rp(x.tarif) + '</b></li>'; }).join('') +
+      acc.map(function (x) { return '<li><span>Koreksi di-ACC: ' + esc(KATEGORI[x.kategori] || x.kategori) + '</span><b>Rp' + rp(x.jumlah) + '</b></li>'; }).join('') + '</ul>' +
+      '<p class="kg-cat">Kalau murid atau nominal yang diminta sudah ada di daftar ini, jangan di-ACC lagi supaya tidak terhitung dua kali.</p>';
+    f.selisih.value = k.selisih ? rp(k.selisih) : '';
+    $('kgAccInfo').textContent = ''; hitungAcc();
+    $('kgAccDlg').showModal();
+  }
+  function hitungAcc() {
+    var n = angkaRp($('kgAccForm').selisih.value), t = Number((ACC.hitung || {}).total || 0);
+    $('kgAccTotal').textContent = 'Total Rp' + rp(t) + (n > 0 ? ' → Rp' + rp(t + n) : '');
+    $('kgAccKirim').disabled = !(n > 0);
+  }
+  $('kgAccForm').selisih.addEventListener('input', hitungAcc);
+  $('kgAccBatal').addEventListener('click', function () { $('kgAccDlg').close(); });
+  $('kgAccForm').addEventListener('submit', function (e) {
+    e.preventDefault(); if (ACC_KIRIM) return;
+    ACC_KIRIM = true; $('kgAccKirim').disabled = true;
+    rpc('keu_koreksi_acc', { p_id: ACC.id, p_selisih: angkaRp(e.target.selisih.value), p_total: Number((ACC.hitung || {}).total || 0), p_jawaban: null })
+      .then(function () { $('kgAccDlg').close(); return setelahKoreksi(); }, function (er) { $('kgAccInfo').textContent = er.message; hitungAcc(); })
+      .then(function () { ACC_KIRIM = false; });
   });
   $('kgKrCatat').addEventListener('click', function () {
     if (!PER) return;

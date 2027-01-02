@@ -4,6 +4,11 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'koreksi-acc', tanggal: '2 Jan 2027', judul: 'ACC koreksi mukafaah tanpa bukti transfer', letak: 'Keuangan → Koreksi', halaman: 'keuangan.html#koreksi', langkah: [
+      'Periode yang belum ditransfer: tekan "ACC, masukkan ke total". Lihat dulu daftar yang sudah terhitung, cek nominalnya, lalu tekan "ACC". Total gaji guru itu langsung naik.',
+      'Kalau murid yang kurang sudah ditambahkan ke datanya, total naik sendiri. Tekan "Data murid sudah dibetulkan", jangan di-ACC lagi.',
+      'Periode yang sudah ditransfer: transfer selisihnya, lalu tekan "Sudah ditransfer: unggah bukti".',
+      'Salah ACC? Tekan "Batalkan ACC" selama periodenya belum ditandai ditransfer.'] },
     { id: 'ttd-pembina', tanggal: '2 Jan 2027', judul: 'Tanda tangan Anda di surat kesepakatan', letak: 'Dashboard → Tugas → kartu Kesepakatan staf', halaman: '#tugas', langkah: [
       'Di surat berstatus "Menunggu persetujuan Pembina", tekan "Periksa", baca isinya, lalu tekan "Setujui". Tanda tangan Anda langsung tercantum di kolom Pihak Pertama.',
       'Tekan "Cetak / PDF" untuk menyimpan surat yang memuat kedua tanda tangan. Staf melihat surat yang sama.',

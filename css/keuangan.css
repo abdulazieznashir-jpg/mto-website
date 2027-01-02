@@ -104,6 +104,13 @@ body { margin: 0; background: var(--kg-bg); color: var(--kg-teks); font-family: 
 .kg-kr .kg-kr-jawab { color: var(--kg-redup); }
 .kg-kr-tag { flex-shrink: 0; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #EFEFF3; color: #55555B; }
 .kg-kr-satu.diajukan .kg-kr-tag, .kg-kr.diajukan > header .kg-kr-tag { background: var(--kg-jingga-muda); color: var(--kg-jingga); } .kg-kr-satu.dibayar .kg-kr-tag, .kg-kr.dibayar > header .kg-kr-tag { background: #DCF2E2; color: #1E6B32; }
+.kg-kr-satu.disetujui .kg-kr-tag, .kg-kr-satu.diperbaiki .kg-kr-tag { background: #DCF2E2; color: #1E6B32; }
+.kg-kr .kg-kr-periode { font-size: 13px; color: var(--kg-redup); }
+.kg-acc-judul { font-weight: 600; margin: 12px 0 0; }
+.kg-acc { list-style: none; margin: 6px 0; padding: 0; max-height: 34vh; overflow: auto; }
+.kg-acc li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid #ececf0; font-size: 14px; overflow-wrap: anywhere; }
+.kg-acc b { white-space: nowrap; }
+.kg-acc-total { font-size: 17px; font-weight: 700; margin: 10px 0 0; }
 .kg-kr-aksi { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 /* Perombakan 27 Des 2026: status periode, kemajuan, dan kartu pengajar yang ringkas */
 .kg-tabs { display: grid; grid-template-columns: repeat(5, auto); justify-content: start; gap: 4px; background: #E9E9EE; border-radius: 14px; padding: 4px; }

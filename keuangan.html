@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="css/font.css?v=1">
 <link rel="stylesheet" href="css/switch-global.css?v=20261231a">
 <link rel="stylesheet" href="css/switch-akun.css?v=20261229b">
-<link rel="stylesheet" href="css/keuangan.css?v=20261231k">
+<link rel="stylesheet" href="css/keuangan.css?v=20270111a">
 <link rel="stylesheet" href="css/push.css?v=20261214a">
 <link rel="manifest" href="/manifest-keuangan.webmanifest">
 <link rel="apple-touch-icon" href="/img/ikon-192.png">
@@ -48,7 +48,7 @@
       <div id="kgKurang"></div>
       <div id="kgKrDaftar"><p class="kg-sub">Memuat…</p></div>
       <div id="kgKbBagian" hidden><h2 class="kg-sub">Pengembalian dana dari pengajar</h2><div id="kgKbDaftar"></div></div>
-      <p class="kg-cat">Koreksi diajukan pengajar dari menu Mukafaah di akunnya. "Sudah ditransfer" baru bisa dicatat setelah bukti transfer diunggah.</p>
+      <p class="kg-cat">Koreksi diajukan pengajar dari menu Mukafaah di akunnya. Periode yang belum ditransfer cukup di-ACC: nominalnya langsung masuk total, tanpa bukti. Periode yang sudah ditransfer: transfer selisihnya, lalu unggah buktinya.</p>
     </div>
     <div id="kgKs" hidden>
       <p class="kg-cat">Uang keluar 14 hari terakhir. Saldo kas menganggap semuanya dari BSI. Kalau bukti transfernya dari rekening lain, ganti di sini.</p>
@@ -98,6 +98,14 @@
   <p class="kg-cat" id="kgKrInfo" role="status"></p>
   <div class="kg-dlg-aksi"><button type="button" id="kgKrBatal" class="kg-sek">Batal</button><button type="submit" class="kg-pri">Simpan</button></div>
 </form></dialog>
+<dialog id="kgAccDlg" class="kg-dlg"><form method="dialog" id="kgAccForm">
+  <h2 id="kgAccJudul">ACC koreksi</h2>
+  <div id="kgAccIsi"></div>
+  <label>Tambahan yang di-ACC (Rp)<input name="selisih" inputmode="numeric" maxlength="12" required></label>
+  <p class="kg-acc-total" id="kgAccTotal" role="status"></p>
+  <p class="kg-cat" id="kgAccInfo" role="alert"></p>
+  <div class="kg-dlg-aksi"><button type="button" id="kgAccBatal" class="kg-sek">Batal</button><button type="submit" class="kg-pri" id="kgAccKirim">ACC</button></div>
+</form></dialog>
 <dialog id="kgBnDlg" class="kg-dlg"><form method="dialog" id="kgBnForm">
   <h2 id="kgBnJudul">Transfer</h2>
   <div id="kgBnRingkas"></div>
@@ -110,7 +118,7 @@
 </form></dialog>
 <script src="js/switch-global.js?v=20261230s"></script>
 <script src="js/push.js?v=20261228f"></script>
-<script src="js/keuangan.js?v=20261231k"></script>
+<script src="js/keuangan.js?v=20270111a"></script>
 <script src="js/segarkan.js?v=20261230a" defer></script>
 <script src="js/lapor-bug.js?v=5" defer></script>
 </body>
