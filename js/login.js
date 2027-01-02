@@ -98,6 +98,8 @@
   // Pendaftar baru dibuatkan baris peserta dengan status awal 'terdaftar'.
   function pastikanPeserta(user) {
     var alamat = (user.email || '').toLowerCase();
+    /* Akun khusus Bimbel 100: tidak dibuatkan data peserta */
+    if (window.MTO_SWITCH && window.MTO_SWITCH.khususBimbel(alamat)) { window.location.replace('bimbel100.html'); return; }
     var meta = user.user_metadata || {};
     var baris = { email: alamat, nama: meta.nama || '', status: 'terdaftar' };
     if (meta.tgl) { baris.tanggal_lahir = meta.tgl; baris.usia = window.MTO_TGL ? MTO_TGL.usia(meta.tgl) : null; }
