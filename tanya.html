@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tanya Admin Mahkota Tahfizh</title>
-<meta name="description" content="Isi nama, nomor HP, dan email. Anda langsung tersambung ke WhatsApp admin Mahkota Tahfizh.">
+<meta name="description" content="Isi nama, nomor HP, dan email. Admin yang sedang aktif insyaallah membalas secepatnya Mahkota Tahfizh.">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Tanya Admin Mahkota Tahfizh">
-<meta property="og:description" content="Isi nama, nomor HP, dan email. Anda langsung tersambung ke WhatsApp admin.">
+<meta property="og:description" content="Isi nama, nomor HP, dan email. Admin yang sedang aktif insyaallah membalas secepatnya.">
 <meta property="og:url" content="https://mahkotatahfizh.com/tanya">
 <meta property="og:site_name" content="Mahkota Tahfizh Online">
 <meta property="og:locale" content="id_ID">
@@ -18,10 +18,19 @@
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; background: #FFFDF8; color: #2A2116; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
   main { width: 100%; max-width: 440px; margin: 0 auto; padding: 24px 20px calc(28px + env(safe-area-inset-bottom)); }
-  .merek { display: flex; align-items: center; gap: 9px; margin-bottom: 24px; color: inherit; font-size: 16px; font-weight: 650; text-decoration: none; }
-  h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.2; letter-spacing: -.02em; }
+  .merek { display: flex; align-items: center; gap: 9px; margin-bottom: 18px; color: inherit; font-size: 16px; font-weight: 650; text-decoration: none; }
+  h1 { margin: 0 0 10px; font-size: 26px; text-wrap: balance; line-height: 1.2; letter-spacing: -.02em; }
   .antar { margin: 0 0 22px; font-size: 16px; color: #5F5C55; }
-  form { display: flex; flex-direction: column; gap: 16px; }
+  .salam { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: #7A5218; }
+  .antar strong { color: #2A2116; }
+  label small { font-size: 13.5px; font-weight: 400; color: #6B5A47; }
+  .santai { margin: 14px 0 0; text-align: center; font-size: 15px; color: #5F5C55; }
+  h2 { margin: 30px 0 12px; font-size: 19px; letter-spacing: -.01em; }
+  ol { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: n; }
+  ol li { position: relative; padding-left: 42px; font-size: 15px; color: #5F5C55; counter-increment: n; }
+  ol li strong { color: #2A2116; }
+  ol li::before { content: counter(n); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #F3E8D3; color: #72501D; font-size: 14px; font-weight: 700; }
+  form { display: flex; flex-direction: column; gap: 14px; }
   label { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600; }
   input { width: 100%; min-height: 50px; padding: 12px 14px; border: 1px solid #C9BCA6; border-radius: 12px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 400; }
   input:focus { outline: 2px solid #8B5E1F; outline-offset: 1px; }
@@ -100,20 +109,29 @@
 <main>
   <a href="/" class="merek"><img src="/img/logo-mahkota.png" alt="" width="29" height="32">Mahkota Tahfizh</a>
   <section id="bagianIsi">
-    <h1>Tanya admin</h1>
-    <p class="antar">Isi data singkat ini, lalu WhatsApp admin terbuka.</p>
+    <p class="salam">Assalamu'alaikum warahmatullahi wabarakatuh</p>
+    <h1>Silakan bertanya, admin kami siap membantu</h1>
+    <p class="antar">Admin kami ada beberapa orang dan melayani bergantian. Setelah Anda mengisi data ini, <strong>admin yang sedang aktif</strong> akan menerima pesan Anda dan insyaallah membalas secepatnya.</p>
     <form id="formTanya" novalidate>
       <label>Nama<input name="nama" autocomplete="name" maxlength="100" placeholder="Nama Anda" required aria-describedby="salah"></label>
-      <label>Nomor HP / WhatsApp<input name="wa" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08xxxxxxxxxx" required aria-describedby="salah"></label>
+      <label>Nomor HP / WhatsApp<input name="wa" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08xxxxxxxxxx" required aria-describedby="salah"><small>Pastikan nomornya aktif di WhatsApp.</small></label>
       <label>Email<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="160" placeholder="nama@email.com" required aria-describedby="salah"></label>
       <p class="salah" id="salah" role="alert"></p>
-      <button type="submit" class="tombol">Lanjut ke WhatsApp</button>
+      <button type="submit" class="tombol">Hubungi Admin via WhatsApp</button>
     </form>
-    <p class="kecil">Data ini dicatat agar admin bisa membalas Anda. <a href="/kebijakan-privasi">Kebijakan Privasi</a></p>
+    <p class="santai">Boleh tanya-tanya dulu, tidak harus langsung mendaftar.</p>
+    <h2>Setelah ini bagaimana?</h2>
+    <ol>
+      <li><strong>WhatsApp terbuka.</strong> Pesannya sudah kami siapkan, Anda tinggal menekan kirim.</li>
+      <li><strong>Admin yang sedang aktif membalas.</strong> Bila Anda menulis larut malam, mohon tunggu sampai admin kembali bertugas.</li>
+      <li><strong>Tanyakan apa saja.</strong> Admin membantu soal program Tahsin dan Tahfizh, jadwal, pengajar, dan biaya.</li>
+    </ol>
+    <p class="kecil">Data Anda kami catat supaya admin bisa menghubungi Anda kembali. <a href="/kebijakan-privasi">Kebijakan Privasi</a></p>
   </section>
   <section id="bagianSelesai" hidden>
-    <h1 id="judulSelesai" tabindex="-1">Tinggal tekan kirim</h1>
-    <p class="antar">Pesannya sudah disiapkan. Tekan kirim di WhatsApp supaya admin bisa membalas. Bila WhatsApp belum terbuka, tekan tombol ini.</p>
+    <h1 id="judulSelesai" tabindex="-1">Satu langkah lagi</h1>
+    <p class="antar">Jazakumullahu khairan, data Anda sudah kami terima. <span id="namaAdmin"></span>Tekan <strong>kirim</strong> di WhatsApp supaya pesannya sampai.</p>
+    <p class="antar">WhatsApp belum terbuka? Tekan tombol ini.</p>
     <a class="tombol" id="bukaWa" href="#">Buka WhatsApp</a>
   </section>
 </main>
@@ -164,13 +182,13 @@
     if (wa.length < 9 || wa.length > 15) return tolak(k.wa, 'Mohon isi nomor WhatsApp yang aktif. Contoh: 081234567890.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return tolak(k.email, 'Mohon isi email yang benar. Contoh: nama@email.com.');
     tombol.disabled = true;
-    tombol.textContent = 'Menghubungkan…';
+    tombol.textContent = 'Menghubungkan ke admin…';
     panggil('daftar_kontak_v2', { p_nama: nama, p_wa: wa, p_email: email, p_program: 'Belum dipilih', p_kelas: null, p_durasi: null }).then(function (lead) {
       if (Array.isArray(lead)) lead = lead[0];
       var admin = String(lead && lead.wa_admin || '').replace(/\D/g, '');
       if (admin.length < 9 || admin.length > 15) throw new Error('Nomor admin tidak ada');
       var pic = String(lead.pic_nama || 'Admin');
-      var url = 'https://wa.me/' + admin + '?text=' + encodeURIComponent("Assalamu'alaikum " + pic + ', saya ingin info lebih lanjut tentang Mahkota Tahfizh.\nNama: ' + nama + '\nNomor HP: ' + k.wa.value.trim() + '\nEmail: ' + email);
+      var url = 'https://wa.me/' + admin + '?text=' + encodeURIComponent("Assalamu'alaikum warahmatullahi wabarakatuh, " + pic + '.\nSaya ingin bertanya tentang program belajar di Mahkota Tahfizh.\n\nNama: ' + nama + '\nNomor HP: ' + k.wa.value.trim() + '\nEmail: ' + email + '\n\nMohon dibantu informasinya. Jazakumullahu khairan.');
       if (window.mtoTrack) {
         window.mtoTrack('Lead', { content_name: 'Tanya Admin (DM/komentar)', content_category: pic }, { phone: wa, email: email });
         window.mtoTrack('Contact', { content_name: 'Tanya Admin (DM/komentar)', content_category: pic }, { phone: wa });
@@ -189,6 +207,7 @@
       // WhatsApp tetap dibuka paling lama 1,5 detik kemudian walau pencatatan tambahan gagal.
       Promise.race([Promise.all(catat), new Promise(function (r) { setTimeout(r, 1500); })]).then(function () {
         document.getElementById('bukaWa').href = url;
+        if (lead.pic_nama) document.getElementById('namaAdmin').textContent = 'Anda akan dilayani oleh ' + lead.pic_nama + '. ';
         document.getElementById('bagianIsi').hidden = true;
         document.getElementById('bagianSelesai').hidden = false;
         document.getElementById('judulSelesai').focus();
@@ -198,7 +217,7 @@
       gagalWa = wa;
       salah.textContent = 'Data belum terkirim. Periksa koneksi internet, lalu tekan tombolnya lagi.';
       tombol.disabled = false;
-      tombol.textContent = 'Lanjut ke WhatsApp';
+      tombol.textContent = 'Hubungi Admin via WhatsApp';
     });
   });
 })();

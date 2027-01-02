@@ -18,7 +18,7 @@ let gagal = 0; const cek = (n, ok, x) => { if (!ok) gagal++; console.log((ok ? '
   cek('hanya 3 isian', await t.p.locator('input,select,textarea').count() === 3);
   cek('tidak melebar', await t.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   cek('tombol tampak tanpa menggulir', await t.p.evaluate(() => document.querySelector('button').getBoundingClientRect().bottom < innerHeight));
-  if (gambar) await t.p.screenshot({ path: gambar + '/tanya.png' });
+  if (gambar) await t.p.screenshot({ path: gambar + '/tanya.png', fullPage: true });
   await t.isi('', '', ''); cek('nama kosong ditolak', /nama/.test(await t.p.textContent('#salah')) && !t.ada('daftar_kontak_v2').length);
   await t.isi('Uji', '12', 'a@b.co'); cek('nomor salah ditolak', /nomor/.test(await t.p.textContent('#salah')));
   await t.isi('Uji', '08120000000', 'salah'); cek('email salah ditolak', /email/.test(await t.p.textContent('#salah')) && !t.ada('daftar_kontak_v2').length);
@@ -28,6 +28,7 @@ let gagal = 0; const cek = (n, ok, x) => { if (!ok) gagal++; console.log((ok ? '
   cek('penanda iklan ikut', /abc123$/.test((t.ada('kontak_penanda')[0] || {}).p_fbc || ''), t.ada('kontak_penanda'));
   cek('Lead dan Contact masing-masing sekali', t.ada('meta-capi').map(x => x.event_name).sort().join() === 'Contact,Lead', t.ada('meta-capi').map(x => x.event_name));
   cek('WhatsApp admin terbuka dengan datanya', /wa\.me\/6280000000000/.test(t.wa()) && /Nama: Uji Coba\nNomor HP: 0812-0000-0000\nEmail: uji@contoh\.com/.test(t.wa()), t.wa());
+  cek('nama admin disebut', /dilayani oleh Uji\./.test(await t.p.textContent('#bagianSelesai')));
   cek('tombol cadangan tampil', await t.p.isVisible('#bukaWa') && /wa\.me/.test(await t.p.getAttribute('#bukaWa', 'href')));
   if (gambar) await t.p.screenshot({ path: gambar + '/tanya-selesai.png' });
   cek('tanpa galat', !t.galat.length, t.galat); await t.c.close();
