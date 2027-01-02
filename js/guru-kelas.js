@@ -220,6 +220,7 @@
       tbl.disabled = true; tbl.textContent = 'Mengirim…';
       j.then(tutup).catch(function (er) { tbl.disabled = false; tbl.textContent = labelKirim; if (dlg.isConnected) galat(er.message || 'Gagal mengirim.'); else toast(er.message, true); });
     });
+    f.addEventListener('input', function () { if (!tbl.disabled) galat(''); }); /* pesan salah hilang begitu isiannya dibetulkan */
     document.body.appendChild(dlg);
     dlg.showModal();
     return dlg;
@@ -1313,7 +1314,7 @@
     var lunas = !!(p.bayar && p.bayar.status === 'lunas'), dlg = lembar('Ajukan koreksi mukafaah', p.periode + ' · ' + p.gelombang,
       '<label>Bagian yang belum sesuai<select name="kategori">' + KATEGORI.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</select></label>' +
       '<label data-murid>Nama lengkap murid<input name="murid" maxlength="120" autocomplete="off" placeholder="contoh: Fulanah binti Fulan"></label>' +
-      '<label><span data-lb-selisih></span><input name="selisih" inputmode="numeric" maxlength="12" placeholder="contoh: 200000"></label>' +
+      '<label data-nominal><span data-lb-selisih></span><span class="gk-rp"><i aria-hidden="true">Rp</i><input name="selisih" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="contoh: 200000"></span></label>' +
       '<p class="gk-mk-jumlah" data-jumlah role="status"></p>' +
       '<label><span data-lb-alasan></span><textarea name="alasan" rows="3" maxlength="600" placeholder="contoh: Kelas Platinum, peserta lanjut, mulai 12 Desember"></textarea></label>' +
       '<p class="gk-ket">' + (p.bayar && p.bayar.status === 'lunas' ? 'Periode ini sudah ditransfer. Bila memang kurang, Finance mentransfer selisihnya dan buktinya tampil di kartu ini.' : 'Periode ini belum ditransfer. Bila disetujui, nominalnya langsung masuk total periode ini.') + '</p>',
@@ -1331,8 +1332,8 @@
     function angka(form) { return parseInt(form.selisih.value.trim().replace(/[.,]\d{1,2}$/, '').replace(/\D/g, ''), 10); } /* "200.000,00" terbaca 200000 */
     function segarkan() {
       var kurang = f.kategori.value === 'murid_kurang', n = angka(f), belum = f.kategori.value === 'belum_masuk';
-      f.querySelector('[data-murid]').hidden = !kurang;
-      f.querySelector('[data-lb-selisih]').textContent = kurang ? 'Berapa yang harus dibayar untuk murid ini (Rp)' : 'Perkiraan kekurangan (Rp, boleh dikosongkan)';
+      f.querySelector('[data-murid]').hidden = !kurang; f.querySelector('[data-nominal]').hidden = belum;
+      f.querySelector('[data-lb-selisih]').textContent = kurang ? 'Berapa yang harus dibayar untuk murid ini' : 'Perkiraan kekurangan (boleh dikosongkan)';
       f.querySelector('[data-lb-alasan]').textContent = kurang ? 'Keterangan (boleh dikosongkan)' : 'Penjelasan';
       f.querySelector('[data-jumlah]').innerHTML = belum || !(n > 0) ? '' : lunas ? 'Kekurangan yang akan ditransfer: <b>' + rp(n) + '</b>'
         : 'Total sekarang ' + rp(p.total) + ' + ' + rp(n) + ' = <b>' + rp((p.total || 0) + n) + '</b>';
