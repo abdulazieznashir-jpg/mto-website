@@ -139,7 +139,11 @@
       })
     ]);
   }
-  function buka() { if (push() && !dlg) awal(HP); }
+  function buka() {
+    /* Tombol kembali HP bisa menutup dialog tanpa lewat tutup(): buang sisanya supaya tombol tetap bisa dipakai (laporan bug #17). */
+    if (dlg && !dlg.open) { dlg.remove(); dlg = null; }
+    if (push() && !dlg) awal(HP);
+  }
 
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-notif]'); if (b) buka(); });
   /* Terbuka sendiri: hanya akun pengajar yang asli (bukan mode lihat, uji coba, atau latihan) dan tidak ada panel lain. */
