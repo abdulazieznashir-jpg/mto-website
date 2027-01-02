@@ -187,6 +187,7 @@
       sb.auth.getSession().then(function (r) {
         if (!r.data || !r.data.session) { window.location.replace('login'); return; }
         user = r.data.session.user;
+        if (window.MTO_SWITCH && window.MTO_SWITCH.khususBimbel(user.email)) { window.location.replace('bimbel100.html'); return; }
         var adminEmail = ['abdulaziez.nashir@gmail.com', 'muhidris632@gmail.com', 'dzikrymaoelana@gmail.com', 'mahkota.to15@gmail.com', 'nurushofwilcans@gmail.com', 'nafaaliffauziah@gmail.com'];
         var pantulTerakhir = 0;
         try { pantulTerakhir = Number(sessionStorage.getItem('mto_pantul') || 0); } catch (e) { /* abaikan */ }

@@ -1910,6 +1910,39 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     .du-panel > .du-sub,.du-panel > .du-chips,.du-panel > .du-pratinjau,.du-panel > .du-tombol{grid-column:1 / -1}
   }
   @media(min-width:1600px){.bd-renew-dialog{width:min(780px,calc(100vw - 28px))}.du-total strong{font-size:26px}}
+  /* Daftar ulang: lembar bergaya iOS (kelompok putih di latar abu, satu tombol utama) */
+  .bd-renew-dialog{background:#F2F2F7;border-radius:16px;width:min(440px,calc(100vw - 16px));font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
+  .bd-renew-dialog .du-box{display:block;overflow-x:hidden;overflow-x:clip;overflow-y:auto}
+  .du-box .bd-detail-head{margin-bottom:8px}
+  .du-box .bd-detail-head h2{font-size:22px;letter-spacing:-.02em}
+  .du-box .bd-detail-close{border:0;background:#E5E5EA;color:#1D1D1F;min-height:44px;padding:0 16px;border-radius:999px;flex:none}
+  .du-siapa{margin:0;font-size:17px;font-weight:600;color:#1D1D1F;overflow-wrap:anywhere}
+  .du-box .du-tanya{display:block;margin:18px 4px 6px;font-size:13px;font-weight:600;color:#6E6E73}
+  .du-segmen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:2px;background:#E5E5EA;border-radius:12px}
+  .du-segmen button{display:grid;gap:2px;justify-items:center;min-height:52px;padding:6px 2px;border:0;border-radius:10px;background:transparent;font:inherit;color:#1D1D1F;cursor:pointer}
+  .du-segmen b{font-size:15px}
+  .du-segmen small{font-size:11px;color:#6E6E73}
+  .du-segmen button[aria-checked="true"]{background:#fff;box-shadow:0 1px 4px #0000001f}
+  .du-catatan{margin:6px 4px 0;font-size:13px;line-height:1.4;color:#6E6E73}
+  .du-catatan.du-ganti{color:#8A5A00;font-weight:600}
+  .du-mulai{display:grid;grid-template-columns:minmax(0,1fr)}
+  .du-mulai select{width:100%;min-width:0;max-width:100%;min-height:48px;box-sizing:border-box;padding:0 10px;font:inherit;font-size:16px;border:0;border-radius:12px;background:#fff;color:#1D1D1F;text-overflow:ellipsis}
+  .bd-renew-dialog .du-pilihan{grid-template-columns:minmax(0,1fr);gap:0;background:#fff;border-radius:12px;overflow:hidden}
+  .bd-renew-dialog .du-opsi{grid-template-columns:22px minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:2px;min-height:60px;padding:10px 14px;border:0;border-radius:0;background:#fff}
+  .du-opsi+.du-opsi{border-top:1px solid #E5E5EA!important}
+  .du-opsi::before{content:'';grid-row:1 / 3;color:#8C6526;font-size:18px;font-weight:700}
+  .du-opsi[aria-checked="true"]::before{content:'✓'}
+  .bd-renew-dialog .du-opsi b{grid-column:2;font-size:17px;font-weight:600}
+  .bd-renew-dialog .du-opsi small{grid-column:2}
+  .bd-renew-dialog .du-opsi .du-harga{grid-column:3;grid-row:1 / 3;font-size:17px;color:#1D1D1F;font-weight:600}
+  .du-ringkas{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;margin:18px 0 0;padding:12px 14px;background:#fff;border-radius:12px;font-size:15px}
+  .du-ringkas[hidden]{display:none}
+  .du-ringkas dt{color:#6E6E73}
+  .du-ringkas dd{margin:0;text-align:right;font-weight:600;color:#1D1D1F}
+  .du-buat{display:block;width:100%;min-height:52px;margin-top:14px;padding:0 12px;border:0;border-radius:14px;background:#8C6526;color:#fff;font:inherit;font-size:17px;font-weight:600;cursor:pointer}
+  .du-buat:disabled{background:#D9D9DE;color:#6E6E73;cursor:default}
+  .du-segmen button:focus-visible,.du-opsi:focus-visible,.du-buat:focus-visible{outline:3px solid #8C6526;outline-offset:-3px}
+  @media(max-width:600px){.bd-renew-dialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:18px 18px 0 0;max-height:92dvh}.bd-renew-dialog .du-box{max-height:92dvh;padding-bottom:calc(16px + env(safe-area-inset-bottom))}}
   .du-pratinjau{margin:0;font-size:14px;color:#76541F;font-weight:600}
   .du-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px dashed #E4DED2}
   .du-total strong{font-size:22px;color:#76541F}
@@ -2237,11 +2270,11 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <link rel="stylesheet" href="css/tur.css?v=10">
 <script src="js/mode-trial.js?v=20270112a"></script>
-<script src="js/latihan-admin.js?v=7"></script>
+<script src="js/latihan-admin.js?v=8"></script>
 <script src="js/gaji-saya.js?v=5"></script>
 <script src="js/tur.js?v=17" defer></script>
 <link rel="stylesheet" href="css/saldo-kas.css?v=3">
-<script src="js/saldo-kas.js?v=20270112a"></script>
+<script src="js/saldo-kas.js?v=20270112b"></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
 <body>
@@ -4890,19 +4923,60 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       return ada ? { periode: g.periode, kode: g.kode, mulai: g.mulai } : null;
     }
 
+    var MENIT_DU = { silver: 10, gold: 20, platinum: 30 };
+    var URUT_DU = ['silver', 'gold', 'platinum'];
+    function namaPaket(k) { return k ? k.charAt(0).toUpperCase() + k.slice(1) : '—'; }
     function pilihDurasi(jadwal) {
-      kepala('Daftar ulang · ' + (x.nama || ''));
-      box.appendChild(pkEl('p', 'du-info', [x.program, x.kelas ? 'Paket ' + kelasLabel(x.kelas) : '', x.pengampu_nama].filter(Boolean).join(' · ')));
+      kepala('Daftar ulang');
+      box.appendChild(pkEl('p', 'du-siapa', x.nama || ''));
+      box.appendChild(pkEl('p', 'du-info', [x.program, x.pengampu_nama].filter(Boolean).join(' · ')));
+      /* bawaan paket = paket sekarang; lama belajar sengaja tidak dipilihkan */
+      var paket = TARIF_DU[kelas] ? kelas : '', lama = 0;
       /* data dasar yang belum ada di data peserta: dilengkapi langsung di sini */
       var jkOk = /^(l|p|laki-laki|perempuan)$/i.test(String(x.jenis_kelamin || ''));
       var hariOk = x.hari_diminta === 'weekday' || x.hari_diminta === 'weekend';
       var jamOk = !!x.jam_diminta;
             var opsiEls = [];
+      var ringkas = document.createElement('dl'); ringkas.className = 'du-ringkas'; ringkas.hidden = true;
+      var tombolBuat = pkEl('button', 'du-buat', 'Pilih lama belajar'); tombolBuat.type = 'button'; tombolBuat.disabled = true;
+      var terpilihJ = null;
       function cekLengkap() {
         var ok = (jkOk || lengkapiDU.jk) && (hariOk || lengkapiDU.hari) && (jamOk || /^\d{2}:\d{2}$/.test(lengkapiDU.jam));
-        opsiEls.forEach(function (o) { o.b.disabled = !o.j || !ok; });
+        var o = opsiEls.filter(function (e) { return e.durasi === lama; })[0];
+        terpilihJ = o ? o.j : null;
+        opsiEls.forEach(function (e) { e.b.disabled = !e.j; e.b.setAttribute('aria-checked', String(e.durasi === lama && !!e.j)); });
+        var harga = paket && TARIF_DU[paket] && lama ? TARIF_DU[paket][lama] * peserta : 0;
+        ringkas.textContent = ''; ringkas.hidden = !(harga && terpilihJ);
+        if (!ringkas.hidden) {
+          var n = Number(terpilihJ.periode.slice(1));
+          [['Paket', namaPaket(paket) + ' · ' + MENIT_DU[paket] + ' menit'],
+           ['Periode', (lama === 1 ? terpilihJ.periode : terpilihJ.periode + ' – P' + (n + 2)) + ' · ' + gelDU(terpilihJ.kode)],
+           ['Total', rpDU(harga)]].forEach(function (r) { ringkas.appendChild(pkEl('dt', '', r[0])); ringkas.appendChild(pkEl('dd', '', r[1])); });
+        }
+        tombolBuat.disabled = !(ok && harga && terpilihJ);
+        tombolBuat.textContent = !paket ? 'Pilih paket' : (!lama || !terpilihJ) ? 'Pilih lama belajar' : !ok ? 'Lengkapi data di atas' : 'Buat tagihan · ' + rpDU(harga);
         return !!ok;
       }
+      box.appendChild(pkEl('p', 'du-tanya', 'Paket'));
+      var segmen = document.createElement('div'); segmen.className = 'du-segmen'; segmen.setAttribute('role', 'radiogroup'); segmen.setAttribute('aria-label', 'Paket');
+      var catatanPaket = pkEl('p', 'du-catatan', '');
+      function gambarPaket() {
+        segmen.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.paket === paket)); });
+        var awal = URUT_DU.indexOf(kelas), baru = URUT_DU.indexOf(paket);
+        catatanPaket.className = 'du-catatan' + (awal >= 0 && baru !== awal ? ' du-ganti' : '');
+        catatanPaket.textContent = !paket ? 'Paket lama belum tercatat. Pilih paketnya.'
+          : awal < 0 ? ''
+          : baru === awal ? 'Sama seperti sekarang.'
+          : (baru > awal ? 'Naik paket' : 'Turun paket') + ': ' + namaPaket(kelas) + ' → ' + namaPaket(paket) + '. Lama sesi jadi ' + MENIT_DU[paket] + ' menit, beri tahu pengajarnya.';
+      }
+      URUT_DU.forEach(function (k) {
+        var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.paket = k;
+        b.appendChild(pkEl('b', '', namaPaket(k)));
+        b.appendChild(pkEl('small', '', MENIT_DU[k] + ' menit' + (k === kelas ? ' · sekarang' : '')));
+        b.addEventListener('click', function () { paket = k; gambarPaket(); gambarOpsi(); cekLengkap(); });
+        segmen.appendChild(b);
+      });
+      box.appendChild(segmen); box.appendChild(catatanPaket); gambarPaket();
       if (!jkOk || !hariOk || !jamOk) {
         var lf = document.createElement('div'); lf.style.cssText = 'border:1px solid #E8DFC8;border-radius:14px;padding:12px;margin:10px 0;display:grid;gap:10px';
         lf.appendChild(pkEl('small', '', 'Data ini belum ada di data peserta. Isi sekali, nanti tersimpan otomatis.'));
@@ -4925,50 +4999,55 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       }
       var daftarMulai = pilihanMulai(jadwal), terpilih = mulaiBawaan(daftarMulai);
       if (daftarMulai.length) {
-        var lm = document.createElement('label'); lm.style.cssText = 'display:grid;gap:4px;font-size:14px;color:#6b6b70;margin-top:12px'; lm.appendChild(document.createTextNode('Mulai periode'));
-        var sm = document.createElement('select'); sm.style.cssText = 'font-size:16px;padding:10px;border-radius:10px;border:1px solid #d8d2c0;background:#fff';
+        var lm = document.createElement('label'); lm.className = 'du-mulai'; lm.appendChild(pkEl('span', 'du-tanya', 'Mulai periode'));
+        var sm = document.createElement('select');
         var kini = new Date(); var hariKini = kini.getFullYear() + '-' + String(kini.getMonth() + 1).padStart(2, '0') + '-' + String(kini.getDate()).padStart(2, '0');
         daftarMulai.forEach(function (g, i) {
           var o = document.createElement('option'); o.value = i;
-          o.textContent = g.periode + ' · ' + gelDU(g.kode) + ' · ' + tglPeriode(g.mulai) + (String(g.mulai).slice(0, 10) <= hariKini ? ' (sedang berjalan)' : '');
+          o.textContent = g.periode + ' · G' + String(g.kode).slice(-1) + ' · ' + tglPeriode(g.mulai) + (String(g.mulai).slice(0, 10) <= hariKini ? ' (berjalan)' : '');
           sm.appendChild(o);
         });
         sm.value = String(terpilih);
         sm.addEventListener('change', function () { terpilih = Number(sm.value); gambarOpsi(); cekLengkap(); });
         lm.appendChild(sm); box.appendChild(lm);
       }
-      box.appendChild(pkEl('p', 'du-tanya', 'Mau lanjut berapa bulan?'));
-      var pilihan = document.createElement('div'); pilihan.className = 'du-pilihan';
+      box.appendChild(pkEl('p', 'du-tanya', 'Lama belajar'));
+      var pilihan = document.createElement('div'); pilihan.className = 'du-pilihan'; pilihan.setAttribute('role', 'radiogroup');
       function gambarOpsi() {
         pilihan.textContent = ''; opsiEls.length = 0;
         [1, 3].forEach(function (durasi) {
           var j = jadwalUntuk(jadwal, daftarMulai[terpilih], durasi);
-          var harga = TARIF_DU[kelas] && TARIF_DU[kelas][durasi] ? TARIF_DU[kelas][durasi] * peserta : null;
-          var b = document.createElement('button'); b.type = 'button'; b.className = 'du-opsi';
+          var harga = TARIF_DU[paket] && TARIF_DU[paket][durasi] ? TARIF_DU[paket][durasi] * peserta : null;
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'du-opsi'; b.setAttribute('role', 'radio');
           b.appendChild(pkEl('b', '', durasi + ' bulan'));
-          b.appendChild(pkEl('span', 'du-harga', harga ? rpDU(harga) : 'Harga belum dikenali'));
+          b.appendChild(pkEl('span', 'du-harga', harga ? rpDU(harga) : 'Pilih paket dulu'));
           b.appendChild(pkEl('small', '', j ? (durasi === 1 ? j.periode : j.periode + ' – P' + (Number(j.periode.slice(1)) + 2)) + ' · ' + gelDU(j.kode) : 'Jadwal belum tersedia'));
           b.disabled = !j;
-          opsiEls.push({ b: b, j: j });
-          b.addEventListener('click', function () { buat(durasi, j); });
+          opsiEls.push({ b: b, j: j, durasi: durasi });
+          b.addEventListener('click', function () { lama = durasi; cekLengkap(); });
           pilihan.appendChild(b);
         });
       }
       gambarOpsi();
       box.appendChild(pilihan);
+      box.appendChild(ringkas);
+      tombolBuat.addEventListener('click', function () { if (terpilihJ) { tombolBuat.disabled = true; buat(lama, terpilihJ, paket); } });
+      box.appendChild(tombolBuat);
       segarkanOpsiDU = cekLengkap;
       cekLengkap();
       box.appendChild(status);
     }
 
     var segarkanOpsiDU = null;
-    function pulihOpsi() { if (segarkanOpsiDU) segarkanOpsiDU(); else box.querySelectorAll('.du-opsi').forEach(function (b) { b.disabled = false; }); }
-    function buat(durasi, j) {
+    /* selama tagihan dibuat, semua pilihan dikunci supaya tidak terkirim dua permintaan berbeda */
+    function kunciDU(k) { box.querySelectorAll('.du-segmen button, .du-opsi, .du-buat, select, input').forEach(function (e) { e.disabled = k; }); }
+    function pulihOpsi() { kunciDU(false); if (segarkanOpsiDU) segarkanOpsiDU(); else box.querySelectorAll('.du-opsi').forEach(function (b) { b.disabled = false; }); }
+    function buat(durasi, j, paket) {
       if (!j) return;
-      box.querySelectorAll('.du-opsi').forEach(function (b) { b.disabled = true; });
+      kunciDU(true);
       status.textContent = 'Membuat invoice…';
       var jamKirim = x.jam_diminta ? String(x.jam_diminta).slice(0, 5) : '';
-      var data = { durasi: durasi, peserta: peserta, jam_diminta: jamKirim,
+      var data = { durasi: durasi, kelas: paket, peserta: peserta, jam_diminta: jamKirim,
         bank_pembayaran: bank, periode: j.periode, gelombang: j.kode };
       if (!jamKirim && lengkapiDU.jam) data.jam_diminta = lengkapiDU.jam;
       if (lengkapiDU.jk) data.jenis_kelamin = lengkapiDU.jk;
@@ -4986,7 +5065,15 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
           }
           return;
         }
-        var d = z.data; d.durasi = durasi; d.peserta = peserta; d.bank_pembayaran = bank; d.status = 'menunggu_bayar';
+        /* Sudah ada tagihan terbuka: tampilkan isi tagihan itu apa adanya, jangan ditimpa pilihan baru. */
+        if (z.data.existing) {
+          sb.rpc('admin_daftar_ulang_terbuka', { p_lama: Number(x.id) }).then(function (t) {
+            if (t.error || !t.data) { status.textContent = 'Sudah ada tagihan terbuka. Tutup lalu buka Daftar ulang lagi.'; return; }
+            tampilInvoice(t.data); status.textContent = 'Sudah ada tagihan yang belum dibayar. Untuk ganti paket, tekan "Batalkan pesanan" lalu buat lagi.';
+          });
+          return;
+        }
+        var d = z.data; d.kelas = d.kelas || paket; d.durasi = durasi; d.peserta = peserta; d.bank_pembayaran = bank; d.status = 'menunggu_bayar';
         tampilInvoice(d);
         muatMurid(); if (window.MTO_HQV_SEGAR) window.MTO_HQV_SEGAR(); muatMenungguMasukGrup();
       }).catch(function () {
@@ -5000,7 +5087,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       return 'Assalamu’alaikum ' + (x.nama || '') + ',\n\n' +
         'Invoice daftar ulang Mahkota Tahfizh Online\n' +
         'Program: ' + (x.program || '-') + '\n' +
-        'Paket: ' + kelasLabel(x.kelas) + '\n' +
+        'Paket: ' + kelasLabel(d.kelas || x.kelas) + '\n' +
         'Durasi: ' + d.durasi + ' bulan (' + periodeDU(d.periode_label) + ', ' + gelDU(d.gelombang) + ')\n' +
         'Mulai: ' + tglPeriode(d.tanggal_mulai) + '\n' +
         (Number(d.peserta) > 1 ? 'Jumlah peserta: ' + d.peserta + '\n' : '') +
@@ -5019,7 +5106,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       inv.appendChild(pkEl('h3', 'du-nama', x.nama || ''));
       var dl = document.createElement('dl'); dl.className = 'du-rincian';
       var bk = REKENING_DU[d.bank_pembayaran] ? d.bank_pembayaran : bank;
-      [['Program', x.program || '—'], ['Paket', kelasLabel(x.kelas)], ['Durasi', (d.durasi || '—') + ' bulan'],
+      [['Program', x.program || '—'], ['Paket', kelasLabel(d.kelas || x.kelas)], ['Durasi', (d.durasi || '—') + ' bulan'],
        ['Periode', periodeDU(d.periode_label)], ['Gelombang', gelDU(d.gelombang)],
        ['Mulai', tglPeriode(d.tanggal_mulai)], ['Selesai', tglPeriode(d.tanggal_berakhir)],
        ['Pengajar', x.pengampu_nama || '—'], ['Transfer ke', bk + ' · ' + (REKENING_DU[bk] || '')]].forEach(function (r) {
@@ -5063,7 +5150,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       inPot.addEventListener('input', function () { var n = nilaiPot(); inPot.value = n ? n.toLocaleString('id-ID') : ''; segarPratinjau(); if (typeof tandaiChip === 'function' && chipAktif && chipAktif.dataset.tetap) tandaiChip(null); });
       inCat.addEventListener('input', function () { if (typeof tandaiChip === 'function' && chipAktif && chipAktif.dataset.cat !== inCat.value) tandaiChip(null); });
       var chips = document.createElement('div'); chips.className = 'du-chips';
-      var kls = String(x.kelas || '').toLowerCase(), dur = Number(d.durasi) || 1, pes = Math.max(1, Number(d.peserta) || 1);
+      var kls = String(d.kelas || x.kelas || '').toLowerCase(), dur = Number(d.durasi) || 1, pes = Math.max(1, Number(d.peserta) || 1);
       var HARGA_LAMA = { silver: 175000, platinum: 450000 };
       var semuaChip = [], chipAktif = null;
       function tandaiChip(aktif) { chipAktif = aktif; semuaChip.forEach(function (c) { c.setAttribute('aria-pressed', c === aktif ? 'true' : 'false'); }); }
