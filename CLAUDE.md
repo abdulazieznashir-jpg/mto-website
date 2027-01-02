@@ -46,6 +46,13 @@ Setiap kali pemilik membahas evaluasi iklan, landing page, atau formulir daftar,
 3. Uji A/B formulir (`uji2-pendek` / `uji2-panjang`).
 Sebut jumlah orangnya dan katakan terus terang bila datanya belum cukup untuk memutuskan.
 
+## SOP pengecekan dan penyelesaian bug (perintah pemilik, 2 Jan 2027)
+- Tugasnya **menyelesaikan**, bukan cuma mengecek. Setiap putaran, baca SEMUA laporan berstatus `baru` dan `dikerjakan`, termasuk yang lama. Jangan menyaring nomor. Teruskan sampai selesai.
+- Murid "belum diinput / tidak ada di web": cek spreadsheet guru. Bila ada di spreadsheet, berarti harus diadakan di sistem.
+- Bila ragu atau ada yang janggal: tanya admin After Sales lewat kolom `pertanyaan` (`tanya_ke`). Bila sudah dijawab, simpulkan dari jawabannya lalu **perbaiki datanya** (ikut aturan perbaikan data: cek dulu, uji di transaksi yang di-rollback, baru terapkan), lalu laporkan baris yang diubah.
+- Tetap minta Pemilik: hapus data, ubah harga/aturan/jam/hak akses, pembayaran uang (termasuk mukafaah yang berisiko dobel), deploy edge function.
+- Laporan akhir menyebut yang masih menggantung dan menunggu siapa. Jangan cukup "tidak ada laporan baru".
+
 ## Pengujian
 - Uji perubahan SQL di dalam blok `DO` yang diakhiri `RAISE EXCEPTION` (otomatis rollback, pesan berisi hasil). Atur login uji dengan `set_config('request.jwt.claims', '{"email":"..."}', true)`.
 - Periksa sintaks JS dengan `node --check`.
