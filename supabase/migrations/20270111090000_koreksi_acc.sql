@@ -45,7 +45,8 @@ begin
   ) q;
   select jsonb_agg(jsonb_build_object('id', c.id, 'kategori', c.kategori, 'murid', c.nama_murid, 'alasan', c.alasan, 'jumlah', c.selisih,
            'cek_ulang', c.kategori <> 'bonus' and exists (select 1 from jsonb_array_elements(coalesce(hasil, '[]'::jsonb)) r
-                          where (r ->> 'tarif')::int > coalesce((c.dasar_acc ->> (r ->> 'kelas_id'))::int, 0))) order by c.id), coalesce(sum(c.selisih), 0)
+                          where (r ->> 'tarif')::int - coalesce((c.dasar_acc ->> (r ->> 'kelas_id'))::int, 0) > 0),
+           'lebih', (select coalesce(sum(greatest((r ->> 'tarif')::int - coalesce((c.dasar_acc ->> (r ->> 'kelas_id'))::int, 0), 0)), 0) from jsonb_array_elements(coalesce(hasil, '[]'::jsonb)) r)) order by c.id), coalesce(sum(c.selisih), 0)
     into kor, kor_n
     from koreksi_gaji c where c.status = 'disetujui' and lower(c.pengajar_email) = lower(p_email) and c.periode = p_periode and upper(c.gelombang) = upper(coalesce(p_gel, 'G1'));
   select * into tgl from public._periode_tanggal(p_periode, p_gel);
@@ -84,6 +85,9 @@ begin
   if k.status <> 'diajukan' then raise exception 'Koreksi ini sudah diproses. Muat ulang halaman.'; end if;
   if lower(k.pengajar_email) = me then raise exception 'Koreksi untuk diri sendiri harus disetujui orang lain.'; end if;
   if k.kategori = 'belum_masuk' then raise exception 'Laporan "transfer belum masuk" tidak menambah total. Transfer gaji periodenya seperti biasa.'; end if;
+  if k.kategori = 'murid_kurang' and k.nama_murid is null and lower(k.diajukan_oleh) <> lower(k.pengajar_email) then
+    raise exception 'Selisih ini dihitung dari data murid, jadi sudah ada di total. Tidak perlu di-ACC.';
+  end if;
   if p_selisih is null or p_selisih <= 0 or p_selisih > 20000000 then raise exception 'Isi nominal tambahannya'; end if;
   if public._honor_lunas(k.pengajar_email, k.periode, k.gelombang) then
     raise exception 'Periode ini sudah ditransfer. Transfer selisihnya, lalu unggah buktinya.';
@@ -119,6 +123,9 @@ begin
      or (p_status = 'diajukan' and k.status not in ('disetujui', 'ditolak', 'diperbaiki')) then
     raise exception 'Koreksi ini sudah diproses. Muat ulang halaman.';
   end if;
+  if p_status = 'dibayar' and k.status <> 'dibayar' and k.kategori = 'belum_masuk' then
+    raise exception 'Laporan "transfer belum masuk" cukup dijawab. Gajinya ditransfer dari tab Pengajar, bukan lewat koreksi.';
+  end if;
   if p_status = 'dibayar' and k.status <> 'dibayar' and not v_lunas then
     raise exception 'Periode ini belum ditransfer. Tekan ACC: nominalnya masuk total, tanpa bukti transfer.';
   end if;
@@ -146,10 +153,10 @@ begin
   perform pg_advisory_xact_lock(hashtext('honor:' || lower(p_email) || p_periode || upper(coalesce(p_gel, 'G1'))));
   if p_status = 'lunas' then
     v := public._mukafaah_periode(p_email, p_periode, p_gel);
-    if exists (select 1 from jsonb_array_elements(v -> 'koreksi') c where (c ->> 'cek_ulang')::boolean) then
+    /* p_jumlah = angka di layar saat ditransfer, dicatat apa adanya: bila total naik sesudahnya, sisanya tampil sebagai kekurangan */
+    if coalesce(p_jumlah, (v ->> 'total')::int) = (v ->> 'total')::int and exists (select 1 from jsonb_array_elements(v -> 'koreksi') c where (c ->> 'cek_ulang')::boolean) then
       raise exception 'Data murid bertambah setelah koreksi di-ACC (%), bisa terhitung dua kali. Buka tab Koreksi, batalkan ACC-nya, lalu cek lagi.', (select nama from pengajar where lower(email) = lower(p_email));
     end if;
-    if p_jumlah is not null and p_jumlah <> (v ->> 'total')::int then raise exception 'Total gaji % baru saja berubah menjadi Rp%. Cocokkan dengan yang ditransfer, lalu ulangi.', (select nama from pengajar where lower(email) = lower(p_email)), replace(to_char((v ->> 'total')::int, 'FM999,999,999'), ',', '.'); end if;
   end if;
   insert into mukafaah_bayar (pengajar_email, periode, gelombang, status, jumlah, dibayar_tgl, catatan)
   values (lower(p_email), p_periode, upper(coalesce(p_gel, 'G1')), p_status, p_jumlah, p_tgl, p_catatan)
@@ -157,7 +164,7 @@ begin
     set status = excluded.status, jumlah = excluded.jumlah, dibayar_tgl = excluded.dibayar_tgl, catatan = excluded.catatan, diubah_at = now();
 end $function$;
 
--- Bukti transfer: item boleh membawa 'total' (angka di layar saat ditransfer); bila sudah berubah, ditolak.
+-- Bukti transfer: item boleh membawa 'total' (angka di layar saat ditransfer), itulah yang dicatat.
 create or replace function public.keu_bukti_simpan(p_items jsonb, p_tandai boolean default false)
 returns integer language plpgsql security definer set search_path to 'public' as $function$
 declare x jsonb; n int := 0; v_email text; v_gel text; v_per text; v_path text; v_kor bigint; v_total int;
@@ -250,20 +257,26 @@ declare v_email text; v_nama text; v_gel text := upper(coalesce(p_gel, 'G1')); v
 begin
   select email, nama into v_email, v_nama from pengajar where lower(email) = lower(p_email);
   if v_email is null then raise exception 'Pengajar tidak ditemukan'; end if;
-  if not exists (select 1 from kelas_murid k where lower(k.pengajar_email) = lower(v_email) and k.periode = p_periode and upper(coalesce(k.gelombang, 'G1')) = v_gel) then
+  if not exists (select 1 from kelas_murid k where lower(k.pengajar_email) = lower(v_email) and k.periode = p_periode and upper(coalesce(k.gelombang, 'G1')) = v_gel)
+     and not exists (select 1 from koreksi_gaji c where c.pengajar_email = v_email and c.periode = p_periode and c.gelombang = v_gel and c.status = 'disetujui')
+     and not exists (select 1 from mukafaah_bayar b where lower(b.pengajar_email) = lower(v_email) and b.periode = p_periode and upper(b.gelombang) = v_gel) then
     raise exception 'Periode ini tidak ada di daftar mengajar';
   end if;
-  if v_murid is not null and v_alasan = '' then v_alasan := 'Belum masuk hitungan.'; end if;
+  if v_murid is not null and char_length(v_alasan) < 5 then v_alasan := btrim('Belum masuk hitungan. ' || v_alasan); end if;
   if char_length(v_alasan) < 5 then raise exception 'Tuliskan alasannya'; end if;
   if v_murid is not null and exists (select 1 from koreksi_gaji c where c.pengajar_email = v_email and c.periode = p_periode and c.gelombang = v_gel
-       and c.status in ('diajukan', 'disetujui') and lower(c.nama_murid) = lower(v_murid)) then
-    raise exception 'Koreksi untuk % di periode ini sudah ada', v_murid;
+       and c.status in ('diajukan', 'disetujui', 'dibayar') and lower(c.nama_murid) = lower(v_murid)) then
+    raise exception 'Koreksi untuk % di periode ini sudah pernah dicatat', v_murid;
   end if;
-  if (select count(*) from koreksi_gaji where pengajar_email = v_email and periode = p_periode and gelombang = v_gel and status = 'diajukan') >= 3 then
-    raise exception 'Masih ada 3 koreksi yang belum diproses untuk periode ini';
+  if v_murid is not null and exists (select 1 from jsonb_array_elements(public._mukafaah_periode(v_email, p_periode, v_gel) -> 'rincian') r where lower(btrim(r ->> 'nama')) = lower(v_murid)) then
+    raise exception '% sudah tercantum di periode ini. Bila tarifnya keliru, pilih "Tarif atau jenis peserta keliru".', v_murid;
+  end if;
+  /* satu koreksi = satu murid, jadi batas untuk yang bernama lebih longgar */
+  if (select count(*) from koreksi_gaji where pengajar_email = v_email and periode = p_periode and gelombang = v_gel and status = 'diajukan' and (nama_murid is not null) = (v_murid is not null)) >= (case when v_murid is null then 3 else 20 end) then
+    raise exception 'Masih banyak koreksi yang belum diproses untuk periode ini';
   end if;
   insert into koreksi_gaji (pengajar_email, periode, gelombang, kategori, selisih, alasan, diajukan_oleh, nama_murid)
-  values (v_email, p_periode, v_gel, p_kategori, p_selisih, left(v_alasan, 600), p_oleh, v_murid)
+  values (v_email, p_periode, v_gel, p_kategori, case when p_kategori <> 'belum_masuk' then p_selisih end, left(v_alasan, 600), p_oleh, v_murid)
   returning id into v_id;
   perform public._notif_koreksi_keuangan(v_nama,
     p_periode || ' ' || v_gel || coalesce(' · ' || v_murid, '') || coalesce(' · kurang Rp' || replace(to_char(p_selisih, 'FM999,999,999'), ',', '.'), '') || ' · ' || left(v_alasan, 120), v_id);

@@ -55,8 +55,10 @@ call harus_gagal($$select keu_koreksi_selesai(1,'ditolak','layar basi')$$,'%suda
 call harus_gagal($$select keu_koreksi_selesai(1,'diperbaiki','layar basi')$$,'%sudah diproses%');
 select keu_koreksi_selesai(1,'diajukan',null); select cek((select selisih=120000 and selisih_diminta is null from koreksi_gaji where id=1) and t()=70000,'nominal yang diminta kembali');
 select keu_koreksi_acc(1,120000,70000,null);
-call harus_gagal($$select admin_mukafaah_bayar('dua@x','P78','G1','lunas',70000)$$,'Total gaji Dua baru saja berubah%');
-call harus_gagal($$select keu_bukti_simpan('[{"email":"dua@x","periode":"P78","gelombang":"G1","path":"p1","total":70000}]',true)$$,'Total gaji Dua baru saja berubah%');
+-- layar lama Rp70.000 padahal total sudah Rp190.000: yang dicatat uang yang benar-benar dikirim, sisanya tampil kurang
+select keu_bukti_simpan('[{"email":"dua@x","periode":"P78","gelombang":"G1","path":"p1","total":70000}]',true);
+select cek((select jumlah=70000 and status='lunas' from mukafaah_bayar where periode='P78') and t()=190000,'nominal kiriman dicatat apa adanya');
+select admin_mukafaah_bayar('dua@x','P78','G1','dijadwalkan',null);
 update kelas_murid set pengajar_email='guru@x' where periode='P78'; -- murid lama pindah bersamaan: tetap harus terdeteksi
 insert into kelas_murid(pengajar_email,peserta_email,periode,gelombang,kelas) values('dua@x','c@x','P78','G1','gold');
 call harus_gagal($$select admin_mukafaah_bayar('dua@x','P78','G1','lunas',240000)$$,'Data murid bertambah%');
@@ -78,7 +80,18 @@ call harus_gagal($$select guru_koreksi_ajukan('P77','G1','murid_kurang',1000,'be
 call harus_gagal($$select guru_koreksi_ajukan('P77','G1','murid_kurang',null,'','Zaid bin Umar')$$,'Isi berapa%');
 select guru_koreksi_ajukan('P77','G1','murid_kurang',70000,'','Zaid  bin Umar');
 select cek((select nama_murid='Zaid bin Umar' and alasan='Belum masuk hitungan.' from koreksi_gaji order by id desc limit 1),'nama tersimpan');
-call harus_gagal($$select guru_koreksi_ajukan('P77','G1','murid_kurang',70000,'','zaid bin umar')$$,'Koreksi untuk%sudah ada');
+call harus_gagal($$select guru_koreksi_ajukan('P77','G1','murid_kurang',70000,'','zaid bin umar')$$,'Koreksi untuk%sudah pernah dicatat');
+select guru_koreksi_ajukan('P77','G1','murid_kurang',70000,'Gold','Murid '||g) from generate_series(1,5) g;
+select cek((select alasan='Belum masuk hitungan. Gold' from koreksi_gaji order by id desc limit 1),'keterangan pendek boleh');
+call harus_gagal($$select guru_koreksi_ajukan('P77','G1','murid_kurang',70000,'','b@x')$$,'%sudah tercantum%');
+select set_config('request.jwt.claims','{"email":"keu@x"}',false);
+update koreksi_gaji set status='dibayar' where nama_murid='Murid 1';
+call harus_gagal($$select keu_koreksi_catat('dua@x','P77','G1','murid_kurang',70000,'','murid 1')$$,'%sudah pernah dicatat');
+call harus_gagal($$select keu_koreksi_selesai(3,'dibayar',null)$$,'%cukup dijawab%');
+insert into kelas_murid(pengajar_email,peserta_email,periode,gelombang,kelas) values('guru@x','z@x','P78','G1','silver');
+select keu_koreksi_catat('guru@x','P78','G1','murid_kurang',5000,'Sudah ditransfer, hitungan sekarang');
+select set_config('request.jwt.claims','{"email":"keu@x"}',false);
+call harus_gagal($$select keu_koreksi_acc((select max(id) from koreksi_gaji),5000,70000,null)$$,'%sudah ada di total%');
 select cek(not has_function_privilege('anon','keu_koreksi_acc(bigint,int,int,text)','execute'),'anon ditolak');
 SQL
 ) | $P -d uji_koreksi >/dev/null

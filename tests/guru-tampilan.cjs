@@ -103,8 +103,10 @@ const STUB = `window.supabase = { createClient: function () {
     cek(!(await page.evaluate(() => window.KIRIM)), 'nominal wajib');
     await dlg.locator('[name=selisih]').fill('200.000');
     cek(/320\.000 \+ Rp\s?200\.000 = Rp\s?520\.000/.test(await dlg.locator('[data-jumlah]').innerText()), 'total langsung: ' + await dlg.locator('[data-jumlah]').innerText());
+    cek(!(await dlg.locator('.gk-salah').isVisible()), 'pesan salah hilang setelah dibetulkan');
     await page.screenshot({ path: path.join(KELUAR, nama + '-5-koreksi.png') });
     await dlg.locator('[name=kategori]').selectOption('tarif_salah'); cek(!(await dlg.locator('[name=murid]').isVisible()), 'nama hanya untuk murid yang belum tercantum');
+    await dlg.locator('[name=kategori]').selectOption('belum_masuk'); cek(!(await dlg.locator('[name=selisih]').isVisible()), 'transfer belum masuk tanpa nominal');
     await dlg.locator('[name=kategori]').selectOption('murid_kurang'); await kirim.click(); await page.waitForTimeout(300);
     const k = await page.evaluate(() => window.KIRIM); cek(k && k.p_nama === 'Maryam Nur Aini' && k.p_selisih === 200000, 'terkirim: ' + JSON.stringify(k));
     await page.click('.gk-seg [data-tab="aktif"]');

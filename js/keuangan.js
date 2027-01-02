@@ -62,12 +62,19 @@
     var d = g.data || {}, b = d.bayar, total = d.total || 0, ok = !!(b && b.status === 'lunas');
     var transfer = ok ? (b.jumlah == null ? total : Number(b.jumlah)) : 0;
     var koreksi = KR.reduce(function (a, k) { return a + (k.status === 'dibayar' && (k.kategori === 'murid_kurang' || k.kategori === 'tarif_salah') && k.email === g.email && k.periode === PER.periode && k.gelombang === PER.gelombang ? (k.selisih || 0) : 0); }, 0);
-    var dobel = (d.koreksi || []).reduce(function (a, k) { return a + (k.cek_ulang ? Number(k.jumlah || 0) : 0); }, 0);
+    var dobel = (d.koreksi || []).reduce(function (a, k) { return a + (k.cek_ulang ? dobelAcc(d, k) : 0); }, 0);
     var dibayar = transfer >= total ? transfer : Math.min(total, transfer + Math.max(0, koreksi));
     /* Murid menyusul masuk data setelah koreksinya di-ACC dan ditransfer: itu bukan kekurangan baru. */
     return { total: total, ok: ok, dibayar: dibayar, kurang: Math.max(0, total - (ok ? dobel : 0) - dibayar) };
   }
 
+  function namaMirip(a, b) { a = kecil(a).trim(); b = kecil(b).trim(); return !!a && !!b && (a === b || b.indexOf(a + ' ') === 0 || a.indexOf(b + ' ') === 0); }
+  /* Bagian koreksi ACC yang muridnya kemudian masuk data. Bila nama muridnya tidak cocok, tidak dikurangi supaya kekurangan yang asli tetap tampil. */
+  function dobelAcc(d, k) {
+    var n = Number(k.lebih || 0);
+    if (k.murid) n = (d.rincian || []).reduce(function (a, r) { return a + (namaMirip(r.nama, k.murid) ? Number(r.tarif || 0) : 0); }, 0);
+    return Math.min(Number(k.jumlah || 0), n);
+  }
   /* Koreksi yang sudah di-ACC: sudah ada di dalam total periode (dihitung di database). */
   function koreksiAcc(d) { return ((d || {}).koreksi || []).reduce(function (a, k) { return a + Number(k.jumlah || 0); }, 0); }
 
@@ -125,7 +132,7 @@
     });
     var acc = koreksiAcc(g.data);
     if (acc) isi += '<p class="kg-catatan">Total sudah termasuk koreksi yang di-ACC: +Rp' + rp(acc) + '.</p>';
-    if (((g.data || {}).koreksi || []).some(function (k) { return k.cek_ulang; })) isi += ok ? '<p class="kg-catatan kg-awas">Data murid bertambah setelah ditransfer, padahal koreksinya sudah ikut dibayar. Selisih Rp' + rp(acc) + ' tidak dihitung sebagai kekurangan. Cek muridnya sebelum mentransfer tambahan apa pun.</p>' : '<p class="kg-catatan kg-awas" role="alert">Data murid bertambah setelah koreksi di-ACC, bisa terhitung dua kali. Batalkan ACC di tab Koreksi, lalu cek lagi sebelum transfer. <button type="button" class="kg-mini" data-ke-koreksi>Buka Koreksi</button></p>';
+    if (((g.data || {}).koreksi || []).some(function (k) { return k.cek_ulang; })) isi += ok ? '<p class="kg-catatan kg-awas">Data murid bertambah setelah ditransfer, padahal ada koreksi yang sudah ikut dibayar. Cocokkan nama muridnya sebelum mentransfer tambahan apa pun.</p>' : '<p class="kg-catatan kg-awas" role="alert">Data murid bertambah setelah koreksi di-ACC, bisa terhitung dua kali. Batalkan ACC di tab Koreksi, lalu cek lagi sebelum transfer. <button type="button" class="kg-mini" data-ke-koreksi>Buka Koreksi</button></p>';
     rapat.nanti.forEach(function (x) {
       isi += '<p class="kg-catatan">Bonus rapat ' + esc(tgl(x.tanggal)) + ' Rp' + rp(x.tarif) + ': ikut transfer gelombang ' + esc(String(x.gel).slice(1)) + ', cair ' + esc(tgl(x.cair)) + '.</p>';
     });
@@ -206,6 +213,7 @@
       var h = hitungBayar(g);
       return '<article class="kg-kr diajukan"><header><div><b>' + esc(g.nama) + '</b><small>' + esc(PER.periode + ' · ' + PER.gelombang) + ' · terhitung otomatis</small></div><span class="kg-kr-tag">Kurang transfer</span></header>' +
         '<p class="kg-kr-nom">Kurang Rp' + rp(h.kurang) + '</p><p>Sudah ditransfer Rp' + rp(h.dibayar) + ' dari Rp' + rp(h.total) + '.</p>' +
+        (((g.data || {}).koreksi || []).some(function (k) { return k.cek_ulang; }) ? '<p class="kg-awas">Periode ini punya koreksi yang sudah ikut dibayar. Cocokkan nama muridnya dulu supaya tidak dobel.</p>' : '') +
         '<div class="kg-kr-aksi"><button type="button" class="kg-pri" data-kurang="' + esc(g.email) + '">Sudah ditransfer: unggah bukti</button></div></article>';
     }).join('');
     lencanaKr();
@@ -403,13 +411,13 @@
       return '<article class="kg-kr ' + (!menunggu(email) ? 'diajukan' : per[email].some(function (k) { return /^(dibayar|disetujui|diperbaiki)$/.test(k.status); }) ? 'dibayar' : 'ditolak') + '"><header><div><b>' + esc(per[email][0].nama) + '</b></div></header>' + per[email].map(function (k) {
         var buka = k.status === 'diajukan', lb = { diajukan: 'Menunggu', dibayar: 'Sudah ditransfer', disetujui: 'Di-ACC, masuk total', diperbaiki: 'Data dibetulkan' }[k.status] || 'Dijawab, tidak dibayar';
         return '<div class="kg-kr-satu ' + esc(k.status) + '"><header><small>' + esc(k.periode + ' · ' + k.gelombang + ' · ' + (KATEGORI[k.kategori] || k.kategori)) + ' · ' + esc(waktuRelatif(k.dibuat_at)) + (k.sendiri ? '' : ' · dicatat admin') + '</small><span class="kg-kr-tag">' + lb + '</span></header>' +
-          (buka ? '<p class="kg-kr-periode">' + (k.lunas ? 'Periode ini sudah ditransfer: selisihnya ditransfer tersendiri, dengan bukti.' : k.kategori === 'belum_masuk' ? 'Gaji periode ini memang belum ditandai ditransfer. Transfer dari tab Pengajar; total tidak ditambah.' : 'Periode ini belum ditransfer: cukup ACC, nominalnya masuk total.') + '</p>' : '') +
+          (buka ? '<p class="kg-kr-periode">' + (k.kategori === 'belum_masuk' ? (k.lunas ? 'Gaji periode ini sudah ditandai ditransfer. Cek mutasi rekening, lalu jawab pengajarnya.' : 'Gaji periode ini memang belum ditandai ditransfer. Transfer dari tab Pengajar, lalu jawab pengajarnya.') : k.lunas ? 'Periode ini sudah ditransfer: selisihnya ditransfer tersendiri, dengan bukti.' : otomatis(k) ? 'Selisih ini dihitung dari data murid, jadi sudah ada di total. Tidak perlu di-ACC.' : 'Periode ini belum ditransfer: cukup ACC, nominalnya masuk total.') + '</p>' : '') +
           (k.selisih ? '<p class="kg-kr-nom">' + (k.status === 'disetujui' ? 'Ditambahkan' : 'Kurang') + ' Rp' + rp(k.selisih) + (k.status === 'disetujui' && k.diminta && k.diminta !== k.selisih ? ' <small>(diminta Rp' + rp(k.diminta) + ')</small>' : '') + '</p>' : '') + '<p>' + (k.murid ? '<b>' + esc(k.murid) + '</b>. ' : '') + esc(k.alasan) + '</p>' +
           (k.jawaban ? '<p class="kg-kr-jawab">Jawaban: ' + esc(k.jawaban) + '</p>' : '') +
           ((k.bukti || []).length ? '<div class="kg-thumbs">' + k.bukti.map(function (b) { return '<figure>' + gambarBukti(u[b.path], b.path) + '<button type="button" class="kg-mini" data-hapus="' + b.id + '">Hapus</button></figure>'; }).join('') + '</div>' : '') +
-          (buka ? '<div class="kg-kr-aksi">' + (k.lunas ? '<button type="button" class="kg-pri" data-kr-bayar="' + k.id + '">Sudah ditransfer: unggah bukti</button>'
-            : k.kategori === 'belum_masuk' ? '' : '<button type="button" class="kg-pri" data-kr-acc="' + k.id + '">ACC, masukkan ke total</button><button type="button" class="kg-sek" data-kr-data="' + k.id + '">Data murid sudah dibetulkan</button>') +
-            '<button type="button" class="kg-sek" data-kr-tolak="' + k.id + '">' + (k.kategori === 'belum_masuk' && !k.lunas ? 'Jawab' : 'Tidak dibayar') + '</button></div>' : '') +
+          (buka ? '<div class="kg-kr-aksi">' + (k.kategori === 'belum_masuk' ? '' : k.lunas ? '<button type="button" class="kg-pri" data-kr-bayar="' + k.id + '">Sudah ditransfer: unggah bukti</button>'
+            : (otomatis(k) ? '' : '<button type="button" class="kg-pri" data-kr-acc="' + k.id + '">ACC, masukkan ke total</button>') + '<button type="button" class="kg-sek" data-kr-data="' + k.id + '">Data murid sudah dibetulkan</button>') +
+            '<button type="button" class="kg-sek" data-kr-tolak="' + k.id + '">' + (k.kategori === 'belum_masuk' ? 'Jawab' : 'Tidak dibayar') + '</button></div>' : '') +
           (k.status === 'disetujui' && !k.lunas ? '<div class="kg-kr-aksi"><button type="button" class="kg-sek" data-kr-tarik="' + k.id + '">Batalkan ACC</button></div>' : '') +
           '</div>';
       }).join('') + '</article>';
@@ -448,10 +456,12 @@
     var b = e.target.closest('[data-kr-bayar]'), t = e.target.closest('[data-kr-tolak]'); if (!b && !t) return;
     var id = Number((b || t).getAttribute(b ? 'data-kr-bayar' : 'data-kr-tolak')), k = KR.filter(function (x) { return x.id === id; })[0]; if (!k) return;
     if (b) { bukaUnggah({ email: k.email, nama: k.nama, periode: k.periode, gelombang: k.gelombang, koreksi: k.id }); return; }
-    var alasan = window.prompt(k.kategori === 'belum_masuk' && !k.lunas ? 'Jawaban untuk pengajar:' : 'Alasan tidak dibayar (akan dibaca pengajar):', '');
+    var alasan = window.prompt(k.kategori === 'belum_masuk' ? 'Jawaban untuk pengajar:' : 'Alasan tidak dibayar (akan dibaca pengajar):', '');
     if (alasan === null) return;
     rpc('keu_koreksi_selesai', { p_id: id, p_status: 'ditolak', p_jawaban: alasan }).then(function () { pesan(''); muatKr(); }).catch(function (er) { pesan(er.message, true); });
   });
+  /* Selisih yang dicatat sistem dari data murid (tanpa nama murid): sudah terhitung di total. */
+  function otomatis(k) { return k.kategori === 'murid_kurang' && !k.murid && !k.sendiri; }
   /* Periode yang belum ditransfer: ACC (nominal masuk total), data murid dibetulkan, atau ACC ditarik. Tanpa bukti transfer. */
   var ACC = null, ACC_KIRIM = false;
   function setelahKoreksi() { pesan(''); return Promise.all([muatKr(), muatMk()]); }
@@ -469,10 +479,11 @@
   }
   function bukaAcc(k) {
     var f = $('kgAccForm'), h = k.hitung || {}, r = h.rincian || [], acc = h.koreksi || [], rapat = k.kategori === 'bonus' ? rapatGuru(k.email) : null;
-    var ada = k.murid && r.concat(acc.map(function (x) { return { nama: x.murid }; })).some(function (x) { var a = kecil(x.nama).trim(), b = kecil(k.murid).trim(); return a && (a === b || b.indexOf(a + ' ') === 0 || a.indexOf(b + ' ') === 0); });
-    ACC = k; f.reset();
+    var ada = k.murid && r.concat(acc.map(function (x) { return { nama: x.murid }; })).some(function (x) { return namaMirip(x.nama, k.murid); });
+    var rapatGagal = k.kategori === 'bonus' && RP_GAGAL;
+    ACC = k; ACC.tahan = rapatGagal; f.reset();
     $('kgAccJudul').textContent = 'ACC koreksi · ' + k.nama;
-    $('kgAccIsi').innerHTML = '<p class="kg-cat">' + esc(k.periode + ' ' + k.gelombang) + ' · ' + (k.murid ? '<b>' + esc(k.murid) + '</b>. ' : '') + esc(k.alasan) + '</p>' + (ada ? '<p class="kg-awas" role="alert">' + esc(k.murid) + ' sudah ada di daftar di bawah. Cek dulu sebelum ACC.</p>' : '') + '<p class="kg-acc-judul">Yang sudah terhitung sekarang</p><ul class="kg-acc">' +
+    $('kgAccIsi').innerHTML = '<p class="kg-cat">' + esc(k.periode + ' ' + k.gelombang) + ' · ' + (k.murid ? '<b>' + esc(k.murid) + '</b>. ' : '') + esc(k.alasan) + '</p>' + (ada ? '<p class="kg-awas" role="alert">' + esc(k.murid) + ' sudah ada di daftar di bawah. Cek dulu sebelum ACC.</p>' : '') + (rapatGagal ? '<p class="kg-awas" role="alert">Daftar bonus rapat gagal dimuat, jadi belum bisa dicek apakah bonusnya dobel. Muat ulang halaman dulu.</p>' : '') + '<p class="kg-acc-judul">Yang sudah terhitung sekarang</p><ul class="kg-acc">' +
       r.map(function (x) { return '<li><span>' + esc(x.nama) + '</span><b>Rp' + rp(x.tarif) + '</b></li>'; }).join('') +
       acc.map(function (x) { return '<li><span>' + (x.murid ? esc(x.murid) + ' (koreksi di-ACC)' : 'Koreksi di-ACC: ' + esc(KATEGORI[x.kategori] || x.kategori)) + '</span><b>Rp' + rp(x.jumlah) + '</b></li>'; }).join('') +
       (rapat ? [['tunggu', 'menunggu transfer'], ['nanti', 'ikut transfer berikutnya'], ['antre', 'menunggu persetujuan'], ['lunas', 'sudah ditransfer']].map(function (j) { return rapat[j[0]].map(function (x) { return '<li><span>Bonus rapat ' + esc(tgl(x.tanggal)) + ' (' + j[1] + ', di luar total)</span><b>Rp' + rp(x.tarif) + '</b></li>'; }).join(''); }).join('') : '') + '</ul>' +
@@ -484,9 +495,10 @@
   function hitungAcc() {
     var n = angkaRp($('kgAccForm').selisih.value), t = Number((ACC.hitung || {}).total || 0);
     $('kgAccTotal').textContent = 'Total Rp' + rp(t) + (n > 0 ? ' → Rp' + rp(t + n) : '');
-    $('kgAccKirim').disabled = !(n > 0);
+    $('kgAccKirim').disabled = !(n > 0) || !!ACC.tahan;
   }
-  $('kgAccForm').selisih.addEventListener('input', hitungAcc);
+  $('kgAccForm').selisih.addEventListener('input', function () { $('kgAccInfo').textContent = ''; hitungAcc(); });
+  $('kgKrForm').addEventListener('input', function () { $('kgKrInfo').textContent = ''; });
   $('kgAccBatal').addEventListener('click', function () { $('kgAccDlg').close(); });
   $('kgAccForm').addEventListener('submit', function (e) {
     e.preventDefault(); if (ACC_KIRIM) return;
