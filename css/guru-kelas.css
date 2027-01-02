@@ -405,6 +405,8 @@ body.gk-baca dialog .gk-tulis, body.gk-baca .gk-meet, body.gk-baca .gk-bahaya, b
 
 
 /* Bukti transfer dan koreksi gaji */
+.gk-form-edit label[hidden] { display: none; }
+.gk-mk-jumlah { margin: 0; font-size: 15px; font-variant-numeric: tabular-nums; } .gk-mk-jumlah:empty { display: none; } .gk-mk-jumlah b { font-size: 17px; }
 .gk-mk-bukti, .gk-mk-koreksi { border-top: 1px solid var(--gk-line); padding-top: 12px; margin-top: 12px; }
 .gk-mk-bukti > small, .gk-mk-koreksi > small { color: var(--gk-ink2); font-size: 12.5px; }
 .gk-mk-foto { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }

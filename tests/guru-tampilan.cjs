@@ -59,7 +59,7 @@ const STUB = `window.supabase = { createClient: function () {
   var q = { select: function () { return q; }, eq: function () { return q; }, order: function () { return q; }, limit: function () { return q; }, gte: function () { return q; }, lte: function () { return q; }, in: function () { return q; }, single: function () { return ok(null); }, maybeSingle: function () { return ok(null); }, then: function (f, r) { return ok([]).then(f, r); } };
   return {
     auth: { getSession: function () { return Promise.resolve({ data: { session: { user: { email: 'guru@x.id' } } } }); }, getUser: function () { return Promise.resolve({ data: { user: { email: 'guru@x.id' } }, error: null }); }, onAuthStateChange: function () { return { data: { subscription: { unsubscribe: function () {} } } }; }, signOut: function () { return ok(null); }, updateUser: function () { return ok({}); } },
-    rpc: function (n) { return ok(D[n] !== undefined ? D[n] : []); },
+    rpc: function (n, a) { if (n === 'guru_koreksi_ajukan') window.KIRIM = a; return ok(D[n] !== undefined ? D[n] : []); },
     from: function () { return q; },
     storage: { from: function () { return { upload: function () { return ok({}); }, getPublicUrl: function () { return { data: { publicUrl: '' } }; }, createSignedUrl: function () { return ok({ signedUrl: '' }); } }; } },
     channel: function () { var c = { on: function () { return c; }, subscribe: function () { return c; } }; return c; }, removeChannel: function () {}
@@ -92,6 +92,21 @@ const STUB = `window.supabase = { createClient: function () {
       await page.waitForTimeout(400);
       await page.screenshot({ path: path.join(KELUAR, nama + '-' + label + '.png'), fullPage: true });
     }
+    // Koreksi murid yang belum tercantum: nama lengkap + nominal wajib, total langsung terlihat.
+    const cek = (b, k) => { if (!b) lap.push(nama + ' GAGAL: ' + k); };
+    const kartuMk = page.locator('.gk-mk-kartu', { hasText: 'P76' }).first();
+    await kartuMk.locator('.gk-mk-item', { hasText: 'Ajukan koreksi' }).click();
+    const dlg = page.locator('dialog[open]').last(), kirim = dlg.locator('button', { hasText: 'Kirim ke Finance' });
+    await dlg.locator('[name=kategori]').selectOption('murid_kurang');
+    await kirim.click(); cek(/nama lengkap/.test(await dlg.innerText()) && !(await page.evaluate(() => window.KIRIM)), 'nama wajib');
+    await dlg.locator('[name=murid]').fill('Maryam Nur Aini'); await kirim.click();
+    cek(!(await page.evaluate(() => window.KIRIM)), 'nominal wajib');
+    await dlg.locator('[name=selisih]').fill('200.000');
+    cek(/320\.000 \+ Rp\s?200\.000 = Rp\s?520\.000/.test(await dlg.locator('[data-jumlah]').innerText()), 'total langsung: ' + await dlg.locator('[data-jumlah]').innerText());
+    await page.screenshot({ path: path.join(KELUAR, nama + '-5-koreksi.png') });
+    await dlg.locator('[name=kategori]').selectOption('tarif_salah'); cek(!(await dlg.locator('[name=murid]').isVisible()), 'nama hanya untuk murid yang belum tercantum');
+    await dlg.locator('[name=kategori]').selectOption('murid_kurang'); await kirim.click(); await page.waitForTimeout(300);
+    const k = await page.evaluate(() => window.KIRIM); cek(k && k.p_nama === 'Maryam Nur Aini' && k.p_selisih === 200000, 'terkirim: ' + JSON.stringify(k));
     await page.click('.gk-seg [data-tab="aktif"]');
     await page.waitForTimeout(300);
     await page.click('.gk-kartu [data-aksi="detail"]');

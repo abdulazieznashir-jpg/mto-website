@@ -103,12 +103,12 @@
     ],
     /* kat = koreksi ke Finance (kartu periode); bagian = lapor data keliru ke Pembina (kartu murid). kata = yang harus disebut di penjelasan. */
     mukafaah: [
-      { g: FULAN, m: 'Fatimah', k: 'silver', kat: 'murid_kurang', selisih: '70000', alasan: 'Fatimah belum tercantum', kata: 'Fatimah', cerita: 'Di periode P76, Ananda Fatimah (contoh) belum tercantum. Seharusnya Anda menerima Rp70.000 lagi.' },
+      { g: FULAN, m: 'Fatimah', k: 'silver', kat: 'murid_kurang', selisih: '70000', nl: 'Fatimah Azzahra', kata: 'Fatimah Azzahra', cerita: 'Di periode P76, Ananda Fatimah Azzahra (contoh) belum tercantum. Seharusnya Anda menerima Rp70.000 lagi.' },
       { g: FULANAH, m: 'Hasan', k: 'gold', kat: 'tarif_salah', selisih: '20000', alasan: 'Hasan peserta baru', kata: 'Hasan', cerita: 'Ananda Hasan (contoh) peserta baru, tetapi di P76 dihitung tarif peserta lanjut. Selisihnya Rp20.000.' },
       { g: FULAN, m: 'Umar', k: 'platinum', kat: 'belum_masuk', alasan: 'Transfer P76 belum masuk', kata: 'belum masuk', belumBayar: true, cerita: 'Periode P76 sudah selesai, tetapi transfernya belum masuk ke rekening Anda. Nominal tidak perlu diisi.' },
       { g: FULANAH, m: 'Aisyah', k: 'silver', kat: 'bonus', selisih: '50000', alasan: 'Bonus rapat belum masuk', kata: 'rapat', cerita: 'Anda hadir rapat pengajar, tetapi bonus Rp50.000 belum ikut ditransfer di P76.' },
       { g: FULAN, m: 'Zaid', k: 'silver', kat: 'pertemuan', alasan: 'Pertemuan Zaid sudah lengkap', kata: 'Zaid', cerita: 'Pertemuan Ananda Zaid (contoh) sudah lengkap, tetapi P76 dihitung prorata. Anda belum tahu selisihnya, jadi nominal dikosongkan.' },
-      { g: FULANAH, m: 'Maryam', k: 'platinum', kat: 'murid_kurang', selisih: '200000', alasan: 'Maryam belum tercantum', kata: 'Maryam', cerita: 'Di periode P76, Ananda Maryam (contoh) belum tercantum. Seharusnya Anda menerima Rp200.000 lagi.' },
+      { g: FULANAH, m: 'Maryam', k: 'platinum', kat: 'murid_kurang', selisih: '200000', nl: 'Maryam Nur Aini', kata: 'Maryam Nur Aini', cerita: 'Di periode P76, Ananda Maryam Nur Aini (contoh) belum tercantum. Seharusnya Anda menerima Rp200.000 lagi.' },
       { g: FULAN, m: 'Bilal', k: 'gold', kat: 'lainnya', alasan: 'Potongan tidak dijelaskan', kata: 'potongan', cerita: 'Ada potongan di transfer P76 yang tidak dijelaskan. Tanyakan ke Finance.' },
       { g: FULANAH, m: 'Khadijah', k: 'gold', bagian: 'Kelas', alasan: 'Kelasnya Platinum', kata: 'Platinum', cerita: 'Di kartu murid, Ananda Khadijah (contoh) tertulis Gold. Sebenarnya kelasnya Platinum. Laporkan.' },
       { g: FULAN, m: 'Ali', k: 'platinum', bagian: 'Jadwal', alasan: 'Jadwalnya weekend', kata: 'weekend', cerita: 'Ananda Ali (contoh) belajar akhir pekan, tetapi tercatat Weekday. Laporkan.' },
@@ -203,6 +203,7 @@
     if (id === 'absen') return x.murid.map(function (v) { return [v.m, v.kh ? KH[v.kh] + (v.cap ? ' · capaian ' + v.cap : '') + (v.nil ? ' · nilai ' + v.nil : '') : 'jangan diisi']; });
     if (id === 'mukafaah') {
       if (x.bagian) return [['Murid', murid(x)], ['Bagian', x.bagian], ['Tulis', x.alasan]];
+      if (x.kat === 'murid_kurang') return [['Periode', 'P76'], ['Bagian', KATEGORI[x.kat]], ['Nama lengkap murid', x.nl], ['Yang harus dibayar', x.selisih]];
       return [['Periode', 'P76'], ['Bagian', KATEGORI[x.kat]], ['Kekurangan', x.selisih ? x.selisih : 'dikosongkan'], ['Penjelasan', x.alasan]];
     }
     if (id === 'konfirmasi') return [['Jam kosong', namaHari(x.hari) + ' ' + titik(x.a) + ' sampai ' + titik(x.b)], ['Centang', 'jam murid dan jam kosong'], ['Terakhir', 'tekan Konfirmasi jadwal']];
@@ -247,6 +248,7 @@
       if (akhir.f !== 'guru_koreksi_ajukan') return 'Yang diminta: "Ajukan koreksi" di tab Mukafaah.';
       if (a.p_kategori !== x.kat) return 'Bagian seharusnya "' + KATEGORI[x.kat] + '".';
       if (Number(a.p_selisih || 0) !== Number(x.selisih || 0)) return x.selisih ? 'Kekurangan seharusnya ' + x.selisih + '.' : 'Nominal seharusnya dikosongkan.';
+      if (x.kat === 'murid_kurang') return polos(a.p_nama).indexOf(polos(x.kata)) >= 0 ? null : 'Nama muridnya seharusnya ' + x.kata + '.';
       return polos(a.p_alasan).indexOf(polos(x.kata)) >= 0 ? null : 'Penjelasannya perlu menyebut "' + x.kata + '".';
     }
     if (id === 'tanyabug') {
@@ -401,6 +403,8 @@
     var a = [tab('mukafaah', 'Mukafaah'),
       { s: function () { return q('#gkApp .gk-mk-kartu .gk-mk-aksi .gk-mk-item'); }, t: 'Di kartu periode **P76**, tekan **Ajukan koreksi**.', ok: function () { return !!panel('[name="kategori"]'); } },
       nilai('[name="kategori"]', x.kat, 'Tekan kotak **Bagian yang belum sesuai**, lalu pilih **' + KATEGORI[x.kat] + '**.')];
+    if (x.kat === 'murid_kurang') return a.concat([nilai('[name="murid"]', x.nl, 'Tekan kotak **Nama lengkap murid**, lalu ketik: **' + x.nl + '**', true),
+      nilai('[name="selisih"]', x.selisih, 'Tekan kotak **Berapa yang harus dibayar**, lalu ketik **' + x.selisih + '**. Jumlahnya langsung terlihat di bawahnya.', true), simpan('Kirim ke Finance')]);
     if (x.selisih) a.push(nilai('[name="selisih"]', x.selisih, 'Tekan kotak **Perkiraan kekurangan**, lalu ketik **' + x.selisih + '**', true));
     return a.concat([nilai('[name="alasan"]', x.alasan, 'Tekan kotak **Penjelasan**, lalu ketik: **' + x.alasan + '**', true), simpan('Kirim ke Finance')]);
   }

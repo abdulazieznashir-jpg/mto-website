@@ -2,9 +2,11 @@
 --   * periode SUDAH ditransfer  -> selisih ditransfer tersendiri, wajib bukti transfer (status 'dibayar', alur lama)
 --   * periode BELUM ditransfer  -> cukup disetujui (status 'disetujui'): nominal langsung masuk total periode itu, tanpa bukti
 --   * datanya yang dibetulkan   -> status 'diperbaiki': total sudah naik dari data murid, tanpa nominal tambahan
--- Nominal yang diminta guru tetap tersimpan; dasar_acc = honor murid saat ACC, untuk mendeteksi murid yang menyusul masuk data.
+-- nama_murid: murid yang belum masuk data. selisih_diminta: nominal yang diminta guru. dasar_acc: {kelas_id: tarif} saat ACC,
+-- untuk mendeteksi murid yang menyusul masuk data setelah koreksinya di-ACC.
+alter table public.koreksi_gaji add column if not exists nama_murid text check (char_length(nama_murid) <= 120);
 alter table public.koreksi_gaji add column if not exists selisih_diminta int;
-alter table public.koreksi_gaji add column if not exists dasar_acc int;
+alter table public.koreksi_gaji add column if not exists dasar_acc jsonb;
 -- Kolom ini sudah ada di database asli, tetapi belum pernah tertulis di migrasi.
 alter table public.kelas_murid add column if not exists jadwal_fee text check (jadwal_fee in ('weekday', 'weekend'));
 alter table public.koreksi_gaji drop constraint koreksi_gaji_status_check;
@@ -41,14 +43,15 @@ begin
     left join tarif_mukafaah t on t.skema = v_skema and t.kelas = lower(k.kelas) and t.jadwal = w.jadwal and t.tipe = w.tipe
     where lower(k.pengajar_email) = lower(p_email) and k.periode = p_periode and upper(coalesce(k.gelombang, 'G1')) = upper(coalesce(p_gel, 'G1'))
   ) q;
-  select jsonb_agg(jsonb_build_object('id', c.id, 'kategori', c.kategori, 'alasan', c.alasan, 'jumlah', c.selisih,
-           'cek_ulang', c.kategori <> 'bonus' and tot > coalesce(c.dasar_acc, tot)) order by c.id), coalesce(sum(c.selisih), 0)
+  select jsonb_agg(jsonb_build_object('id', c.id, 'kategori', c.kategori, 'murid', c.nama_murid, 'alasan', c.alasan, 'jumlah', c.selisih,
+           'cek_ulang', c.kategori <> 'bonus' and exists (select 1 from jsonb_array_elements(coalesce(hasil, '[]'::jsonb)) r
+                          where (r ->> 'tarif')::int > coalesce((c.dasar_acc ->> (r ->> 'kelas_id'))::int, 0))) order by c.id), coalesce(sum(c.selisih), 0)
     into kor, kor_n
     from koreksi_gaji c where c.status = 'disetujui' and lower(c.pengajar_email) = lower(p_email) and c.periode = p_periode and upper(c.gelombang) = upper(coalesce(p_gel, 'G1'));
   select * into tgl from public._periode_tanggal(p_periode, p_gel);
   return jsonb_build_object('periode', p_periode, 'gelombang', p_gel, 'mulai', tgl.mulai, 'berakhir', tgl.berakhir,
     'cair', tgl.berakhir + 1, 'berjalan', current_date <= tgl.berakhir,
-    'rincian', coalesce(hasil, '[]'::jsonb), 'honor', tot, 'total', tot + kor_n, 'koreksi', coalesce(kor, '[]'::jsonb),
+    'rincian', coalesce(hasil, '[]'::jsonb), 'total', tot + kor_n, 'koreksi', coalesce(kor, '[]'::jsonb),
     'bayar', (select to_jsonb(b) - 'pengajar_email' from mukafaah_bayar b
                where lower(b.pengajar_email) = lower(p_email) and b.periode = p_periode and upper(b.gelombang) = upper(coalesce(p_gel, 'G1'))));
 end $function$;
@@ -59,7 +62,7 @@ returns jsonb language plpgsql stable security definer set search_path to 'publi
 begin
   if not public._boleh_keuangan() then raise exception 'Hanya Pembina atau Finance'; end if;
   return coalesce((select jsonb_agg(jsonb_build_object('id', k.id, 'email', k.pengajar_email, 'nama', g.nama, 'periode', k.periode, 'gelombang', k.gelombang,
-      'kategori', k.kategori, 'selisih', k.selisih, 'diminta', k.selisih_diminta, 'alasan', k.alasan, 'status', k.status, 'jawaban', k.jawaban, 'dibayar_tgl', k.dibayar_tgl, 'dibuat_at', k.dibuat_at,
+      'kategori', k.kategori, 'selisih', k.selisih, 'diminta', k.selisih_diminta, 'murid', k.nama_murid, 'alasan', k.alasan, 'status', k.status, 'jawaban', k.jawaban, 'dibayar_tgl', k.dibayar_tgl, 'dibuat_at', k.dibuat_at,
       'sendiri', lower(k.diajukan_oleh) = lower(k.pengajar_email),
       'lunas', public._honor_lunas(k.pengajar_email, k.periode, k.gelombang),
       'hitung', case when k.status = 'diajukan' then public._mukafaah_periode(k.pengajar_email, k.periode, k.gelombang) end,
@@ -87,7 +90,8 @@ begin
   end if;
   v := public._mukafaah_periode(k.pengajar_email, k.periode, k.gelombang); v_total := (v ->> 'total')::int;
   if v_total is distinct from p_total then raise exception 'Total periode ini baru saja berubah. Muat ulang, lalu cocokkan lagi.'; end if;
-  update koreksi_gaji set status = 'disetujui', selisih = p_selisih, selisih_diminta = k.selisih, dasar_acc = (v ->> 'honor')::int, jawaban = nullif(left(btrim(coalesce(p_jawaban, '')), 600), ''), diubah_at = now() where id = p_id;
+  update koreksi_gaji set status = 'disetujui', selisih = p_selisih, selisih_diminta = k.selisih, 
+    dasar_acc = coalesce((select jsonb_object_agg(r ->> 'kelas_id', (r ->> 'tarif')::int) from jsonb_array_elements(v -> 'rincian') r), '{}'::jsonb), jawaban = nullif(left(btrim(coalesce(p_jawaban, '')), 600), ''), diubah_at = now() where id = p_id;
   insert into notifikasi (email, judul, isi)
   values (lower(k.pengajar_email), 'Koreksi mukafaah disetujui',
           k.periode || ' ' || k.gelombang || ' · +Rp' || replace(to_char(p_selisih, 'FM999,999,999'), ',', '.') || ' sudah masuk total, cair bersama periode ini.');
@@ -145,7 +149,7 @@ begin
     if exists (select 1 from jsonb_array_elements(v -> 'koreksi') c where (c ->> 'cek_ulang')::boolean) then
       raise exception 'Data murid bertambah setelah koreksi di-ACC (%), bisa terhitung dua kali. Buka tab Koreksi, batalkan ACC-nya, lalu cek lagi.', (select nama from pengajar where lower(email) = lower(p_email));
     end if;
-    if p_jumlah is not null and p_jumlah <> (v ->> 'total')::int then raise exception 'Total gaji baru saja berubah menjadi Rp%. Muat ulang, lalu cocokkan dengan yang ditransfer.', v ->> 'total'; end if;
+    if p_jumlah is not null and p_jumlah <> (v ->> 'total')::int then raise exception 'Total gaji % baru saja berubah menjadi Rp%. Cocokkan dengan yang ditransfer, lalu ulangi.', (select nama from pengajar where lower(email) = lower(p_email)), replace(to_char((v ->> 'total')::int, 'FM999,999,999'), ',', '.'); end if;
   end if;
   insert into mukafaah_bayar (pengajar_email, periode, gelombang, status, jumlah, dibayar_tgl, catatan)
   values (lower(p_email), p_periode, upper(coalesce(p_gel, 'G1')), p_status, p_jumlah, p_tgl, p_catatan)
@@ -234,3 +238,74 @@ returns record language sql stable security definer set search_path to 'public' 
   )
   select coalesce(sum(n), 0)::bigint, coalesce(sum(n) filter (where not lunas), 0)::bigint, count(distinct g)::int from x
 $function$;
+
+-- Koreksi "murid belum masuk hitungan": nama lengkap murid dan nominalnya wajib diisi guru.
+drop function if exists public.guru_koreksi_ajukan(text, text, text, integer, text);
+drop function if exists public.keu_koreksi_catat(text, text, text, text, integer, text);
+drop function if exists public._koreksi_tambah(text, text, text, text, integer, text, text);
+
+create function public._koreksi_tambah(p_email text, p_periode text, p_gel text, p_kategori text, p_selisih integer, p_alasan text, p_oleh text, p_nama text)
+returns bigint language plpgsql security definer set search_path to 'public' as $function$
+declare v_email text; v_nama text; v_gel text := upper(coalesce(p_gel, 'G1')); v_id bigint; v_murid text := nullif(left(btrim(regexp_replace(coalesce(p_nama, ''), '\s+', ' ', 'g')), 120), ''); v_alasan text := btrim(coalesce(p_alasan, ''));
+begin
+  select email, nama into v_email, v_nama from pengajar where lower(email) = lower(p_email);
+  if v_email is null then raise exception 'Pengajar tidak ditemukan'; end if;
+  if not exists (select 1 from kelas_murid k where lower(k.pengajar_email) = lower(v_email) and k.periode = p_periode and upper(coalesce(k.gelombang, 'G1')) = v_gel) then
+    raise exception 'Periode ini tidak ada di daftar mengajar';
+  end if;
+  if v_murid is not null and v_alasan = '' then v_alasan := 'Belum masuk hitungan.'; end if;
+  if char_length(v_alasan) < 5 then raise exception 'Tuliskan alasannya'; end if;
+  if v_murid is not null and exists (select 1 from koreksi_gaji c where c.pengajar_email = v_email and c.periode = p_periode and c.gelombang = v_gel
+       and c.status in ('diajukan', 'disetujui') and lower(c.nama_murid) = lower(v_murid)) then
+    raise exception 'Koreksi untuk % di periode ini sudah ada', v_murid;
+  end if;
+  if (select count(*) from koreksi_gaji where pengajar_email = v_email and periode = p_periode and gelombang = v_gel and status = 'diajukan') >= 3 then
+    raise exception 'Masih ada 3 koreksi yang belum diproses untuk periode ini';
+  end if;
+  insert into koreksi_gaji (pengajar_email, periode, gelombang, kategori, selisih, alasan, diajukan_oleh, nama_murid)
+  values (v_email, p_periode, v_gel, p_kategori, p_selisih, left(v_alasan, 600), p_oleh, v_murid)
+  returning id into v_id;
+  perform public._notif_koreksi_keuangan(v_nama,
+    p_periode || ' ' || v_gel || coalesce(' · ' || v_murid, '') || coalesce(' · kurang Rp' || replace(to_char(p_selisih, 'FM999,999,999'), ',', '.'), '') || ' · ' || left(v_alasan, 120), v_id);
+  return v_id;
+end $function$;
+
+create function public.guru_koreksi_ajukan(p_periode text, p_gel text, p_kategori text, p_selisih integer, p_alasan text, p_nama text default null)
+returns bigint language plpgsql security definer set search_path to 'public' as $function$
+declare em text := lower(coalesce(auth.jwt() ->> 'email', ''));
+begin
+  if em = '' then raise exception 'Silakan masuk dulu'; end if;
+  if p_kategori = 'murid_kurang' then
+    if char_length(btrim(coalesce(p_nama, ''))) < 3 then raise exception 'Tulis nama lengkap muridnya. Bila kolomnya belum ada, muat ulang halaman.'; end if;
+    if coalesce(p_selisih, 0) <= 0 then raise exception 'Isi berapa yang harus dibayar untuk murid ini'; end if;
+  end if;
+  return public._koreksi_tambah(em, p_periode, p_gel, p_kategori, p_selisih, p_alasan, em, case when p_kategori = 'murid_kurang' then p_nama end);
+end $function$;
+
+create function public.keu_koreksi_catat(p_email text, p_periode text, p_gel text, p_kategori text, p_selisih integer, p_alasan text, p_nama text default null)
+returns bigint language plpgsql security definer set search_path to 'public' as $function$
+begin
+  if not public._boleh_keuangan() then raise exception 'Hanya Pembina atau Finance'; end if;
+  return public._koreksi_tambah(p_email, p_periode, p_gel, p_kategori, p_selisih, p_alasan, lower(auth.jwt() ->> 'email'), case when p_kategori = 'murid_kurang' then p_nama end);
+end $function$;
+revoke all on function public._koreksi_tambah(text, text, text, text, integer, text, text, text) from public, anon, authenticated;
+revoke all on function public.guru_koreksi_ajukan(text, text, text, integer, text, text), public.keu_koreksi_catat(text, text, text, text, integer, text, text) from public, anon;
+grant execute on function public.guru_koreksi_ajukan(text, text, text, integer, text, text), public.keu_koreksi_catat(text, text, text, text, integer, text, text) to authenticated;
+
+create or replace function public.guru_gaji_tambahan(p_lihat text default null)
+returns jsonb language plpgsql stable security definer set search_path to 'public' as $function$
+declare em text := public._email_lihat(p_lihat);
+begin
+  if coalesce(btrim(p_lihat), '') <> '' and lower(btrim(p_lihat)) <> lower(coalesce(auth.jwt() ->> 'email', '')) and not public._boleh_lihat_guru(auth.jwt() ->> 'email') then
+    raise exception 'Data ini hanya untuk guru yang bersangkutan dan Pembina.';
+  end if;
+  return jsonb_build_object(
+    'koreksi', coalesce((select jsonb_agg(jsonb_build_object('id', k.id, 'periode', k.periode, 'gelombang', k.gelombang, 'kategori', k.kategori, 'selisih', k.selisih, 'nama_murid', k.nama_murid,
+                 'alasan', k.alasan, 'status', k.status, 'jawaban', k.jawaban, 'dibayar_tgl', k.dibayar_tgl, 'dibuat_at', k.dibuat_at) order by k.dibuat_at desc)
+               from koreksi_gaji k where lower(k.pengajar_email) = em), '[]'::jsonb),
+    'bukti', coalesce((select jsonb_agg(jsonb_build_object('id', b.id, 'periode', b.periode, 'gelombang', b.gelombang, 'path', b.path, 'koreksi_id', b.koreksi_id, 'dibuat_at', b.dibuat_at) order by b.dibuat_at)
+               from mukafaah_bukti b where lower(b.pengajar_email) = em), '[]'::jsonb),
+    'kembali', coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'periode', r.periode, 'gelombang', r.gelombang, 'jumlah', r.jumlah, 'alasan', r.alasan,
+                 'status', r.status, 'jawaban', r.jawaban, 'path', r.path, 'dibuat_at', r.dibuat_at) order by r.dibuat_at desc)
+               from pengembalian_dana r where lower(r.pengajar_email) = em), '[]'::jsonb));
+end $function$;

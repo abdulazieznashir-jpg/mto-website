@@ -93,7 +93,8 @@
   <h2 id="kgKrJudul">Catat koreksi</h2>
   <label>Pengajar<select name="email" required></select></label>
   <label>Jenis<select name="kategori" required></select></label>
-  <label>Kurang berapa (Rp, boleh kosong)<input name="selisih" inputmode="numeric" maxlength="12"></label>
+  <label id="kgKrMurid">Nama lengkap murid<input name="murid" maxlength="120" autocomplete="off"></label>
+  <label><span id="kgKrNom">Kurang berapa (Rp, boleh kosong)</span><input name="selisih" inputmode="numeric" maxlength="12"></label>
   <label>Karena apa<textarea name="alasan" required minlength="5" maxlength="600" rows="3"></textarea></label>
   <p class="kg-cat" id="kgKrInfo" role="status"></p>
   <div class="kg-dlg-aksi"><button type="button" id="kgKrBatal" class="kg-sek">Batal</button><button type="submit" class="kg-pri">Simpan</button></div>
