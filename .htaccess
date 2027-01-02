@@ -1,5 +1,12 @@
 RewriteEngine On
 
+# Semua halaman wajib lewat https supaya kata sandi dan data pembayaran terenkripsi. Tiga syarat dipakai bersama agar tidak
+# berputar-putar bila hosting memakai perantara. .well-known dikecualikan: dipakai penerbit sertifikat HTTPS.
+RewriteCond %{HTTPS} !=on
+RewriteCond %{SERVER_PORT} !=443
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https [NC]
+RewriteRule !^\.well-known/ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
 # Halaman sisa website lama (tidak ada di repo, isinya belum layak): arahkan ke halaman yang berlaku.
 RewriteRule ^pengajar(\.html|/)?$ /tentang [R=302,L,NC]
 RewriteRule ^program(\.html|/)?$ /paket-belajar [R=302,L,NC]
