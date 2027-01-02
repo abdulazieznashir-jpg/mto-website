@@ -4,6 +4,11 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'link-tanya', tanggal: '2 Jan 2027', judul: 'Link balasan untuk DM dan komentar iklan', letak: 'mahkotatahfizh.com/tanya', halaman: 'tanya', langkah: [
+      'Ada yang bertanya lewat DM atau komentar iklan: balas dengan link mahkotatahfizh.com/tanya.',
+      'Orangnya mengisi nama, nomor HP, dan email, lalu WhatsApp admin yang mendapat giliran terbuka. Datanya masuk ke daftar lead admin itu.',
+      'Untuk bio Instagram atau TikTok, pakai mahkotatahfizh.com/tanya?dari=bio, supaya tidak ikut terhitung dari iklan.',
+      'Mencoba sendiri akan tercatat sebagai lead sungguhan. Mengubah tulisan atau isiannya: minta lewat Claude.'] },
     { id: 'koreksi-acc', tanggal: '2 Jan 2027', judul: 'ACC koreksi mukafaah tanpa bukti transfer', letak: 'Keuangan → Koreksi', halaman: 'keuangan.html#koreksi', langkah: [
       'Periode yang belum ditransfer: tekan "ACC, masukkan ke total". Lihat dulu daftar yang sudah terhitung, cek nominalnya, lalu tekan "ACC". Total gaji guru itu langsung naik.',
       'Kalau murid yang kurang sudah ditambahkan ke datanya, total naik sendiri. Tekan "Data murid sudah dibetulkan", jangan di-ACC lagi.',
