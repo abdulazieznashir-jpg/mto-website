@@ -3,6 +3,7 @@
 .mg-tombol:hover { background: #F8FAFD; }
 .mg-tombol:focus-visible { outline: 2px solid #1D1D1F; outline-offset: 2px; }
 .mg-tombol svg { flex: 0 0 auto; }
+.mg-resmi { display: flex; justify-content: center; min-height: 44px; color-scheme: light; }
 .mg-atau { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: #6E6E73; font-size: 14px; }
 .mg-atau::before, .mg-atau::after { content: ""; flex: 1; height: 1px; background: #E5E5EA; }
 .mg-petunjuk { margin: 0; padding: 12px 14px; border-radius: 12px; background: #F5F5F7; color: #1D1D1F; font-size: 14px; line-height: 1.5; text-align: center; }

@@ -1,10 +1,15 @@
 /* Tombol "Masuk dengan Google" untuk login.html dan halaman login tim/guru.
  * Tombol hanya muncul bila Google sudah diaktifkan di Supabase (Authentication > Providers > Google). Sebelum itu halaman tetap seperti biasa.
  * Google menolak login dari browser bawaan Instagram/Facebook/TikTok, jadi di sana diganti petunjuk membuka Chrome atau Safari.
+ * Di mahkotatahfizh.com dipakai tombol resmi Google (Google Identity Services): jendela Google menyebut domain kita, bukan alamat Supabase.
+ * Tombol lama (lewat Supabase) tetap jadi cadangan bila skrip Google tidak termuat atau alamatnya lain.
  * Isian yang perlu dibawa melewati halaman Google (nama, kode undangan) dititipkan di sessionStorage, paling lama 15 menit. */
 (function () {
   'use strict';
   var KUNCI = 'mto_google_titip', UMUR = 15 * 60 * 1000;
+  /* Client ID bukan rahasia. Alamat yang boleh memakainya didaftarkan di Google Cloud (Authorized JavaScript origins). */
+  var KLIEN = '654604385244-7trenbl5uujsbjgf52uev8uslh8jdokv.apps.googleusercontent.com';
+  var ASAL_RESMI = /^https:\/\/(www\.)?mahkotatahfizh\.com$/;
   var LOGO = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">' +
     '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>' +
     '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>' +
@@ -32,7 +37,7 @@
     return /access_denied/.test(alamatAwal) ? 'Masuk dengan Google dibatalkan. Coba lagi atau pakai email dan password.' : 'Masuk dengan Google belum berhasil. Coba lagi atau pakai email dan password.';
   }
 
-  /* o: { url, kunci, klien(), sebelum() -> data titipan atau false, pesan(teks, buruk), bawah, siap(), selesai() -> dipanggil sekali, Google ada maupun tidak } */
+  /* o: { url, kunci, klien(), sebelum() -> data titipan atau false, langsung(data) -> masuk tanpa pindah halaman, pesan(teks, buruk), bawah, siap(), selesai() -> dipanggil sekali, Google ada maupun tidak } */
   function pasang(o) {
     var form = document.getElementById('formAuth');
     var selesai = function () { if (o.selesai) o.selesai(); };
@@ -49,6 +54,7 @@
       form.parentNode.insertBefore(kotak, o.bawah ? form.nextSibling : form);
       var btn = document.getElementById('btnGoogle');
       if (btn) btn.addEventListener('click', function () { mulai(o, btn); });
+      if (btn && ASAL_RESMI.test(window.location.origin)) tombolResmi(o, btn);
       if (o.siap) o.siap();
     }).catch(function () { /* tanpa tombol Google: email dan password tetap bisa dipakai */ }).then(selesai);
   }
@@ -64,6 +70,38 @@
       provider: 'google',
       options: { redirectTo: window.location.origin + window.location.pathname, queryParams: { prompt: 'select_account' } }
     }).then(function (r) { if (r && r.error) gagal(); }, gagal);
+  }
+  function heks(isi) { return Array.prototype.map.call(isi, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  /* Ganti tombol cadangan dengan tombol resmi Google. Gagal di langkah mana pun: tombol cadangan dibiarkan. */
+  function tombolResmi(o, cadangan) {
+    if (!window.crypto || !crypto.subtle || !window.TextEncoder) return;
+    /* Nonce: Google menerima sidik jarinya, Supabase menerima aslinya, supaya token curian tidak bisa dipakai ulang */
+    var nonce = heks(crypto.getRandomValues(new Uint8Array(16)));
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce)).then(function (sidik) {
+      var s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+      s.onload = function () {
+        var id = window.google && window.google.accounts && window.google.accounts.id;
+        if (!id || !cadangan.parentNode) return;
+        id.initialize({ client_id: KLIEN, nonce: heks(new Uint8Array(sidik)), callback: function (r) { terima(o, nonce, r); } });
+        var wadah = document.createElement('div');
+        wadah.id = 'btnGoogle'; wadah.className = 'mg-resmi';
+        cadangan.parentNode.replaceChild(wadah, cadangan);
+        id.renderButton(wadah, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'center', locale: 'id', width: Math.max(200, Math.min(400, wadah.offsetWidth || 320)) });
+      };
+      document.head.appendChild(s);
+    }).catch(function () { /* tombol cadangan tetap ada */ });
+  }
+  function terima(o, nonce, r) {
+    var sb = o.klien();
+    if (!sb) { o.pesan('Layanan masuk belum siap. Tunggu sebentar lalu coba lagi.', true); return; }
+    var data = o.sebelum ? o.sebelum() : {};
+    if (data === false) return;
+    if (o.langsung) o.langsung(data);
+    o.pesan('Memproses…');
+    var gagal = function () { o.pesan('Masuk dengan Google belum berhasil. Coba lagi atau pakai email dan password.', true); };
+    /* Berhasil: onAuthStateChange di halaman yang memakai yang melanjutkan */
+    sb.auth.signInWithIdToken({ provider: 'google', token: r.credential, nonce: nonce }).then(function (x) { if (x && x.error) gagal(); }, gagal);
   }
   /* Kembali dengan tombol "back" dari halaman Google: tombol harus bisa ditekan lagi */
   window.addEventListener('pageshow', function () { var b = document.getElementById('btnGoogle'); if (b) b.disabled = false; });

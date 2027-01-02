@@ -219,7 +219,7 @@
     $('btnKeluar').addEventListener('click', function () {
       sb.auth.signOut().then(function () { window.location.reload(); }, function () { window.location.reload(); });
     });
-    if (window.MTO_GOOGLE) MTO_GOOGLE.pasang({ url: SUPABASE_URL, kunci: SUPABASE_ANON_KEY, klien: function () { return sb; }, sebelum: sebelumGoogle, pesan: note, bawah: true });
+    if (window.MTO_GOOGLE) MTO_GOOGLE.pasang({ url: SUPABASE_URL, kunci: SUPABASE_ANON_KEY, klien: function () { return sb; }, sebelum: sebelumGoogle, langsung: function (d) { titipan = d; aksiSaya = true; }, pesan: note, bawah: true });
     var cek = undang
       ? sb.rpc('tim_undang_cek', { p_token: undang }).then(function (r) {
           var x = (!r.error && r.data) || {};

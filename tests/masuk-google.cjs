@@ -12,9 +12,11 @@ const stub = (cfg) => `window.supabase={createClient:function(){
   var C=${JSON.stringify(cfg)};window.LOG=window.LOG||[];
   var L=function(){var a=[].slice.call(arguments);var s=JSON.parse(sessionStorage.getItem('LOG')||'[]');s.push(a);sessionStorage.setItem('LOG',JSON.stringify(s));};
   var P=function(v){return Promise.resolve(v);};
+  var dengar=null;
   return {auth:{
     getSession:function(){return P({data:{session:C.user?{user:C.user}:null}});},
-    onAuthStateChange:function(f){var s=C.user?{user:C.user}:null;setTimeout(function(){if(s&&/access_token/.test(location.hash))f('SIGNED_IN',s);f('INITIAL_SESSION',s);},20);return{};},
+    signInWithIdToken:function(o){L('idtoken',o);if(C.idMasuk){C.user=C.idMasuk;dengar&&dengar('SIGNED_IN',{user:C.user});}return P({data:{},error:null});},
+    onAuthStateChange:function(f){dengar=f;var s=C.user?{user:C.user}:null;setTimeout(function(){if(s&&/access_token/.test(location.hash))f('SIGNED_IN',s);f('INITIAL_SESSION',s);},20);return{};},
     signInWithOAuth:function(o){L('oauth',o);return P({data:{},error:C.oauthGalat?{message:'x'}:null});},
     updateUser:function(o){L('update',o);C.user.user_metadata=Object.assign({},C.user.user_metadata,o.data);return P({data:{user:C.user},error:null});},
     signUp:function(o){L('signup',o);return P({data:{user:{identities:[1]}},error:null});},
@@ -26,7 +28,7 @@ const stub = (cfg) => `window.supabase={createClient:function(){
 
 (async () => {
   const br = await chromium.launch();
-  const buka = async (alamat, cfg, opsi) => {
+  const buka = async (alamat, cfg, opsi, gsi) => {
     const ctx = await br.newContext(Object.assign({ viewport: { width: 390, height: 844 } }, opsi));
     const p = await ctx.newPage(); p.galat = []; p.setDefaultTimeout(6000);
     p.on('pageerror', (e) => p.galat.push(e.message));
@@ -34,6 +36,7 @@ const stub = (cfg) => `window.supabase={createClient:function(){
       const u = new URL(r.request().url());
       if (/supabase\.js$/.test(u.pathname)) return r.fulfill({ contentType: 'text/javascript', body: stub(cfg) });
       if (u.pathname === '/auth/v1/settings') return cfg.settingsMati ? r.abort() : r.fulfill({ json: { external: { google: !!cfg.google } }, headers: { 'access-control-allow-origin': '*' } });
+      if (gsi && u.pathname === '/gsi/client') return r.fulfill({ contentType: 'text/javascript', body: gsi });
       if (u.origin !== ASAL) return r.abort();
       let f = path.join(AKAR, u.pathname);
       if (!path.extname(f)) f += '.html';
@@ -161,6 +164,28 @@ const stub = (cfg) => `window.supabase={createClient:function(){
       coba({ user: G({ app_metadata: { provider: 'email', providers: ['email'] } }) }), coba({ user: G(), galatPeserta: true })]);
     cek('Profil: akun Google tanpa data dikembalikan ke Lengkapi data', baru === '/login', baru);
     cek('Profil: peserta lama, guru, akun email, dan galat tetap di profil', [lama, guru, sandi, galat].every((x) => x === '/profil'), [lama, guru, sandi, galat]);
+  });
+  uji.push(async () => {
+    /* Tombol resmi Google: skrip Google ditiru. Menekan tombol tiruan memanggil callback dengan token. */
+    const gsi = `window.google={accounts:{id:{initialize:function(c){window.GSI=c;},renderButton:function(el,o){var b=document.createElement('button');b.type='button';b.id='btnResmi';b.textContent='Resmi';b.onclick=function(){window.GSI.callback({credential:'TOKEN'});};el.appendChild(b);}}}};`;
+    const resmi = async (alamat, cfg) => {
+      const p = await buka(alamat, cfg, {}, gsi); await p.waitForSelector('#btnResmi'); return p;
+    };
+    const p = await resmi('/login?ref=AB12', { google: true, user: null });
+    cek('Tombol resmi menggantikan cadangan', await p.locator('button#btnGoogle').count() === 0 && await p.locator('#btnDaftarEmail').isVisible());
+    const c = await p.evaluate(() => ({ id: window.GSI.client_id, nonce: window.GSI.nonce }));
+    cek('Client ID dan sidik nonce terpasang', /apps\.googleusercontent\.com$/.test(c.id) && /^[0-9a-f]{64}$/.test(c.nonce), c);
+    await p.click('#btnResmi'); await p.waitForTimeout(100);
+    const t = (await p.log()).find((x) => x[0] === 'idtoken');
+    const sidik = t && require('crypto').createHash('sha256').update(t[1].nonce).digest('hex');
+    cek('Token dikirim ke Supabase dengan nonce yang cocok', t && t[1].provider === 'google' && t[1].token === 'TOKEN' && sidik === c.nonce, t);
+    const g = await resmi('/login-guru', { google: true, rpc: { guru_nama_daftar: [] } });
+    await g.click('#btnResmi'); await g.waitForTimeout(100);
+    cek('Guru (tombol resmi): nama wajib dulu', /Tulis nama/.test(await teks(g, '#notice')) && !(await g.log()).some((x) => x[0] === 'idtoken'));
+    const d = await resmi('/login-dealmaker?kode=KODE1', { google: true, idMasuk: G(), rpc: { tim_cek_kode: true, tim_gabung: { tujuan: 'admin.html' } } });
+    await d.fill('[name=nama]', 'Nafa'); await d.fill('[name=wa]', '081234567890'); await d.click('#btnResmi'); await d.waitForURL('**/admin*');
+    const gb = (await d.log()).find((x) => x[1] === 'tim_gabung');
+    cek('Tim (tombol resmi): nama, WA, kode terpakai', gb && gb[2].p_nama === 'Nafa' && gb[2].p_wa === '081234567890' && gb[2].p_kode === 'KODE1', gb);
   });
   await Promise.all(uji.map((f) => f().catch((e) => { gagal++; console.log('GAGAL', e.message.split('\n')[0]); })));
   await br.close();
