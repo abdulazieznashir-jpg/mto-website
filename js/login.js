@@ -13,6 +13,10 @@
   var sb = null;
   var mode = 'daftar';   // 'daftar' | 'masuk'
   var emailCek = '';
+  var googleAda = false;   // tombol Google tampil
+  var namaGoogle = '';     // nama pemilik akun Google
+  var lengkapi = null;     // akun Google baru yang masih perlu mengisi data diri
+  if (window.MTO_GOOGLE) MTO_GOOGLE.ambilTitipan();   // mengembalikan kode rujukan (?ref=) ke alamat
   // true saat peserta membuka halaman dari link reset password di email
   var pemulihan = /type=recovery/.test(window.location.hash);
 
@@ -40,6 +44,12 @@
     var el = document.querySelector('#formAuth input[name="untuk"]:checked');
     return el ? el.value : 'sendiri';
   }
+  /* Nama dari Google adalah nama pemilik akun. Saat orang tua memilih "Anak saya", nama itu pindah ke kolom wali. */
+  function tukarNamaGoogle() {
+    if (!lengkapi || !namaGoogle) return;
+    var f = $('formAuth'), anak = untukDipilih() === 'anak', dari = anak ? f.nama : f.wali_nama, ke = anak ? f.wali_nama : f.nama;
+    if (dari.value === namaGoogle) { dari.value = ''; if (!ke.value) ke.value = namaGoogle; }
+  }
   function setUntuk() {
     var anak = mode === 'daftar' && untukDipilih() === 'anak';
     $('fldWali').classList.toggle('hidden', !anak);
@@ -54,7 +64,8 @@
       : 'Gunakan password yang mudah Anda ingat dan jangan dibagikan.';
     $('lgSub').textContent = anak
       ? 'Orang tua membuat akun untuk mendaftarkan anak.'
-      : 'Buat akun dengan email dan password.';
+      : (googleAda ? 'Buat akun dengan Google atau email.' : 'Buat akun dengan email dan password.');
+    if (lengkapi) $('lgSub').textContent = 'Masuk sebagai ' + lengkapi.email + '. Lengkapi data ' + (anak ? 'anak' : 'diri') + ' dulu, cukup sekali.';
   }
 
   function setMode(m) {
@@ -72,7 +83,7 @@
     $('btnKirim').textContent = daftar ? 'Daftar' : 'Masuk';
     $('lgSub').textContent = daftar
       ? 'Buat akun dengan email dan password.'
-      : 'Masuk dengan email dan password Anda.';
+      : (googleAda ? 'Masuk dengan Google atau email Anda.' : 'Masuk dengan email dan password Anda.');
     setUntuk();
     if (!daftar) { $('lblEmail').textContent = 'Email'; }
     if (sb) note($('notice'), '');
@@ -109,6 +120,13 @@
     if (admin) { window.location.replace('admin.html'); return; }
     /* Akun tim (staf) tidak pernah dijadikan murid: cek dulu, baru buat data murid */
     var keProfil = function () {
+      /* Akun Google baru: Google hanya memberi nama dan email, jadi tanggal lahir dan jenis kelamin ditanyakan sekali */
+      if (!meta.tgl && window.MTO_GOOGLE && MTO_GOOGLE.pakaiGoogle(user)) {
+        sb.from('peserta').select('email').eq('email', alamat).maybeSingle().then(function (r) {
+          if (r.error || r.data) window.location.replace('profil.html'); else mintaLengkap(user);
+        }, function () { window.location.replace('profil.html'); });
+        return;
+      }
       sb.from('peserta').upsert(baris, { onConflict: 'email', ignoreDuplicates: true })
         .then(function () { window.location.replace('profil.html'); }, function () { window.location.replace('profil.html'); });
     };
@@ -120,6 +138,28 @@
       }, keProfil);
       window.location.replace((st.peran === 'hrd' || st.peran === 'qc' || st.peran === 'medsos') ? 'hrd.html' : (st.peran === 'dealmaker' ? 'admin.html' : 'admin.html#tugas'));
     }, keProfil);
+  }
+
+  /* ---------- Lengkapi data akun Google baru ---------- */
+  function mintaLengkap(user) {
+    if (lengkapi) return;
+    lengkapi = user;
+    setMode('daftar');
+    $('tabDaftar').parentNode.classList.add('hidden');
+    $('lblEmail').closest('.fld').classList.add('hidden');
+    $('password').closest('.fld').classList.add('hidden');
+    $('fldHint').classList.add('hidden');
+    if ($('kotakGoogle')) $('kotakGoogle').classList.add('hidden');
+    document.querySelector('#viewAuth h1').textContent = 'Lengkapi data';
+    var m = user.user_metadata || {}, f = $('formAuth');
+    namaGoogle = m.nama || m.full_name || m.name || '';
+    if (untukDipilih() === 'anak') { if (!f.wali_nama.value) f.wali_nama.value = namaGoogle; } else if (!f.nama.value) f.nama.value = namaGoogle;
+    $('btnKirim').textContent = 'Simpan dan lanjut';
+    var ganti = document.createElement('button');
+    ganti.type = 'button'; ganti.className = 'link'; ganti.textContent = 'Pakai akun lain';
+    ganti.addEventListener('click', function () { var u = function () { window.location.replace(pageUrl() + window.location.search); }; sb.auth.signOut().then(u, u); });
+    f.parentNode.insertBefore(ganti, f.nextSibling);
+    showView('viewAuth');
   }
 
   /* ---------- Lupa password ---------- */
@@ -160,9 +200,9 @@
     var alamat = (f.email.value || '').trim().toLowerCase();
     var pass = f.password.value || '';
     var n = (f.nama ? f.nama.value : '').trim();
-    if (!validEmail(alamat)) { note($('notice'), 'Tulis email yang benar.', true); return; }
+    if (!lengkapi && !validEmail(alamat)) { note($('notice'), 'Tulis email yang benar.', true); return; }
     if (mode === 'daftar' && !n) { note($('notice'), untukDipilih() === 'anak' ? 'Tulis nama lengkap anak.' : 'Tulis nama lengkap Anda.', true); return; }
-    if (pass.length < 8) { note($('notice'), 'Password minimal 8 karakter.', true); return; }
+    if (!lengkapi && pass.length < 8) { note($('notice'), 'Password minimal 8 karakter.', true); return; }
     var tglIn = mode === 'daftar' ? ($('tglInput').value || '') : '';
     var usiaIn = tglIn ? MTO_TGL.usia(tglIn) : 0;
     var jkIn = mode === 'daftar' ? ((f.querySelector('input[name="jk"]:checked') || {}).value || '') : '';
@@ -186,12 +226,23 @@
     var label = mode === 'daftar' ? 'Daftar' : 'Masuk';
     setBusy(btn, true, 'Memproses…');
     note($('notice'), '');
+    var dataAkun = Object.assign({ nama: n, tgl: tglIn, jk: jkIn }, untuk === 'anak' ? { untuk: 'anak', wali_nama: waliNama, wali_hub: hubIn } : {}, ref ? { ref: ref } : {});
 
+    if (lengkapi) {
+      sb.auth.updateUser({ data: dataAkun }).then(function (r) {
+        if (r.error) throw r.error;
+        pastikanPeserta(r.data.user);
+      }).catch(function () {
+        setBusy(btn, false, 'Simpan dan lanjut');
+        note($('notice'), 'Data belum tersimpan. Periksa koneksi lalu coba lagi.', true);
+      });
+      return;
+    }
     if (mode === 'daftar') {
       sb.auth.signUp({
         email: alamat,
         password: pass,
-        options: { data: Object.assign({ nama: n, tgl: tglIn, jk: jkIn }, untuk === 'anak' ? { untuk: 'anak', wali_nama: waliNama, wali_hub: hubIn } : {}, ref ? { ref: ref } : {}), emailRedirectTo: pageUrl() }
+        options: { data: dataAkun, emailRedirectTo: pageUrl() }
       }).then(function (r) {
         setBusy(btn, false, label);
         if (r.error) { note($('notice'), msgErr(r.error), true); return; }
@@ -222,7 +273,7 @@
     $('tabDaftar').addEventListener('click', function () { setMode('daftar'); });
     $('tabMasuk').addEventListener('click', function () { setMode('masuk'); });
     $('formAuth').addEventListener('submit', kirim);
-    Array.prototype.forEach.call(document.querySelectorAll('#formAuth input[name="untuk"]'), function (r) { r.addEventListener('change', function () { setUntuk(); note($('notice'), ''); }); });
+    Array.prototype.forEach.call(document.querySelectorAll('#formAuth input[name="untuk"]'), function (r) { r.addEventListener('change', function () { tukarNamaGoogle(); setUntuk(); note($('notice'), ''); }); });
     $('btnMasukSekarang').addEventListener('click', function () {
       setMode('masuk');
       showView('viewAuth');
@@ -233,6 +284,19 @@
     $('formLupa').addEventListener('submit', kirimReset);
     $('formBaru').addEventListener('submit', simpanPasswordBaru);
     setMode('daftar');
+    if (window.MTO_GOOGLE) {
+      if (MTO_GOOGLE.galat()) note($('notice'), MTO_GOOGLE.galat(), true);
+      MTO_GOOGLE.pasang({
+        url: SUPABASE_URL, kunci: SUPABASE_ANON_KEY, klien: function () { return sb; },
+        sebelum: function () { return { ref: (new URLSearchParams(window.location.search).get('ref') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) }; },
+        pesan: function (t, b) { note($('notice'), t, b); },
+        siap: function () {
+          googleAda = true;
+          if (lengkapi) { $('kotakGoogle').classList.add('hidden'); return; }
+          if (mode === 'daftar') setUntuk(); else $('lgSub').textContent = 'Masuk dengan Google atau email Anda.';
+        }
+      });
+    }
 
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
       note($('notice'), 'Layanan masuk belum tersedia.', true);

@@ -11,10 +11,12 @@
   var GURU = PERAN === 'guru';
   var SEBUTAN = GURU ? 'guru' : 'tim ' + NAMA_PERAN;
   var kunciDipilih = '';
-  var kode = (new URLSearchParams(window.location.search).get('kode') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  /* Kembali dari Google: nama, WA, dan link undangan yang dititipkan sebelum berangkat */
+  var titipan = (window.MTO_GOOGLE && MTO_GOOGLE.ambilTitipan()) || {};
+  var kode = (new URLSearchParams(window.location.search).get('kode') || titipan.kode || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   var kodeOk = false;
   /* Undangan pribadi dari Owner: login-hrd?u=TOKEN (sekali pakai, untuk 1 orang) */
-  var undang = (new URLSearchParams(window.location.search).get('u') || '').replace(/[^a-f0-9]/gi, '').toLowerCase();
+  var undang = (new URLSearchParams(window.location.search).get('u') || titipan.u || '').replace(/[^a-f0-9]/gi, '').toLowerCase();
   var undangOk = false, undangNama = '', undangAlasan = '';
   var mode = 'daftar';
   var sb = null;
@@ -64,6 +66,20 @@
     if (sedangProses) return;
     sedangProses = true;
     var meta = (user && user.user_metadata) || {};
+    if (titipan.nama) {
+      /* Nama dan WA yang baru diketik di formulir didahulukan. Disimpan ke akun hanya bila akun belum punya nama. */
+      var isi = { nama: titipan.nama, tim_peran: PERAN }; if (titipan.wa) isi.wa = titipan.wa;
+      var belumBernama = !meta.nama;
+      meta = Object.assign({}, meta, isi);
+      if (belumBernama) {
+        var teruskan = function () { gabung(meta); };
+        sb.auth.updateUser({ data: isi }).then(teruskan, teruskan);
+        return;
+      }
+    }
+    gabung(meta);
+  }
+  function gabung(meta) {
     var lanjut = undangOk
       ? sb.rpc('tim_undang_pakai', { p_token: undang, p_wa: meta.wa || null }).then(function (r) {
           if (r.error) throw r.error;
@@ -72,7 +88,7 @@
       : GURU
       ? guruKlaim(meta)
       : kodeOk
-      ? sb.rpc('tim_gabung', { p_peran: PERAN, p_kode: kode, p_nama: meta.nama || '', p_wa: meta.wa || null }).then(function (r) {
+      ? sb.rpc('tim_gabung', { p_peran: PERAN, p_kode: kode, p_nama: meta.nama || meta.full_name || '', p_wa: meta.wa || null }).then(function (r) {
           if (r.error) throw r.error;
           return r.data && r.data.tujuan;
         })
@@ -102,7 +118,9 @@
   function guruKlaim(meta) {
     return sb.rpc('profil_pengajar_saya').then(function (r) {
       if (r && r.data && r.data.is_pengajar) return { status: 'tersambung', tujuan: 'profil.html' };
-      return sb.rpc('guru_klaim_otomatis', { p_nama: meta.nama || '' }).then(function (x) {
+      /* Tanpa nama yang diketik sendiri (misalnya salah pilih akun Google di tab Masuk), jangan mengajukan apa pun */
+      if (!meta.nama) return {};
+      return sb.rpc('guru_klaim_otomatis', { p_nama: meta.nama }).then(function (x) {
         if (x.error) throw x.error;
         return x.data || {};
       });
@@ -113,6 +131,17 @@
       if (d.status === 'ditolak') throw new Error('Pengajuan akun guru Anda tidak disetujui admin. Hubungi admin Mahkota Tahfizh Online.');
       throw new Error('Akun ini belum terdaftar sebagai guru. Pilih tab "Daftar", pilih nama Anda, lalu daftar dengan email lain, atau hubungi admin.');
     });
+  }
+
+  /* Dipakai tombol Google: isian yang wajib untuk mendaftar tetap diperiksa sebelum pindah ke Google */
+  function sebelumGoogle() {
+    var f = $('formAuth'), nama = undangOk ? undangNama : (f.nama.value || '').trim(), wa = f.wa ? (f.wa.value || '').trim() : '';
+    /* Kode dibawa apa adanya; keabsahannya diperiksa lagi oleh server sesudah kembali dari Google */
+    if (mode !== 'daftar') return { kode: kode, u: undang };
+    if (!GURU && !kode && !undang) { note('Link pendaftaran tidak berlaku. Minta link terbaru ke admin.', true); return false; }
+    if (nama.length < 2) { note('Tulis nama lengkap Anda dulu, lalu tekan tombol Google.', true); f.nama.focus(); return false; }
+    if (f.wa && wa.replace(/\D/g, '').length < 9) { note('Tulis nomor WhatsApp yang aktif dulu, lalu tekan tombol Google.', true); f.wa.focus(); return false; }
+    return { nama: nama, wa: wa, kode: kode, u: undang };
   }
 
   function kirim(ev) {
@@ -190,6 +219,7 @@
     $('btnKeluar').addEventListener('click', function () {
       sb.auth.signOut().then(function () { window.location.reload(); }, function () { window.location.reload(); });
     });
+    if (window.MTO_GOOGLE) MTO_GOOGLE.pasang({ url: SUPABASE_URL, kunci: SUPABASE_ANON_KEY, klien: function () { return sb; }, sebelum: sebelumGoogle, pesan: note, bawah: true });
     var cek = undang
       ? sb.rpc('tim_undang_cek', { p_token: undang }).then(function (r) {
           var x = (!r.error && r.data) || {};
@@ -225,6 +255,7 @@
         setMode('daftar');
         if (GURU && !undangOk) muatNamaGuru();
       }
+      if (window.MTO_GOOGLE && MTO_GOOGLE.galat()) note(MTO_GOOGLE.galat(), true);
       sb.auth.onAuthStateChange(function (event, session) {
         if (!session || !session.user) return;
         if (event === 'SIGNED_IN' && (aksiSaya || dariEmail) && !sedangProses) return setelahMasuk(session.user);

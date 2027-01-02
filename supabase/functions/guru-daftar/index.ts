@@ -37,6 +37,13 @@ Deno.serve(async (req: Request) => {
   if (password.length < 8 || password.length > 72) return balas(req, 400, { error: 'Password minimal 8 karakter.' });
   if (nama.length < 2 || nama.length > 100) return balas(req, 400, { error: 'Tulis nama lengkap Anda.' });
 
+  /* Begitu login Google aktif, jalur ini berhenti sendiri. Alasannya: Supabase menyatukan akun Google dengan akun lama beremail sama,
+   * jadi akun yang dibuat orang lain di sini (tanpa bukti pemilik email) bisa dipakai mengintip akun pemilik aslinya.
+   * Guru tetap punya dua jalan: tombol Google (langsung aktif) atau konfirmasi email. Gagal membaca pengaturan = dianggap aktif. */
+  const googleAktif = await fetch(Deno.env.get('SUPABASE_URL')! + '/auth/v1/settings', { headers: { apikey: Deno.env.get('SUPABASE_ANON_KEY') || '' } })
+    .then(async (r) => (r.ok ? (await r.json())?.external?.google !== false : true)).catch(() => true);
+  if (googleAktif) return balas(req, 403, { error: 'Email ini perlu dikonfirmasi lewat email.' });
+
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
   /* Gagal membaca tabel = anggap tercatat (jalur aman: wajib konfirmasi email). */
   /* Dicari per email di server, bukan mengambil seluruh tabel: Supabase memotong hasil di 1.000 baris,

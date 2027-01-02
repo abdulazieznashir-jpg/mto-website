@@ -160,6 +160,21 @@
     });
   }
 
+  /* Akun Google baru yang meninggalkan langkah "Lengkapi data" belum punya data peserta: kembalikan ke langkah itu.
+     Guru, tim, dan peserta lama tidak terpengaruh. Bila datanya gagal dibaca, halaman dibiarkan terbuka. */
+  function wajibLengkap() {
+    var a = user.app_metadata || {}, m = user.user_metadata || {};
+    if (m.tgl || (a.provider !== 'google' && (a.providers || []).indexOf('google') === -1)) return;
+    Promise.all([
+      sb.from('peserta').select('email').eq('email', (user.email || '').toLowerCase()).maybeSingle(),
+      sb.rpc('profil_pengajar_saya'), sb.rpc('absen_status_saya')
+    ]).then(function (r) {
+      if (r[0].error || r[1].error || r[2].error || r[0].data) return;
+      if ((r[1].data && r[1].data.is_pengajar) || (r[2].data && r[2].data.staf)) return;
+      window.location.replace('login');
+    }, function () { /* abaikan */ });
+  }
+
   /* ---------- Inisialisasi ---------- */
   function mulai() {
     $('btnEditNama').addEventListener('click', toggleNama);
@@ -187,6 +202,7 @@
       sb.auth.getSession().then(function (r) {
         if (!r.data || !r.data.session) { window.location.replace('login'); return; }
         user = r.data.session.user;
+        wajibLengkap();
         if (window.MTO_SWITCH && window.MTO_SWITCH.khususBimbel(user.email)) { window.location.replace('bimbel100.html'); return; }
         var adminEmail = ['abdulaziez.nashir@gmail.com', 'muhidris632@gmail.com', 'dzikrymaoelana@gmail.com', 'mahkota.to15@gmail.com', 'nurushofwilcans@gmail.com', 'nafaaliffauziah@gmail.com'];
         var pantulTerakhir = 0;
