@@ -22,6 +22,8 @@
       /* Akun khusus Bimbel 100 tidak punya halaman akun: tautan ke profil diganti tombol keluar */
       var ke = document.getElementById('bbKeAkun');
       if (ke && window.MTO_SWITCH.khususBimbel(user.email)) {
+        var logo = document.querySelector('a.bb-brand');   /* logo tidak lagi menuju halaman akun: kuis yang sedang jalan tidak hilang */
+        if (logo) { logo.removeAttribute('href'); logo.removeAttribute('aria-label'); }
         var k = document.createElement('button'); k.type = 'button'; k.className = 'bb-tombol bb-tombol-abu'; k.textContent = 'Keluar dari akun';
         k.addEventListener('click', function () { if (window.confirm('Keluar dari akun?')) sb.auth.signOut(); });
         ke.textContent = ''; ke.appendChild(k);

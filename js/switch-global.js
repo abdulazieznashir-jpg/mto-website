@@ -19,7 +19,7 @@
   var LABEL_PANEL = { guru: 'Pengajar', hrd: 'HRD', finance: 'Finance', peserta: 'Akun saya', bimbel: 'Bimbel 100' };
   /* Bimbel 100 (materi + kuis) baru dibuka untuk akun ini saja. Owner selalu boleh (untuk uji coba).
      Ini hanya pengarah menu; kalau nanti ada data nilai/kuis yang perlu dilindungi, aturannya harus dipasang di server (RLS). */
-  /* PENTING: daftar akun ini juga ada di database (fungsi bimbel_boleh dan bimbel_riwayat, supabase/migrations/20261226120000_bimbel_riwayat.sql).
+  /* PENTING: daftar akun ini juga ada di database (fungsi bimbel_boleh dan bimbel_riwayat, supabase/migrations/20270102130000_bimbel_akses_hurin.sql).
      Menambah akun Bimbel = ubah di sini DAN di fungsi database itu, kalau tidak riwayatnya tidak akan tersimpan. */
   var BIMBEL_EMAIL = ['azieznashir1@gmail.com', 'azieznashir@gmail.com'];
   var BIMBEL_URL = 'bimbel100.html';
