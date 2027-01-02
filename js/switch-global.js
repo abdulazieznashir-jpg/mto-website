@@ -23,6 +23,10 @@
      Menambah akun Bimbel = ubah di sini DAN di fungsi database itu, kalau tidak riwayatnya tidak akan tersimpan. */
   var BIMBEL_EMAIL = ['azieznashir1@gmail.com', 'azieznashir@gmail.com'];
   var BIMBEL_URL = 'bimbel100.html';
+  /* Akun anak yang hanya memakai Bimbel 100: langsung ke sana, tanpa halaman peserta dan tanpa Switch Account.
+     Harus juga ada di BIMBEL_EMAIL di atas. */
+  var KHUSUS_BIMBEL = ['azieznashir@gmail.com'];
+  function khususBimbel(email) { return KHUSUS_BIMBEL.indexOf(String(email || '').toLowerCase()) !== -1; }
   function bolehBimbel(email) { email = String(email || '').toLowerCase(); return email === OWNER || BIMBEL_EMAIL.indexOf(email) !== -1; }
   /* Tim admin yang juga memakai panel lain: selalu diberi jalan kembali ke halaman admin. */
   var TIM_ADMIN = ['mahkota.to15@gmail.com', 'muhidris632@gmail.com'];
@@ -170,6 +174,7 @@
     sb.auth.getSession().then(function (r) {
       var s = r && r.data && r.data.session;
       var email = ((s && s.user && s.user.email) || '').toLowerCase();
+      if (khususBimbel(email)) return;
       var o = {}; for (var k in (opsi || {})) o[k] = opsi[k];
       o.owner = email === OWNER;
       o.email = email;
@@ -177,7 +182,7 @@
       bangun(sb, o);
     }, function () { /* tanpa sesi: tanpa menu */ });
   }
-  window.MTO_SWITCH = { pasang: pasang, OWNER: OWNER, bolehBimbel: bolehBimbel };
+  window.MTO_SWITCH = { pasang: pasang, OWNER: OWNER, bolehBimbel: bolehBimbel, khususBimbel: khususBimbel };
   /* Kompatibel dengan pemanggilan lama (pindah-akun) */
   window.MTO_PINDAH_AKUN = function (sb, host) { pasang(sb, { host: host || null }); };
 })();
