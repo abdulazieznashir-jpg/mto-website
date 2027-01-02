@@ -21,7 +21,7 @@
      Ini hanya pengarah menu; kalau nanti ada data nilai/kuis yang perlu dilindungi, aturannya harus dipasang di server (RLS). */
   /* PENTING: daftar akun ini juga ada di database (fungsi bimbel_boleh dan bimbel_riwayat, supabase/migrations/20261226120000_bimbel_riwayat.sql).
      Menambah akun Bimbel = ubah di sini DAN di fungsi database itu, kalau tidak riwayatnya tidak akan tersimpan. */
-  var BIMBEL_EMAIL = ['azieznashir1@gmail.com'];
+  var BIMBEL_EMAIL = ['azieznashir1@gmail.com', 'azieznashir@gmail.com'];
   var BIMBEL_URL = 'bimbel100.html';
   function bolehBimbel(email) { email = String(email || '').toLowerCase(); return email === OWNER || BIMBEL_EMAIL.indexOf(email) !== -1; }
   /* Tim admin yang juga memakai panel lain: selalu diberi jalan kembali ke halaman admin. */
