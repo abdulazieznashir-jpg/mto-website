@@ -1913,6 +1913,18 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   /* Daftar ulang: lembar bergaya iOS (kelompok putih di latar abu, satu tombol utama) */
   .bd-renew-dialog{background:#F2F2F7;border-radius:16px;width:min(440px,calc(100vw - 16px));font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
   .bd-renew-dialog .du-box{display:block;overflow-x:hidden;overflow-x:clip;overflow-y:auto}
+  .ab-baris{padding:14px 0;border-top:1px solid #F1EEE8}
+  .ab-nama{display:block;font-size:16px;color:#1D1D1F}
+  .ab-info{margin:2px 0 0;font-size:14px;color:#5F5F64}
+  .ab-aksi{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .ab-aksi[hidden]{display:none}
+  .ab-wa{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:#8C6526;color:#fff;font-weight:600;font-size:15px;text-decoration:none}
+  .ab-aksi .bd-lihat-detail,.ab-form button{min-height:44px}
+  .ab-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .ab-form label{flex:1 0 100%;font-size:14px;font-weight:600}
+  .lapor-teks{padding:12px 14px;line-height:1.5;resize:vertical}
+  .lapor-salin{display:block;width:100%;min-height:48px;margin-top:8px}
+  .cuti-alasan{display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:6px;padding:0 14px;border:1px solid #D1D1D6;border-radius:12px;background:#fff;color:#1D1D1F;font:inherit;font-size:16px;font-weight:400}
   .du-box .bd-detail-head{margin-bottom:8px}
   .du-box .bd-detail-head h2{font-size:22px;letter-spacing:-.02em}
   .du-box .bd-detail-close{border:0;background:#E5E5EA;color:#1D1D1F;min-height:44px;padding:0 16px;border-radius:999px;flex:none}
@@ -2269,8 +2281,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <link rel="stylesheet" href="css/arah.css?v=1">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <link rel="stylesheet" href="css/tur.css?v=10">
-<script src="js/mode-trial.js?v=20270112a"></script>
-<script src="js/latihan-admin.js?v=8"></script>
+<script src="js/mode-trial.js?v=20270113a"></script>
+<script src="js/latihan-admin.js?v=9"></script>
 <script src="js/gaji-saya.js?v=5"></script>
 <script src="js/tur.js?v=17" defer></script>
 <link rel="stylesheet" href="css/saldo-kas.css?v=3">
@@ -2509,6 +2521,11 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
           <div class="bd-stat-sel"><span class="bd-stat-label">Menunggu Masuk Grup</span><b class="bd-oranye" id="bdMenunggu">—</b></div>
         </div>
         <a class="gs-kartu" data-gaji-saya href="gaji" hidden></a>
+        <section class="bd-kartu" id="abKartu" aria-labelledby="abJudul" hidden>
+          <h2 class="bd-judul" id="abJudul">Perlu Dihubungi <span id="abJumlah"></span></h2>
+          <p class="bd-catatan">Tidak hadir 3 kali berturut-turut atau lebih (izin, sakit, atau alpa). Tanyakan kabarnya sebelum berhenti.</p>
+          <div id="abDaftar"></div>
+        </section>
         <section class="bd-kartu" aria-labelledby="bdJudulTunggu">
           <h2 class="bd-judul" id="bdJudulTunggu">Peserta Menunggu Masuk Grup <span id="bdJudulJumlah"></span></h2>
           <p class="bd-catatan">Sudah membayar dan belum dikonfirmasi masuk grup. Urut dari yang paling lama menunggu.</p>
@@ -4830,6 +4847,58 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   function rpDU(n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); }
   function gelDU(k) { return k === 'gelombang_1' ? 'Gelombang 1' : (k === 'gelombang_2' ? 'Gelombang 2' : '—'); }
   function periodeDU(l) { var m = String(l || '').match(/^P(\d+)(?:-3BLN-P(\d+))?$/); return m ? (m[2] ? 'P' + m[1] + ' – P' + m[2] : 'P' + m[1]) : (l || '—'); }
+  /* Cuti: jatah belajar digeser ke periode berikutnya. Semua syarat diperiksa server (admin_cuti_pindah_periode);
+     panggilan pertama hanya pratinjau, baru disimpan setelah admin menekan "Pindahkan". */
+  function bukaCuti(x, tombol, induk) {
+    var id = Number(x.du_lanjutan && x.du_lanjutan.id || x.id);
+    if (tombol) tombol.disabled = true;
+    var d = document.createElement('dialog'); d.className = 'bd-detail-dialog bd-renew-dialog cuti-dialog';
+    var box = pkEl('div', 'bd-detail-box du-box'); d.appendChild(box); document.body.appendChild(d);
+    var pindah = false;
+    function tutup() { if (d.open) d.close(); }
+    d.addEventListener('close', function () {
+      d.remove(); if (tombol) tombol.disabled = false;
+      if (!pindah) return;
+      /* Sudah dipindah: detail lama memuat periode lama, jadi ditutup dan daftar dimuat ulang. */
+      if (induk) { if (induk.open) induk.close(); induk.remove(); }
+      muatMurid(); if (window.MTO_HQV_SEGAR) window.MTO_HQV_SEGAR(); muatMenungguMasukGrup();
+    });
+    function kepala() {
+      box.textContent = '';
+      var h = pkEl('div', 'bd-detail-head'); h.appendChild(pkEl('h2', '', 'Cuti · ' + (x.nama || '')));
+      var c = pkEl('button', 'bd-detail-close', 'Tutup'); c.type = 'button'; c.addEventListener('click', tutup); h.appendChild(c); box.appendChild(h);
+    }
+    function kabar(t) { var p = pkEl('p', 'du-status', t); p.setAttribute('role', 'status'); box.appendChild(p); return p; }
+    function gagal(r) { return (r.error && r.error.message) || 'Belum bisa diperiksa. Coba lagi.'; }
+    kepala(); kabar('Memeriksa…'); d.showModal();
+    sb.rpc('admin_cuti_pindah_periode', { p_id: id, p_terapkan: false }).then(function (r) {
+      kepala();
+      if (r.error || !r.data || !r.data.ke) { kabar('Tidak bisa dipindah. ' + gagal(r)); return; }
+      var v = r.data;
+      box.appendChild(pkEl('p', 'du-status', 'Jatah belajar digeser ke periode berikutnya. Yang sudah dibayar tetap berlaku.'));
+      var dl = pkEl('dl', 'du-ringkas');
+      [['Sekarang', v.label_lama], ['Menjadi', v.label_baru], ['Mulai lagi', tglPeriode(v.mulai)], ['Pengajar', v.guru || 'Belum ada']].forEach(function (b) { dl.appendChild(pkEl('dt', '', b[0])); dl.appendChild(pkEl('dd', '', b[1])); });
+      box.appendChild(dl);
+      if (v.sudah_mulai) kabar('Periode ini sudah berjalan sejak ' + tglPeriode(v.sudah_mulai) + '. Tanya pengajarnya dulu: pastikan memang belum ada pertemuan.');
+      var l = pkEl('label', 'du-tanya', 'Alasan cuti'), isi = document.createElement('input');
+      isi.type = 'text'; isi.maxLength = 200; isi.name = 'alasan_cuti'; isi.placeholder = 'Contoh: melahirkan, sakit, umrah'; isi.className = 'cuti-alasan'; l.appendChild(isi); box.appendChild(l);
+      var simpan = pkEl('button', 'du-buat', 'Pindahkan ke ' + v.ke); simpan.type = 'button';
+      var pesan = kabar('');
+      simpan.addEventListener('click', function () {
+        if (!isi.value.trim()) { pesan.textContent = 'Tulis dulu alasan cutinya.'; isi.focus(); return; }
+        simpan.disabled = true; isi.disabled = true; pesan.textContent = 'Menyimpan…';
+        sb.rpc('admin_cuti_pindah_periode', { p_id: id, p_terapkan: true, p_alasan: isi.value.trim() }).then(function (z) {
+          if (z.error || !z.data) { simpan.disabled = false; isi.disabled = false; pesan.textContent = gagal(z); return; }
+          pindah = true; kepala(); kabar('Sudah dipindah ke ' + v.label_baru + '. Kabari pengajar dan peserta: mulai lagi ' + tglPeriode(v.mulai) + '.');
+          var ok = pkEl('button', 'du-buat', 'Selesai'); ok.type = 'button';
+          ok.addEventListener('click', tutup);
+          box.appendChild(ok);
+        }, function () { simpan.disabled = false; isi.disabled = false; pesan.textContent = 'Gagal menyimpan. Periksa internet, lalu coba lagi.'; });
+      });
+      box.insertBefore(simpan, pesan);
+    }, function () { kepala(); kabar('Belum bisa diperiksa. Periksa internet, lalu coba lagi.'); });
+  }
+
   function bukaFormDaftarUlang(x, tombol) {
     if (!x || !x.id) return;
     var dlg = document.createElement('dialog'); dlg.className = 'bd-detail-dialog bd-renew-dialog';
@@ -5411,7 +5480,9 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       var editBtn=pkEl('button','bd-edit-save','Edit data');editBtn.type='button';editBtn.addEventListener('click',function(){dlg.close();dlg.remove();bukaEditAfterSales(x,editBtn);});
       var deleteBtn=pkEl('button','bd-hapus-data','Hapus');deleteBtn.type='button';deleteBtn.addEventListener('click',function(){dlg.close();dlg.remove();hapusAfterSales(x,deleteBtn);});
       var renewBtn=pkEl('button','bd-edit-save',x.du_lanjutan?'Sudah daftar ulang ✓':'Daftar ulang');renewBtn.type='button';renewBtn.addEventListener('click',function(){bukaFormDaftarUlang(x,renewBtn);});
-      actionBar.appendChild(renewBtn);actionBar.appendChild(editBtn);actionBar.appendChild(deleteBtn);box.appendChild(actionBar);
+      var cutiBtn=pkEl('button','bd-edit-save bd-cuti','Cuti');cutiBtn.type='button';cutiBtn.addEventListener('click',function(){bukaCuti(x,cutiBtn,dlg);});
+      actionBar.appendChild(renewBtn);actionBar.appendChild(cutiBtn);
+      var lapBtn=pkEl('button','bd-edit-save bd-laporan','Laporan belajar');lapBtn.type='button';lapBtn.addEventListener('click',function(){bukaLaporan(x,lapBtn);});actionBar.appendChild(lapBtn);actionBar.appendChild(editBtn);actionBar.appendChild(deleteBtn);box.appendChild(actionBar);
     }).catch(function() {
       if (tombol) tombol.disabled = false;
       status.textContent = 'Detail peserta belum bisa dimuat. Coba lagi.';
@@ -5464,7 +5535,89 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       bdToast('Gagal memproses. Coba lagi.', false);
     });
   }
+  /* Murid yang 3 kali berturut-turut tidak hadir (admin_murid_absen). Kartu hilang sendiri bila kosong. */
+  function linkWaTeks(wa, teks) {
+    var n = String(wa || '').replace(/\D/g, '');
+    if (n.indexOf('0') === 0) n = '62' + n.slice(1); else if (n.indexOf('8') === 0) n = '62' + n;
+    return n.length >= 9 ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(teks) : null;
+  }
+  function tombolWa(wa, teks, kelas) {
+    var h = linkWaTeks(wa, teks); if (!h) return pkEl('span', 'bd-kosong', 'Nomor WhatsApp belum ada');
+    var a = pkEl('a', kelas, 'Tanya lewat WhatsApp'); a.href = h; a.target = '_blank'; a.rel = 'noopener'; return a;
+  }
+  function muatMuridAbsen() {
+    var kartu = document.getElementById('abKartu'), wadah = document.getElementById('abDaftar'); if (!kartu || !wadah) return;
+    sb.rpc('admin_murid_absen').then(function (r) {
+      if (r.error || !Array.isArray(r.data) || wadah.querySelector('.ab-form')) return; /* daftar lama dibiarkan; isian yang belum disimpan jangan hilang */
+      wadah.textContent = ''; kartu.hidden = !r.data.length;
+      document.getElementById('abJumlah').textContent = '(' + r.data.length + ')';
+      r.data.forEach(function (m) {
+        var k = pkEl('article', 'ab-baris'), id = Number(m.kelas_id);
+        k.appendChild(pkEl('b', 'ab-nama', m.nama));
+        k.appendChild(pkEl('p', 'ab-info', m.beruntun + ' kali tidak hadir · ' + tglPeriode(m.sejak) + ' sampai ' + tglPeriode(m.sampai)));
+        k.appendChild(pkEl('p', 'ab-info', 'Pengajar: ' + m.guru));
+        var aksi = pkEl('div', 'ab-aksi');
+        aksi.appendChild(tombolWa(m.wa, 'Assalamu\'alaikum. Kami dari Mahkota Tahfizh Online. Beberapa pertemuan terakhir ' + (m.bersama ? 'ananda' : m.nama) + ' belum bisa hadir. Semoga semuanya baik-baik saja. Apakah ada yang bisa kami bantu, misalnya jam belajar yang kurang cocok?', 'ab-wa'));
+        var b = pkEl('button', 'bd-lihat-detail', 'Sudah dihubungi'); b.type = 'button'; aksi.appendChild(b); k.appendChild(aksi);
+        b.addEventListener('click', function () {
+          aksi.hidden = true;
+          var f = pkEl('form', 'ab-form'), l = pkEl('label', '', 'Apa hasilnya?'), i = document.createElement('input');
+          i.name = 'hasil_absen'; i.type = 'text'; i.maxLength = 300; i.required = true; i.minLength = 3; i.placeholder = 'Contoh: sakit, masuk lagi Senin'; i.className = 'cuti-alasan'; l.appendChild(i);
+          var sm = pkEl('button', 'bd-edit-save', 'Simpan'); sm.type = 'submit';
+          var bt = pkEl('button', 'bd-lihat-detail', 'Batal'); bt.type = 'button'; bt.addEventListener('click', function () { f.remove(); aksi.hidden = false; });
+          f.appendChild(l); f.appendChild(sm); f.appendChild(bt); k.appendChild(f); i.focus();
+          f.addEventListener('submit', function (e) {
+            e.preventDefault(); sm.disabled = true;
+            sb.rpc('admin_murid_dihubungi', { p_kelas_id: id, p_hasil: i.value.trim() }).then(function (z) {
+              sm.disabled = false;
+              if (z.error) { bdToast(z.error.message || 'Gagal menyimpan.', false); return; }
+              f.remove(); bdToast('Dicatat. Muncul lagi bila absennya berlanjut.', true); muatMuridAbsen();
+            }, function () { sm.disabled = false; bdToast('Gagal menyimpan. Periksa internet.', false); });
+          });
+        });
+        wadah.appendChild(k);
+      });
+    }, function () { /* daftar lama dibiarkan */ });
+  }
+  /* Laporan belajar: dirangkai dari catatan sesi pengajar, diperiksa admin, lalu dikirim sendiri lewat WhatsApp. */
+  function teksLaporan(v) {
+    var b = ['*Laporan Belajar ' + v.nama + '*', 'Periode ' + v.periode + ' (' + tglPeriode(v.dari) + ' sampai ' + tglPeriode(v.sampai) + ')'];
+    if (v.guru) b.push('Pengajar: ' + v.guru);
+    var h = ['hadir ' + v.hadir];
+    [['izin', v.izin], ['sakit', v.sakit], ['tanpa kabar', v.alpa], ['pengajar izin', v.guru_izin]].forEach(function (x) { if (Number(x[1])) h.push(x[0] + ' ' + x[1]); });
+    b.push('', 'Kehadiran: ' + h.join(', '));
+    if (Number(v.nilai_n)) b.push('Rata-rata nilai: ' + v.nilai + ' (dari ' + v.nilai_n + ' pertemuan)');
+    if ((v.capaian || []).length) { b.push('', 'Capaian terakhir:'); v.capaian.forEach(function (c) { b.push('- ' + tglPeriode(c.tanggal) + ': ' + c.isi); }); }
+    if (v.perbaikan) b.push('', 'Yang perlu diperbaiki: ' + v.perbaikan);
+    if (v.pr) b.push('', 'Latihan di rumah: ' + v.pr);
+    b.push('', 'Ada yang ingin ditanyakan tentang belajarnya? Silakan balas pesan ini.', 'Mahkota Tahfizh Online');
+    return b.join('\n');
+  }
+  function bukaLaporan(x, tombol) {
+    tombol.disabled = true;
+    var d = document.createElement('dialog'); d.className = 'bd-detail-dialog bd-renew-dialog lapor-dialog';
+    var box = pkEl('div', 'bd-detail-box du-box'), h = pkEl('div', 'bd-detail-head'), c = pkEl('button', 'bd-detail-close', 'Tutup');
+    c.type = 'button'; c.addEventListener('click', function () { d.close(); }); d.addEventListener('close', function () { d.remove(); tombol.disabled = false; });
+    h.appendChild(pkEl('h2', '', 'Laporan belajar')); h.appendChild(c); box.appendChild(h);
+    var st = pkEl('p', 'du-status', 'Menyusun dari catatan pengajar…'); st.setAttribute('role', 'status'); box.appendChild(st);
+    d.appendChild(box); document.body.appendChild(d); d.showModal();
+    sb.rpc('admin_laporan_belajar', { p_id: Number(x.id) }).then(function (r) {
+      if (r.error || !r.data || !r.data.nama) { st.textContent = (r.error && r.error.message) || 'Laporan belum bisa disusun.'; return; }
+      st.textContent = 'Baca dulu. Kalau ada yang perlu diubah, ubah langsung di sini.';
+      var t = document.createElement('textarea'); t.className = 'cuti-alasan lapor-teks'; t.rows = 14; t.setAttribute('aria-label', 'Isi laporan'); t.value = teksLaporan(r.data); box.appendChild(t);
+      var kirim = pkEl('button', 'du-buat', 'Kirim lewat WhatsApp'); kirim.type = 'button'; kirim.disabled = !linkWaTeks(r.data.wa, '');
+      kirim.addEventListener('click', function () { window.open(linkWaTeks(r.data.wa, t.value), '_blank', 'noopener'); });
+      var salin = pkEl('button', 'bd-lihat-detail lapor-salin', 'Salin laporan'); salin.type = 'button';
+      salin.addEventListener('click', function () {
+        function gagal() { t.focus(); t.select(); st.textContent = 'Belum tersalin. Teksnya sudah dipilih, tekan Salin di HP Anda.'; }
+        if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(function () { salin.textContent = 'Tersalin ✓'; }, gagal); else gagal();
+      });
+      box.appendChild(kirim); box.appendChild(salin);
+      if (kirim.disabled) box.appendChild(pkEl('p', 'du-status', 'Nomor WhatsApp belum ada. Salin laporannya saja.'));
+    }, function () { st.textContent = 'Laporan belum bisa disusun. Periksa internet, lalu coba lagi.'; });
+  }
   function muatMenungguMasukGrup() {
+    muatMuridAbsen();
     sb.rpc('admin_daftar_menunggu_masuk_grup').then(function (r) {
       MENUNGGU = (!r.error && Array.isArray(r.data)) ? r.data : null;
       renderBeranda();

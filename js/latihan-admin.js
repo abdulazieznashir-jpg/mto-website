@@ -202,7 +202,21 @@
         admin_jadwal_gelombang: function () { var a = []; for (var n = 81; n <= 86; n++) a.push({ periode: 'P' + n, kode: 'gelombang_1', mulai: tgl(15 + (n - 81) * 30), berakhir: tgl(44 + (n - 81) * 30) }); return a; },
         admin_buat_daftar_ulang: { id: -71, token: 'contoh', total: 499000, potongan_rp: 0, periode_label: 'P81', kelas: 'platinum', gelombang: 'gelombang_1' }, admin_verifikasi_daftar_ulang: {} },
       langkah: [Tk('Di kartu Ani, tekan **Detail**.', di('.bd-peserta', 'Ani', '.bd-lihat-detail')), Tk('Tekan **Daftar ulang**.', '.bd-detail-dialog .bd-edit-save', 'Daftar ulang'), Tk('Ia mau naik paket. Tekan **Platinum**.', '.du-segmen button', 'Platinum'), Tk('Ia mau 1 bulan. Tekan **1 bulan**.', '.du-opsi', '1 bulan'), Tk('Baca ringkasannya: Platinum, 1 bulan, Rp499.000. Sesuai, tekan **Buat tagihan**.', '.du-buat'), Tk('Invoice jadi: Rp499.000. Uangnya sudah masuk, tekan **Sudah bayar, verifikasi**.', '.du-tombol-utama', 'Sudah bayar'), Tk('Tekan sekali lagi: **Yakin transfer sudah masuk?**', function () { return cari('.du-tombol-utama', 'Yakin') || cari('.du-tombol-utama', 'Sudah bayar'); }), Tk('Selesai. Tekan **Selesai**.', '.du-tombol-utama', 'Selesai')],
-      periksa: function (rec) { var k = hanya(rec, 'admin_buat_daftar_ulang').pop(); if (!k) return 'Invoice belum dibuat.'; if ((k.a.p_data || {}).kelas !== 'platinum') return 'Paketnya seharusnya Platinum.'; if (Number((k.a.p_data || {}).durasi) !== 1) return 'Durasinya seharusnya 1 bulan.'; return diLog(rec, 'admin_verifikasi_daftar_ulang') ? null : 'Belum ditekan "Sudah bayar, verifikasi".'; } }
+      periksa: function (rec) { var k = hanya(rec, 'admin_buat_daftar_ulang').pop(); if (!k) return 'Invoice belum dibuat.'; if ((k.a.p_data || {}).kelas !== 'platinum') return 'Paketnya seharusnya Platinum.'; if (Number((k.a.p_data || {}).durasi) !== 1) return 'Durasinya seharusnya 1 bulan.'; return diLog(rec, 'admin_verifikasi_daftar_ulang') ? null : 'Belum ditekan "Sudah bayar, verifikasi".'; } },
+    { id: 'u3', peran: 'aftersales', judul: 'Peserta cuti: pindah periode', hash: '#dashboard', cerita: 'Ani (contoh) sudah bayar P81, tetapi mau melahirkan sebelum sempat mulai. Jatahnya dipakai di P82. Pindahkan periodenya.',
+      data: { admin_daftar_menunggu_masuk_grup: [ANI], admin_detail_after_sales: detailAS(-41, 'Ani (contoh)'),
+        admin_cuti_pindah_periode: function () { return { nama: 'Ani (contoh)', dari: 'P81', ke: 'P82', label_lama: 'P81', label_baru: 'P82', mulai: tgl(45), guru: 'Ustadzah Fulanah (contoh)' }; } },
+      langkah: [Tk('Di kartu Ani, tekan **Detail**.', di('.bd-peserta', 'Ani', '.bd-lihat-detail')), Tk('Tekan **Cuti**.', '.bd-detail-dialog .bd-cuti', 'Cuti'), I('Baca ringkasannya: P81 menjadi P82. Di **Alasan cuti**, ketik **melahirkan**.', '.cuti-alasan', 'melahirkan', true), Tk('Tekan **Pindahkan ke P82**.', '.cuti-dialog .du-buat', 'Pindahkan'), Tk('Sudah dipindah. Kabari pengajar dan pesertanya, lalu tekan **Selesai**.', '.cuti-dialog .du-buat', 'Selesai')],
+      periksa: function (rec) { var k = hanya(rec, 'admin_cuti_pindah_periode').filter(function (z) { return z.a.p_terapkan; }).pop(); return !k ? 'Belum dipindah. Tekan "Pindahkan".' : /lahir/i.test(k.a.p_alasan || '') ? null : 'Alasannya seharusnya melahirkan.'; } },
+    { id: 'k1', peran: 'aftersales', judul: 'Murid sering tidak hadir', hash: '#dashboard', cerita: 'Ani (contoh) sudah 4 kali berturut-turut tidak hadir. Anda sudah menelepon ibunya: Ani sakit dan masuk lagi hari Senin. Catat hasilnya.',
+      data: { admin_murid_absen: function () { return hilang('admin_murid_dihubungi') ? [] : [{ kelas_id: -81, pendaftaran_id: -41, nama: 'Ani (contoh)', wa: '6281200000900', kelas: 'gold', guru: 'Ustadzah Fulanah (contoh)', beruntun: 4, sejak: tgl(-6), sampai: tgl(-1) }]; }, admin_murid_dihubungi: {} },
+      langkah: [Tk('Di kartu **Perlu Dihubungi**, lihat Ani. Ibunya sudah ditelepon, jadi tekan **Sudah dihubungi**.', di('.ab-baris', 'Ani', '.ab-aksi button')), I('Di **Apa hasilnya?**, ketik **sakit, masuk lagi Senin**.', '[name="hasil_absen"]', 'sakit, masuk lagi Senin', true), Tk('Tekan **Simpan**.', '.ab-form .bd-edit-save', 'Simpan')],
+      periksa: function (rec) { var k = hanya(rec, 'admin_murid_dihubungi').pop(); return !k ? 'Belum dicatat. Tekan "Sudah dihubungi", lalu Simpan.' : /sakit/i.test(k.a.p_hasil || '') ? null : 'Hasilnya seharusnya menyebut sakit.'; } },
+    { id: 'k2', peran: 'aftersales', judul: 'Buat laporan belajar', hash: '#dashboard', cerita: 'Ibu Ani (contoh) bertanya, "Anak saya sudah sampai mana?" Siapkan laporan belajarnya dan salin.',
+      data: { admin_daftar_menunggu_masuk_grup: [ANI], admin_detail_after_sales: detailAS(-41, 'Ani (contoh)'),
+        admin_laporan_belajar: function () { return { nama: 'Ani (contoh)', wa: '6281200000900', periode: 'P80', guru: 'Ustadzah Fulanah (contoh)', dari: tgl(-20), sampai: tgl(-1), hadir: 12, izin: 2, sakit: 1, alpa: 0, guru_izin: 0, nilai: 88, nilai_n: 12, capaian: [{ tanggal: tgl(-2), isi: 'Ziyadah: An-Naba 1–10' }, { tanggal: tgl(-1), isi: 'Ziyadah: An-Naba 11–20' }], perbaikan: 'Panjang pendek bacaan', pr: 'Ulangi An-Naba 1–20' }; } },
+      langkah: [Tk('Di kartu Ani, tekan **Detail**.', di('.bd-peserta', 'Ani', '.bd-lihat-detail')), Tk('Tekan **Laporan belajar**.', '.bd-detail-dialog .bd-laporan', 'Laporan'), Tk('Laporannya tersusun dari catatan pengajar. Baca dulu, lalu tekan **Salin laporan**.', '.lapor-salin')],
+      periksa: satu('admin_laporan_belajar', 'Laporannya belum dibuka.') }
   ];
 
   var LAYAR_DM = [
@@ -259,7 +273,7 @@
 
   /* Langkah yang menyimpan sesuatu baru lanjut bila panggilannya benar-benar terjadi (nomor langkah, atau dari belakang bila negatif). */
   var BUTUH = { g1: { '-1': 'admin_konfirmasi_masuk_grup' }, g2: { '-1': 'admin_konfirmasi_masuk_grup' }, e1: { '-1': 'admin_update_after_sales' }, r1: { '-1': 'admin_kembalikan_ke_dm' },
-    s1: { '-1': 'sertifikat_batal' }, h1: { 0: 'admin_hapus_after_sales', '-1': 'admin_pulihkan_after_sales' }, p1: { 3: 'admin_tempatkan_jadwal' }, u1: { 3: 'admin_buat_daftar_ulang', 5: 'admin_verifikasi_daftar_ulang' }, u2: { 4: 'admin_buat_daftar_ulang', 6: 'admin_verifikasi_daftar_ulang' },
+    s1: { '-1': 'sertifikat_batal' }, h1: { 0: 'admin_hapus_after_sales', '-1': 'admin_pulihkan_after_sales' }, p1: { 3: 'admin_tempatkan_jadwal' }, u1: { 3: 'admin_buat_daftar_ulang', 5: 'admin_verifikasi_daftar_ulang' }, u2: { 4: 'admin_buat_daftar_ulang', 6: 'admin_verifikasi_daftar_ulang' }, u3: { 3: 'admin_cuti_pindah_periode' }, k1: { '-1': 'admin_murid_dihubungi' },
     m1: { '-1': 'admin_buat_isu' }, a1: { '-1': 'suara_kirim' }, a2: { '-1': 'suara_kirim' }, m2: { '-1': 'admin_buat_isu' }, t1: { '-2': 'buat_draf_peserta' }, t2: { '-2': 'buat_draf_peserta' }, t3: { '-2': 'buat_draf_peserta' },
     v1: { '-1': 'dm_verifikasi_bukti' }, v2: { '-1': 'dm_minta_bukti_ulang' }, v3: { '-1': 'dm_edit_pendaftaran' }, f1: { '-1': 'dm_catat_aktivitas' }, f2: { '-1': 'dm_catat_aktivitas' }, f3: { '-1': 'dm_catat_aktivitas' },
     c1: { '-1': 'dm_tandai_closing_v5' }, x1: { 0: 'dm_pindahkan_ke_sampah' },
@@ -309,7 +323,7 @@
   );
   /* Urutan belajar mengikuti alur kerja. */
   LAYAR = LAYAR.concat(LAYAR_AS, LAYAR_DM);
-  var URUT = ['a1', 'a2', 'g1', 'g2', 'g3', 'e1', 'p1', 'u1', 'u2', 's1', 'r1', 'h1', 'm1', 'm2', 't1', 't2', 't3', 'v1', 'v2', 'v3', 'f1', 'f2', 'f3', 'c1', 'x1', 'q1', 'q2', 'q3', 'q4'];
+  var URUT = ['a1', 'a2', 'g1', 'g2', 'g3', 'e1', 'p1', 'u1', 'u2', 'u3', 'k1', 'k2', 's1', 'r1', 'h1', 'm1', 'm2', 't1', 't2', 't3', 'v1', 'v2', 'v3', 'f1', 'f2', 'f3', 'c1', 'x1', 'q1', 'q2', 'q3', 'q4'];
   LAYAR.sort(function (a, b) { return URUT.indexOf(a.id) - URUT.indexOf(b.id); });
   pasangButuh();
 

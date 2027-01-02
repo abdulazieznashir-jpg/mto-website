@@ -1207,7 +1207,10 @@
 
   /* ---------- Absen sesi untuk semua murid aktif ---------- */
   function bukaAbsen() {
-    var aktif = gabungLanjut(DATA.aktif || []).filter(function (m) { return keadaan(m) !== 'tunggu'; });
+    var semua = gabungLanjut(DATA.aktif || []).filter(function (m) { return keadaan(m) !== 'tunggu'; });
+    /* Murid yang masa belajarnya belum mulai (misalnya sedang cuti) tidak ikut, supaya "Semua hadir" tidak mencatatnya. */
+    var aktif = semua.filter(function (m) { var ms = (m.kelas || {}).masa; return !(ms && Number(ms.lewat) <= 0 && String(ms.mulai) > hariIni()); });
+    var nanti = semua.length - aktif.length;
     var dlg = el('dialog', 'gk-panel');
     dlg.setAttribute('aria-label', 'Absen sesi');
     dlg.innerHTML = '<form class="gk-panel-isi"><div class="gk-panel-kepala"><div class="gk-nama"><b>Absen sesi</b><span>Pilih kehadiran tiap murid, isi capaian dan nilai.</span></div>' +
@@ -1223,7 +1226,7 @@
           '<div class="gk-absen-isi"><input type="text" name="cap' + i + '" maxlength="200" placeholder="' + esc(contohCapaian(k.program)) + '" aria-label="Capaian">' +
           '<input type="number" name="nil' + i + '" min="1" max="100" inputmode="numeric" placeholder="Nilai" aria-label="Nilai"></div></div>';
       }).join('') + '</div>' +
-      '<p class="gk-ket">Murid yang tidak dipilih kehadirannya tidak dicatat.</p>' +
+      '<p class="gk-ket">Murid yang tidak dipilih kehadirannya tidak dicatat.' + (nanti ? ' ' + nanti + ' murid belum masuk masa belajarnya, jadi tidak ditampilkan. Kalau ternyata sudah belajar, pakai Lapor sesi.' : '') + '</p>' +
       '<div class="gk-aksi gk-kaki"><button type="submit" class="mr-btn">Simpan absen</button></div></form>';
     document.body.appendChild(dlg);
     var f = dlg.querySelector('form');
