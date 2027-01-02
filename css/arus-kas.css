@@ -1,0 +1,31 @@
+/* Halaman Arus Kas dan kartu Kas kecil di Beranda (js/arus-kas.js) */
+.ak { --ob-line: rgba(60, 60, 67, .16); --ob-ink2: #6E6E73; --ob-accent: #8C6526; --ob-accent-ink: #7A5200; }
+.ak-baris { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: 1px solid rgba(60, 60, 67, .16); font-size: 15px; }
+.ak-baris > span { min-width: 0; overflow-wrap: anywhere; } .ak-baris small { display: block; font-size: 13px; line-height: 1.4; color: #6E6E73; }
+.ak-baris b { flex: none; font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
+.ar-kartu > h2 + .ak-baris, .ar-ket + .ak-baris { margin-top: 12px; }
+.ak-tebal { border-top: 0; padding: 10px 0 0; } .ak-tebal b { font-size: 17px; }
+.ak-total span { font-weight: 650; } .ak-total small { font-weight: 400; } .ak-total b { font-size: 20px; }
+.ak-minusb b, .ak-merah { color: #B42318; }
+.ak-utama .ak-label { margin: 0; font-size: 15px; font-weight: 600; } .ak-utama .ak-besar { margin: 2px 0 14px; font-size: clamp(32px, 9vw, 44px); line-height: 1.1; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: #1E7A3C; }
+.ak-minus .ak-besar { color: #B42318; }
+.ak-kalimat { margin: 0; padding-top: 12px; border-top: 1px solid rgba(60, 60, 67, .16); font-size: 15px; }
+.ak-saran { margin: 8px 0 0; padding: 0 0 0 20px; } .ak-saran li { padding: 10px 0 10px 4px; } .ak-saran li + li { border-top: 1px solid rgba(60, 60, 67, .16); } .ak-saran li::marker { font-weight: 700; }
+.ak-saran p { margin: 2px 0 0; color: #515154; } .ak-saran .ar-tbl { margin-top: 8px; }
+.ak-tabel { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+.ak-tabel th { text-align: left; font-size: 13px; font-weight: 600; color: #6E6E73; padding: 6px 8px 6px 0; } .ak-tabel td { padding: 10px 8px 10px 0; border-top: 1px solid rgba(60, 60, 67, .16); vertical-align: top; }
+.ak-tabel td:first-child { white-space: nowrap; } .ak-tabel small { display: block; color: #6E6E73; font-size: 13px; }
+.ak-tabel th:nth-child(n+3), .ak-tabel .ak-n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } .ak-tabel th:last-child, .ak-tabel td:last-child { padding-right: 0; }
+.ak-sub { margin: 18px 0 4px; font-size: 15px; font-weight: 650; }
+.ak #obSaldo { border: 0; margin: 0; padding: 0; } .ak .ak-rek { margin-top: 0; }
+.ak-beda { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; padding: 4px 0; font-size: 14px; } .ak-beda > span { flex: 1 1 150px; min-width: 0; } .ak-beda .ar-tbl { margin: 0; } .ak-beda > p { flex-basis: 100%; }
+.ak-awas { border: 1px solid #B42318; } .ak-awas p { margin: 0 0 10px; }
+.ak .sk-form label[hidden] { display: none; }
+/* HP: sisa uang turun ke bawah jumlah, supaya empat kolom tidak berdesakan */
+@media (max-width: 559px) {
+  .ak-tabel thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ak-tabel, .ak-tabel tbody { display: block; } .ak-tabel tr { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; column-gap: 8px; padding: 10px 0; border-top: 1px solid rgba(60, 60, 67, .16); }
+  .ak-tabel td, .ak-tabel td:last-child { padding: 0; border: 0; } .ak-tabel td:nth-child(2) { grid-row: span 2; } .ak-tabel td:nth-child(3) { font-weight: 650; }
+  .ak-tabel td:nth-child(4) { grid-column: 3; font-size: 13px; color: #6E6E73; } .ak-tabel td:nth-child(4)::before { content: "sisa "; } .ak-tabel td.ak-merah:nth-child(4) { color: #B42318; }
+}
+@media (min-width: 1000px) { .ak-kisi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; } }

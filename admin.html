@@ -1064,7 +1064,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .ob-perhatian .ob-p-panah { color: #66666B; font-size: 20px; }
   .ob-dm-bar { display: block; width: 64px; height: 4px; border-radius: 999px; background: #F1EEE8; margin-top: 4px; overflow: hidden; }
   .ob-dm-bar i { display: block; height: 100%; background: #A9801F; } .ob-dm-bar i.ok { background: #1E7A3C; }
-  .ob-tautan-blok { display: inline-block; margin-top: 10px; color: #8A6100; font-weight: 700; font-size: 13px; text-decoration: none; min-height: 32px; }
+  .ob-tautan-blok { display: inline-flex; align-items: center; margin-top: 10px; color: #8A6100; font-weight: 700; font-size: 14px; text-decoration: none; min-height: 44px; }
   @media (max-width: 420px) { .ob-stat3 b { font-size: 19px; } .ob-hero-rinci b { font-size: 16px; } }
   @media (max-width: 420px) { .ob-uang { grid-template-columns: 1fr; } .ob-kotak, .ob-iklan { grid-template-columns: 1fr 1fr; } }
   /* Beranda owner v3: gaya Apple. Token, tipografi 3 tingkat, kartu datar, daftar bersekat, gerak halus. */
@@ -1196,7 +1196,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   .ob-kustom label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 130px; font-size: 13px; color: var(--ob-ink2); }
   .ob-kustom input { min-height: 44px; border: 0; border-radius: 10px; padding: 0 10px; background: var(--ob-fill); font: inherit; font-size: 16px; color: var(--ob-ink); }
   .ob-kustom .ob-target-pesan { flex: 1 0 100%; }
-  .ob-ganti .ob-hero-angka, .ob-ganti .ob-tren, .ob-ganti #obBiayaDaftar, .ob-ganti #obLaba, .ob-ganti .ob-corong, .ob-ganti #obKasDaftar, .ob-ganti #obRasio { opacity: .4; transition: opacity .2s; }
+  .ob-ganti .ob-hero-angka, .ob-ganti .ob-tren, .ob-ganti #obBiayaDaftar, .ob-ganti #obLaba, .ob-ganti .ob-corong, .ob-ganti #obRasio { opacity: .4; transition: opacity .2s; }
   /* Daftar ulang yang belum pasti */
   .ob-ragu { margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; background: rgba(255, 159, 10, .10); }
   .ob-ragu[hidden] { display: none; }
@@ -2269,12 +2269,14 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 <link rel="stylesheet" href="css/arah.css?v=1">
 <link rel="stylesheet" href="css/kokoh.css?v=20261222a">
 <link rel="stylesheet" href="css/tur.css?v=10">
-<script src="js/mode-trial.js?v=20270112a"></script>
+<script src="js/mode-trial.js?v=20270113a"></script>
 <script src="js/latihan-admin.js?v=8"></script>
 <script src="js/gaji-saya.js?v=5"></script>
 <script src="js/tur.js?v=17" defer></script>
 <link rel="stylesheet" href="css/saldo-kas.css?v=3">
-<script src="js/saldo-kas.js?v=20270112c"></script>
+<link rel="stylesheet" href="css/arus-kas.css?v=1">
+<script src="js/arus-kas.js?v=1"></script>
+<script src="js/saldo-kas.js?v=20270113a"></script>
 <link rel="stylesheet" href="css/wa-ikon.css?v=1">
 </head>
 <body>
@@ -2289,6 +2291,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     </div>
     <ul class="adm-nav">
       <li><a href="#dashboard" aria-current="page"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span>Beranda</a></li>
+      <li data-owner-arah style="display:none"><a href="#kas" style="display:none"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V5M7 5L3.5 8.5M7 5l3.5 3.5M17 4v15M17 19l-3.5-3.5M17 19l3.5-3.5"/></svg></span>Arus Kas</a></li>
       <li data-owner-arah style="display:none"><a href="#arah" style="display:none"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span>Target</a></li>
       <li id="navTugas"><a href="#tugas"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6v2.5H9z"/><path d="m8.5 13 2.5 2.5 4.5-5"/></svg></span>Tugas</a></li>
       <li><a href="#murid"><span class="adm-nav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Peserta</a></li>
@@ -2470,9 +2473,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
         </section>
         <section class="bd-kartu ob-kartu ob-k-kas" aria-labelledby="obJudulKas">
           <h2 class="bd-judul" id="obJudulKas">Kas</h2>
-          <div id="obSaldo">Memuat saldo…</div>
-          <div class="ob-rinci-kv" id="obKasDaftar"></div>
-          <div class="ob-rinci-kv" id="obTitipDaftar"></div>
+          <div id="obKasRingkas"><p class="ob-catatan">Memuat saldo…</p></div>
+          <a class="ob-tautan-blok" href="#kas">Buka Arus Kas ›</a>
         </section>
         <section class="bd-kartu ob-kartu ob-k-tindak" aria-labelledby="obJudulTunggu">
           <h2 class="bd-judul" id="obJudulTunggu">Perlu ditindaklanjuti</h2>
@@ -2537,6 +2539,17 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
             <div><span>Antrean Perlu Ditinjau AI</span><small>Menunggu data</small></div>
           </div>
         </section>
+      </div>
+    </section>
+    <section class="adm-view" data-view="kas" hidden>
+      <div class="adm-dash-wrap bd-wrap tr-wrap">
+        <a class="ob-tautan-blok" href="#dashboard">‹ Beranda</a>
+        <h1 class="adm-dash-judul">Arus Kas</h1>
+        <p class="adm-dash-sub">Uang yang ada, yang harus dibayar, dan cukup atau tidak.</p>
+        <div class="ar ak">
+          <div id="akIsi"></div>
+          <section class="ar-kartu ak-rek"><h2>Rekening dan transaksi</h2><div id="obSaldo">Memuat saldo…</div></section>
+        </div>
       </div>
     </section>
     <section class="adm-view" data-view="arah" hidden>
@@ -3192,6 +3205,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 
 <nav class="adm-bottomnav" aria-label="Navigasi admin HP">
   <a href="#dealmaker" id="navDmHp" hidden><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>Deal Maker</a>
+  <a href="#kas" data-owner-arah style="display:none"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V5M7 5L3.5 8.5M7 5l3.5 3.5M17 4v15M17 19l-3.5-3.5M17 19l3.5-3.5"/></svg></span>Arus Kas</a>
   <a href="#followup" id="navFuHp" hidden><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></span>Follow Up</a>
   <a href="#dashboard" aria-current="page"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span>Beranda</a>
   <a href="#arah" data-owner-arah style="display:none"><span class="adm-bottomnav-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span>Target</a>
@@ -7641,23 +7655,16 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     window.requestAnimationFrame(langkah);
     setTimeout(function () { tulis(el, nilai); }, dur + 150);
   }
-  /* ===== Margin, laba, arus kas, titik impas, dan biaya per peserta baru untuk siklus terpilih
+  /* ===== Margin, laba, titik impas, dan biaya per peserta baru untuk siklus terpilih
      (biaya dihitung sejak siklusnya mulai, walau baru ditransfer kemudian). Yang datanya belum ada tidak ditebak. ===== */
   /* Biaya operasional rutin satu siklus; null bila belum ada satu pun nominal. */
   function obRutin(by) { var t = (by.rutin || {}).total; return t == null ? null : Number(t); }
-  function obHitungAngka(lalu, kini) {
+  function obHitungAngka(lalu) {
     var by = lalu.biaya || {}, man = by.manual || {}, u = (lalu.uang || {}).ini || {};
     var omset = Number(u.omset) || 0, closing = Number(u.closing) || 0, baru = Number(u.closing_baru) || 0;
     var guru = man.guru != null ? Number(man.guru) : (Number(by.guru_sistem) || null);
     var tim = man.tim != null ? Number(man.tim) : (Number(by.tim_sistem) || null), mkt = man.marketing != null ? Number(man.marketing) : null;
     var ops = obRutin(by);
-    var k = kini.biaya || {}, km = k.manual || {}, masuk = Number(((kini.uang || {}).ini || {}).omset) || 0;
-    var keluarGuru = Number(k.guru_kas) || 0, keluarTim = km.tim != null ? Number(km.tim) : (Number(k.tim_kas) || 0);
-    var keluar = keluarGuru + keluarTim + (Number(km.marketing) || 0) + (obRutin(k) || 0);
-    var kurangKas = [];
-    if (!keluarGuru) kurangKas.push('honor pengajar');
-    if (km.tim == null && !keluarTim) kurangKas.push('gaji tim');
-    if (km.marketing == null) kurangKas.push('biaya pemasaran');
     var margin = guru != null && omset > 0 ? (omset - guru) / omset : null;
     var kurang = [];
     if (tim == null) kurang.push('gaji tim');
@@ -7668,7 +7675,6 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       omset: omset, guru: guru, guruN: man.guru != null ? 0 : Number(by.guru_sistem_n) || 0, margin: margin, kurang: kurang,
       laba: guru == null ? null : omset - guru - tetap,
       impas: margin > 0 && mkt != null ? Math.round(tetap / margin) : null,
-      masuk: masuk, keluar: keluar, kas: masuk - keluar, kurangKas: kurangKas,
       perBaru: mkt != null && baru > 0 ? Math.round(mkt / baru) : null,
       nilai: closing > 0 ? Math.round(omset / closing) : null
     };
@@ -7685,31 +7691,18 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   function obPetak(judul, nilai, ket) {
     var d = obEl('div'); d.appendChild(obEl('span', '', judul)); d.appendChild(obEl('b', nilai == null ? 'ob-redup' : '', nilai == null ? 'Belum ada' : nilai)); if (ket) d.appendChild(obEl('small', '', ket)); return d;
   }
-  /* Kas hanya untuk satu siklus penuh; penerimaan = omzet, jadi tidak ditulis ulang. */
-  function tampilKas(p, r) {
-    var k = document.getElementById('obKasDaftar'); if (!k) return; k.textContent = '';
-    if (!r.siklus) return;
-    var a = obHitungAngka(p, p);
-    if (!a.keluar) { k.appendChild(obKv('Arus kas bersih', 'Belum ada', 'Belum ada pengeluaran tercatat pada siklus ini')); return; }
-    k.appendChild(obKv('Arus kas bersih', obRpTanda(a.kas), a.kurangKas.length ? 'Belum tercatat: ' + a.kurangKas.join(', ') : 'Penerimaan dikurangi pengeluaran', a.kas < 0));
-    var iklanSaja = (Number((((p.biaya || {}).manual) || {}).marketing) || 0) + (obRutin(p.biaya || {}) || 0) === a.keluar;
-    if (!iklanSaja) k.appendChild(obKv('Pengeluaran tercatat', obRpPenuh(a.keluar), ''));
-  }
   function tampilTitip(d, sk) {
-    var k = document.getElementById('obTitipDaftar'); if (!k) return;
-    k.textContent = '';
     var habis = Number(d.habis_orang) || 0, lanjut = Number(d.lanjut_orang) || 0;
-    k.appendChild(obKv('Pendapatan diterima di muka', obRpPenuh(d.titipan), (Number(d.titipan_orang) || 0) + ' peserta, masa belajar belum berjalan. Dicadangkan untuk honor dan pengembalian dana.'));
     var ret = document.getElementById('obRetensi');
     if (ret) {
       ret.querySelector('b').textContent = habis ? obPersen(lanjut, habis) : 'Belum ada';
       ret.querySelector('small').textContent = habis ? lanjut + ' dari ' + habis + ' peserta yang masa belajarnya berakhir ' + obRentang({ mulai: sk.mulai_lalu, akhir: sk.akhir_lalu }) : 'Belum ada masa belajar yang berakhir pada siklus sebelumnya';
     }
-    obIsi('obTitipNota', 'Tingkat pendaftaran ulang dan pendapatan diterima di muka adalah angka perkiraan: masa belajar dihitung sejak tanggal pembayaran dan peserta dicocokkan berdasarkan nama atau nomor telepon.');
+    obIsi('obTitipNota', 'Tingkat pendaftaran ulang adalah angka perkiraan: masa belajar dihitung sejak tanggal pembayaran dan peserta dicocokkan berdasarkan nama atau nomor telepon.');
   }
   function muatTitip(sk) {
-    if (!document.getElementById('obTitipDaftar') || !sk || !sk.mulai_lalu) return;
-    function gagal() { var k = document.getElementById('obTitipDaftar'); if (!k.children.length) k.appendChild(obKv('Pendapatan diterima di muka', '—', 'Belum dapat dimuat.')); var rt = document.getElementById('obRetensi'); if (rt && rt.querySelector('b').textContent === '—') rt.querySelector('small').textContent = 'Belum dapat dimuat.'; }
+    if (!sk || !sk.mulai_lalu) return;
+    function gagal() { var rt = document.getElementById('obRetensi'); if (rt && rt.querySelector('b').textContent === '—') rt.querySelector('small').textContent = 'Belum dapat dimuat.'; }
     sb.rpc('owner_kewajiban', { p_mulai: sk.mulai_lalu, p_akhir: sk.akhir_lalu }).then(function (x) {
       if (x.error || !x.data) { gagal(); return; }
       tampilTitip(x.data, sk);
@@ -8159,7 +8152,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     renderTarget(r.siklus ? { sk: { hari_ke: rg.hari, hari_total: rg.hari_total }, omset: Number(ini.omset) || 0, closing: Number(ini.closing) || 0, target: p.target, berjalan: r.berjalan, mulai: r.mulai, rentang: r.rentang } : null);
     obGambarTren(p.tren, { hari_total: rg.hari_total, mulai: r.mulai, akhir: r.akhir }, r.siklus && p.target ? p.target : null, r.lb);
     renderBiaya(p, r);
-    tampilKas(p, r); tampilPaket(p); tampilBiayaJual(p, r, cr);
+    tampilPaket(p); tampilBiayaJual(p, r, cr);
     OB_DU = { n: Number(ini.closing_du) || 0, l: 'Pendaftaran ulang ' + (r.siklus ? (r.berjalan ? 'siklus berjalan' : 'siklus terpilih') : 'periode terpilih') }; tampilDu();
     /* penjualan */
     obIsi('obJudulJual', 'Penjualan ' + (r.siklus ? (r.berjalan ? 'siklus berjalan' : 'siklus terpilih') : r.judul.replace('Omzet ', '')));
@@ -8207,7 +8200,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
   }
   function tampilBiayaJual(p, r, cr) {
     var w = document.getElementById('obBiayaJual'); w.textContent = ''; w.hidden = !r.siklus; if (!r.siklus) return;
-    var m = ((p.biaya || {}).manual || {}).marketing, lead = Number(cr.lead) || 0, a = obHitungAngka(p, p);
+    var m = ((p.biaya || {}).manual || {}).marketing, lead = Number(cr.lead) || 0, a = obHitungAngka(p);
     if (m == null) return;
     w.appendChild(obPetak('Biaya per calon peserta', lead ? obRpPenuh(Math.round(Number(m) / lead)) : null));
     w.appendChild(obPetak('Biaya per peserta baru', a.perBaru == null ? null : obRpPenuh(a.perBaru)));
@@ -8334,7 +8327,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       daftar.appendChild(baris);
       if (OB_BIAYA_BUKA === b.k) daftar.appendChild(b.k === 'operasional' ? obFormRutin(r, by) : obFormBiaya(b, man[b.k], r, by));
     });
-    var a = obHitungAngka(p, p), rendah = omset > 0 && untung < omset * .4;
+    var a = obHitungAngka(p), rendah = omset > 0 && untung < omset * .4;
     var ang = document.getElementById('obLaba'), kt = document.getElementById('obLabaKet');
     ang.classList.toggle('ob-angka-teks', a.laba == null);
     ang.textContent = a.laba == null ? 'Belum dapat dihitung' : obRpTanda(a.laba);
@@ -8837,7 +8830,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
       if (pill) pill.textContent = data.length + " menunggu keputusan";
     });
   }
-  var RUTE = ['dashboard', 'tugas', 'dealmaker', 'followup', 'murid', 'pengajar', 'jadwal', 'pertemuan', 'periode', 'permintaan', 'pengaturan', 'transkrip', 'notifikasi', 'masalah', 'tren', 'online', 'arah'];
+  var RUTE = ['dashboard', 'tugas', 'dealmaker', 'followup', 'murid', 'pengajar', 'jadwal', 'pertemuan', 'periode', 'permintaan', 'pengaturan', 'transkrip', 'notifikasi', 'masalah', 'tren', 'online', 'arah', 'kas'];
   var DM_RUTE = ['dealmaker', 'followup', 'tugas', 'transkrip', 'notifikasi'];
   /* Pengaman pengalihan hash: maksimal 3 pengalihan dalam 2 detik. Lewat batas itu pengalihan dihentikan
      agar halaman tidak berkedip tanpa henti dan tombol tetap bisa dipakai. */
@@ -8860,7 +8853,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     } else if (aktif === 'dealmaker') {
       if (DM_RUTE.indexOf(h) === -1) h = 'dealmaker';
       if (window.location.hash !== '#' + h) aliHash('#' + h);
-    } else if (RUTE.indexOf(h) === -1 || ((h === 'dealmaker' || h === 'followup') && aktif === 'aftersales') || ((h === 'tren' || h === 'online' || h === 'arah') && aktif !== 'owner')) {
+    } else if (RUTE.indexOf(h) === -1 || ((h === 'dealmaker' || h === 'followup') && aktif === 'aftersales') || ((h === 'tren' || h === 'online' || h === 'arah' || h === 'kas') && aktif !== 'owner')) {
       h = 'dashboard';
     }
     var views = document.querySelectorAll('.adm-view');
@@ -8880,6 +8873,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
     if (h === 'tren' && window.MTO_TREN) window.MTO_TREN();
     if (h === 'online' && window.MTO_ONLINE) window.MTO_ONLINE();
     if (h === 'arah' && window.MTO_ARAH) window.MTO_ARAH();
+    if (h === 'kas' && window.MTO_SALDO) window.MTO_SALDO(sb);
     if (h === 'tugas' && window.MTO_TARGET_SAYA) window.MTO_TARGET_SAYA.admin();
     if (aktif === 'dealmaker' && h === 'transkrip') muatUsulanTranskrip();
     /* Akun tanpa Pindah tampilan (After Sales, Deal Maker biasa): kartu transkrip dimuat di sini, kalau tidak macet di "Memuat…" */

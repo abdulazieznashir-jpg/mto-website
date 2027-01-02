@@ -1,9 +1,15 @@
-/* Beranda Owner: saldo kas per rekening, "Gaji Owner", dan panduan fitur baru.
+/* Saldo kas per rekening dan "Gaji Owner" (halaman Arus Kas), serta panduan fitur baru (Beranda Owner).
  * Setiap fitur baru untuk Pembina wajib ditambahkan ke daftar BARU di bawah (lihat CLAUDE.md). */
 (function () {
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'arus-kas', tanggal: '3 Jan 2027', judul: 'Arus Kas: halaman khusus uang usaha', letak: 'Menu → Lainnya (titik tiga) → Arus Kas', halaman: '#kas', langkah: [
+      'Angka paling atas: uang di rekening dikurangi semua yang harus dibayar sampai honor berikutnya. Merah berarti kurang.',
+      'Lihat "Yang perlu dilakukan", lalu kerjakan dari nomor 1. Isinya berubah sendiri mengikuti data.',
+      'Mencatat utang: di kartu "Utang" tekan "Catat utang", isi nama, jumlah, dan jatuh tempo. Membayar atau mencicil: tekan "Bayar". Saldo rekening ikut berkurang.',
+      'Membayar iklan atau langganan: "Catat transaksi lain", pilih jenisnya. Salah catat? Buka "Transaksi sejak dicocokkan", lalu "Hapus".',
+      'Seminggu sekali tekan "Cocokkan" di tiap rekening. Tanpa itu, angka di atas bisa meleset.'] },
     { id: 'arah-target', tanggal: '2 Jan 2027', judul: 'Target & Strategi: target besar dan pecahannya', letak: 'Menu → Target → tab Target dan Tim', halaman: '#arah', langkah: [
       'Kotak paling atas menyebut satu hal yang paling tertinggal dan berapa yang harus dikejar per hari.',
       'Mengubah target: di "Target per bulan", tekan omzetnya, isi angka baru, lalu "Simpan target". Target peserta baru, calon peserta, dan biaya iklan ikut menyesuaikan.',
@@ -63,7 +69,7 @@
       'Centang semuanya, tekan "Mulai! Serahkan ke anak". Mainkan di HP dan browser yang sama.',
       'Mengganti tempat: tekan "Ganti tempat" sebelum mulai. Lupa tempatnya saat bermain: tekan "Untuk orang tua: lihat kunci".',
       'Menambah tempat atau petunjuk baru: minta lewat Claude.'] },
-    { id: 'kas-otomatis', tanggal: '31 Des 2026', judul: 'Kas berkurang dan bertambah otomatis', letak: 'Beranda → kartu Kas', sasaran: '#obSaldo', langkah: [
+    { id: 'kas-otomatis', tanggal: '31 Des 2026', judul: 'Kas berkurang dan bertambah otomatis', letak: 'Menu → Arus Kas → Rekening dan transaksi', halaman: '#kas', langkah: [
       'Saldo = angka terakhir yang Bapak cocokkan, ditambah pendaftaran lunas, dikurangi honor, gaji, bonus, rapat, dan Gaji Owner yang tercatat sesudahnya.',
       'Buka "Transaksi sejak dicocokkan". Tertulis "(dianggap)" berarti rekeningnya tidak tercatat, jadi dipakai BSI. Tekan "Ubah" bila dibayar dari rekening lain.',
       'Iklan, biaya bank, atau pindah uang antar rekening: tekan "Catat transaksi lain".',
@@ -134,13 +140,12 @@
       'Praktik dipandu tombol demi tombol, lalu coba sendiri. Data contoh, tidak ada yang disimpan.',
       'Mengubah isi latihan: minta ke Claude, berkasnya js/latihan-admin.js.',
       'Nilai latihan tersimpan di HP masing-masing, jadi belum bisa dilihat dari akun Pembina.'] },
-    { id: 'saldo-kas', tanggal: '29 Des 2026', judul: 'Saldo kas per rekening', letak: 'Beranda → kartu Kas', sasaran: '#obSaldo', langkah: [
+    { id: 'saldo-kas', tanggal: '29 Des 2026', judul: 'Saldo kas per rekening', letak: 'Menu → Arus Kas → Rekening dan transaksi', halaman: '#kas', langkah: [
       'Buka aplikasi bank atau e-wallet, lihat saldonya.',
-      'Di kartu Kas, tekan "Isi saldo" atau "Cocokkan" pada rekening itu, ketik angkanya, lalu Simpan.',
+      'Di "Rekening dan transaksi", tekan "Isi saldo" atau "Cocokkan" pada rekening itu, ketik angkanya, lalu Simpan.',
       'Rekening yang tidak dipakai: buka "Cocokkan" lalu "Sembunyikan". Rekening baru: "Tambah rekening".',
-      'Setelah semua saldo terisi, "Uang bebas" muncul otomatis.',
       'Cocokkan saldo seminggu sekali.'] },
-    { id: 'diambil-pembina', tanggal: '29 Des 2026', judul: 'Catat gaji owner', letak: 'Beranda → kartu Kas → Gaji Owner', sasaran: '#obAmbil', langkah: [
+    { id: 'diambil-pembina', tanggal: '29 Des 2026', judul: 'Catat gaji owner', letak: 'Menu → Arus Kas → Gaji Owner', halaman: '#kas', langkah: [
       'Setiap mengambil gaji atau memakai uang Mahkota untuk keperluan pribadi, tekan "Catat gaji owner".',
       'Isi tanggal, jumlah, rekening, dan keperluan, lalu Simpan.',
       'Salah isi: tekan "Hapus" pada baris itu, lalu catat ulang.'] },
@@ -149,7 +154,7 @@
       'Setelah orang itu tanda tangan, periksa lalu tekan setujui.',
       'Mengubah isi: tawarkan dokumen baru dari templat "Ketentuan & bonus Deal Maker" (magang, trial, atau tetap). Versi lama tersimpan sebagai arsip.'] }
   ];
-  var sb, D = null, buka = null, bukaDaftar = false, KUNCI = 'mto_baru_dilihat';
+  var sb, D = null, buka = null, awal = null, bukaDaftar = false, KUNCI = 'mto_baru_dilihat';
   function el(t, k, x) { var e = document.createElement(t); if (k) e.className = k; if (x != null) e.textContent = x; return e; }
   function rp(n) { return (n < 0 ? '−' : '') + 'Rp' + Math.abs(Number(n) || 0).toLocaleString('id-ID'); }
   function tgl(s) { return new Date(s + 'T12:00:00+07:00').toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short' }); }
@@ -160,9 +165,11 @@
     if (nilai != null) d.appendChild(el('b', null, nilai)); if (aksi) d.appendChild(aksi); return d;
   }
   function kirim(nama, arg, pesan) {
-    pesan.textContent = 'Menyimpan…';
-    sb.rpc(nama, arg).then(function (x) { if (x.error) { pesan.textContent = 'Belum tersimpan: ' + x.error.message; return; } buka = null; muat(); },
-      function () { pesan.textContent = 'Belum tersimpan. Periksa koneksi.'; });
+    /* Tombol dimatikan selama menyimpan, supaya tekan dua kali tidak tercatat dua kali. */
+    var f = pesan.closest('form'), t = f ? f.querySelectorAll('button') : [], mati = function (v) { t.forEach(function (b) { b.disabled = v; }); };
+    if (t.length && t[0].disabled) return; mati(true); pesan.textContent = 'Menyimpan…';
+    sb.rpc(nama, arg).then(function (x) { if (x.error) { mati(false); pesan.textContent = 'Belum tersimpan: ' + x.error.message; return; } buka = null; awal = null; muat(); },
+      function () { mati(false); pesan.textContent = 'Koneksi terputus. Muat ulang halaman dan periksa dulu sebelum menyimpan lagi.'; });
   }
   function isian(label, tipe, nilai) {
     var l = el('label', null, label), i = el(tipe === 'select' ? 'select' : 'input'); if (tipe !== 'select') { i.type = tipe === 'angka' ? 'text' : tipe; if (tipe === 'angka') i.inputMode = 'numeric'; if (nilai != null) i.value = nilai; }
@@ -170,7 +177,7 @@
   }
   function formulir(bidang, simpan, lain) {
     var f = el('form', 'sk-form'), p = el('p', 'sk-pesan'); p.setAttribute('role', 'status'); bidang.forEach(function (b) { f.appendChild(b.l); });
-    var a = el('div', 'sk-aksi'), s = el('button', 'ob-tombol', 'Simpan'); s.type = 'submit'; a.appendChild(s); a.appendChild(tombol('Batal', function () { buka = null; gambar(); })); if (lain) a.appendChild(lain(p));
+    var a = el('div', 'sk-aksi'), s = el('button', 'ob-tombol', 'Simpan'); s.type = 'submit'; a.appendChild(s); a.appendChild(tombol('Batal', function () { buka = null; awal = null; gambar(); })); if (lain) a.appendChild(lain(p));
     f.appendChild(a); f.appendChild(p); f.onsubmit = function (e) { e.preventDefault(); simpan(p); }; return f;
   }
   function gambar() {
@@ -204,15 +211,6 @@
       k.appendChild(formulir([nm], function (p) { kirim('kas_rekening_atur', { p_nama: nm.i.value, p_aktif: true }, p); })); nm.i.focus();
     } else k.appendChild(tombol('Tambah rekening', function () { buka = 'baru'; gambar(); }));
     gambarMutasi(k, rek, mutasi);
-
-    var w = D.kewajiban || {}, tahan = (+w.honor || 0) + (+w.tim || 0) + (+w.titipan || 0);
-    k.appendChild(el('h3', 'ob-sub', 'Uang bebas (perkiraan)'));
-    if (kosong || !rek.length) k.appendChild(el('p', 'sk-ket', 'Muncul setelah semua saldo terisi. Yang harus disisihkan saat ini: ' + rp(tahan) + '.'));
-    else {
-      k.appendChild(baris('Honor pengajar belum dibayar', '', rp(w.honor))); k.appendChild(baris('Gaji dan bonus tim siklus ini', '', rp(w.tim)));
-      k.appendChild(baris('Uang peserta untuk masa belajar yang belum berjalan', '', rp(w.titipan)));
-      var h = baris('Uang bebas', 'Total saldo dikurangi tiga pos di atas', rp(total - tahan)); h.classList.add('sk-hasil'); if (total < tahan) h.classList.add('sk-kurang'); k.appendChild(h);
-    }
 
     var am = D.ambil || {}, a = el('div'); a.id = 'obAmbil'; k.appendChild(a);
     a.appendChild(el('h3', 'ob-sub', 'Gaji Owner'));
@@ -254,21 +252,27 @@
       }));
     });
     k.appendChild(d);
-    if (buka !== 'catat') { k.appendChild(tombol('Catat transaksi lain', function () { buka = 'catat'; gambar(); })); return; }
-    var jn = pilihan('Jenis', [['keluar', 'Pengeluaran (iklan, langganan, biaya bank, dll.)'], ['pindah', 'Pindah antar rekening'], ['masuk', 'Pemasukan di luar pendaftaran']]);
+    if (buka !== 'catat') { k.appendChild(tombol('Catat transaksi lain', function () { awal = null; buka = 'catat'; gambar(); })); return; }
+    var jn = pilihan('Jenis', [['iklan', 'Bayar iklan'], ['langganan', 'Bayar langganan'], ['keluar', 'Pengeluaran lain (biaya bank, dll.)'], ['pindah', 'Pindah antar rekening'], ['masuk', 'Pemasukan di luar pendaftaran']]);
     var t = isian('Tanggal', 'date', D.hari_ini), jm = isian('Jumlah (Rp)', 'angka'), dari = pilihan('Rekening', opsi), ke = pilihan('Ke rekening', opsi), c = isian('Untuk apa', 'text');
-    t.i.max = D.hari_ini; ke.l.hidden = true; jn.i.onchange = function () { ke.l.hidden = jn.i.value !== 'pindah'; };
-    k.appendChild(formulir([jn, t, jm, dari, ke, c], function (p) {
+    var lg = pilihan('Langganan yang mana', [['', 'Tidak ada di daftar']].concat((window.MTO_ARUS ? window.MTO_ARUS.rutin() : []).map(function (r) { return [r.id, r.nama]; })));
+    t.i.max = D.hari_ini; jn.i.onchange = function () { ke.l.hidden = jn.i.value !== 'pindah'; lg.l.hidden = jn.i.value !== 'langganan'; };
+    if (awal) { jn.i.value = awal.jumlah < 0 ? 'keluar' : 'masuk'; t.i.value = awal.tanggal; t.i.max = awal.tanggal; jm.i.value = Math.abs(awal.jumlah); dari.i.value = awal.rekening_id; k.appendChild(el('p', 'sk-ket', 'Tanggalnya dibuat sebelum saldo terakhir dicocokkan, supaya saldo sekarang tidak terpotong lagi.')); }
+    jn.i.onchange();
+    k.appendChild(formulir([jn, lg, t, jm, dari, ke, c], function (p) {
       var v = angka(jm.i.value); if (!v) { p.textContent = 'Isi jumlahnya dulu.'; return; }
-      kirim('kas_catat_simpan', { p_tanggal: t.i.value, p_jenis: jn.i.value, p_jumlah: v, p_rekening: Number(dari.i.value), p_ke: jn.i.value === 'pindah' ? Number(ke.i.value) : null, p_catatan: c.i.value }, p);
+      var kat = jn.i.value === 'iklan' || jn.i.value === 'langganan' ? jn.i.value : null;
+      kirim('kas_catat_simpan', { p_tanggal: t.i.value, p_jenis: kat ? 'keluar' : jn.i.value, p_kategori: kat, p_rutin: kat === 'langganan' && lg.i.value ? Number(lg.i.value) : null, p_jumlah: v, p_rekening: Number(dari.i.value), p_ke: jn.i.value === 'pindah' ? Number(ke.i.value) : null, p_catatan: c.i.value }, p);
     }));
   }
   function muat() {
     var k = document.getElementById('obSaldo'); if (!k || !sb) return;
+    function gagal() { if (!D) k.textContent = 'Saldo kas belum dapat dimuat.'; if (window.MTO_ARUS) window.MTO_ARUS(sb, null); }
     sb.rpc('kas_ringkas').then(function (x) {
-      if (x.error || !x.data || !x.data.rekening) { if (!D) k.textContent = 'Saldo kas belum dapat dimuat.'; return; }
+      if (x.error || !x.data || !x.data.rekening) { gagal(); return; }
       D = x.data; if (!buka) gambar(); /* jangan hapus isian yang sedang diketik */
-    }, function () { if (!D) k.textContent = 'Saldo kas belum dapat dimuat.'; });
+      if (window.MTO_ARUS) window.MTO_ARUS(sb, D);
+    }, gagal);
   }
 
   /* ---------- Panduan fitur baru ---------- */
@@ -294,4 +298,10 @@
     w.appendChild(d);
   }
   window.MTO_SALDO = function (klien) { sb = klien; panduan(); muat(); };
+  /* Dari saran "tanpa catatan": formulir terisi dengan tanggal sehari sebelum pencocokan terakhir. */
+  window.MTO_SALDO.catat = function (b) {
+    var s = new Date(b.sampai + 'T12:00:00Z'); s.setUTCDate(s.getUTCDate() - 1);
+    awal = { jumlah: Number(b.jumlah), rekening_id: b.rekening_id, tanggal: s.toISOString().slice(0, 10) }; buka = 'catat'; gambar();
+    var f = document.querySelector('#obSaldo .sk-form'); if (f) f.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
 })();
