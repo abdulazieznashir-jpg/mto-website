@@ -14,6 +14,7 @@
   var mode = 'daftar';   // 'daftar' | 'masuk'
   var emailCek = '';
   var googleAda = false;   // tombol Google tampil
+  var pakaiEmail = false;  // formulir daftar dengan email sudah dibuka
   var namaGoogle = '';     // nama pemilik akun Google
   var lengkapi = null;     // akun Google baru yang masih perlu mengisi data diri
   if (window.MTO_GOOGLE) MTO_GOOGLE.ambilTitipan();   // mengembalikan kode rujukan (?ref=) ke alamat
@@ -68,6 +69,23 @@
     if (lengkapi) $('lgSub').textContent = 'Masuk sebagai ' + lengkapi.email + '. Lengkapi data ' + (anak ? 'anak' : 'diri') + ' dulu, cukup sekali.';
   }
 
+  /* Tab Daftar diringkas menjadi dua tombol (Google, email). Formulir dibuka setelah "Daftar dengan email" ditekan.
+     Tanpa tombol Google (belum aktif, atau browser Instagram/Facebook) formulir selalu tampil seperti biasa. */
+  function ringkas() {
+    var tutup = mode === 'daftar' && !pakaiEmail && !lengkapi && !!$('btnGoogle');
+    $('formAuth').classList.toggle('hidden', tutup);
+    if ($('btnDaftarEmail')) $('btnDaftarEmail').classList.toggle('hidden', !tutup);
+  }
+  function pasangTombolEmail() {
+    if (!$('btnGoogle') || $('btnDaftarEmail')) return;
+    var f = $('formAuth'), b = document.createElement('button');
+    b.type = 'button'; b.id = 'btnDaftarEmail'; b.className = 'mg-tombol'; b.textContent = 'Daftar dengan email';
+    b.addEventListener('click', function () { pakaiEmail = true; note($('notice'), ''); ringkas(); f.nama.focus(); });
+    f.parentNode.insertBefore(b, f);
+    /* Orang yang sudah mulai mengisi sebelum tombol muncul jangan diganggu */
+    if (f.contains(document.activeElement) || f.nama.value || f.email.value || f.password.value) pakaiEmail = true;
+  }
+
   function setMode(m) {
     mode = m;
     var daftar = m === 'daftar';
@@ -85,6 +103,7 @@
       ? 'Buat akun dengan email dan password.'
       : (googleAda ? 'Masuk dengan Google atau email Anda.' : 'Masuk dengan email dan password Anda.');
     setUntuk();
+    ringkas();
     if (!daftar) { $('lblEmail').textContent = 'Email'; }
     if (sb) note($('notice'), '');
   }
@@ -144,6 +163,7 @@
   function mintaLengkap(user) {
     if (lengkapi) return;
     lengkapi = user;
+    $('formAuth').style.visibility = '';
     setMode('daftar');
     $('tabDaftar').parentNode.classList.add('hidden');
     $('lblEmail').closest('.fld').classList.add('hidden');
@@ -285,6 +305,9 @@
     $('formBaru').addEventListener('submit', simpanPasswordBaru);
     setMode('daftar');
     if (window.MTO_GOOGLE) {
+      /* Formulir ditahan sebentar (paling lama 0,8 detik) sampai diketahui Google aktif atau tidak, supaya tampilan tidak melompat */
+      var tampilkan = function () { $('formAuth').style.visibility = ''; };
+      $('formAuth').style.visibility = 'hidden'; setTimeout(tampilkan, 800);
       if (MTO_GOOGLE.galat()) note($('notice'), MTO_GOOGLE.galat(), true);
       MTO_GOOGLE.pasang({
         url: SUPABASE_URL, kunci: SUPABASE_ANON_KEY, klien: function () { return sb; },
@@ -292,9 +315,11 @@
         pesan: function (t, b) { note($('notice'), t, b); },
         siap: function () {
           googleAda = true;
+          pasangTombolEmail(); ringkas();
           if (lengkapi) { $('kotakGoogle').classList.add('hidden'); return; }
           if (mode === 'daftar') setUntuk(); else $('lgSub').textContent = 'Masuk dengan Google atau email Anda.';
-        }
+        },
+        selesai: tampilkan
       });
     }
 

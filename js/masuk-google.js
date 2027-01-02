@@ -32,10 +32,11 @@
     return /access_denied/.test(alamatAwal) ? 'Masuk dengan Google dibatalkan. Coba lagi atau pakai email dan password.' : 'Masuk dengan Google belum berhasil. Coba lagi atau pakai email dan password.';
   }
 
-  /* o: { url, kunci, klien(), sebelum() -> data titipan atau false, pesan(teks, buruk), bawah, siap() } */
+  /* o: { url, kunci, klien(), sebelum() -> data titipan atau false, pesan(teks, buruk), bawah, siap(), selesai() -> dipanggil sekali, Google ada maupun tidak } */
   function pasang(o) {
     var form = document.getElementById('formAuth');
-    if (!form || !window.fetch) return;
+    var selesai = function () { if (o.selesai) o.selesai(); };
+    if (!form || !window.fetch) { selesai(); return; }
     fetch(o.url + '/auth/v1/settings', { headers: { apikey: o.kunci } }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.external || j.external.google !== true || document.getElementById('kotakGoogle')) return;
       var kotak = document.createElement('div');
@@ -49,7 +50,7 @@
       var btn = document.getElementById('btnGoogle');
       if (btn) btn.addEventListener('click', function () { mulai(o, btn); });
       if (o.siap) o.siap();
-    }).catch(function () { /* tanpa tombol Google: email dan password tetap bisa dipakai */ });
+    }).catch(function () { /* tanpa tombol Google: email dan password tetap bisa dipakai */ }).then(selesai);
   }
   function mulai(o, btn) {
     var sb = o.klien();

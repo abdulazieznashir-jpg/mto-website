@@ -202,12 +202,12 @@
       sb.auth.getSession().then(function (r) {
         if (!r.data || !r.data.session) { window.location.replace('login'); return; }
         user = r.data.session.user;
-        wajibLengkap();
         if (window.MTO_SWITCH && window.MTO_SWITCH.khususBimbel(user.email)) { window.location.replace('bimbel100.html'); return; }
         var adminEmail = ['abdulaziez.nashir@gmail.com', 'muhidris632@gmail.com', 'dzikrymaoelana@gmail.com', 'mahkota.to15@gmail.com', 'nurushofwilcans@gmail.com', 'nafaaliffauziah@gmail.com'];
         var pantulTerakhir = 0;
         try { pantulTerakhir = Number(sessionStorage.getItem('mto_pantul') || 0); } catch (e) { /* abaikan */ }
         var adalahAdmin = adminEmail.indexOf((user.email || '').toLowerCase()) !== -1;
+        if (!adalahAdmin) wajibLengkap(); /* Owner dan admin boleh membuka tampilan Peserta/Guru tanpa data peserta */
         var kotakAdmin = document.getElementById('adminBaruBox');
         if (adalahAdmin && kotakAdmin) kotakAdmin.hidden = false;
         /* Switch Account yang sama dengan halaman admin (Owner: daftar lengkap; akun lain: panel yang berhak) */

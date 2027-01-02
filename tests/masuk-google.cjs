@@ -53,6 +53,7 @@ const stub = (cfg) => `window.supabase={createClient:function(){
   uji.push(async () => {
     const p = await buka('/login', { google: false });
     cek('Google belum aktif: tombol tidak tampil', await p.locator('#kotakGoogle').count() === 0);
+    cek('Google belum aktif: formulir tetap tampil', await p.locator('#btnKirim').isVisible());
     cek('Google belum aktif: tulisan tetap', /email dan password/.test(await teks(p, '#lgSub')));
     const q = await buka('/login', { settingsMati: true });
     cek('Pengaturan gagal dibaca: halaman tetap jalan', await q.locator('#btnKirim').isVisible() && !q.galat.length, q.galat);
@@ -60,6 +61,11 @@ const stub = (cfg) => `window.supabase={createClient:function(){
   uji.push(async () => {
     const p = await buka('/login?ref=AB12', { google: true });
     await foto(p, 'login');
+    cek('Daftar ringkas: dua tombol, formulir tertutup', await p.locator('#btnGoogle').isVisible() && await p.locator('#btnDaftarEmail').isVisible() && !await p.locator('#formAuth').isVisible());
+    await p.click('#tabMasuk');
+    cek('Tab masuk: email dan password langsung tampil', await p.locator('#password').isVisible() && !await p.locator('#btnDaftarEmail').isVisible());
+    await p.click('#tabDaftar');
+    cek('Kembali ke Daftar: ringkas lagi', !await p.locator('#formAuth').isVisible());
     await p.click('#btnGoogle'); await p.waitForTimeout(80);
     const o = (await p.log()).find((x) => x[0] === 'oauth');
     cek('Tombol membuka Google', o && o[1].provider === 'google' && o[1].options.redirectTo === ASAL + '/login', o);
@@ -106,10 +112,12 @@ const stub = (cfg) => `window.supabase={createClient:function(){
     cek('Batal lalu coba lagi: rujukan tidak hilang', /ref=AB12/.test(r.url()) && /AB12/.test(await r.evaluate(() => sessionStorage.getItem('mto_google_titip'))), r.url());
     const q = await buka('/login', { google: true }, { userAgent: 'Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 Chrome/120 Mobile Instagram 300.0' });
     cek('Browser Instagram: petunjuk, bukan tombol', await q.locator('#btnGoogle').count() === 0 && /Chrome atau Safari/.test(await teks(q, '#kotakGoogle')));
+    cek('Browser Instagram: formulir langsung tampil', await q.locator('#formAuth').isVisible() && await q.locator('#btnDaftarEmail').count() === 0);
     await foto(q, 'instagram');
   });
   uji.push(async () => {
     const p = await buka('/login', { google: true });
+    await p.click('#btnDaftarEmail'); await foto(p, 'daftar-email');
     await p.fill('[name=nama]', 'Budi'); await p.fill('#tglInput', '2000-05-01'); await p.click('text=Laki-laki'); await p.fill('#formAuth [name=email]', 'budi@gmail.com'); await p.fill('#password', 'rahasia123'); await p.click('#btnKirim'); await p.waitForTimeout(80);
     const s = (await p.log()).find((x) => x[0] === 'signup');
     cek('Daftar dengan email tetap jalan', s && s[1].email === 'budi@gmail.com' && s[1].options.data.tgl === '2000-05-01' && await p.locator('#viewCek').isVisible(), s);
@@ -146,6 +154,8 @@ const stub = (cfg) => `window.supabase={createClient:function(){
   });
   uji.push(async () => {
     const coba = async (x) => { const p = await buka('/profil', Object.assign({ google: true, profilAsli: true, rpc: {} }, x)); await p.waitForTimeout(500); return new URL(p.url()).pathname; };
+    const own = await buka('/profil', { google: true, profilAsli: true, rpc: {}, user: G({ email: 'mahkota.to15@gmail.com' }) }); await own.waitForTimeout(400);
+    cek('Profil: admin tidak dikembalikan ke login', !/login/.test(own.url()), own.url());
     const [baru, lama, guru, sandi, galat] = await Promise.all([
       coba({ user: G() }), coba({ user: G(), peserta: { email: 'baru@gmail.com' } }), coba({ user: G(), rpc: { profil_pengajar_saya: { is_pengajar: true } } }),
       coba({ user: G({ app_metadata: { provider: 'email', providers: ['email'] } }) }), coba({ user: G(), galatPeserta: true })]);
