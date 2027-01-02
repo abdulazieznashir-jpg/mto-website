@@ -98,8 +98,9 @@ html.ks-terkunci { overflow: hidden; }
   body > *:not(.ks-lapis) { display: none !important; }
   .ks-lapis { position: static; background: none; display: block; padding: 0; }
   .ks-lembar { max-width: none; max-height: none; border-radius: 0; box-shadow: none; }
-  .ks-lembar-kepala, .ks-aksi, .ks-form, .ks-setuju, .ks-pesan { display: none !important; }
+  .ks-lembar-kepala, .ks-tak-cetak, .ks-aksi, .ks-form, .ks-setuju, .ks-pesan { display: none !important; }
   .ks-lembar-isi { overflow: visible; padding: 0; }
+  .ks-ttd { break-inside: avoid; }
   .ks-baca { border: 0; padding: 0; }
   .ks-baca summary { display: none; }
 }

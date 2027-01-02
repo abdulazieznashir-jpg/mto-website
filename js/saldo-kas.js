@@ -4,6 +4,11 @@
   'use strict';
   /* id unik; "sasaran" = unsur yang disorot tombol "Tunjukkan"; "halaman" = tautan bila fitur ada di halaman lain. */
   var BARU = [
+    { id: 'ttd-pembina', tanggal: '2 Jan 2027', judul: 'Tanda tangan Anda di surat kesepakatan', letak: 'Dashboard → Tugas → kartu Kesepakatan staf', halaman: '#tugas', langkah: [
+      'Di surat berstatus "Menunggu persetujuan Pembina", tekan "Periksa", baca isinya, lalu tekan "Setujui". Tanda tangan Anda langsung tercantum di kolom Pihak Pertama.',
+      'Tekan "Cetak / PDF" untuk menyimpan surat yang memuat kedua tanda tangan. Staf melihat surat yang sama.',
+      'Tanda tangannya sama dengan yang di sertifikat. Surat yang sudah disetujui tidak berubah bila tanda tangan itu diganti.',
+      'Mengganti gambar tanda tangan: minta lewat Claude.'] },
     { id: 'tanya-bug', tanggal: '1 Jan 2027', judul: 'Tanya orang yang tepat soal laporan bug', letak: 'Tombol Lapor → Laporan saya', halaman: 'admin.html?laporan=1', langkah: [
       'Buka sebuah laporan, tekan "Tanya seseorang". Pilih yang melapor, Idris (peserta lama), Rahadi (pendaftaran peserta baru), atau pengajar lain.',
       'Tulis pertanyaannya, lalu "Kirim pertanyaan". Kartunya muncul di halaman orang itu dan ia mendapat notifikasi.',

@@ -208,9 +208,13 @@
       h += pasal('Pasal 6 · Kerahasiaan', '<p>Pihak Kedua menjaga kerahasiaan data peserta, lead, dan lembaga selama dan sesudah masa kerja sama.</p>');
     }
     if (s.tambahan) h += pasal('Ketentuan tambahan (hasil negosiasi)', '<p style="white-space:pre-line">' + esc(s.tambahan) + '</p><p>Bila berbeda dengan pasal di atas, ketentuan tambahan ini yang berlaku.</p>');
-    h += '<div class="ks-ttd"><div><span>Pihak Pertama</span>' + (d.owner_setuju_at ? '<b class="ks-ttd-ok">Disetujui ' + esc(tgl(d.owner_setuju_at)) + '</b>' : '<i>Belum disetujui</i>') + '<b>Abdul Aziez</b></div>' +
+    h += '<div class="ks-ttd"><div><span>Pihak Pertama</span>' + ttdPembina(d) + (d.owner_setuju_at ? '<b class="ks-ttd-ok">Disetujui ' + esc(tgl(d.owner_setuju_at)) + '</b>' : '<i>Belum disetujui</i>') + '<b>Abdul Aziez</b></div>' +
       '<div><span>Pihak Kedua</span><span class="ks-ttd-img" data-ks-ttd="' + esc(d.ttd_path || '') + '"></span>' + (d.staf_setuju_at ? '<small>Disetujui ' + esc(tgl(d.staf_setuju_at)) + '</small>' : '') + '<b>' + esc(nama) + '</b></div></div></div>';
     return h;
+  }
+  /* Tanda tangan Pembina disalin server ke dokumen saat "Setujui" ditekan. */
+  function ttdPembina(d) {
+    return d.owner_setuju_at && /^data:image\/png;base64,[A-Za-z0-9+\/]+=*$/.test(d.ttd_owner || '') ? '<span class="ks-ttd-img"><img alt="Tanda tangan Abdul Aziez" src="' + d.ttd_owner + '"></span>' : '';
   }
   /* Ketentuan Deal Maker versi 2 (30 Des 2026). Dokumen lama tanpa "versi" tetap memakai teks saat ditandatangani. */
   function baruDm(s) { return Number(s.versi) >= 2; }
@@ -627,6 +631,7 @@
     var s = cariStaf(email), d = (s.dokumen || []).filter(function (x) { return x.id === id; })[0];
     if (!d) return;
     var h = riwayatNego(d) + (negoMenunggu(d) ? formBalasNego(d) : '') + isiDokumen(d, ST.owner.sesi);
+    if (d.status === 'diisi') h += '<p class="ts-catatan-kecil ks-tak-cetak">Saat Bapak menekan Setujui, tanda tangan Bapak (yang dipakai di sertifikat) otomatis tercantum di surat ini.</p>';
     h += '<p class="ks-pesan" role="status"></p><div class="ks-aksi">';
     if (d.status === 'diisi') h += '<button type="button" class="ts-tombol ts-tombol-kedua" data-ks-revisi>Minta revisi</button><button type="button" class="ts-tombol ts-tombol-utama ts-tombol-besar" data-ks-setujui>Setujui</button>';
     h += '<button type="button" class="ts-tombol ts-tombol-kedua" data-ks-cetak>Cetak / PDF</button>';
