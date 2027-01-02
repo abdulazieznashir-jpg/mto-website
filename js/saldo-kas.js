@@ -12,6 +12,7 @@
     { id: 'arah-iklan', tanggal: '2 Jan 2027', judul: 'Tabel iklan per siklus dan per hari', letak: 'Menu → Target → tab Iklan', halaman: '#arah', langkah: [
       'Lihat kotak atas: aman, tahan dulu, atau kurangi anggaran.',
       'Tekan tanggal siklus untuk melihat angka hariannya. Geser tabel ke samping untuk kolom lainnya.',
+      'Anggaran iklan di Beranda mengikuti roadmap ini. Mengubahnya: ganti target omzet di tab Target, atau biaya per calon peserta di "Cara target dipecah".',
       'Biaya harian tercatat sendiri. Kalau kosong atau berbeda dari Ads Manager, tekan angkanya, isi, lalu "Simpan biaya". Kosongkan untuk kembali otomatis.'] },
     { id: 'arah-suara', tanggal: '2 Jan 2027', judul: 'Kritik, saran, dan alasan batal', letak: 'Menu → Target → tab Kritik & saran', halaman: '#arah', langkah: [
       'Peserta, pengajar, dan tim mengirimnya lewat tombol "Lapor", lalu "Kritik / saran".',
